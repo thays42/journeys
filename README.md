@@ -7,9 +7,17 @@ gaps where they don't.
 
 Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 
-![Walkthrough](docs/walkthrough.png)
+![Animated phone walkthrough: tap +, type a task, save](docs/walkthrough.gif)
 
-![Journey list](docs/home.png)
+*Play journey on the phone: each step's beats play on the real screen.*
+
+![Desk walkthrough: drag tasks between days, then confirm](docs/desk.gif)
+
+*The same player on a desk surface, with a review callout.*
+
+![Tour: journey list, gaps filter, ⌘K, definition, desk tab](docs/tour.gif)
+
+*The list, the gaps filter, ⌘K to open a journey, and its definition.*
 
 ## Install as a Claude Code plugin
 
