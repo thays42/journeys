@@ -70,6 +70,49 @@ onJourneyStep(({ journey, step, screen, state, ext }) => render(state));
 
 A step's `highlight` (`{x, y, w, h, text}` in viewport pixels) draws a review callout over the preview.
 
+## Beats: step animations
+
+A step can carry `beats`, a short script that plays on its screen: taps, typing,
+the keyboard, state changes and tweens. The explorer owns the clock. At each moment
+it folds the beats into one state and sends it to the preview, so a screen stays a
+pure function of state and needs no animation code of its own.
+
+```json
+"beats": [
+  { "tap": "fab", "label": "tap +" },
+  { "tween": "sheet", "from": 0, "to": 1, "ms": 300 },
+  { "keyboard": true },
+  { "type": "Book the dentist", "into": "draft" },
+  { "keyboard": false },
+  { "tap": "save" },
+  { "state": { "added": "Book the dentist" } },
+  { "hold": 600 }
+]
+```
+
+| Verb | Effect | Default duration |
+|---|---|---|
+| `hold` | wait | the value, in ms |
+| `tap` | tap ring on an anchor (or `{x, y}`) | 360 ms |
+| `keyboard` | slide the on-screen keyboard up or down (narrow frames) | 280 ms |
+| `type` | type text into a state key (`into`, default `draft`), keys light up | 40 ms per character |
+| `state` | merge into the state | instant |
+| `tween` | animate a number in the state (`from`, `to`) | 320 ms |
+| `stream` | reveal `text` into a state key | 14 ms per character |
+
+Any beat can set `ms` and a `label` for the beat list.
+
+**Anchors.** `tap` targets are named. Mark elements in a preview page with
+`data-je-anchor="save"`; `screen-client.js` reports their rectangles after every
+render. Screens without a preview can list `anchors` in the journeys file.
+
+**Player.** Each step autoplays. Play or pause, seek by clicking or dragging the beat
+bar, jump to a beat in the list, change speed (0.5×, 1×, 2×), or **Play journey** to run
+every step in order. **Copy ref** gives a precise pointer for review comments, such as
+`j-tasks-01 · step 2 · beat 4 of 8 (type “Book the dentist”) · 1.1 s`.
+The message to the preview also has `chrome.keyboard` (keyboard height in px) so a
+screen can move its content above the keyboard.
+
 ## Theming
 
 The explorer uses only the `--je-*` CSS custom properties in `src/tokens.css`. A host
@@ -78,7 +121,7 @@ project maps its design system onto them in one CSS file. See `themes/dark.css` 
 
 ## Keys
 
-`←` `→` steps · `[` `]` previous and next journey · `1`–`9` views · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
+`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1`–`9` views · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
 Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the phone.
 
 ## Layout
@@ -86,6 +129,7 @@ Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the pho
 ```
 bin/journey-explorer.mjs   CLI: validate, serve, build
 src/model.js               validation and derived fields (no DOM)
+src/beats.js               beat timeline (no DOM)
 src/explorer.js            UI
 src/tokens.css             theme tokens (override these)
 src/explorer.css           layout, uses tokens only

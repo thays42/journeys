@@ -29,9 +29,15 @@ const DAYS = [
   ["Thu", ["Draft newsletter"]],
   ["Fri", ["Plan weekend"]],
 ];
+// state.moves: [{ task, to }] applied in order. state.lift: task being dragged.
 const draw = (st = {}) => {
-  document.getElementById("root").innerHTML = `<header><h1>Week of 7 December</h1><span class="btn ${st.confirmed ? "ok" : ""}">${st.confirmed ? "Plan confirmed ✓" : "Confirm plan"}</span></header>
-  <div class="week">${DAYS.map(([d, ts]) => `<div class="day ${ts.length > 4 ? "over" : ""}"><h2>${d}<span>${ts.length} tasks</span></h2>${ts.map((t) => `<div class="card">${t}</div>`).join("")}</div>`).join("")}</div>`;
+  const days = DAYS.map(([d, ts]) => [d, ts.slice()]);
+  for (const m of st.moves || []) {
+    for (const day of days) { const k = day[1].indexOf(m.task); if (k >= 0) day[1].splice(k, 1); }
+    const to = days.find((day) => day[0] === m.to); if (to) to[1].push(m.task);
+  }
+  document.getElementById("root").innerHTML = `<header><h1>Week of 7 December</h1><span data-je-anchor="confirm" class="btn ${st.confirmed ? "ok" : ""}">${st.confirmed ? "Plan confirmed ✓" : "Confirm plan"}</span></header>
+  <div class="week">${days.map(([d, ts]) => `<div class="day ${ts.length > 4 ? "over" : ""}" data-je-anchor="day:${d}"><h2>${d}<span>${ts.length} tasks</span></h2>${ts.map((t) => `<div class="card" data-je-anchor="card:${t}" ${st.lift === t ? 'style="box-shadow:0 6px 16px rgba(0,0,0,.18); transform: rotate(-2deg); background:#E4EBFF"' : ""}>${t}</div>`).join("")}</div>`).join("")}</div>`;
 };
 draw();
 onJourneyStep((m) => draw(m.state));

@@ -22,7 +22,7 @@
   nav { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; border-top: 1px solid #ECEEF2; display: flex; justify-content: space-around; padding-top: 12px; font-size: 12px; color: #6A707C; }
   nav b { color: #3B6CF6; }
   .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); }
-  .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: #FFF; border-radius: 16px 16px 0 0; padding: 20px; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #FFF; border-radius: 16px 16px 0 0; padding: 20px; }
   .sheet .input { height: 48px; border: 2px solid #3B6CF6; border-radius: 10px; padding: 12px; font-size: 17px; }
   .sheet .row { display: flex; gap: 8px; margin-top: 12px; }
   .sheet .pill { padding: 6px 12px; border-radius: 16px; background: #F1F3F6; font-size: 13px; }
@@ -42,6 +42,7 @@
 <script type="module">
 import { onJourneyStep } from "../../../src/screen-client.js";
 
+// A screen is a pure function of state. The explorer animates by sending new state.
 const TASKS = [
   { t: "Reply to Jo about Saturday", list: "Personal" },
   { t: "Send the invoice", list: "Work", due: "Today 5 pm" },
@@ -51,36 +52,41 @@ const TASKS = [
 const screen = new URLSearchParams(location.search).get("screen") || "today";
 const root = document.getElementById("root");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const nav = `<nav><b>Today</b><span>Lists</span><span>Search</span></nav>`;
+const nav = `<nav><b data-je-anchor="navToday">Today</b><span data-je-anchor="navLists">Lists</span><span data-je-anchor="navSearch">Search</span></nav>`;
 
 function today(st) {
   const done = new Set(st.done || []);
-  const rows = (st.added ? [{ t: st.added, list: "Inbox", isNew: true }] : []).concat(TASKS);
+  const rows = (st.added ? [{ t: st.added, list: st.addedList || "Inbox", isNew: true }] : []).concat(TASKS.map((r, i) => ({ ...r, i })));
+  const flash = st.flash ?? (st.added ? 1 : 0);
   return `<div class="bar"></div><header><small>Tuesday 8 December</small><h1>Today</h1></header>
-    <ul>${rows.map((r, i) => {
-      const k = st.added ? i - 1 : i;
-      return `<li class="${r.isNew ? "new" : ""} ${done.has(k) ? "done" : ""}"><span class="box"></span><span>${esc(r.t)}</span><em>${esc(r.due || r.list)}</em></li>`;
-    }).join("")}</ul><div class="fab">+</div>${nav}`;
+    <ul>${rows.map((r) => `<li data-je-anchor="${r.isNew ? "row:new" : "row:" + r.i}" class="${done.has(r.i) ? "done" : ""}" ${r.isNew ? `style="background: rgba(59,108,246,${(0.12 * flash).toFixed(3)}); border-radius: 10px; padding: 0 8px"` : ""}>
+      <span class="box" data-je-anchor="${r.isNew ? "check:new" : "check:" + r.i}"></span><span>${esc(r.t)}</span><em>${esc(r.due || r.list)}</em></li>`).join("")}</ul>
+    <div class="fab" data-je-anchor="fab">+</div>${nav}`;
 }
-function add(st) {
-  return today({}) + `<div class="scrim"></div><div class="sheet"><div class="input">${esc(st.draft || "")}<span style="color:#3B6CF6">|</span></div>
-    <div class="row"><span class="pill">Today</span><span class="pill">Inbox</span><span class="pill">No reminder</span></div><div class="save">Add task</div></div>`;
+function add(st, chrome) {
+  const sheet = st.sheet ?? 1, kb = chrome.keyboard || 0;
+  return today({}) + `<div class="scrim" style="opacity:${sheet}"></div>
+    <div class="sheet" style="height:auto; padding-bottom:${kb + 24}px; transform: translateY(${Math.round((1 - sheet) * 100)}%)">
+      <div class="input" data-je-anchor="input">${esc(st.draft || "")}<span style="color:#3B6CF6">|</span></div>
+      <div class="row"><span class="pill" data-je-anchor="pillToday">Today</span><span class="pill" data-je-anchor="pillList">${esc(st.list || "Inbox")}</span><span class="pill">No reminder</span></div>
+      <div class="save" data-je-anchor="save">Add task</div></div>`;
 }
 function detail(st) {
   const t = TASKS[st.task ?? 0];
-  return `<div class="bar"></div><div class="detail"><small style="color:#3B6CF6">‹ Today</small><h2>${esc(t.t)}</h2>
-    <div class="field"><span>List</span><span>${esc(t.list)}</span></div>
-    <div class="field"><span>Due</span><span>${esc(t.due || "None")}</span></div>
-    <div class="field"><span>Reminder</span><span>${t.due ? "At due time" : "None"}</span></div>
+  return `<div class="bar"></div><div class="detail"><small style="color:#3B6CF6" data-je-anchor="back">‹ Today</small><h2>${esc(t.t)}</h2>
+    <div class="field" data-je-anchor="list"><span>List</span><span>${esc(t.list)}</span></div>
+    <div class="field" data-je-anchor="due"><span>Due</span><span>${esc(st.due || t.due || "None")}</span></div>
+    <div class="field" data-je-anchor="reminder"><span>Reminder</span><span>${st.snoozed ? "Snoozed to " + esc(st.snoozed) : t.due ? "At due time" : "None"}</span></div>
     <div class="field"><span>Notes</span><span>Add</span></div></div>${nav}`;
 }
-function done() {
-  return `<div class="empty"><div class="tick">✓</div><h2>All done for today</h2><p>Tomorrow has 3 tasks.</p></div>${nav}`;
+function done(st) {
+  const p = st.reveal ?? 1;
+  return `<div class="empty" style="opacity:${p}; transform: scale(${(0.9 + 0.1 * p).toFixed(3)})"><div class="tick">✓</div><h2>All done for today</h2><p>Tomorrow has 3 tasks.</p></div>${nav}`;
 }
 const VIEWS = { today, add, detail, done };
-const draw = (st) => { root.innerHTML = (VIEWS[screen] || today)(st || {}); };
+const draw = (st, chrome) => { root.innerHTML = (VIEWS[screen] || today)(st || {}, chrome || {}); };
 draw({});
-onJourneyStep((m) => draw(m.state));
+onJourneyStep((m) => draw(m.state, m.chrome));
 </script>
 </body>
 </html>

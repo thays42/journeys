@@ -1,5 +1,7 @@
 // Journey model: validation and derived fields. No DOM. Used by the browser app and the CLI.
 
+import { checkBeats } from "./beats.js";
+
 export const CADENCES = ["daily", "weekly", "monthly", "rarely", "unknown"];
 // Rough occurrences per month, used to rank screens to build.
 export const CADENCE_WEIGHT = { daily: 30, weekly: 4, monthly: 1, rarely: 0.25, unknown: 0.5 };
@@ -43,6 +45,7 @@ export function validate(doc) {
     if (!isObj(s) || !["built", "missing"].includes(s.status)) err(`screens.${name}.status`, 'must be "built" or "missing"');
     else {
       if (s.surface && !doc.surfaces[s.surface]) err(`screens.${name}.surface`, `unknown surface "${s.surface}"`);
+      if (s.anchors !== undefined && !(isObj(s.anchors) && Object.values(s.anchors).every((r) => Array.isArray(r) && r.length === 4 && r.every((n) => typeof n === "number")))) err(`screens.${name}.anchors`, "must map names to [x, y, w, h]");
       if (s.status === "missing" && s.preview) warn(`screens.${name}`, "missing screen has a preview; mark it built");
     }
   }
@@ -79,6 +82,13 @@ export function validate(doc) {
         if (!doc.screens[s.screen]) err(`${sp}.screen`, `"${s.screen}" is not in screens`);
         else usedScreens.add(s.screen);
         if (s.surface === null) warn(`${sp}`, "background step names a screen");
+      }
+      if (s.beats !== undefined) {
+        checkBeats(s.beats).forEach((m) => err(`${sp}.beats`, m));
+        const scr = s.screen && doc.screens[s.screen];
+        if (Array.isArray(s.beats)) s.beats.forEach((b, bi) => {
+          if (b && typeof b.tap === "string" && scr && !scr.preview && !(scr.anchors && scr.anchors[b.tap])) warn(`${sp}.beats[${bi}].tap`, `anchor "${b.tap}" is not in screens.${s.screen}.anchors and the screen has no preview to report it`);
+        });
       }
       if (s.highlight && !(["x", "y", "w", "h"].every((k) => typeof s.highlight[k] === "number") && isStr(s.highlight.text))) err(`${sp}.highlight`, "needs numeric x, y, w, h and text");
     });

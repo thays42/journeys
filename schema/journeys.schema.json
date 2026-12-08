@@ -4,19 +4,41 @@
   "title": "Journeys file",
   "description": "User journeys for one project. Steps are the spine: screens, surfaces and gaps are derived from them.",
   "type": "object",
-  "required": ["version", "project", "actors", "surfaces", "screens", "journeys"],
+  "required": [
+    "version",
+    "project",
+    "actors",
+    "surfaces",
+    "screens",
+    "journeys"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "version": { "const": 1, "description": "Schema version." },
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "Schema version."
+    },
     "project": {
       "type": "object",
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "description": "Project name, shown in the header." },
-        "subject": { "type": "string", "description": "The person the journeys are about, e.g. 'Tyler' or 'the analyst'." },
-        "description": { "type": "string" }
+        "name": {
+          "type": "string",
+          "description": "Project name, shown in the header."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The person the journeys are about, e.g. 'Tyler' or 'the analyst'."
+        },
+        "description": {
+          "type": "string"
+        }
       }
     },
     "actors": {
@@ -25,9 +47,15 @@
       "minProperties": 1,
       "additionalProperties": {
         "type": "object",
-        "required": ["label"],
+        "required": [
+          "label"
+        ],
         "additionalProperties": false,
-        "properties": { "label": { "type": "string" } }
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        }
       }
     },
     "surfaces": {
@@ -36,17 +64,36 @@
       "minProperties": 1,
       "additionalProperties": {
         "type": "object",
-        "required": ["label"],
+        "required": [
+          "label"
+        ],
         "additionalProperties": false,
         "properties": {
-          "label": { "type": "string" },
+          "label": {
+            "type": "string"
+          },
           "viewport": {
             "type": "object",
-            "required": ["width", "height"],
+            "required": [
+              "width",
+              "height"
+            ],
             "additionalProperties": false,
-            "properties": { "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 } }
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
           },
-          "frame": { "type": "string", "description": "Id of the surface whose viewport this surface uses." }
+          "frame": {
+            "type": "string",
+            "description": "Id of the surface whose viewport this surface uses."
+          }
         }
       }
     },
@@ -55,9 +102,19 @@
       "description": "How journeys are grouped in the list, e.g. apps or product areas. Order here is list order.",
       "items": {
         "type": "object",
-        "required": ["id", "label"],
+        "required": [
+          "id",
+          "label"
+        ],
         "additionalProperties": false,
-        "properties": { "id": { "type": "string" }, "label": { "type": "string" } }
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
       }
     },
     "screens": {
@@ -65,80 +122,348 @@
       "description": "Every screen a step names. Keys are screen names. A missing screen is a gap in every step that names it.",
       "additionalProperties": {
         "type": "object",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "additionalProperties": false,
         "properties": {
-          "status": { "enum": ["built", "missing"] },
-          "surface": { "type": "string", "description": "Surface id the screen belongs to." },
-          "preview": { "type": "string", "description": "URL of a page that renders the screen. Relative URLs resolve against the journeys file. It receives step state (see README)." },
-          "description": { "type": "string" }
+          "status": {
+            "enum": [
+              "built",
+              "missing"
+            ]
+          },
+          "surface": {
+            "type": "string",
+            "description": "Surface id the screen belongs to."
+          },
+          "preview": {
+            "type": "string",
+            "description": "URL of a page that renders the screen. Relative URLs resolve against the journeys file. It receives step state (see README)."
+          },
+          "description": {
+            "type": "string"
+          },
+          "anchors": {
+            "type": "object",
+            "description": "Named tap targets, [x, y, w, h] in viewport pixels. A preview page can also report anchors itself from elements with data-je-anchor; reported anchors win.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
         }
       }
     },
     "journeys": {
       "type": "array",
-      "items": { "$ref": "#/$defs/journey" }
+      "items": {
+        "$ref": "#/$defs/journey"
+      }
     }
   },
   "$defs": {
     "journey": {
       "type": "object",
-      "required": ["id", "title", "status", "trigger", "outcome", "frequency", "steps"],
+      "required": [
+        "id",
+        "title",
+        "status",
+        "trigger",
+        "outcome",
+        "frequency",
+        "steps"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^j-[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id, j-<group>-<nn>." },
-        "title": { "type": "string", "description": "What the subject gets done, in their words." },
-        "group": { "type": "string", "description": "Group id. Required when groups are defined." },
-        "touches": { "type": "array", "items": { "type": "string" }, "description": "Other group ids the journey uses." },
-        "status": { "enum": ["exists", "wanted"], "description": "exists: done today. wanted: described or confirmed, not supported yet." },
-        "statusNote": { "type": "string" },
-        "origin": { "enum": ["interview", "proposal", "added"], "default": "interview", "description": "interview: the subject described it. proposal: proposed by the interviewer and confirmed. added: added after the interview." },
-        "trigger": { "type": "string", "description": "What starts it: a time, a place, an alert, a thought." },
-        "outcome": { "type": "string", "description": "What is true at the end." },
+        "id": {
+          "type": "string",
+          "pattern": "^j-[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Stable id, j-<group>-<nn>."
+        },
+        "title": {
+          "type": "string",
+          "description": "What the subject gets done, in their words."
+        },
+        "group": {
+          "type": "string",
+          "description": "Group id. Required when groups are defined."
+        },
+        "touches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other group ids the journey uses."
+        },
+        "status": {
+          "enum": [
+            "exists",
+            "wanted"
+          ],
+          "description": "exists: done today. wanted: described or confirmed, not supported yet."
+        },
+        "statusNote": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "interview",
+            "proposal",
+            "added"
+          ],
+          "default": "interview",
+          "description": "interview: the subject described it. proposal: proposed by the interviewer and confirmed. added: added after the interview."
+        },
+        "trigger": {
+          "type": "string",
+          "description": "What starts it: a time, a place, an alert, a thought."
+        },
+        "outcome": {
+          "type": "string",
+          "description": "What is true at the end."
+        },
         "frequency": {
           "type": "object",
-          "required": ["cadence"],
+          "required": [
+            "cadence"
+          ],
           "additionalProperties": false,
           "properties": {
-            "cadence": { "enum": ["daily", "weekly", "monthly", "rarely", "unknown"] },
-            "note": { "type": "string" },
-            "estimated": { "type": "boolean", "description": "True when the interviewer estimated it and the subject has not confirmed." }
+            "cadence": {
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly",
+                "rarely",
+                "unknown"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "estimated": {
+              "type": "boolean",
+              "description": "True when the interviewer estimated it and the subject has not confirmed."
+            }
           }
         },
-        "evidence": { "type": "string", "description": "A quote or pain point from the subject." },
-        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+        "evidence": {
+          "type": "string",
+          "description": "A quote or pain point from the subject."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
       }
     },
     "step": {
       "type": "object",
-      "required": ["actor", "action"],
+      "required": [
+        "actor",
+        "action"
+      ],
       "additionalProperties": false,
       "properties": {
-        "actor": { "type": "string", "description": "Actor id." },
-        "action": { "type": "string", "description": "What happens, one sentence." },
+        "actor": {
+          "type": "string",
+          "description": "Actor id."
+        },
+        "action": {
+          "type": "string",
+          "description": "What happens, one sentence."
+        },
         "surface": {
           "description": "Surface id, a list of surface ids, or null for a background step. Leave out when not stated.",
           "oneOf": [
-            { "type": "string" },
-            { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-            { "type": "null" }
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            {
+              "type": "null"
+            }
           ]
         },
-        "screen": { "type": "string", "description": "Screen name from 'screens'. Leave out when the step needs no screen." },
-        "state": { "type": "object", "description": "Passed to the screen preview so it shows this moment." },
-        "note": { "type": "string" },
+        "screen": {
+          "type": "string",
+          "description": "Screen name from 'screens'. Leave out when the step needs no screen."
+        },
+        "state": {
+          "type": "object",
+          "description": "Passed to the screen preview so it shows this moment."
+        },
+        "note": {
+          "type": "string"
+        },
         "highlight": {
           "type": "object",
           "description": "A review callout over the preview, in viewport pixels.",
-          "required": ["x", "y", "w", "h", "text"],
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h",
+            "text"
+          ],
           "additionalProperties": false,
           "properties": {
-            "x": { "type": "number" }, "y": { "type": "number" }, "w": { "type": "number" }, "h": { "type": "number" },
-            "text": { "type": "string" }
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
           }
         },
-        "ext": { "type": "object", "description": "Host-specific data. The explorer passes it to the preview untouched." }
+        "ext": {
+          "type": "object",
+          "description": "Host-specific data. The explorer passes it to the preview untouched."
+        },
+        "beats": {
+          "type": "array",
+          "description": "Animation script for this step. The explorer plays it and sends the state at each moment to the preview. See src/beats.js.",
+          "items": {
+            "$ref": "#/$defs/beat"
+          }
+        }
       }
+    },
+    "beat": {
+      "type": "object",
+      "description": "One action. Exactly one verb: hold, tap, keyboard, type, state, tween, stream.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Name shown in the beat list."
+        },
+        "ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Duration; for type and stream, per character."
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Wait this many ms."
+        },
+        "tap": {
+          "oneOf": [
+            {
+              "type": "string",
+              "description": "Anchor name."
+            },
+            {
+              "type": "object",
+              "required": [
+                "x",
+                "y"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "keyboard": {
+          "type": "boolean",
+          "description": "Slide the on-screen keyboard up (true) or down (false)."
+        },
+        "type": {
+          "type": "string",
+          "description": "Text typed into the state key named by 'into' (default 'draft')."
+        },
+        "into": {
+          "type": "string"
+        },
+        "state": {
+          "type": "object",
+          "description": "Merged into the state."
+        },
+        "tween": {
+          "type": "string",
+          "description": "State key (dot path) to animate from 'from' to 'to'."
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "stream": {
+          "type": "string",
+          "description": "State key that receives 'text', revealed over time."
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "hold"
+          ]
+        },
+        {
+          "required": [
+            "tap"
+          ]
+        },
+        {
+          "required": [
+            "keyboard"
+          ]
+        },
+        {
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "required": [
+            "state"
+          ]
+        },
+        {
+          "required": [
+            "tween"
+          ]
+        },
+        {
+          "required": [
+            "stream"
+          ]
+        }
+      ]
     }
   }
 }

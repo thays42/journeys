@@ -77,7 +77,38 @@
 .je-rail button[aria-current="step"] { background: var(--je-selected); }
 .je-rail .n { width: 16px; flex: none; font-size: 12px; color: var(--je-muted); }
 .je-rail .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.je-stage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background-color: var(--je-stage); background-image: radial-gradient(circle, var(--je-border) 1px, transparent 1.4px); background-size: 16px 16px; position: relative; }
+.je-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px; background-color: var(--je-stage); background-image: radial-gradient(circle, var(--je-border) 1px, transparent 1.4px); background-size: 16px 16px; position: relative; }
+.je-caption { flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.je-caption p { flex: 1; min-width: 0; margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.je-device-slot { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.je-player { flex: none; width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--je-bg); border: 1px solid var(--je-border); border-radius: 10px; }
+.je-player:empty { display: none; }
+.je-player .bar { display: flex; align-items: center; gap: 8px; }
+.je-player .segs { flex: 1; min-width: 0; height: 12px; display: flex; gap: 2px; touch-action: none; }
+.je-player .seg { position: relative; min-width: 4px; height: 100%; background: var(--je-border); border-radius: 2px; overflow: hidden; cursor: pointer; }
+.je-player .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--je-primary); }
+.je-player .seg.cur .fill { background: var(--je-accent); }
+.je-player .je-seg button { height: 30px; padding: 0 8px; font-size: 12px; }
+.je-player .info { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--je-muted); }
+.je-player .info .cur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.je-device .chrome, .je-device .overlay { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden; }
+.je-device .layer { position: absolute; inset: 0; }
+.je-kb { position: absolute; left: 0; display: none; flex-direction: column; gap: 12px; padding: 8px 3px 0; background: #D3D5DB; }
+.je-kb .sugg { height: 32px; display: flex; align-items: center; justify-content: space-around; font-size: 15px; color: #3A3A38; }
+.je-kb .row { display: flex; gap: 6px; justify-content: center; height: 42px; }
+.je-kb .k { min-width: 33px; height: 42px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-size: 15px; color: #1C1C1A; font-family: system-ui, sans-serif; }
+.je-kb .k.mod { background: #ABB0BA; padding: 0 8px; font-size: 13px; }
+.je-kb .k.on { background: #AEB3BE; }
+.je-press { position: absolute; display: none; border-radius: 10px; background: rgba(140,140,136,.22); box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 0 4px rgba(28,28,26,.45); }
+.je-tap { position: absolute; display: none; width: 48px; height: 48px; border-radius: 50%; background: rgba(150,150,146,.55); box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 0 0 3px rgba(28,28,26,.35); }
+.je-beats { display: flex; flex-direction: column; gap: 2px; }
+.je-beats button { display: flex; gap: 8px; align-items: baseline; padding: 4px 6px; border: 0; border-radius: 5px; background: transparent; text-align: left; font-size: 12px; line-height: 16px; }
+.je-beats button[aria-current="true"] { background: var(--je-selected); }
+.je-beats .n { width: 18px; flex: none; color: var(--je-muted); }
+.je-beats .name { flex: 1; min-width: 0; }
+.je-beats .at { flex: none; color: var(--je-muted); }
+.je-ref { display: flex; gap: 6px; padding-top: 6px; }
+.je-ref input { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--je-border-strong); border-radius: 6px; background: var(--je-surface); padding: 0 8px; font-size: 12px; }
 .je-device { position: relative; flex: none; overflow: hidden; border: 1px solid var(--je-border-strong); background: var(--je-surface); }
 .je-device.round { border-radius: var(--je-radius-device); }
 .je-device.flat { border-radius: var(--je-radius); }

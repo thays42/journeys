@@ -89,11 +89,17 @@ async function build() {
   const baseUrl = opt("base-url");
   const { path, data } = await load(args[0]);
   if (!report(data, args[0])) process.exit(1);
-  const [tokens, css, model, explorer, html] = await Promise.all(
-    ["src/tokens.css", "src/explorer.css", "src/model.js", "src/explorer.js", "index.html"].map((f) => readFile(join(ROOT, f), "utf8")));
+  const [tokens, css, beats, model, explorer, html] = await Promise.all(
+    ["src/tokens.css", "src/explorer.css", "src/beats.js", "src/model.js", "src/explorer.js", "index.html"].map((f) => readFile(join(ROOT, f), "utf8")));
   const themeCss = theme ? await readFile(resolve(theme), "utf8") : "";
-  // Bundle the two modules into one inline module.
-  const js = model.replace(/^export /gm, "") + "\n" + explorer.replace(/^import .*$/m, "").replace(/^export /gm, "");
+  // Bundle the modules (in dependency order) into one inline module.
+  // Each module gets its own scope; imports become destructuring.
+  const wrap = (name, src) => {
+    const names = [...src.matchAll(/^export (?:async )?(?:function|const|let|class) (\w+)/gm)].map((m) => m[1]);
+    const body = src.replace(/^import \{([^}]*)\} from "\.\/(\w+)\.js";$/gm, (_, ids, mod) => `const {${ids}} = __je_${mod};`).replace(/^export /gm, "");
+    return `const __je_${name} = (() => {\n${body}\nreturn { ${names.join(", ")} };\n})();`;
+  };
+  const js = [wrap("beats", beats), wrap("model", model), wrap("explorer", explorer)].join("\n") + "\nconst { mount } = __je_explorer;";
   const safe = (s) => s.replace(/<\/(script|style)/gi, "<\\/$1");
   const boot = `const data = ${JSON.stringify(data)};
 document.title = (data.project && data.project.name ? data.project.name + " · " : "") + "Journeys";

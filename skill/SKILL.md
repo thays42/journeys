@@ -69,6 +69,14 @@ import { onJourneyStep } from "/src/screen-client.js";
 onJourneyStep((step) => render(step.state));
 ```
 
+## Beats (optional)
+
+For steps worth watching, add `beats`: a script the explorer plays on the screen.
+Verbs: `hold`, `tap` (anchor name), `keyboard` (true/false), `type` (text into a
+state key), `state` (merge), `tween` (animate a number), `stream` (reveal text).
+Mark tap targets in preview pages with `data-je-anchor`. Keep each step's beats
+to what that step's action says. The step's `state` is the starting state.
+
 ## View and check
 
 ```bash

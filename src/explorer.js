@@ -2,6 +2,7 @@
 // mount(rootEl, { data, baseUrl }) renders a journeys document into rootEl.
 
 import { validate, buildModel, screenUsers } from "./model.js";
+import { compile } from "./beats.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -78,6 +79,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
   };
   const openJourney = (id, tab) => {
     const j = M.byId[id];
+    P.jplay = false;
     const t = tab && (tab === "def" || j.frames.includes(tab)) ? tab : (S.view === "journey" && j.frames.includes(S.tab) ? S.tab : "def");
     S.pal = false;
     Object.assign(S, { view: "journey", id, tab: t, step: 0 });
@@ -181,23 +183,41 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       </section></div>`;
   }
 
+  // ---------- walkthrough + player ----------
+  // P: player for the current step. The explorer owns the clock; screens render state.
+  const P = { key: null, tl: null, t: 0, playing: false, speed: 1, jplay: false, endAt: 0, raf: 0, last: 0, sent: null, copied: false };
+  const KB_H = 300;
+  const dwellFor = (s) => (s.beats && s.beats.length ? 700 : s.kind === "gap" ? 2600 : 1600);
+  const fmt = (ms) => (ms / 1000).toFixed(1) + " s";
+
   function renderWalk() {
     const j = cur(), frame = S.tab, steps = frameSteps(j, frame);
     S.step = Math.max(0, Math.min(S.step, steps.length - 1));
     const key = j.id + "|" + frame;
     if (walkKey !== key) {
       walkKey = key;
-      $body.innerHTML = `<div class="je-walk"><aside class="je-rail" aria-label="Steps"></aside><main class="je-stage"></main><aside class="je-detail" aria-label="Step detail"></aside></div>`;
-      stage = { el: $body.querySelector(".je-stage"), device: null, iframe: null, src: null, scale: 1 };
+      $body.innerHTML = `<div class="je-walk"><aside class="je-rail" aria-label="Steps"></aside>
+        <main class="je-stage"><div class="je-caption"></div><div class="je-device-slot"></div><div class="je-player"></div></main>
+        <aside class="je-detail" aria-label="Step detail"></aside></div>`;
+      stage = { el: $body.querySelector(".je-stage"), slot: $body.querySelector(".je-device-slot"), device: null, iframe: null, src: null, scale: 1, anchors: {} };
       if (ro) ro.disconnect();
       ro = new ResizeObserver(() => layoutStage());
       ro.observe(stage.el);
+      P.key = null;
     }
     const s = steps[S.step];
     $body.querySelector(".je-rail").innerHTML = `<h2 class="je-kicker" style="padding-bottom:6px">${esc(D.surfaces[frame].label)} steps · ${steps.length}</h2>` +
-      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${esc(x.action)}</span><span>${screenChip(x)}</span></span></button>`).join("");
+      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${esc(x.action)}</span><span>${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
     const cur_ = $body.querySelector('.je-rail [aria-current="step"]');
     if (cur_) cur_.scrollIntoView({ block: "nearest" });
+
+    // New step: compile its beats and start playing.
+    const pkey = key + "|" + S.step + "|" + (s ? s.n : "");
+    if (P.key !== pkey) {
+      P.key = pkey; P.tl = compile(s && s.beats, (s && s.state) || {}); P.t = 0; P.endAt = 0; P.sent = null; P.copied = false;
+      P.playing = !!s;
+    }
+    const tl = P.tl;
     $body.querySelector(".je-detail").innerHTML = s ? `
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="je-muted" style="font-size:12px">Step ${s.n} of ${j.steps.length} · ${esc(s.actorLabel)} · ${esc(surfaceText(s))}</span>
@@ -207,63 +227,201 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
         <div class="nav"><button class="je-btn" data-act="prevS" title="Previous step (←)">← Step</button><button class="je-btn primary" data-act="nextS" title="Next step (→)">Step →</button></div>
       </div>
+      ${tl.segments.length ? `<section class="je-beats" aria-label="Beats"><h2 class="je-kicker" style="padding-bottom:4px">Beats · click to jump</h2>
+        ${tl.segments.map((g) => `<button data-act="beat" data-b="${g.i}"><span class="n">${g.i + 1}</span><span class="name">${esc(g.label)}</span><span class="at">${fmt(g.start)}</span></button>`).join("")}
+        <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn primary" data-act="copyRef">Copy ref</button></div>
+        <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
+        <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
       <section><h2 class="je-kicker" style="padding-bottom:4px">Journey</h2>${fieldsDl(j)}</section>
-      <p class="je-keys">Keys: ← → steps · [ ] journeys · 1–${j.frames.length + 1} views · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1–${j.frames.length + 1} views · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+
+    stage.el.querySelector(".je-caption").innerHTML = s ? `<p title="${esc(s.action)}">${esc(s.action)}</p><button class="je-btn" data-act="jplay" title="Play every step in order (J)" aria-pressed="${P.jplay}">${P.jplay ? "Stop journey" : "Play journey"}</button>` : "";
+    stage.el.querySelector(".je-player").innerHTML = s ? `<div class="bar">
+        <button class="je-btn" data-act="play" style="width:72px" title="Play or pause (Space)"></button>
+        ${tl.segments.some((g) => g.d > 0) ? `<div class="segs" role="group" aria-label="Beats: click or drag to seek">${tl.segments.filter((g) => g.d > 0).map((g) => `<span class="seg" data-seg="${g.i}" style="flex:${g.d} 1 0" title="${g.i + 1}. ${esc(g.label)}"><span class="fill"></span></span>`).join("")}</div>` : `<div class="segs"><span class="seg" style="flex:1"><span class="fill"></span></span></div>`}
+        <div class="je-seg" role="group" aria-label="Speed">${[0.5, 1, 2].map((v) => `<button data-act="speed" data-v="${v}" aria-pressed="${P.speed === v}">${v}×</button>`).join("")}</div>
+      </div><div class="info"><span class="cur"></span><span class="time"></span></div>` : "";
     renderStage(s, frame, j);
+    startLoop();
   }
 
   function renderStage(s, frame, j) {
     const vp = D.surfaces[frame].viewport;
-    const el = stage.el;
     if (!stage.device) {
-      el.innerHTML = `<div class="je-device ${vp.width < 600 ? "round" : "flat"}"><div class="layer"></div><div class="overlay"></div></div>`;
-      stage.device = el.firstElementChild;
+      stage.slot.innerHTML = `<div class="je-device ${vp.width < 600 ? "round" : "flat"}"><div class="layer"></div><div class="chrome"><div class="je-kb"></div><div class="je-press"></div><div class="je-tap"></div></div><div class="overlay"></div></div>`;
+      stage.device = stage.slot.firstElementChild;
+      const kb = stage.device.querySelector(".je-kb");
+      const rows = ["qwertyuiop", "asdfghjkl", "⇧zxcvbnm⌫", "␣"];
+      kb.innerHTML = `<div class="sugg"><span>the</span><span>and</span><span>I</span></div>` + rows.map((r) => `<div class="row">${[...r].map((c) => c === "␣" ? `<span class="k mod">123</span><span class="k" data-k=" " style="flex:1">space</span><span class="k mod" style="width:88px">return</span>` : `<span class="k ${"⇧⌫".includes(c) ? "mod" : ""}" data-k="${c}">${c}</span>`).join("")}</div>`).join("");
+      Object.assign(kb.style, { height: KB_H + "px", width: vp.width + "px" });
     }
     const layer = stage.device.querySelector(".layer"), overlay = stage.device.querySelector(".overlay");
+    stage.kbOn = vp.width < 600;
     if (!s) { layer.innerHTML = ""; overlay.innerHTML = ""; stage.src = null; stage.iframe = null; layoutStage(); return; }
-    const msg = { type: "journey-explorer:step", journey: j.id, step: s.n, screen: s.screen && s.screen.name, state: s.state || {}, ext: s.ext || {} };
     if (s.kind === "preview") {
       const url = new URL(s.screen.preview, baseUrl);
       const bare = url.href.split("#")[0];
+      const msg = frameMsg(j, s, P.tl.at(P.t));
       url.hash = "je=" + encodeURIComponent(JSON.stringify(msg));
       if (stage.src !== bare || !stage.iframe) {
         layer.innerHTML = `<iframe title="${esc(s.screen.name)} preview" width="${vp.width}" height="${vp.height}"></iframe>`;
         stage.iframe = layer.firstElementChild;
-        stage.iframe.addEventListener("load", () => stage.iframe && stage.iframe.contentWindow.postMessage(stage.msg, "*"));
+        stage.anchors = {};
+        stage.iframe.addEventListener("load", () => { P.sent = null; drawFrame(); });
         stage.iframe.src = url.href;
         stage.src = bare;
-      } else {
-        stage.iframe.contentWindow.postMessage(msg, "*");
       }
-      stage.msg = msg;
+      P.sent = null;
     } else {
-      stage.src = null; stage.iframe = null;
+      stage.src = null; stage.iframe = null; stage.anchors = {};
       const users = s.screen ? screenUsers(M, s.screen.name).length : 0;
-      const card = {
+      layer.innerHTML = {
         gap: `<div class="card gap"><span class="je-kicker">Missing screen</span><span class="title">${esc(s.screen && s.screen.name)}</span><span class="je-muted">${users > 1 ? `Needed by ${users} journeys.` : "Needed by this journey only."}</span></div>`,
         built: `<div class="card"><span class="je-kicker">Built screen, no preview linked</span><span class="title">${esc(s.screen && s.screen.name)}</span><span class="je-muted">Add a preview URL to this screen in the journeys file to render it here.</span></div>`,
         background: `<div class="card"><span class="je-kicker">No screen needed</span><span style="font-size:16px;line-height:22px">Runs in the background. ${esc(D.project.subject || "The user")} sees only the result.</span></div>`,
         unnamed: `<div class="card"><span class="je-kicker">No screen named</span><span style="font-size:16px;line-height:22px">This step happens on ${esc(surfaceText(s))} but names no screen.</span></div>`,
       }[s.kind] || "";
-      layer.innerHTML = card;
     }
     overlay.innerHTML = s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "";
     stage.hl = s.highlight || null;
     layoutStage();
   }
 
+  const frameMsg = (j, s, f) => ({ type: "journey-explorer:step", journey: j.id, step: s.n, screen: s.screen && s.screen.name,
+    state: f.state, ext: s.ext || {}, chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0 } });
+
   function layoutStage() {
     if (!stage || !stage.device) return;
     const vp = D.surfaces[S.tab] && D.surfaces[S.tab].viewport;
     if (!vp) return;
-    const r = stage.el.getBoundingClientRect();
-    const sc = Math.max(0.2, Math.min(1, (r.width - 32) / vp.width, (r.height - 32) / vp.height));
+    const r = stage.slot.getBoundingClientRect();
+    const sc = Math.max(0.2, Math.min(1, r.width / vp.width, r.height / vp.height));
+    stage.scale = sc;
     stage.device.style.width = Math.round(vp.width * sc) + "px";
     stage.device.style.height = Math.round(vp.height * sc) + "px";
+    stage.device.querySelectorAll(".chrome, .overlay").forEach((el) => Object.assign(el.style, { width: vp.width + "px", height: vp.height + "px", transform: `scale(${sc})` }));
     if (stage.iframe) stage.iframe.style.transform = `scale(${sc})`;
     const hl = stage.device.querySelector("[data-hl]");
-    if (hl && stage.hl) Object.assign(hl.style, { left: stage.hl.x * sc + "px", top: stage.hl.y * sc + "px", width: stage.hl.w * sc + "px", height: stage.hl.h * sc + "px" });
+    if (hl && stage.hl) Object.assign(hl.style, { left: stage.hl.x + "px", top: stage.hl.y + "px", width: stage.hl.w + "px", height: stage.hl.h + "px" });
+    drawFrame();
   }
+
+  // Anchors reported by the preview page (elements with data-je-anchor).
+  window.addEventListener("message", (e) => {
+    if (!stage || !stage.iframe || e.source !== stage.iframe.contentWindow) return;
+    if (e.data && e.data.type === "journey-explorer:anchors" && e.data.anchors) stage.anchors = e.data.anchors;
+  });
+  const anchorRect = (s, target) => {
+    if (target && typeof target === "object") return [target.x - 22, target.y - 22, 44, 44];
+    const r = (stage.anchors && stage.anchors[target]) || (s.screen && s.screen.anchors && s.screen.anchors[target]);
+    if (r) return r;
+    const vp = D.surfaces[S.tab].viewport;
+    return [vp.width / 2 - 50, vp.height / 2 - 22, 100, 44];
+  };
+
+  function drawFrame() {
+    if (S.view !== "journey" || S.tab === "def" || !stage || !stage.device || !P.tl) return;
+    const j = cur(), s = frameSteps(j, S.tab)[S.step];
+    if (!s) return;
+    const tl = P.tl, f = tl.at(P.t);
+    // Send state to the preview when it changes.
+    if (stage.iframe && stage.iframe.contentWindow) {
+      const msg = frameMsg(j, s, f), k = JSON.stringify(msg);
+      if (k !== P.sent) { P.sent = k; stage.iframe.contentWindow.postMessage(msg, "*"); }
+    }
+    // Chrome: keyboard and tap.
+    const kb = stage.device.querySelector(".je-kb");
+    const vp = D.surfaces[S.tab].viewport;
+    kb.style.display = stage.kbOn && f.keyboard > 0 ? "flex" : "none";
+    kb.style.top = (vp.height - KB_H * f.keyboard) + "px";
+    kb.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("on", !!f.key && el.dataset.k === f.key));
+    const press = stage.device.querySelector(".je-press"), tap = stage.device.querySelector(".je-tap");
+    if (f.tap) {
+      const [x, y, w, h] = anchorRect(s, f.tap.target), p = f.tap.p;
+      Object.assign(press.style, { display: "block", left: x + "px", top: y + "px", width: w + "px", height: h + "px", opacity: p < 0.45 ? 1 : Math.max(0, 1 - (p - 0.45) / 0.55), transform: `scale(${p < 0.3 ? 0.97 : 1})` });
+      Object.assign(tap.style, { display: "block", left: x + w / 2 - 24 + "px", top: y + h / 2 - 24 + "px", opacity: 0.9 * (1 - p), transform: `scale(${0.55 + 0.7 * p})` });
+    } else { press.style.display = "none"; tap.style.display = "none"; }
+    // Steps without beats fade in.
+    const layer = stage.device.querySelector(".layer");
+    const enter = tl.segments.length ? 1 : Math.min(1, P.t / 260);
+    layer.style.opacity = enter; layer.style.transform = `translateY(${Math.round((1 - enter) * 12)}px)`;
+    // Player bar.
+    const atEnd = P.t >= tl.total;
+    const pb = stage.el.querySelector('[data-act="play"]');
+    if (pb) pb.textContent = P.playing ? "Pause" : atEnd ? "Replay" : "Play";
+    const segs = stage.el.querySelectorAll(".je-player .seg");
+    if (tl.segments.some((g) => g.d > 0)) segs.forEach((el) => {
+      const g = tl.segments[+el.dataset.seg];
+      const fill = P.t >= g.start + g.d ? 1 : P.t <= g.start ? 0 : (P.t - g.start) / g.d;
+      el.firstElementChild.style.width = Math.round(fill * 100) + "%";
+      el.classList.toggle("cur", g.i === f.beat);
+    });
+    else if (segs[0]) segs[0].firstElementChild.style.width = (atEnd ? 100 : Math.round(Math.min(1, P.t / 260) * 100)) + "%";
+    const g = tl.segments[f.beat];
+    const info = stage.el.querySelector(".je-player .info");
+    if (info) { info.querySelector(".cur").textContent = g ? `${g.i + 1}. ${g.label}` : ""; info.querySelector(".time").textContent = tl.segments.length ? `${fmt(P.t)} / ${fmt(tl.total)}` : ""; }
+    $body.querySelectorAll(".je-beats [data-b]").forEach((el) => el.setAttribute("aria-current", String(+el.dataset.b === f.beat)));
+    const ref = $body.querySelector(".je-ref input");
+    if (ref && g) ref.value = `${j.id} · step ${s.n} · beat ${g.i + 1} of ${tl.segments.length} (${g.label}) · ${fmt(P.t)}`;
+    const jb = stage.el.querySelector('[data-act="jplay"]');
+    if (jb) { jb.textContent = P.jplay ? "Stop journey" : "Play journey"; jb.setAttribute("aria-pressed", String(P.jplay)); }
+  }
+
+  function tick(now) {
+    P.raf = 0;
+    if (S.view !== "journey" || S.tab === "def" || !P.tl) return;
+    const dt = P.last ? Math.min(100, now - P.last) : 0;
+    P.last = now;
+    if (P.playing) {
+      P.t = Math.min(P.tl.total || 260, P.t + dt * P.speed);
+      if (P.t >= (P.tl.total || 260)) {
+        if (!P.jplay) P.playing = false;
+        else {
+          const steps = frameSteps(cur(), S.tab), s = steps[S.step];
+          if (!P.endAt) P.endAt = now + dwellFor(s) / P.speed;
+          if (now >= P.endAt) {
+            if (S.step < steps.length - 1) { set({ step: S.step + 1 }); return; }
+            P.jplay = false; P.playing = false;
+          }
+        }
+      }
+    }
+    drawFrame();
+    if (P.playing) P.raf = requestAnimationFrame(tick);
+  }
+  function startLoop() { if (!P.raf) { P.last = 0; P.raf = requestAnimationFrame(tick); } }
+  const seek = (ms) => { P.playing = false; P.jplay = false; P.endAt = 0; P.t = Math.max(0, Math.min(P.tl.total, ms)); drawFrame(); };
+  const togglePlay = () => {
+    if (!P.tl) return;
+    if (P.playing) { P.playing = false; P.jplay = false; }
+    else { if (P.t >= P.tl.total) P.t = 0; P.endAt = 0; P.playing = true; startLoop(); }
+    drawFrame();
+  };
+  const toggleJourney = () => {
+    if (P.jplay) { P.jplay = false; P.playing = false; drawFrame(); return; }
+    const steps = frameSteps(cur(), S.tab);
+    P.jplay = true;
+    if (S.step >= steps.length - 1 || S.step === 0) { P.key = null; set({ step: 0 }); P.jplay = true; }
+    else { P.t = 0; P.endAt = 0; P.playing = true; startLoop(); }
+    P.playing = true; startLoop(); drawFrame();
+  };
+  const stepBeat = (d) => {
+    const tl = P.tl; if (!tl || !tl.segments.length) return;
+    const b = tl.at(P.t).beat;
+    const k = Math.max(0, Math.min(tl.segments.length - 1, b + d));
+    const g = tl.segments[k];
+    seek(g.start + (g.d ? Math.min(g.d - 1, Math.max(1, g.d * 0.5)) : 0));
+  };
+  // Seek by clicking or dragging on the segment bar.
+  const segSeek = (e) => {
+    const el = e.target.closest(".je-player .seg[data-seg]");
+    if (!el) return false;
+    const g = P.tl.segments[+el.dataset.seg], r = el.getBoundingClientRect();
+    seek(g.start + g.d * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
+    return true;
+  };
+  app.addEventListener("pointerdown", (e) => { if (segSeek(e)) e.preventDefault(); });
+  app.addEventListener("pointermove", (e) => { if (e.buttons === 1) segSeek(e); });
 
   // ---------- palette ----------
   const palList = () => {
@@ -297,9 +455,17 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       case "open": openJourney(t.dataset.id); break;
       case "tab": set({ tab: t.dataset.tab, step: 0 }); break;
       case "walk": set({ tab: t.dataset.frame, step: +t.dataset.n || 0 }); break;
-      case "step": set({ step: +t.dataset.n }); break;
-      case "prevS": set({ step: Math.max(0, S.step - 1) }); break;
-      case "nextS": set({ step: S.step + 1 }); break;
+      case "step": P.jplay = false; set({ step: +t.dataset.n }); break;
+      case "play": togglePlay(); break;
+      case "jplay": toggleJourney(); break;
+      case "speed": P.speed = +t.dataset.v; t.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === t))); break;
+      case "beat": { const g = P.tl.segments[+t.dataset.b]; seek(g.start + (g.d ? Math.min(g.d - 1, Math.max(1, g.d * 0.5)) : 0)); break; }
+      case "copyRef": { const inp = $body.querySelector(".je-ref input"), note = $body.querySelector(".je-copied");
+        const done = () => { if (note) note.textContent = "Copied. Paste it into a comment."; };
+        (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(done, () => { inp.focus(); inp.select(); });
+        break; }
+      case "prevS": P.jplay = false; set({ step: Math.max(0, S.step - 1) }); break;
+      case "nextS": P.jplay = false; set({ step: S.step + 1 }); break;
       case "prevJ": stepJourney(-1); break;
       case "nextJ": stepJourney(1); break;
       case "gaps": set({ gapsOnly: !S.gapsOnly }); break;
@@ -327,8 +493,13 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (S.view !== "journey") return;
     const j = cur();
-    if (e.key === "ArrowRight" && S.tab !== "def") { e.preventDefault(); set({ step: S.step + 1 }); }
-    else if (e.key === "ArrowLeft" && S.tab !== "def") { e.preventDefault(); set({ step: Math.max(0, S.step - 1) }); }
+    const walk = S.tab !== "def";
+    if (e.key === "ArrowRight" && walk) { e.preventDefault(); P.jplay = false; set({ step: S.step + 1 }); }
+    else if (e.key === "ArrowLeft" && walk) { e.preventDefault(); P.jplay = false; set({ step: Math.max(0, S.step - 1) }); }
+    else if (e.key === " " && walk) { e.preventDefault(); togglePlay(); }
+    else if (e.key === "," && walk) stepBeat(-1);
+    else if (e.key === "." && walk) stepBeat(1);
+    else if (e.key.toLowerCase() === "j" && walk) toggleJourney();
     else if (e.key === "]") stepJourney(1);
     else if (e.key === "[") stepJourney(-1);
     else if (e.key === "Escape") goHome();
