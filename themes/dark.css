@@ -1,0 +1,21 @@
+/* Example host theme: dark. Load after tokens.css, or pass with --theme / ?theme=. */
+:root {
+  --je-font: "IBM Plex Sans", system-ui, sans-serif;
+  --je-bg: #14161A;
+  --je-surface: #1C1F24;
+  --je-stage: #0F1114;
+  --je-text: #E8EAED;
+  --je-muted: #9AA0A6;
+  --je-border: #FFFFFF1F;
+  --je-border-strong: #FFFFFF59;
+  --je-selected: #2A2E35;
+  --je-accent: #F2A365;
+  --je-primary: #E8EAED;
+  --je-on-primary: #14161A;
+  --je-gap: #FF8A80;
+  --je-gap-bg: #3A1F1D;
+  --je-ok: #81C995;
+  --je-ok-bg: #1E3325;
+  --je-highlight: #8AB4F8;
+  --je-on-highlight: #14161A;
+}

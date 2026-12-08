@@ -1,0 +1,150 @@
+// Journey model: validation and derived fields. No DOM. Used by the browser app and the CLI.
+
+export const CADENCES = ["daily", "weekly", "monthly", "rarely", "unknown"];
+// Rough occurrences per month, used to rank screens to build.
+export const CADENCE_WEIGHT = { daily: 30, weekly: 4, monthly: 1, rarely: 0.25, unknown: 0.5 };
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const isStr = (v) => typeof v === "string" && v.length > 0;
+
+/** Check a journeys document. Returns { errors: string[], warnings: string[] }. */
+export function validate(doc) {
+  const errors = [], warnings = [];
+  const err = (p, m) => errors.push(`${p}: ${m}`);
+  const warn = (p, m) => warnings.push(`${p}: ${m}`);
+  if (!isObj(doc)) return { errors: ["root: must be an object"], warnings };
+  if (doc.version !== 1) err("version", "must be 1");
+  if (!isObj(doc.project) || !isStr(doc.project.name)) err("project.name", "required string");
+  for (const k of ["actors", "surfaces", "screens"]) if (!isObj(doc[k])) err(k, "required object");
+  if (!Array.isArray(doc.journeys)) err("journeys", "required array");
+  if (errors.length) return { errors, warnings };
+
+  for (const [id, a] of Object.entries(doc.actors)) if (!isStr(a && a.label)) err(`actors.${id}.label`, "required string");
+  for (const [id, s] of Object.entries(doc.surfaces)) {
+    if (!isStr(s && s.label)) err(`surfaces.${id}.label`, "required string");
+    if (s.viewport && !(s.viewport.width > 0 && s.viewport.height > 0)) err(`surfaces.${id}.viewport`, "needs width and height > 0");
+    if (s.frame) {
+      const f = doc.surfaces[s.frame];
+      if (!f) err(`surfaces.${id}.frame`, `unknown surface "${s.frame}"`);
+      else if (!f.viewport) err(`surfaces.${id}.frame`, `"${s.frame}" has no viewport`);
+    }
+    if (s.viewport && s.frame) err(`surfaces.${id}`, "use viewport or frame, not both");
+  }
+  const groupIds = new Set();
+  if (doc.groups !== undefined) {
+    if (!Array.isArray(doc.groups)) err("groups", "must be an array");
+    else doc.groups.forEach((g, i) => {
+      if (!isStr(g && g.id) || !isStr(g.label)) err(`groups[${i}]`, "needs id and label");
+      else if (groupIds.has(g.id)) err(`groups[${i}].id`, `duplicate "${g.id}"`);
+      else groupIds.add(g.id);
+    });
+  }
+  for (const [name, s] of Object.entries(doc.screens)) {
+    if (!isObj(s) || !["built", "missing"].includes(s.status)) err(`screens.${name}.status`, 'must be "built" or "missing"');
+    else {
+      if (s.surface && !doc.surfaces[s.surface]) err(`screens.${name}.surface`, `unknown surface "${s.surface}"`);
+      if (s.status === "missing" && s.preview) warn(`screens.${name}`, "missing screen has a preview; mark it built");
+    }
+  }
+
+  const ids = new Set(), usedScreens = new Set();
+  doc.journeys.forEach((j, ji) => {
+    const p = `journeys[${ji}]${j && j.id ? ` (${j.id})` : ""}`;
+    if (!isObj(j)) return err(p, "must be an object");
+    if (!isStr(j.id)) err(`${p}.id`, "required");
+    else if (!/^j-[a-z0-9]+(-[a-z0-9]+)*$/.test(j.id)) err(`${p}.id`, "must look like j-<group>-<nn>");
+    else if (ids.has(j.id)) err(`${p}.id`, "duplicate");
+    else ids.add(j.id);
+    for (const k of ["title", "trigger", "outcome"]) if (!isStr(j[k])) err(`${p}.${k}`, "required string");
+    if (!["exists", "wanted"].includes(j.status)) err(`${p}.status`, 'must be "exists" or "wanted"');
+    if (j.origin !== undefined && !["interview", "proposal", "added"].includes(j.origin)) err(`${p}.origin`, "must be interview, proposal or added");
+    if (!isObj(j.frequency) || !CADENCES.includes(j.frequency.cadence)) err(`${p}.frequency.cadence`, `must be one of ${CADENCES.join(", ")}`);
+    if (groupIds.size) {
+      if (!j.group) err(`${p}.group`, "required when groups are defined");
+      else if (!groupIds.has(j.group)) err(`${p}.group`, `unknown group "${j.group}"`);
+      (j.touches || []).forEach((t) => { if (!groupIds.has(t)) err(`${p}.touches`, `unknown group "${t}"`); });
+    }
+    if (!Array.isArray(j.steps) || !j.steps.length) return err(`${p}.steps`, "needs at least one step");
+    j.steps.forEach((s, si) => {
+      const sp = `${p}.steps[${si}]`;
+      if (!isObj(s)) return err(sp, "must be an object");
+      if (!doc.actors[s.actor]) err(`${sp}.actor`, `unknown actor "${s.actor}"`);
+      if (!isStr(s.action)) err(`${sp}.action`, "required string");
+      if (s.surface === undefined) warn(`${sp}.surface`, "not stated");
+      else if (s.surface !== null) {
+        const list = Array.isArray(s.surface) ? s.surface : [s.surface];
+        list.forEach((x) => { if (!doc.surfaces[x]) err(`${sp}.surface`, `unknown surface "${x}"`); });
+      }
+      if (s.screen !== undefined) {
+        if (!doc.screens[s.screen]) err(`${sp}.screen`, `"${s.screen}" is not in screens`);
+        else usedScreens.add(s.screen);
+        if (s.surface === null) warn(`${sp}`, "background step names a screen");
+      }
+      if (s.highlight && !(["x", "y", "w", "h"].every((k) => typeof s.highlight[k] === "number") && isStr(s.highlight.text))) err(`${sp}.highlight`, "needs numeric x, y, w, h and text");
+    });
+  });
+  for (const name of Object.keys(doc.screens)) if (!usedScreens.has(name)) warn(`screens.${name}`, "not used by any step");
+  return { errors, warnings };
+}
+
+/** Frame id (a surface with a viewport) for a surface id, or null. */
+export function frameOf(doc, surfaceId) {
+  const s = doc.surfaces[surfaceId];
+  if (!s) return null;
+  return s.viewport ? surfaceId : (s.frame || null);
+}
+
+/** Build the view model. Assumes validate() passed. */
+export function buildModel(doc) {
+  const surfaceList = (s) => (s === undefined || s === null ? [] : Array.isArray(s) ? s : [s]);
+  const groups = (doc.groups && doc.groups.length) ? doc.groups : [{ id: "_all", label: "Journeys" }];
+  const groupLabel = Object.fromEntries(groups.map((g) => [g.id, g.label]));
+  const frames = Object.keys(doc.surfaces).filter((id) => doc.surfaces[id].viewport);
+
+  const journeys = doc.journeys.map((j, index) => {
+    const steps = j.steps.map((s, k) => {
+      const surfaces = surfaceList(s.surface);
+      const screen = s.screen ? { name: s.screen, ...doc.screens[s.screen] } : null;
+      const kind = s.surface === null ? "background"
+        : !screen ? (s.surface === undefined ? "unstated" : "unnamed")
+        : screen.status === "missing" ? "gap"
+        : screen.preview ? "preview" : "built";
+      return { ...s, n: k + 1, surfaces, frames: [...new Set(surfaces.map((x) => frameOf(doc, x)).filter(Boolean))], screen, kind,
+        actorLabel: (doc.actors[s.actor] || {}).label || s.actor };
+    });
+    const gaps = steps.filter((s) => s.kind === "gap").length;
+    const usedFrames = frames.filter((f) => steps.some((s) => s.frames.includes(f)));
+    const surfacesUsed = [...new Set(steps.flatMap((s) => s.surfaces))];
+    return { ...j, index, group: j.group || "_all", groupLabel: groupLabel[j.group || "_all"] || j.group, origin: j.origin || "interview",
+      steps, gaps, frames: usedFrames, surfacesUsed,
+      walkable: usedFrames.length > 0 && steps.filter((s) => s.frames.length).every((s) => s.kind === "preview" || s.kind === "background") };
+  });
+
+  // Screens to build: missing screens ranked by how often the journeys that need them happen.
+  const need = {};
+  for (const j of journeys) for (const s of j.steps) if (s.kind === "gap") {
+    const n = (need[s.screen.name] ||= { name: s.screen.name, surface: s.screen.surface, journeys: new Set(), steps: 0, score: 0 });
+    n.steps++;
+    if (!n.journeys.has(j.id)) { n.journeys.add(j.id); n.score += CADENCE_WEIGHT[j.frequency.cadence] || 0; }
+  }
+  const toBuild = Object.values(need).map((n) => ({ ...n, journeys: [...n.journeys] }))
+    .sort((a, b) => b.score - a.score || b.steps - a.steps || a.name.localeCompare(b.name));
+
+  return {
+    doc, groups, frames, journeys, toBuild,
+    byId: Object.fromEntries(journeys.map((j) => [j.id, j])),
+    stats: {
+      total: journeys.length,
+      exists: journeys.filter((j) => j.status === "exists").length,
+      wanted: journeys.filter((j) => j.status === "wanted").length,
+      withGaps: journeys.filter((j) => j.gaps).length,
+      gapSteps: journeys.reduce((a, j) => a + j.gaps, 0),
+      walkable: journeys.filter((j) => j.walkable).length,
+    },
+  };
+}
+
+/** Journeys that use a screen, for "needed by" text. */
+export function screenUsers(model, name) {
+  return model.journeys.filter((j) => j.steps.some((s) => s.screen && s.screen.name === name));
+}

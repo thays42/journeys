@@ -1,0 +1,24 @@
+{
+  "name": "journey-explorer",
+  "version": "0.1.0",
+  "description": "Explore user journeys: a list, canonical definitions, and step-by-step screen walkthroughs, from one JSON file.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "bin": { "journey-explorer": "bin/journey-explorer.mjs" },
+  "exports": {
+    ".": "./src/explorer.js",
+    "./model": "./src/model.js",
+    "./screen-client": "./src/screen-client.js",
+    "./tokens.css": "./src/tokens.css",
+    "./explorer.css": "./src/explorer.css",
+    "./schema": "./schema/journeys.schema.json"
+  },
+  "files": ["bin", "src", "schema", "themes", "index.html"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "example": "node bin/journey-explorer.mjs serve examples/todo/journeys.json",
+    "validate": "node bin/journey-explorer.mjs validate examples/todo/journeys.json"
+  }
+}

@@ -1,0 +1,30 @@
+/* Theme tokens. The explorer reads only these variables.
+   A host project overrides them in its own stylesheet, loaded after this one,
+   to apply its design system. See themes/ for examples. */
+:root {
+  --je-font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --je-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --je-bg: #F6F2EA;          /* page */
+  --je-surface: #FBF9F4;     /* cards, palette, device screen */
+  --je-stage: #EFEAE0;       /* area behind the device frame */
+  --je-text: #1C1C1A;
+  --je-muted: #5A5A56;
+  --je-border: #3A3A3833;
+  --je-border-strong: #3A3A38;
+  --je-selected: #E9E1D2;    /* selected row */
+  --je-accent: #9C4322;      /* group headings, links */
+  --je-primary: #1C1C1A;     /* primary button */
+  --je-on-primary: #F6F2EA;
+
+  --je-gap: #A1251B;         /* missing screen */
+  --je-gap-bg: #FBE6E2;
+  --je-ok: #2E6B3A;          /* previewable */
+  --je-ok-bg: #E3EFE2;
+  --je-highlight: #2F6FDE;   /* review callouts */
+  --je-on-highlight: #FFFFFF;
+
+  --je-radius: 8px;
+  --je-radius-device: 26px;
+  --je-shadow: 0 16px 48px rgba(28, 28, 26, 0.18);
+}

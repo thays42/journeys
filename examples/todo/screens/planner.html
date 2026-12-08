@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Week planner</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1280px; height: 800px; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #F7F8FA; color: #16181D; }
+  header { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #FFF; border-bottom: 1px solid #E4E7EC; }
+  header h1 { font-size: 22px; margin: 0; }
+  .btn { padding: 10px 16px; border-radius: 8px; background: #3B6CF6; color: #FFF; font-weight: 600; }
+  .btn.ok { background: #1F8A4C; }
+  .week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 48px 24px 24px; }
+  .day { background: #FFF; border: 1px solid #E4E7EC; border-radius: 10px; min-height: 600px; padding: 12px; }
+  .day h2 { font-size: 14px; margin: 0 0 10px; display: flex; justify-content: space-between; }
+  .day h2 span { color: #6A707C; font-weight: 400; }
+  .day.over h2 span { color: #C2410C; font-weight: 600; }
+  .card { padding: 10px; border-radius: 8px; background: #F1F3F6; margin-bottom: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { onJourneyStep } from "../../../src/screen-client.js";
+const DAYS = [
+  ["Mon", ["Send the invoice", "Quarterly report", "Call the bank", "Team review", "Book the dentist", "Fix the bike"]],
+  ["Tue", ["Water the plants", "Reply to Jo"]],
+  ["Wed", ["Buy oat milk", "Gym"]],
+  ["Thu", ["Draft newsletter"]],
+  ["Fri", ["Plan weekend"]],
+];
+const draw = (st = {}) => {
+  document.getElementById("root").innerHTML = `<header><h1>Week of 7 December</h1><span class="btn ${st.confirmed ? "ok" : ""}">${st.confirmed ? "Plan confirmed ✓" : "Confirm plan"}</span></header>
+  <div class="week">${DAYS.map(([d, ts]) => `<div class="day ${ts.length > 4 ? "over" : ""}"><h2>${d}<span>${ts.length} tasks</span></h2>${ts.map((t) => `<div class="card">${t}</div>`).join("")}</div>`).join("")}</div>`;
+};
+draw();
+onJourneyStep((m) => draw(m.state));
+</script>
+</body>
+</html>

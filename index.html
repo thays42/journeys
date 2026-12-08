@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journeys</title>
+<!--JE:STYLES-->
+<link rel="stylesheet" href="src/tokens.css">
+<link rel="stylesheet" href="src/explorer.css">
+<!--/JE:STYLES-->
+<style>html,body{margin:0}</style>
+</head>
+<body>
+<div id="app"></div>
+<!--JE:SCRIPT-->
+<script type="module">
+import { mount } from "./src/explorer.js";
+// ?data=<url of journeys.json>  ?theme=<url of a CSS file overriding the tokens>
+const p = new URLSearchParams(location.search);
+const cfg = window.JOURNEY_EXPLORER || {};
+const dataUrl = new URL(cfg.dataUrl || p.get("data") || "examples/todo/journeys.json", location.href).href;
+const theme = cfg.themeUrl || p.get("theme");
+if (theme) document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="${theme.replace(/"/g, "")}">`);
+const root = document.getElementById("app");
+try {
+  const res = await fetch(dataUrl);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  const data = await res.json();
+  document.title = `${data.project && data.project.name ? data.project.name + " · " : ""}Journeys`;
+  mount(root, { data, baseUrl: dataUrl });
+} catch (e) {
+  root.innerHTML = `<p style="font-family:system-ui;padding:24px">Could not load journeys from <code>${dataUrl}</code>: ${e.message}</p>`;
+}
+</script>
+<!--/JE:SCRIPT-->
+</body>
+</html>

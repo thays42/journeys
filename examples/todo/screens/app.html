@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Todo screen</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 390px; height: 844px; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #16181D; position: relative; }
+  .bar { height: 54px; }
+  header { padding: 8px 20px 12px; }
+  header small { color: #6A707C; font-size: 13px; }
+  header h1 { margin: 2px 0 0; font-size: 30px; }
+  ul { list-style: none; margin: 0; padding: 0 16px; }
+  li { display: flex; align-items: center; gap: 12px; height: 56px; border-bottom: 1px solid #ECEEF2; font-size: 16px; }
+  li .box { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9AA0AB; flex: none; }
+  li.done .box { background: #3B6CF6; border-color: #3B6CF6; }
+  li.done span { color: #9AA0AB; text-decoration: line-through; }
+  li.new { background: #EEF3FF; border-radius: 10px; padding: 0 8px; }
+  li em { margin-left: auto; font-style: normal; font-size: 12px; color: #6A707C; }
+  .fab { position: absolute; right: 20px; bottom: 96px; width: 56px; height: 56px; border-radius: 50%; background: #3B6CF6; color: #FFF; font-size: 30px; display: flex; align-items: center; justify-content: center; }
+  nav { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; border-top: 1px solid #ECEEF2; display: flex; justify-content: space-around; padding-top: 12px; font-size: 12px; color: #6A707C; }
+  nav b { color: #3B6CF6; }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: #FFF; border-radius: 16px 16px 0 0; padding: 20px; }
+  .sheet .input { height: 48px; border: 2px solid #3B6CF6; border-radius: 10px; padding: 12px; font-size: 17px; }
+  .sheet .row { display: flex; gap: 8px; margin-top: 12px; }
+  .sheet .pill { padding: 6px 12px; border-radius: 16px; background: #F1F3F6; font-size: 13px; }
+  .sheet .save { margin-top: 16px; height: 44px; border-radius: 10px; background: #3B6CF6; color: #FFF; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+  .detail { padding: 8px 20px; }
+  .detail h2 { font-size: 24px; margin: 8px 0 20px; }
+  .field { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #ECEEF2; font-size: 16px; }
+  .field span:last-child { color: #6A707C; }
+  .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .empty .tick { width: 88px; height: 88px; border-radius: 50%; background: #E8F7EE; color: #1F8A4C; font-size: 44px; display: flex; align-items: center; justify-content: center; }
+  .empty h2 { margin: 8px 0 0; font-size: 24px; }
+  .empty p { margin: 0; color: #6A707C; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { onJourneyStep } from "../../../src/screen-client.js";
+
+const TASKS = [
+  { t: "Reply to Jo about Saturday", list: "Personal" },
+  { t: "Send the invoice", list: "Work", due: "Today 5 pm" },
+  { t: "Water the plants", list: "Home", due: "Today 6 pm" },
+  { t: "Buy oat milk", list: "Groceries" },
+];
+const screen = new URLSearchParams(location.search).get("screen") || "today";
+const root = document.getElementById("root");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nav = `<nav><b>Today</b><span>Lists</span><span>Search</span></nav>`;
+
+function today(st) {
+  const done = new Set(st.done || []);
+  const rows = (st.added ? [{ t: st.added, list: "Inbox", isNew: true }] : []).concat(TASKS);
+  return `<div class="bar"></div><header><small>Tuesday 8 December</small><h1>Today</h1></header>
+    <ul>${rows.map((r, i) => {
+      const k = st.added ? i - 1 : i;
+      return `<li class="${r.isNew ? "new" : ""} ${done.has(k) ? "done" : ""}"><span class="box"></span><span>${esc(r.t)}</span><em>${esc(r.due || r.list)}</em></li>`;
+    }).join("")}</ul><div class="fab">+</div>${nav}`;
+}
+function add(st) {
+  return today({}) + `<div class="scrim"></div><div class="sheet"><div class="input">${esc(st.draft || "")}<span style="color:#3B6CF6">|</span></div>
+    <div class="row"><span class="pill">Today</span><span class="pill">Inbox</span><span class="pill">No reminder</span></div><div class="save">Add task</div></div>`;
+}
+function detail(st) {
+  const t = TASKS[st.task ?? 0];
+  return `<div class="bar"></div><div class="detail"><small style="color:#3B6CF6">‹ Today</small><h2>${esc(t.t)}</h2>
+    <div class="field"><span>List</span><span>${esc(t.list)}</span></div>
+    <div class="field"><span>Due</span><span>${esc(t.due || "None")}</span></div>
+    <div class="field"><span>Reminder</span><span>${t.due ? "At due time" : "None"}</span></div>
+    <div class="field"><span>Notes</span><span>Add</span></div></div>${nav}`;
+}
+function done() {
+  return `<div class="empty"><div class="tick">✓</div><h2>All done for today</h2><p>Tomorrow has 3 tasks.</p></div>${nav}`;
+}
+const VIEWS = { today, add, detail, done };
+const draw = (st) => { root.innerHTML = (VIEWS[screen] || today)(st || {}); };
+draw({});
+onJourneyStep((m) => draw(m.state));
+</script>
+</body>
+</html>
