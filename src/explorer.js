@@ -80,7 +80,9 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
   const openJourney = (id, tab) => {
     const j = M.byId[id];
     P.jplay = false;
-    const t = tab && (tab === "def" || j.frames.includes(tab)) ? tab : (S.view === "journey" && j.frames.includes(S.tab) ? S.tab : "def");
+    const inWalk = S.view === "journey" && S.tab !== "def";
+    const pickFrame = () => [S.tab, S.lastFrame].find((f) => j.frames.includes(f)) || j.frames[0];
+    const t = tab && (tab === "def" || j.frames.includes(tab)) ? tab : (inWalk && j.frames.length ? pickFrame() : "def");
     S.pal = false;
     Object.assign(S, { view: "journey", id, tab: t, step: 0 });
     history.pushState(null, "", toHash());
@@ -103,16 +105,43 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     renderPal();
   }
 
+  // Theme: auto (follows the system), light or dark. Stored per browser.
+  const THEMES = ["auto", "light", "dark"];
+  const svg = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    light: svg('<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>'),
+    dark: svg('<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/>'),
+    auto: svg('<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/>'),
+  };
+  const themePref = () => { try { return THEMES.includes(localStorage.getItem("journeys-theme")) ? localStorage.getItem("journeys-theme") : "auto"; } catch { return "auto"; } };
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const effectiveTheme = () => { const m = themePref(); return m === "auto" ? (mq && mq.matches ? "dark" : "light") : m; };
+  const applyTheme = () => { document.documentElement.dataset.jeTheme = effectiveTheme(); P.sent = null; };
+  if (mq && mq.addEventListener) mq.addEventListener("change", () => { applyTheme(); drawFrame(); });
+
   function renderHeader() {
     const j = cur();
     let crumbs = `<button data-act="home" class="project">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" ${S.view === "home" ? 'aria-current="page"' : ""}>Journeys</button>`;
     let right = "";
     if (S.view === "journey" && j) {
       crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
-      const tabs = [["def", "Definition"], ...j.frames.map((f) => [f, D.surfaces[f].label])];
-      right = `<div class="je-seg" role="group" aria-label="View">${tabs.map(([id, label], k) => `<button data-act="tab" data-tab="${id}" aria-pressed="${S.tab === id}" title="${label} (${k + 1})">${esc(label)}</button>`).join("")}</div>
-        <button class="je-btn" data-act="prevJ" title="Previous journey ( [ )">Previous</button><button class="je-btn" data-act="nextJ" title="Next journey ( ] )">Next</button>`;
+      const walk = S.tab !== "def";
+      const hasWalk = j.frames.length > 0;
+      // View: Definition | Walkthrough. Surface: segmented for 2-4 surfaces, dropdown beyond.
+      let surf = "";
+      if (walk && j.frames.length > 1) {
+        surf = j.frames.length <= 4
+          ? `<div class="je-seg" role="group" aria-label="Surface">${j.frames.map((f) => `<button data-act="surface" data-frame="${f}" aria-pressed="${S.tab === f}" title="Surface (S cycles)">${esc(D.surfaces[f].label)}</button>`).join("")}</div>`
+          : `<select class="je-select" data-in="surface" aria-label="Surface" title="Surface (S cycles)">${j.frames.map((f) => `<option value="${f}" ${S.tab === f ? "selected" : ""}>${esc(D.surfaces[f].label)}</option>`).join("")}</select>`;
+      } else if (walk) surf = `<span class="je-surface-label">${esc(D.surfaces[S.tab].label)}</span>`;
+      right = `<div class="je-seg" role="group" aria-label="View">
+          <button data-act="view" data-v="def" aria-pressed="${!walk}" title="Definition (1)">Definition</button>
+          <button data-act="view" data-v="walk" aria-pressed="${walk}" ${hasWalk ? "" : "disabled"} title="${hasWalk ? "Walkthrough (2)" : "No on-screen steps"}">Walkthrough</button>
+        </div>${surf}
+        <div class="je-btngroup je-hide-narrow" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">‹ Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next ›</button></div>`;
     }
+    const mode = themePref();
+    right += `<button class="je-btn je-icon" data-act="theme" title="Theme: ${mode} (click to change)" aria-label="Theme: ${mode}">${ICON[mode]}</button>`;
     $head.innerHTML = `<nav class="je-crumbs" aria-label="Breadcrumb">${crumbs}</nav>${right}<button class="je-btn primary" data-act="pal" title="Open a journey (Ctrl or Cmd + K)">Open <span style="opacity:.7;font-size:12px;padding-left:4px">⌘K</span></button>`;
   }
 
@@ -233,7 +262,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
         <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
         <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
       <section><h2 class="je-kicker" style="padding-bottom:4px">Journey</h2>${fieldsDl(j)}</section>
-      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1–${j.frames.length + 1} views · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""} · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     stage.el.querySelector(".je-caption").innerHTML = s ? `<p title="${esc(s.action)}">${esc(s.action)}</p><button class="je-btn" data-act="jplay" title="Play every step in order (J)" aria-pressed="${P.jplay}">${P.jplay ? "Stop journey" : "Play journey"}</button>` : "";
     stage.el.querySelector(".je-player").innerHTML = s ? `<div class="bar">
@@ -288,7 +317,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
   }
 
   const frameMsg = (j, s, f) => ({ type: "journeys:step", journey: j.id, step: s.n, screen: s.screen && s.screen.name,
-    state: f.state, ext: s.ext || {}, chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0 } });
+    state: f.state, ext: s.ext || {}, chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0, theme: effectiveTheme() } });
 
   function layoutStage() {
     if (!stage || !stage.device) return;
@@ -453,8 +482,15 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       case "home": goHome(); break;
       case "group": goHome(); set({ group: t.dataset.group }); break;
       case "open": openJourney(t.dataset.id); break;
-      case "tab": set({ tab: t.dataset.tab, step: 0 }); break;
-      case "walk": set({ tab: t.dataset.frame, step: +t.dataset.n || 0 }); break;
+      case "view": {
+        const j = cur();
+        if (t.dataset.v === "def") set({ tab: "def", step: 0 });
+        else if (j.frames.length) set({ tab: j.frames.includes(S.lastFrame) ? S.lastFrame : j.frames[0], step: 0 });
+        break;
+      }
+      case "surface": S.lastFrame = t.dataset.frame; set({ tab: t.dataset.frame, step: 0 }); break;
+      case "theme": { const m = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length]; try { localStorage.setItem("journeys-theme", m); } catch {} applyTheme(); renderHeader(); drawFrame(); break; }
+      case "walk": S.lastFrame = t.dataset.frame; set({ tab: t.dataset.frame, step: +t.dataset.n || 0 }); break;
       case "step": P.jplay = false; set({ step: +t.dataset.n }); break;
       case "play": togglePlay(); break;
       case "jplay": toggleJourney(); break;
@@ -478,7 +514,11 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     if (k === "q") { S.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const i = $body.querySelector('[data-in="q"]'); i.focus(); i.setSelectionRange(pos, pos); }
     else if (k === "palQ") { S.palQ = e.target.value; S.palI = 0; renderPal(); }
   });
-  app.addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.in === "group") set({ group: e.target.value }); });
+  app.addEventListener("change", (e) => {
+    const k = e.target.dataset && e.target.dataset.in;
+    if (k === "group") set({ group: e.target.value });
+    else if (k === "surface") { S.lastFrame = e.target.value; set({ tab: e.target.value, step: 0 }); }
+  });
   window.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); set({ pal: !S.pal, palQ: "", palI: 0 }); return; }
     if (S.pal) {
@@ -503,11 +543,14 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     else if (e.key === "]") stepJourney(1);
     else if (e.key === "[") stepJourney(-1);
     else if (e.key === "Escape") goHome();
-    else if (/^[1-9]$/.test(e.key)) { const tabs = ["def", ...j.frames]; const t = tabs[+e.key - 1]; if (t) set({ tab: t, step: 0 }); }
+    else if (e.key === "1") set({ tab: "def", step: 0 });
+    else if (e.key === "2" && j.frames.length && !walk) set({ tab: j.frames.includes(S.lastFrame) ? S.lastFrame : j.frames[0], step: 0 });
+    else if (e.key.toLowerCase() === "s" && walk && j.frames.length > 1) { const f = j.frames[(j.frames.indexOf(S.tab) + 1) % j.frames.length]; S.lastFrame = f; set({ tab: f, step: 0 }); }
   });
   window.addEventListener("popstate", () => { fromHash(); render(); });
   window.addEventListener("hashchange", () => { fromHash(); render(); });
 
+  applyTheme();
   fromHash();
   render();
   return { model: M, warnings: check.warnings };

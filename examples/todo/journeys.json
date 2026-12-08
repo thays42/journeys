@@ -498,6 +498,27 @@
               "hold": 800
             }
           ]
+        },
+        {
+          "actor": "user",
+          "action": "Monday morning: Today shows only Monday's share of the plan.",
+          "surface": "phone",
+          "screen": "Today",
+          "state": {
+            "done": []
+          },
+          "beats": [
+            {
+              "hold": 500
+            },
+            {
+              "tap": "row:1",
+              "label": "tap Send the invoice"
+            },
+            {
+              "hold": 600
+            }
+          ]
         }
       ]
     },

@@ -6,12 +6,20 @@
 .je :focus-visible { outline: 2px solid var(--je-highlight); outline-offset: 1px; }
 .je * { scrollbar-width: thin; scrollbar-color: var(--je-border) transparent; }
 
-.je-btn { height: 34px; padding: 0 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: transparent; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.je-btn { height: 34px; padding: 0 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .je-btn.primary { background: var(--je-primary); border-color: var(--je-primary); color: var(--je-on-primary); }
 .je-btn[aria-pressed="true"] { background: var(--je-primary); color: var(--je-on-primary); }
-.je-seg { display: flex; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); overflow: hidden; }
+.je-seg { display: flex; flex: none; background: var(--je-surface); border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); overflow: hidden; }
 .je-seg button { height: 32px; padding: 0 14px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
 .je-seg button[aria-pressed="true"] { background: var(--je-primary); color: var(--je-on-primary); }
+.je-seg button:disabled { opacity: .4; cursor: default; }
+.je-btngroup { display: flex; flex: none; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); overflow: hidden; background: var(--je-surface); }
+.je-btngroup button { height: 32px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
+.je-btngroup button + button { border-left: 1px solid var(--je-border-strong); }
+.je-btngroup button:hover { background: var(--je-selected); }
+.je-icon { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.je-select { height: 34px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; }
+.je-surface-label { font-size: 13px; color: var(--je-muted); padding: 0 4px; }
 .je-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--je-muted); margin: 0; }
 .je-muted { color: var(--je-muted); }
 .je-chip { display: inline-block; font-size: 11px; font-weight: 600; line-height: 16px; border-radius: 4px; padding: 1px 6px; color: var(--je-muted); border: 1px solid var(--je-border); }
@@ -42,6 +50,7 @@
 .je-group-head h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--je-accent); }
 .je-row { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border: 0; border-top: 1px solid var(--je-border); background: transparent; text-align: left; }
 .je-row:hover, .je-row[aria-selected="true"] { background: var(--je-selected); }
+.je-row { color: var(--je-text); }
 .je-row .num { width: 104px; white-space: nowrap; flex: none; font-size: 12px; color: var(--je-muted); font-family: var(--je-font-mono); }
 .je-row .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .je-row .meta { font-size: 12px; color: var(--je-muted); }
@@ -115,6 +124,7 @@
 .je-device iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: var(--je-surface); }
 .je-device .card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 24px; }
 .je-device .card.gap { background: var(--je-gap-bg); }
+.je-device .card { color: var(--je-text); }
 .je-device .card.gap .je-kicker { color: var(--je-gap); }
 .je-device .card .title { font-size: 22px; line-height: 28px; font-weight: 600; }
 .je-hl { position: absolute; border: 2px solid var(--je-highlight); border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 4000px rgba(0,0,0,.12); }

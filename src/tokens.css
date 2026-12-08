@@ -1,7 +1,10 @@
 /* Theme tokens. The explorer reads only these variables.
    A host project overrides them in its own stylesheet, loaded after this one,
-   to apply its design system. See themes/ for examples. */
+   to apply its design system. See themes/ for examples.
+   Light is the default. Dark applies when the explorer sets
+   data-je-theme="dark" on <html> (from the toggle, or the system setting). */
 :root {
+  color-scheme: light;
   --je-font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --je-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -27,4 +30,26 @@
   --je-radius: 8px;
   --je-radius-device: 26px;
   --je-shadow: 0 16px 48px rgba(28, 28, 26, 0.18);
+}
+
+:root[data-je-theme="dark"] {
+  color-scheme: dark;
+  --je-bg: #17181A;
+  --je-surface: #202225;
+  --je-stage: #111214;
+  --je-text: #ECEAE4;
+  --je-muted: #A09D96;
+  --je-border: #ECEAE426;
+  --je-border-strong: #ECEAE466;
+  --je-selected: #2C2E32;
+  --je-accent: #E8946A;
+  --je-primary: #ECEAE4;
+  --je-on-primary: #17181A;
+  --je-gap: #FF8F84;
+  --je-gap-bg: #3B201D;
+  --je-ok: #8CCB98;
+  --je-ok-bg: #1F3324;
+  --je-highlight: #7FA8F5;
+  --je-on-highlight: #111214;
+  --je-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
 }

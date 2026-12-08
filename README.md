@@ -13,11 +13,11 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 
 ![Desk walkthrough: drag tasks between days, then confirm](docs/desk.gif)
 
-*The same player on a desk surface, with a review callout.*
+*The same player on the desk surface, in dark mode, with a review callout.*
 
-![Tour: journey list, gaps filter, ⌘K, definition, desk tab](docs/tour.gif)
+![Tour: journey list, gaps filter, ⌘K, definition, walkthrough, surface switch, theme toggle](docs/tour.gif)
 
-*The list, the gaps filter, ⌘K to open a journey, and its definition.*
+*The list, the gaps filter, ⌘K, a definition, then Walkthrough with the surface switch and the theme toggle.*
 
 ## Install as a Claude Code plugin
 
@@ -151,13 +151,16 @@ screen can move its content above the keyboard.
 
 ## Theming
 
+The explorer has light and dark modes. It follows the system setting by default; the header toggle cycles auto, light and dark. Preview pages receive the mode as `chrome.theme` so screens can match.
+
+
 The explorer uses only the `--je-*` CSS custom properties in `src/tokens.css`. A host
 project maps its design system onto them in one CSS file. See `themes/dark.css` and
 `themes/README.md`. The explorer has no visual language of its own beyond these tokens.
 
 ## Keys
 
-`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1`–`9` views · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
+`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1` definition · `2` walkthrough · `S` next surface · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
 Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the phone.
 
 ## Layout
@@ -170,6 +173,7 @@ src/explorer.js            UI
 src/tokens.css             theme tokens (override these)
 src/explorer.css           layout, uses tokens only
 src/screen-client.js       helper for preview pages
+tools/record-gifs.cjs      re-records the README GIFs
 schema/                    JSON Schema for journeys.json
 examples/todo/             sample project
 skills/                    plugin skills: interview, validate, view, build

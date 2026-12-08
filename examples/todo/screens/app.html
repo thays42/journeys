@@ -35,6 +35,13 @@
   .empty .tick { width: 88px; height: 88px; border-radius: 50%; background: #E8F7EE; color: #1F8A4C; font-size: 44px; display: flex; align-items: center; justify-content: center; }
   .empty h2 { margin: 8px 0 0; font-size: 24px; }
   .empty p { margin: 0; color: #6A707C; }
+ body.dark { background: #15171B; color: #E9EBEF; }
+  body.dark li { border-color: #2A2E35; }
+  body.dark .sheet { background: #1E2126; }
+  body.dark .sheet .pill { background: #2A2E35; }
+  body.dark nav, body.dark .field { border-color: #2A2E35; }
+  body.dark li.done span, body.dark li .box { border-color: #6A707C; }
+  body.dark .empty .tick { background: #1C3326; color: #6FD39A; }
 </style>
 </head>
 <body>
@@ -86,7 +93,7 @@ function done(st) {
 const VIEWS = { today, add, detail, done };
 const draw = (st, chrome) => { root.innerHTML = (VIEWS[screen] || today)(st || {}, chrome || {}); };
 draw({});
-onJourneyStep((m) => draw(m.state, m.chrome));
+onJourneyStep((m) => { document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state, m.chrome); });
 </script>
 </body>
 </html>

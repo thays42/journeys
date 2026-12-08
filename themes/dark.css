@@ -1,4 +1,6 @@
-/* Example host theme: dark. Load after tokens.css, or pass with --theme / ?theme=. */
+/* Example host theme: an always-dark look with its own font and accent.
+   (The explorer already has a built-in dark mode; this shows how a host
+   overrides the tokens.) Load after tokens.css, or pass with --theme / ?theme=. */
 :root {
   --je-font: "IBM Plex Sans", system-ui, sans-serif;
   --je-bg: #14161A;
