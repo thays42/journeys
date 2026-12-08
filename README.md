@@ -1,4 +1,4 @@
-# Journey explorer
+# Journeys
 
 Explore a product's user journeys from one JSON file: a grouped list, a canonical
 definition for each journey, and a step-by-step walkthrough on each surface
@@ -16,14 +16,14 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 This repo is both the plugin and its marketplace.
 
 ```
-/plugin install journey-explorer --marketplace thays42/journey-explorer
+/plugin install journeys --marketplace thays42/journeys
 ```
 
 On Claude Code before 2.1.275, use two steps:
 
 ```
-/plugin marketplace add thays42/journey-explorer
-/plugin install journey-explorer@journey-explorer
+/plugin marketplace add thays42/journeys
+/plugin install journeys@journeys
 ```
 
 The repo is private, so your GitHub credentials (`gh auth login` or an SSH key) must reach it.
@@ -32,17 +32,17 @@ The plugin gives you:
 
 | Skill | Use |
 |---|---|
-| `journey-mapping` | Claude uses it when you ask to map or review user journeys: runs the interview and writes `journeys.json` (with beats if you want animated walkthroughs). |
-| `/journey-explorer:validate-journeys [file]` | Check a journeys file. |
-| `/journey-explorer:view-journeys [file] [--theme css]` | Start the explorer on a local server. |
-| `/journey-explorer:build-journeys [file] [-o out.html]` | Write one self-contained HTML file to share. |
+| `interview` | Claude uses it when you ask to map or review user journeys: runs the interview and writes `journeys.json` (with beats if you want animated walkthroughs). |
+| `/journeys:validate [file]` | Check a journeys file. |
+| `/journeys:view [file] [--theme css]` | Start the explorer on a local server. |
+| `/journeys:build [file] [-o out.html]` | Write one self-contained HTML file to share. |
 
 Requires Node 18 or later on the machine that runs Claude Code.
 
 ## Quick start (without the plugin)
 
 ```bash
-node cli/journey-explorer.mjs serve examples/todo/journeys.json
+node cli/journeys.mjs serve examples/todo/journeys.json
 # open http://localhost:4321/
 ```
 
@@ -51,9 +51,9 @@ The sample is a todo app: 8 journeys, 3 groups, phone and desk surfaces, 5 previ
 ## Use it in another project
 
 1. Write `journeys.json` in your project. Follow `schema/journeys.schema.json`
-   (point `$schema` at it for editor checks). The plugin's `journey-mapping` skill
+   (point `$schema` at it for editor checks). The plugin's `interview` skill
    runs the interview and writes this file.
-2. Validate: `node path/to/journey-explorer/cli/journey-explorer.mjs validate journeys.json`
+2. Validate: `node path/to/journeys/cli/journeys.mjs validate journeys.json`
 3. View: `... serve journeys.json [--theme theme.css]`
 4. Share: `... build journeys.json -o journeys.html [--theme theme.css] [--base-url URL]`
    writes one self-contained HTML file.
@@ -61,7 +61,7 @@ The sample is a todo app: 8 journeys, 3 groups, phone and desk surfaces, 5 previ
 Or embed it:
 
 ```js
-import { mount } from "journey-explorer";       // src/explorer.js
+import { mount } from "journeys";       // src/explorer.js
 mount(document.getElementById("app"), { data, baseUrl: dataUrl });
 ```
 
@@ -155,7 +155,7 @@ Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the pho
 ## Layout
 
 ```
-cli/journey-explorer.mjs   CLI: validate, serve, build
+cli/journeys.mjs   CLI: validate, serve, build
 src/model.js               validation and derived fields (no DOM)
 src/beats.js               beat timeline (no DOM)
 src/explorer.js            UI
@@ -164,7 +164,7 @@ src/explorer.css           layout, uses tokens only
 src/screen-client.js       helper for preview pages
 schema/                    JSON Schema for journeys.json
 examples/todo/             sample project
-skills/                    plugin skills: journey-mapping, validate, view, build
+skills/                    plugin skills: interview, validate, view, build
 .claude-plugin/            plugin and marketplace manifests
 themes/                    example themes
 ```

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// journey-explorer CLI: validate, serve, build. Node 18+, no dependencies.
+// journeys CLI: validate, serve, build. Node 18+, no dependencies.
 import { createServer } from "node:http";
 import { readFile, writeFile, stat } from "node:fs/promises";
 import { resolve, dirname, join, extname, basename, relative, sep } from "node:path";
@@ -8,9 +8,9 @@ import { validate, buildModel } from "../src/model.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage:
-  journey-explorer validate <journeys.json>
-  journey-explorer serve    <journeys.json> [--port 4321] [--theme theme.css]
-  journey-explorer build    <journeys.json> [-o journeys.html] [--theme theme.css] [--base-url URL]
+  journeys validate <journeys.json>
+  journeys serve    <journeys.json> [--port 4321] [--theme theme.css]
+  journeys build    <journeys.json> [-o journeys.html] [--theme theme.css] [--base-url URL]
 
 serve   Opens the explorer on the file. The file's folder is served at /data/, so
         relative preview URLs work. The explorer's own files are at /src/
@@ -80,7 +80,7 @@ async function serve() {
     else if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5));
     else if (p.startsWith("/data/")) await sendFile(res, dataDir, p.slice(6));
     else { res.writeHead(404).end("Not found"); }
-  }).listen(port, () => console.log(`Journey explorer: http://localhost:${port}/  (data: ${relative(process.cwd(), path) || path})`));
+  }).listen(port, () => console.log(`Journeys: http://localhost:${port}/  (data: ${relative(process.cwd(), path) || path})`));
 }
 
 async function build() {

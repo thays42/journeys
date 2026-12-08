@@ -1,4 +1,4 @@
-// Journey explorer UI. Plain DOM, no dependencies.
+// Journeys UI. Plain DOM, no dependencies.
 // mount(rootEl, { data, baseUrl }) renders a journeys document into rootEl.
 
 import { validate, buildModel, screenUsers } from "./model.js";
@@ -15,7 +15,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       <ul>${check.errors.map((e) => `<li><code>${esc(e)}</code></li>`).join("")}</ul></div></div>`;
     return { model: null, errors: check.errors };
   }
-  if (check.warnings.length) console.info("[journey-explorer] warnings:\n" + check.warnings.join("\n"));
+  if (check.warnings.length) console.info("[journeys] warnings:\n" + check.warnings.join("\n"));
 
   const M = buildModel(data);
   const D = data;
@@ -287,7 +287,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     layoutStage();
   }
 
-  const frameMsg = (j, s, f) => ({ type: "journey-explorer:step", journey: j.id, step: s.n, screen: s.screen && s.screen.name,
+  const frameMsg = (j, s, f) => ({ type: "journeys:step", journey: j.id, step: s.n, screen: s.screen && s.screen.name,
     state: f.state, ext: s.ext || {}, chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0 } });
 
   function layoutStage() {
@@ -309,7 +309,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
   // Anchors reported by the preview page (elements with data-je-anchor).
   window.addEventListener("message", (e) => {
     if (!stage || !stage.iframe || e.source !== stage.iframe.contentWindow) return;
-    if (e.data && e.data.type === "journey-explorer:anchors" && e.data.anchors) stage.anchors = e.data.anchors;
+    if (e.data && e.data.type === "journeys:anchors" && e.data.anchors) stage.anchors = e.data.anchors;
   });
   const anchorRect = (s, target) => {
     if (target && typeof target === "object") return [target.x - 22, target.y - 22, 44, 44];

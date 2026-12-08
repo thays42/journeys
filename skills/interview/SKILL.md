@@ -1,11 +1,11 @@
 ---
-name: journey-mapping
-description: Interview a person about how they use (or want to use) a product and record their user journeys as a journeys.json file that the journey explorer renders. Use when asked to map, collect or review user journeys, or to find which screens a product is missing.
+name: interview
+description: Interview a person about how they use (or want to use) a product and record their user journeys as a journeys.json file that the Journeys explorer renders. Use when asked to map, collect or review user journeys, or to find which screens a product is missing.
 ---
 
 # Journey mapping
 
-Produce one file, `journeys.json`, that follows the journey explorer schema
+Produce one file, `journeys.json`, that follows the Journeys explorer schema
 (`${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`). Then view it
 with the explorer. The person you interview is the **subject**.
 
@@ -80,12 +80,12 @@ to what that step's action says. The step's `state` is the starting state.
 ## View and check
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/cli/journey-explorer.mjs" validate path/to/journeys.json
-node "${CLAUDE_PLUGIN_ROOT}/cli/journey-explorer.mjs" serve path/to/journeys.json --theme my-theme.css
-node "${CLAUDE_PLUGIN_ROOT}/cli/journey-explorer.mjs" build path/to/journeys.json -o journeys.html
+node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate path/to/journeys.json
+node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" serve path/to/journeys.json --theme my-theme.css
+node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" build path/to/journeys.json -o journeys.html
 ```
 
-The same steps are available as `/journey-explorer:validate-journeys`, `/journey-explorer:view-journeys` and `/journey-explorer:build-journeys`. The schema is at `${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`, and a complete example is `${CLAUDE_PLUGIN_ROOT}/examples/todo/journeys.json`: read both before writing the file.
+The same steps are available as `/journeys:validate`, `/journeys:view` and `/journeys:build`. The schema is at `${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`, and a complete example is `${CLAUDE_PLUGIN_ROOT}/examples/todo/journeys.json`: read both before writing the file.
 
 Fix every error. Review warnings with the subject. The home page ranks
 **screens to build** by how often the journeys that need them happen; use that to

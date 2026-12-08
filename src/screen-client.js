@@ -12,7 +12,7 @@ export function reportAnchors() {
     const r = el.getBoundingClientRect();
     anchors[el.dataset.jeAnchor] = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
   });
-  window.parent.postMessage({ type: "journey-explorer:anchors", anchors }, "*");
+  window.parent.postMessage({ type: "journeys:anchors", anchors }, "*");
 }
 
 export function onJourneyStep(cb) {
@@ -20,9 +20,9 @@ export function onJourneyStep(cb) {
   const fire = (m) => { const k = JSON.stringify(m); if (k !== last) { last = k; cb(m); requestAnimationFrame(reportAnchors); } };
   const fromHash = () => {
     const m = /(?:^|[#&])je=([^&]*)/.exec(location.hash);
-    if (m) { try { fire(JSON.parse(decodeURIComponent(m[1]))); } catch (e) { console.warn("journey-explorer: bad state in hash", e); } }
+    if (m) { try { fire(JSON.parse(decodeURIComponent(m[1]))); } catch (e) { console.warn("journeys: bad state in hash", e); } }
   };
-  window.addEventListener("message", (e) => { if (e.data && e.data.type === "journey-explorer:step") fire(e.data); });
+  window.addEventListener("message", (e) => { if (e.data && e.data.type === "journeys:step") fire(e.data); });
   window.addEventListener("hashchange", fromHash);
   fromHash();
 }

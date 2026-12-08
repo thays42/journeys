@@ -1,11 +1,11 @@
 {
-  "name": "journey-explorer",
+  "name": "journeys",
   "version": "0.1.0",
   "description": "Explore user journeys: a list, canonical definitions, and step-by-step screen walkthroughs, from one JSON file.",
   "type": "module",
   "license": "UNLICENSED",
   "private": true,
-  "bin": { "journey-explorer": "cli/journey-explorer.mjs" },
+  "bin": { "journeys": "cli/journeys.mjs" },
   "exports": {
     ".": "./src/explorer.js",
     "./model": "./src/model.js",
@@ -18,7 +18,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test",
-    "example": "node cli/journey-explorer.mjs serve examples/todo/journeys.json",
-    "validate": "node cli/journey-explorer.mjs validate examples/todo/journeys.json"
+    "example": "node cli/journeys.mjs serve examples/todo/journeys.json",
+    "validate": "node cli/journeys.mjs validate examples/todo/journeys.json"
   }
 }
