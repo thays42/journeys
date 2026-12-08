@@ -5,7 +5,7 @@
   "type": "module",
   "license": "UNLICENSED",
   "private": true,
-  "bin": { "journey-explorer": "bin/journey-explorer.mjs" },
+  "bin": { "journey-explorer": "cli/journey-explorer.mjs" },
   "exports": {
     ".": "./src/explorer.js",
     "./model": "./src/model.js",
@@ -14,11 +14,11 @@
     "./explorer.css": "./src/explorer.css",
     "./schema": "./schema/journeys.schema.json"
   },
-  "files": ["bin", "src", "schema", "themes", "index.html"],
+  "files": ["cli", "src", "schema", "themes", "index.html"],
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test",
-    "example": "node bin/journey-explorer.mjs serve examples/todo/journeys.json",
-    "validate": "node bin/journey-explorer.mjs validate examples/todo/journeys.json"
+    "example": "node cli/journey-explorer.mjs serve examples/todo/journeys.json",
+    "validate": "node cli/journey-explorer.mjs validate examples/todo/journeys.json"
   }
 }

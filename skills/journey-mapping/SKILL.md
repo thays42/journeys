@@ -6,7 +6,7 @@ description: Interview a person about how they use (or want to use) a product an
 # Journey mapping
 
 Produce one file, `journeys.json`, that follows the journey explorer schema
-(github.com/thays42/journey-explorer, `schema/journeys.schema.json`). Then view it
+(`${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`). Then view it
 with the explorer. The person you interview is the **subject**.
 
 ## Before the interview
@@ -80,10 +80,12 @@ to what that step's action says. The step's `state` is the starting state.
 ## View and check
 
 ```bash
-node bin/journey-explorer.mjs validate path/to/journeys.json
-node bin/journey-explorer.mjs serve path/to/journeys.json --theme my-theme.css
-node bin/journey-explorer.mjs build path/to/journeys.json -o journeys.html
+node "${CLAUDE_PLUGIN_ROOT}/cli/journey-explorer.mjs" validate path/to/journeys.json
+node "${CLAUDE_PLUGIN_ROOT}/cli/journey-explorer.mjs" serve path/to/journeys.json --theme my-theme.css
+node "${CLAUDE_PLUGIN_ROOT}/cli/journey-explorer.mjs" build path/to/journeys.json -o journeys.html
 ```
+
+The same steps are available as `/journey-explorer:validate-journeys`, `/journey-explorer:view-journeys` and `/journey-explorer:build-journeys`. The schema is at `${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`, and a complete example is `${CLAUDE_PLUGIN_ROOT}/examples/todo/journeys.json`: read both before writing the file.
 
 Fix every error. Review warnings with the subject. The home page ranks
 **screens to build** by how often the journeys that need them happen; use that to
