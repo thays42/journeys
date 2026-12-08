@@ -1,0 +1,101 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json",
+  "version": 1,
+  "project": {
+    "name": "Todo",
+    "subject": "Sam",
+    "description": "Sample project: a todo list app with a phone app and a desk planner."
+  },
+  "actors": {
+    "user": {
+      "label": "Sam"
+    },
+    "agent": {
+      "label": "Assistant"
+    },
+    "system": {
+      "label": "System"
+    }
+  },
+  "surfaces": {
+    "phone": {
+      "label": "Phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "watch": {
+      "label": "Watch",
+      "frame": "phone"
+    },
+    "desk": {
+      "label": "Desk",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    }
+  },
+  "groups": [
+    {
+      "id": "tasks",
+      "label": "Tasks"
+    },
+    {
+      "id": "lists",
+      "label": "Lists"
+    },
+    {
+      "id": "reminders",
+      "label": "Reminders"
+    }
+  ],
+  "screens": {
+    "Today": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html?screen=today",
+      "description": "Today's tasks, grouped by list."
+    },
+    "Quick add": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html?screen=add",
+      "description": "Bottom sheet for adding a task in one line."
+    },
+    "Task detail": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html?screen=detail"
+    },
+    "All done": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html?screen=done",
+      "description": "Empty state when today is cleared."
+    },
+    "Notification": {
+      "status": "built",
+      "surface": "phone",
+      "description": "System notification. Built by the OS, no preview."
+    },
+    "Date picker": {
+      "status": "missing",
+      "surface": "phone"
+    },
+    "Share sheet": {
+      "status": "missing",
+      "surface": "phone"
+    },
+    "Week planner": {
+      "status": "built",
+      "surface": "desk",
+      "preview": "../screens/planner.html"
+    },
+    "Overdue review": {
+      "status": "missing",
+      "surface": "desk"
+    }
+  }
+}

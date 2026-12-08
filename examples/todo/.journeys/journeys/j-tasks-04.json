@@ -1,0 +1,153 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-tasks-04",
+  "title": "Plan the week",
+  "group": "tasks",
+  "status": "wanted",
+  "trigger": "Sunday evening.",
+  "outcome": "Each day has a realistic set of tasks.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "evidence": "\"Monday always has twelve things on it.\"",
+  "steps": [
+    {
+      "actor": "agent",
+      "action": "Suggest a spread of the week's tasks by effort.",
+      "surface": null
+    },
+    {
+      "actor": "user",
+      "action": "Open the planner and drag tasks between days.",
+      "surface": "desk",
+      "screen": "Week planner",
+      "highlight": {
+        "x": 24,
+        "y": 120,
+        "w": 230,
+        "h": 600,
+        "text": "Monday is over capacity: show it."
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "card:Book the dentist",
+          "label": "pick up Book the dentist"
+        },
+        {
+          "state": {
+            "lift": "Book the dentist"
+          },
+          "label": "card lifts"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "state": {
+            "lift": null,
+            "moves": [
+              {
+                "task": "Book the dentist",
+                "to": "Thu"
+              }
+            ]
+          },
+          "label": "drop on Thursday"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "tap": "card:Fix the bike",
+          "label": "pick up Fix the bike"
+        },
+        {
+          "state": {
+            "lift": "Fix the bike"
+          },
+          "label": "card lifts"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "state": {
+            "lift": null,
+            "moves": [
+              {
+                "task": "Book the dentist",
+                "to": "Thu"
+              },
+              {
+                "task": "Fix the bike",
+                "to": "Fri"
+              }
+            ]
+          },
+          "label": "drop on Friday"
+        },
+        {
+          "hold": 600
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "Confirm the plan.",
+      "surface": "desk",
+      "screen": "Week planner",
+      "state": {
+        "moves": [
+          {
+            "task": "Book the dentist",
+            "to": "Thu"
+          },
+          {
+            "task": "Fix the bike",
+            "to": "Fri"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "confirm"
+        },
+        {
+          "state": {
+            "confirmed": true
+          }
+        },
+        {
+          "hold": 800
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "Monday morning: Today shows only Monday's share of the plan.",
+      "surface": "phone",
+      "screen": "Today",
+      "state": {
+        "done": []
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "row:1",
+          "label": "tap Send the invoice"
+        },
+        {
+          "hold": 600
+        }
+      ]
+    }
+  ]
+}

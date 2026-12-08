@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-reminders-02",
+  "title": "Get a nudge when I'm near the shop",
+  "group": "reminders",
+  "touches": [
+    "lists"
+  ],
+  "status": "wanted",
+  "trigger": "Arriving near a place tied to a list.",
+  "outcome": "The list is open when it's useful.",
+  "frequency": {
+    "cadence": "unknown"
+  },
+  "steps": [
+    {
+      "actor": "system",
+      "action": "Notice the location.",
+      "surface": null
+    },
+    {
+      "actor": "user",
+      "action": "Open the list from the nudge."
+    }
+  ]
+}

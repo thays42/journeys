@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/thays42/journeys/schema/journeys.schema.json",
-  "title": "Journeys file",
+  "title": "Journeys file (single-file format)",
   "description": "User journeys for one project. Steps are the spine: screens, surfaces and gaps are derived from them.",
   "type": "object",
   "required": [

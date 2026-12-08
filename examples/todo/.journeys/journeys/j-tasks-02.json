@@ -1,0 +1,122 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-tasks-02",
+  "title": "Clear today's list",
+  "group": "tasks",
+  "status": "exists",
+  "trigger": "Working through the day.",
+  "outcome": "Every task due today is done or moved.",
+  "frequency": {
+    "cadence": "daily"
+  },
+  "steps": [
+    {
+      "actor": "user",
+      "action": "Tick off a finished task.",
+      "surface": "phone",
+      "screen": "Today",
+      "state": {},
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "check:0"
+        },
+        {
+          "state": {
+            "done": [
+              0
+            ]
+          },
+          "label": "tick Reply to Jo"
+        },
+        {
+          "hold": 700
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "Tick off the rest.",
+      "surface": "phone",
+      "screen": "Today",
+      "state": {
+        "done": [
+          0
+        ]
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": "check:1"
+        },
+        {
+          "state": {
+            "done": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "hold": 250
+        },
+        {
+          "tap": "check:2"
+        },
+        {
+          "state": {
+            "done": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "hold": 250
+        },
+        {
+          "tap": "check:3"
+        },
+        {
+          "state": {
+            "done": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "hold": 600
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "See the all-done state.",
+      "surface": "phone",
+      "screen": "All done",
+      "state": {
+        "reveal": 0
+      },
+      "beats": [
+        {
+          "tween": "reveal",
+          "from": 0,
+          "to": 1,
+          "ms": 450,
+          "label": "all-done fades in"
+        },
+        {
+          "hold": 900
+        }
+      ]
+    }
+  ]
+}

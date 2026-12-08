@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { validate, buildModel } from "../src/model.js";
+import { locate, load } from "../src/store.js";
 
-const todo = () => JSON.parse(readFileSync(new URL("../examples/todo/journeys.json", import.meta.url)));
+const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
+const loaded = (await load(await locate(TODO))).doc;
+const todo = () => structuredClone(loaded);
 
 test("todo example validates", () => {
   const { errors } = validate(todo());

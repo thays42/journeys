@@ -12,5 +12,5 @@ system's tokens, for example:
 }
 ```
 
-Load it after `tokens.css`: `journeys serve journeys.json --theme my-theme.css`,
+Load it after `tokens.css`: `journeys serve --theme my-theme.css`,
 or `?theme=my-theme.css` when serving `index.html` yourself.

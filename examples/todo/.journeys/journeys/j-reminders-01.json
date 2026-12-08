@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-reminders-01",
+  "title": "Get reminded when a task is due",
+  "group": "reminders",
+  "status": "exists",
+  "trigger": "A task's due time arrives.",
+  "outcome": "The task is done or snoozed.",
+  "frequency": {
+    "cadence": "daily"
+  },
+  "steps": [
+    {
+      "actor": "system",
+      "action": "Send the reminder.",
+      "surface": null
+    },
+    {
+      "actor": "user",
+      "action": "See it on the watch and tap Snooze.",
+      "surface": "watch",
+      "screen": "Notification"
+    },
+    {
+      "actor": "user",
+      "action": "Later, open it on the phone.",
+      "surface": "phone",
+      "screen": "Task detail",
+      "state": {
+        "task": 2
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "state": {
+            "snoozed": "7 pm"
+          },
+          "label": "show snoozed time"
+        },
+        {
+          "hold": 800
+        }
+      ]
+    }
+  ]
+}

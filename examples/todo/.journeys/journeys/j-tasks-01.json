@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-tasks-01",
+  "title": "Capture a task before I forget it",
+  "group": "tasks",
+  "status": "exists",
+  "trigger": "A thought while away from the desk.",
+  "outcome": "The task is on today's list.",
+  "frequency": {
+    "cadence": "daily",
+    "note": "several times"
+  },
+  "evidence": "\"If it takes more than two taps I just don't bother.\"",
+  "steps": [
+    {
+      "actor": "user",
+      "action": "Open the app on Today.",
+      "surface": "phone",
+      "screen": "Today",
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "fab",
+          "label": "tap +"
+        },
+        {
+          "hold": 200
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "Tap + and type the task.",
+      "surface": "phone",
+      "screen": "Quick add",
+      "state": {
+        "sheet": 0,
+        "draft": ""
+      },
+      "beats": [
+        {
+          "tween": "sheet",
+          "from": 0,
+          "to": 1,
+          "ms": 300,
+          "label": "sheet slides up"
+        },
+        {
+          "keyboard": true
+        },
+        {
+          "hold": 200
+        },
+        {
+          "type": "Book the dentist"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "keyboard": false
+        },
+        {
+          "tap": "save"
+        },
+        {
+          "hold": 200
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "Save. The task lands at the top of Today.",
+      "surface": "phone",
+      "screen": "Today",
+      "state": {
+        "added": "Book the dentist",
+        "flash": 1
+      },
+      "highlight": {
+        "x": 16,
+        "y": 132,
+        "w": 358,
+        "h": 56,
+        "text": "New task should say which list it went to."
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tween": "flash",
+          "from": 1,
+          "to": 0,
+          "ms": 1400,
+          "label": "new task glows"
+        },
+        {
+          "hold": 300
+        }
+      ]
+    }
+  ]
+}

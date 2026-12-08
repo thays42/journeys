@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-tasks-03",
+  "title": "Give a task a due date",
+  "group": "tasks",
+  "status": "exists",
+  "trigger": "A task turns out to have a deadline.",
+  "outcome": "The task shows on the right day.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "steps": [
+    {
+      "actor": "user",
+      "action": "Open the task.",
+      "surface": "phone",
+      "screen": "Task detail",
+      "state": {
+        "task": 1
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "due",
+          "label": "tap Due"
+        },
+        {
+          "hold": 200
+        }
+      ]
+    },
+    {
+      "actor": "user",
+      "action": "Pick a date.",
+      "surface": "phone",
+      "screen": "Date picker"
+    },
+    {
+      "actor": "system",
+      "action": "Move the task to that day.",
+      "surface": null
+    }
+  ]
+}

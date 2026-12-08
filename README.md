@@ -1,6 +1,6 @@
 # Journeys
 
-Explore a product's user journeys from one JSON file: a grouped list, a canonical
+Explore a product's user journeys from a folder of JSON files: a grouped list, a canonical
 definition for each journey, and a step-by-step walkthrough on each surface
 (phone, desk, ...) that renders the real screens where they exist and shows the
 gaps where they don't.
@@ -40,17 +40,23 @@ The plugin gives you:
 
 | Skill | Use |
 |---|---|
-| `interview` | Claude uses it when you ask to map or review user journeys: runs the interview and writes `journeys.json` (with beats if you want animated walkthroughs). |
-| `/journeys:validate [file]` | Check a journeys file. |
-| `/journeys:view [file] [--theme css]` | Start the explorer on a local server. |
-| `/journeys:build [file] [-o out.html]` | Write one self-contained HTML file to share. |
+| `setup` | Create `.journeys/`, define actors, surfaces, groups and screens, add a theme, convert an old `journeys.json`. |
+| `interview` | Map journeys by interviewing a person, then write the journey files. |
+| `author` | Write or edit journeys from docs, code or a description; rename screens; mark gaps. |
+| `screens` | Build or wire preview pages: the step message, `screen-client.js`, tap anchors, keyboard, dark mode. |
+| `beats` | Add step animations: taps, typing, keyboard, tweens, streamed text. |
+| `/journeys:validate [path]` | Check the journeys and report gaps and screens to build. |
+| `/journeys:view [path] [--theme css]` | Start the explorer on a local server. |
+| `/journeys:build [path] [-o out.html]` | Write one self-contained HTML file to share. |
+
+Claude picks the first five on its own when the task fits. Each one points at the schema, the CLI and the sample, so a fresh session in another project can do the job.
 
 Requires Node 18 or later on the machine that runs Claude Code.
 
 ## Quick start (without the plugin)
 
 ```bash
-node cli/journeys.mjs serve examples/todo/journeys.json
+node cli/journeys.mjs serve examples/todo
 # open http://localhost:4321/
 ```
 
@@ -58,13 +64,37 @@ The sample is a todo app: 8 journeys, 3 groups, phone and desk surfaces, 5 previ
 
 ## Use it in another project
 
-1. Write `journeys.json` in your project. Follow `schema/journeys.schema.json`
-   (point `$schema` at it for editor checks). The plugin's `interview` skill
-   runs the interview and writes this file.
-2. Validate: `node path/to/journeys/cli/journeys.mjs validate journeys.json`
-3. View: `... serve journeys.json [--theme theme.css]`
-4. Share: `... build journeys.json -o journeys.html [--theme theme.css] [--base-url URL]`
-   writes one self-contained HTML file.
+Journeys live in a `.journeys/` folder at the project root:
+
+```
+.journeys/
+  project.json          project, actors, surfaces, groups, screens
+  journeys/
+    j-tasks-01.json     one journey per file; file name = id
+  theme.css             optional --je-* theme
+```
+
+One file per journey keeps diffs small and lets Claude read or edit one journey
+without loading the rest. The folder is hidden, so tools like ripgrep skip it by
+default (`rg --hidden` finds it); the skills use explicit paths. A visible
+`journeys/` folder with the same layout works too, and so does a single
+`journeys.json` (the older format).
+
+```bash
+J="node path/to/journeys/cli/journeys.mjs"
+$J init --name "My app"            # .journeys/project.json + journeys/
+$J status                          # journeys, gaps, screens to build
+$J validate                        # errors name the file to fix
+$J serve [--theme theme.css]       # http://localhost:4321/
+$J build -o journeys.html          # one self-contained HTML file
+$J split journeys.json             # old single file -> .journeys/
+$J join -o journeys.json           # folder -> one file
+```
+
+With no path, commands look in the current folder for `.journeys/`, then
+`journeys/`, then `journeys.json`. Schemas: `schema/project.schema.json` and
+`schema/journey.schema.json` (point `$schema` at them for editor checks);
+`schema/journeys.schema.json` for the single file.
 
 Or embed it:
 
@@ -88,11 +118,13 @@ Everything else is derived:
 - **Walkable**: every on-screen step has a preview.
 - **Screens to build**: missing screens, ranked by how often the journeys that need them happen.
 
-See `schema/journeys.schema.json` for every field and its definition.
+See `schema/journey.schema.json` and `schema/project.schema.json` for every field.
 
 ## Screen previews
 
-A built screen can have a `preview` URL (relative to the journeys file). The
+A built screen can have a `preview` URL (relative to the journeys folder, so
+`../screens/app.html` from `.journeys/`). `serve` serves the project folder, so
+relative previews work locally; `build` rewrites them for the output file. The
 explorer loads it in an iframe at the surface's viewport size and scales it to fit.
 Each step's `state` reaches the page two ways: in the URL hash (`#je=<json>`) on
 load, and by `postMessage` on each step change. `src/screen-client.js` handles both:
@@ -140,7 +172,7 @@ Any beat can set `ms` and a `label` for the beat list.
 
 **Anchors.** `tap` targets are named. Mark elements in a preview page with
 `data-je-anchor="save"`; `screen-client.js` reports their rectangles after every
-render. Screens without a preview can list `anchors` in the journeys file.
+render. Screens without a preview can list `anchors` in `project.json`.
 
 **Player.** Each step autoplays. Play or pause, seek by clicking or dragging the beat
 bar, jump to a beat in the list, change speed (0.5×, 1×, 2×), or **Play journey** to run
@@ -153,10 +185,10 @@ screen can move its content above the keyboard.
 
 The explorer has light and dark modes. It follows the system setting by default; the header toggle cycles auto, light and dark. Preview pages receive the mode as `chrome.theme` so screens can match.
 
-
 The explorer uses only the `--je-*` CSS custom properties in `src/tokens.css`. A host
 project maps its design system onto them in one CSS file. See `themes/dark.css` and
 `themes/README.md`. The explorer has no visual language of its own beyond these tokens.
+By convention a project keeps its theme at `.journeys/theme.css`.
 
 ## Keys
 
@@ -166,7 +198,8 @@ Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the pho
 ## Layout
 
 ```
-cli/journeys.mjs   CLI: validate, serve, build
+cli/journeys.mjs           CLI: init, status, validate, serve, build, split, join
+src/store.js               load and write the folder or single-file format (Node)
 src/model.js               validation and derived fields (no DOM)
 src/beats.js               beat timeline (no DOM)
 src/explorer.js            UI
@@ -174,9 +207,9 @@ src/tokens.css             theme tokens (override these)
 src/explorer.css           layout, uses tokens only
 src/screen-client.js       helper for preview pages
 tools/record-gifs.cjs      re-records the README GIFs
-schema/                    JSON Schema for journeys.json
-examples/todo/             sample project
-skills/                    plugin skills: interview, validate, view, build
+schema/                    JSON Schemas: project, journey, single file
+examples/todo/             sample project (.journeys/ + screens/)
+skills/                    plugin skills: setup, interview, author, screens, beats, validate, view, build
 .claude-plugin/            plugin and marketplace manifests
 themes/                    example themes
 ```
@@ -186,3 +219,7 @@ themes/                    example themes
 ```bash
 npm test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

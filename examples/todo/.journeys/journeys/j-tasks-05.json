@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
+  "id": "j-tasks-05",
+  "title": "Deal with overdue tasks",
+  "group": "tasks",
+  "status": "wanted",
+  "origin": "proposal",
+  "trigger": "Overdue tasks pile up.",
+  "outcome": "Each overdue task is done, rescheduled or dropped.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "steps": [
+    {
+      "actor": "user",
+      "action": "Open the overdue review.",
+      "surface": "desk",
+      "screen": "Overdue review"
+    },
+    {
+      "actor": "user",
+      "action": "Decide each one: do, move or drop.",
+      "surface": "desk",
+      "screen": "Overdue review"
+    }
+  ]
+}

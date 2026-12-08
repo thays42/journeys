@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/thays42/journeys/schema/project.schema.json",
+  "title": "Journeys project (.journeys/project.json)",
+  "description": "Everything but the journeys. Each journey is a file in journeys/<id>.json beside this one.",
+  "type": "object",
+  "required": [
+    "version",
+    "project",
+    "actors",
+    "surfaces",
+    "screens"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "Schema version."
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Project name, shown in the header."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The person the journeys are about, e.g. 'Tyler' or 'the analyst'."
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "actors": {
+      "type": "object",
+      "description": "Who can act in a step. Keys are actor ids. Use 'user', 'agent' and 'system' unless the project needs more.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "description": "Where a step happens. Keys are surface ids. A surface with a viewport is a frame: walkthrough tabs are one per frame. A surface with 'frame' renders inside that frame (e.g. voice inside phone).",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "viewport": {
+            "type": "object",
+            "required": [
+              "width",
+              "height"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "frame": {
+            "type": "string",
+            "description": "Id of the surface whose viewport this surface uses."
+          }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "description": "How journeys are grouped in the list, e.g. apps or product areas. Order here is list order.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "screens": {
+      "type": "object",
+      "description": "Every screen a step names. Keys are screen names. A missing screen is a gap in every step that names it.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "built",
+              "missing"
+            ]
+          },
+          "surface": {
+            "type": "string",
+            "description": "Surface id the screen belongs to."
+          },
+          "preview": {
+            "type": "string",
+            "description": "URL of a page that renders the screen. Relative URLs resolve against the journeys file. It receives step state (see README)."
+          },
+          "description": {
+            "type": "string"
+          },
+          "anchors": {
+            "type": "object",
+            "description": "Named tap targets, [x, y, w, h] in viewport pixels. A preview page can also report anchors itself from elements with data-je-anchor; reported anchors win.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {}
+}

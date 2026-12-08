@@ -1,10 +1,10 @@
 {
   "name": "journeys",
   "displayName": "Journeys",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Map a product's user journeys by interview, then explore them: canonical definitions, gap tracking, and animated step-by-step walkthroughs on real screens.",
   "author": { "name": "thays42", "url": "https://github.com/thays42" },
   "repository": "https://github.com/thays42/journeys",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "keywords": ["user-journeys", "ux", "design", "walkthrough", "prototyping"]
 }

@@ -1,13 +1,14 @@
 ---
 name: interview
-description: Interview a person about how they use (or want to use) a product and record their user journeys as a journeys.json file that the Journeys explorer renders. Use when asked to map, collect or review user journeys, or to find which screens a product is missing.
+description: Interview a person about how they use (or want to use) a product and record their user journeys in .journeys/ for the Journeys explorer. Use when asked to map, collect or review user journeys, or to find which screens a product is missing.
 ---
 
-# Journey mapping
+# Journey interview
 
-Produce one file, `journeys.json`, that follows the Journeys explorer schema
-(`${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`). Then view it
-with the explorer. The person you interview is the **subject**.
+Collect the subject's journeys and write them as files in `.journeys/journeys/`.
+The person you interview is the **subject**. If the project has no `.journeys/`
+folder, follow the setup skill first. For the file format, follow the author skill:
+this skill covers how to get the content.
 
 ## Before the interview
 
@@ -28,71 +29,18 @@ with the explorer. The person you interview is the **subject**.
 - Probe known gaps: capture, review, notifications, offline, the desk.
 - Record their words: the title and evidence should sound like them.
 
-## Fields (each one is required for a reason)
+## Writing it down
 
-| Field | Definition |
-|---|---|
-| `id` | `j-<group>-<nn>`. Stable. Never reuse. |
-| `title` | What the subject gets done, in their words. |
-| `group`, `touches` | Owning group, and other groups it uses. |
-| `status` | `exists` (they do it today) or `wanted` (not supported yet). `statusNote` for nuance. |
-| `origin` | `interview` (default), `proposal` (confirmed), `added` (after the interview). |
-| `trigger` | What starts it: a time, a place, an alert, a thought. |
-| `outcome` | What is true at the end. |
-| `frequency.cadence` | `daily`, `weekly`, `monthly`, `rarely`, `unknown`. `note` for detail. `estimated: true` until the subject confirms. |
-| `evidence` | Optional. A quote or the pain they described. |
-| `steps` | Ordered. The spine of the journey. |
-
-Each **step** has:
-
-- `actor`: `user`, `agent` or `system` (or project-defined actors).
-- `action`: one sentence.
-- `surface`: a surface id, a list of them, or `null` for a background step. Leave it
-  out only when nobody has said; the validator warns.
-- `screen`: a name from `screens`, when the step needs a screen.
-- Optional: `state` (passed to the preview so it shows this moment), `note`,
-  `highlight` (`{x, y, w, h, text}` in viewport pixels: a review callout).
-
-Do **not** add a journey-level screens list. Screens, surfaces and gaps are derived
-from the steps. A screen with `"status": "missing"` is a gap in every step that names
-it; building it closes all of them.
-
-## Screens
-
-Every screen a step names goes in `screens` with `status` (`built` or `missing`) and
-`surface`. When a built screen has a page that can render it, add `preview` (a URL,
-relative to the journeys file). Preview pages read step state with
-`src/screen-client.js`:
-
-```js
-import { onJourneyStep } from "/src/screen-client.js";
-onJourneyStep((step) => render(step.state));
-```
-
-## Beats (optional)
-
-For steps worth watching, add `beats`: a script the explorer plays on the screen.
-Verbs: `hold`, `tap` (anchor name), `keyboard` (true/false), `type` (text into a
-state key), `state` (merge), `tween` (animate a number), `stream` (reveal text).
-Mark tap targets in preview pages with `data-je-anchor`. Keep each step's beats
-to what that step's action says. The step's `state` is the starting state.
-
-## View and check
-
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate path/to/journeys.json
-node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" serve path/to/journeys.json --theme my-theme.css
-node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" build path/to/journeys.json -o journeys.html
-```
-
-The same steps are available as `/journeys:validate`, `/journeys:view` and `/journeys:build`. The schema is at `${CLAUDE_PLUGIN_ROOT}/schema/journeys.schema.json`, and a complete example is `${CLAUDE_PLUGIN_ROOT}/examples/todo/journeys.json`: read both before writing the file.
-
-Fix every error. Review warnings with the subject. The home page ranks
-**screens to build** by how often the journeys that need them happen; use that to
-pick what to build next.
+- Write each journey as soon as the subject confirms it, one file per journey
+  (`.journeys/journeys/<id>.json`), using the author skill's rules. Do not batch to the end.
+- Titles, triggers and evidence use the subject's words.
+- When a step needs a screen that does not exist, add it to `project.json` as missing.
+- Mark frequencies you guessed with `"estimated": true`.
+- Beats and previews come later (beats and screens skills). Do not stop the interview for them.
+- Run `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate` after each group.
 
 ## After the interview
 
-Report: number of journeys, how many exist vs wanted, the top screens to build, and
-any decisions the subject made. Ask the subject to confirm estimated frequencies and
+Run `status` and report: number of journeys, how many exist vs wanted, the top screens
+to build, and any decisions the subject made. Offer `/journeys:view` to look at them. Ask the subject to confirm estimated frequencies and
 any proposals before you treat them as settled.

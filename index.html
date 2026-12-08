@@ -15,14 +15,16 @@
 <!--JE:SCRIPT-->
 <script type="module">
 import { mount } from "./src/explorer.js";
-// ?data=<url of journeys.json>  ?theme=<url of a CSS file overriding the tokens>
+// Usually started by `journeys serve`. Standalone: ?data=<url of a single journeys.json (use `journeys join` for a folder)>  ?theme=<url of a CSS file overriding the tokens>
 const p = new URLSearchParams(location.search);
-const cfg = window.JOURNEY_EXPLORER || {};
-const dataUrl = new URL(cfg.dataUrl || p.get("data") || "examples/todo/journeys.json", location.href).href;
+const cfg = window.JOURNEYS || {};
+const src = cfg.dataUrl || p.get("data");
+const dataUrl = src ? new URL(src, location.href).href : null;
 const theme = cfg.themeUrl || p.get("theme");
 if (theme) document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="${theme.replace(/"/g, "")}">`);
 const root = document.getElementById("app");
 try {
+  if (!dataUrl) throw new Error("no journeys file given. Run `journeys serve`, or add ?data=path/to/journeys.json");
   const res = await fetch(dataUrl);
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   const data = await res.json();

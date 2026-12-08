@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "description": "Explore user journeys: a list, canonical definitions, and step-by-step screen walkthroughs, from one JSON file.",
   "type": "module",
-  "license": "UNLICENSED",
-  "private": true,
+  "license": "MIT",
   "bin": { "journeys": "cli/journeys.mjs" },
   "exports": {
     ".": "./src/explorer.js",

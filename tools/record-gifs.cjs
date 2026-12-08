@@ -1,5 +1,5 @@
 // Records the README GIFs from the todo sample. Needs playwright and ffmpeg.
-// 1) node cli/journeys.mjs serve examples/todo/journeys.json
+// 1) node cli/journeys.mjs serve examples/todo
 // 2) node tools/record-gifs.cjs   (webm files land in /tmp/vid/<name>/)
 // 3) ffmpeg -ss 1.0 -i <webm> -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/<name>.gif
 const { chromium } = require("playwright");

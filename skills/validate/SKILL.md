@@ -1,15 +1,15 @@
 ---
 name: validate
-description: Check a journeys.json file against the Journeys explorer schema and report errors, warnings and gap counts.
-argument-hint: "[path to journeys.json]"
+description: Check a project's journeys (.journeys/ folder or journeys.json) against the Journeys schema and report errors, warnings, gaps and screens to build.
+argument-hint: "[journeys folder or journeys.json]"
 ---
 
-Validate a journeys file with the Journeys explorer CLI.
+Validate journeys with the Journeys CLI. Node 18 or later is required. If `node` is missing, say so and stop.
 
-1. Find the file: use `$ARGUMENTS` if given. Otherwise look for `journeys.json` in the project (try `journeys.json`, `docs/journeys.json`, then search). If there are several, ask which one.
+1. Path: use `$ARGUMENTS` if given. Otherwise run from the project root with no path; the CLI finds `.journeys/`, then `journeys/`, then `journeys.json`. If it finds none, look for other `project.json` or `journeys.json` files (search hidden folders too: `.journeys` is a dot folder), and ask if there are several.
 2. Run:
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate <file>
+   node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate [path]
+   node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" status [path]
    ```
-   Node 18 or later is required. If `node` is missing, say so and stop.
-3. Report the result in a few lines: ok or the error count, then each error with the fix you suggest. Group warnings. Do not edit the file unless the user asks.
+3. Report in a few lines: ok or the error count, then each error with its file and the fix you suggest. Group warnings. Add the status summary (journeys, gaps, screens to build). Do not edit files unless the user asks; the `author` skill covers edits.
