@@ -5,7 +5,9 @@ import { readFile, writeFile, stat, mkdir } from "node:fs/promises";
 import { resolve, dirname, join, extname, basename, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validate, buildModel } from "../src/model.js";
-import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews } from "../src/store.js";
+import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
+import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
+import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
@@ -15,19 +17,29 @@ journeys.json file, or a project folder that contains one. Default: the current
 folder, looking for .journeys/, then journeys/, then journeys.json.
 
   init     [dir] [--name NAME]           Create .journeys/project.json and journeys/
-  status   [path]                        Summary: journeys, gaps, screens to build
+  status   [path]                        Summary: journeys, gaps, screens to build, tests
   validate [path]                        Check everything; errors name the file to fix
   serve    [path] [--port 4321] [--theme theme.css] [--root DIR]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL]
   split    <journeys.json> [--out DIR]   Convert one file to a folder (default .journeys/ beside it)
   join     [path] [-o journeys.json]     Convert a folder to one file
+  export   [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link]
+  drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json]
 
 serve   Serves --root (default: the current folder, or the journeys folder's
         parent if it is outside it) at /data/, so relative preview URLs work.
         The explorer's files are at /src/ (previews can import /src/screen-client.js).
         Journey files are re-read on every page load.
 build   Writes one self-contained HTML file. Relative preview URLs are rewritten
-        to work from the output file's folder, or pass --base-url where they are hosted.`;
+        to work from the output file's folder, or pass --base-url where they are hosted.
+export  Writes one Playwright spec per journey: one test.step per step, beats as clicks
+        and typing, checks as assertions. A journey's "test" path is used when set;
+        otherwise DIR/<id>.spec.ts (default: e2e/journeys/ in the project) and, in the
+        folder format, "test" is set in the journey file (--no-link to skip).
+        Existing specs are kept unless --force.
+drift   Walks each journey on the running app (app.url in project.json, or --url) with
+        Playwright and reports screens, anchors and checks that no longer match.
+        Exits 1 on drift. Needs the playwright package in the project or globally.`;
 
 const args = process.argv.slice(2);
 const cmd = args.shift();
@@ -38,6 +50,14 @@ const opt = (name, short) => {
   args.splice(i, 2);
   return v;
 };
+const flag = (name) => {
+  const i = args.indexOf(`--${name}`);
+  if (i < 0) return false;
+  args.splice(i, 1);
+  return true;
+};
+const ids = (v) => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
+const exists = (p) => stat(p).then(() => true, () => false);
 const rel = (p) => relative(process.cwd(), p) || ".";
 const die = (m) => { console.error(m); process.exit(1); };
 
@@ -87,10 +107,90 @@ async function status() {
     console.log(g.label);
     for (const j of js) console.log(`  ${j.id.padEnd(w)}  ${j.status.padEnd(7)} ${j.frequency.cadence.padEnd(8)} ${(j.gaps ? j.gaps + " gap" + (j.gaps > 1 ? "s" : "") : j.walkable ? "walkable" : "").padEnd(9)} ${j.title}`);
   }
+  const t = await testCoverage(o);
+  console.log(`\nTests: ${t.with.length} of ${m.journeys.length} journeys have a Playwright spec.`);
+  if (t.without.length) console.log(`  No test: ${t.without.join(", ")}`);
+  for (const x of t.broken) console.log(`  Test file not found: ${x.id} -> ${x.test}`);
   if (m.toBuild.length) {
     console.log("\nScreens to build (by how often the journeys that need them happen):");
     for (const t of m.toBuild) console.log(`  ${t.name}  (${t.journeys.length} journey${t.journeys.length > 1 ? "s" : ""}: ${t.journeys.join(", ")})`);
   }
+}
+
+/** Which journeys have a test file. "test" paths resolve against the journeys folder. */
+async function testCoverage(o) {
+  const out = { with: [], without: [], broken: [] };
+  for (const j of o.doc.journeys) {
+    if (!j.test) out.without.push(j.id);
+    else if (await exists(resolve(o.loc.base, j.test))) out.with.push(j.id);
+    else out.broken.push({ id: j.id, test: j.test });
+  }
+  return out;
+}
+
+async function exportCmd() {
+  const playwright = flag("playwright");
+  const force = flag("force");
+  const noLink = flag("no-link");
+  const outOpt = opt("out", "o");
+  const only = ids(opt("journey"));
+  if (!playwright) die("Usage: journeys export [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link]\nPlaywright is the only format so far.");
+  const o = await open(args[0]);
+  if (!report(o, { quiet: true })) process.exit(1);
+  const { doc, loc, sources } = o;
+  const unknown = only.filter((id) => !doc.journeys.some((j) => j.id === id));
+  if (unknown.length) die(`Unknown journey: ${unknown.join(", ")}`);
+  const projectRoot = loc.kind === "folder" && FOLDER_NAMES.includes(basename(loc.dir)) ? dirname(loc.dir) : loc.base;
+  const outDir = resolve(outOpt || join(projectRoot, "e2e", "journeys"));
+  const anchorAttr = (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR;
+  let wrote = 0, kept = 0, linked = 0;
+  for (const j of doc.journeys) {
+    if (only.length && !only.includes(j.id)) continue;
+    const file = j.test ? resolve(loc.base, j.test) : join(outDir, `${j.id}.spec.ts`);
+    if (!force && await exists(file)) { console.log(`kept     ${rel(file)} (exists; --force to overwrite)`); kept++; }
+    else {
+      const spec = toPlaywrightSpec(planJourney(doc, j.id), { anchorAttr, source: sources[j.id] && relative(dirname(file), sources[j.id]).split(sep).join("/") });
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, spec);
+      console.log(`wrote    ${rel(file)}`);
+      wrote++;
+    }
+    if (!j.test && !noLink && loc.kind === "folder") {
+      const jf = sources[j.id];
+      const raw = JSON.parse(await readFile(jf, "utf8"));
+      const testPath = relative(loc.base, file).split(sep).join("/");
+      const { steps, ...rest } = raw;   // "test" goes just before steps
+      await writeFile(jf, JSON.stringify({ ...rest, test: testPath, steps }, null, 2) + "\n");
+      console.log(`linked   ${rel(jf)} test: ${testPath}`);
+      linked++;
+    }
+  }
+  console.log(`${wrote} written, ${kept} kept, ${linked} linked.${loc.kind === "file" && !noLink ? ' Single-file format: set "test" on each journey by hand.' : ""}`);
+}
+
+async function driftCmd() {
+  const url = opt("url");
+  const only = ids(opt("journey"));
+  const timeout = Number(opt("timeout") || 3000);
+  const headed = flag("headed");
+  const asJson = flag("json");
+  const includeWanted = flag("wanted");
+  const o = await open(args[0]);
+  if (!report(o, { quiet: true })) process.exit(1);
+  const { doc } = o;
+  const unknown = only.filter((id) => !doc.journeys.some((j) => j.id === id));
+  if (unknown.length) die(`Unknown journey: ${unknown.join(", ")}`);
+  const appUrl = url || (doc.app && doc.app.url);
+  if (!appUrl) die("No app URL. Pass --url http://localhost:3000 or set app.url in project.json.");
+  const playwright = loadPlaywright();
+  if (!playwright) die("drift needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nOr walk the journey with Playwright MCP (see the test skill).");
+  let results;
+  try {
+    results = await runDrift(doc, { playwright, url: appUrl, anchorAttr: (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR, ids: only, timeout, headed, includeWanted });
+  } catch (e) { die(`drift: ${e.message.split("\n")[0]}`); }
+  if (asJson) console.log(JSON.stringify(results, null, 2));
+  else { console.log(`Drift check against ${appUrl}\n`); for (const l of driftReport(results)) console.log(l); }
+  process.exit(results.some((r) => r.result === "drift") ? 1 : 0);
 }
 
 async function split() {
@@ -199,5 +299,7 @@ switch (cmd) {
   case "build": await build(); break;
   case "split": await split(); break;
   case "join": await join_(); break;
+  case "export": await exportCmd(); break;
+  case "drift": await driftCmd(); break;
   default: console.log(USAGE); process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 2 : 0);
 }

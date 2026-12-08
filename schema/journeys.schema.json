@@ -155,6 +155,10 @@
               "minItems": 4,
               "maxItems": 4
             }
+          },
+          "route": {
+            "type": "string",
+            "description": "Path of this screen in the real app, e.g. '/today' or '/tasks/:id'. Used by 'journeys export' (page.goto) and 'journeys drift' (URL check)."
           }
         }
       }
@@ -163,6 +167,22 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/journey"
+      }
+    },
+    "app": {
+      "type": "object",
+      "description": "The real app, for 'journeys export' and 'journeys drift'.",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Base URL of the running app, e.g. http://localhost:3000."
+        },
+        "anchorAttr": {
+          "type": "string",
+          "default": "data-je-anchor",
+          "description": "Attribute that names elements in the app. Anchor names in beats and checks are looked up by it. Use data-testid to match Playwright's getByTestId."
+        }
       }
     }
   },
@@ -262,6 +282,10 @@
           "items": {
             "$ref": "#/$defs/step"
           }
+        },
+        "test": {
+          "type": "string",
+          "description": "Path to this journey's Playwright spec, relative to the journeys folder. 'journeys export --playwright' writes it; 'journeys status' lists journeys without one."
         }
       }
     },
@@ -348,6 +372,13 @@
           "description": "Animation script for this step. The explorer plays it and sends the state at each moment to the preview. See src/beats.js.",
           "items": {
             "$ref": "#/$defs/beat"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "description": "What must be true after this step, in the real app. 'journeys export' turns each check into an assertion; 'journeys drift' runs them.",
+          "items": {
+            "$ref": "#/$defs/check"
           }
         }
       }
@@ -461,6 +492,67 @@
         {
           "required": [
             "stream"
+          ]
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "description": "One check. Exactly one of: visible, hidden, anchor, url, note.",
+      "additionalProperties": false,
+      "properties": {
+        "visible": {
+          "type": "string",
+          "description": "This text is visible."
+        },
+        "hidden": {
+          "type": "string",
+          "description": "This text is not visible."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "The element with this anchor name is visible."
+        },
+        "url": {
+          "type": "string",
+          "description": "The page path matches this route (':name' matches one segment, '*' anything)."
+        },
+        "note": {
+          "type": "string",
+          "description": "A check to write by hand. Exported as a TODO."
+        },
+        "in": {
+          "type": "string",
+          "description": "For visible and hidden: look only inside this anchor."
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "visible"
+          ]
+        },
+        {
+          "required": [
+            "hidden"
+          ]
+        },
+        {
+          "required": [
+            "anchor"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "note"
           ]
         }
       ]

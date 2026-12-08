@@ -1,0 +1,79 @@
+---
+name: test
+description: Turn Journeys into Playwright end-to-end tests and check the running app for drift - step checks, screen routes, anchor names, `journeys export --playwright`, `journeys drift`, Playwright MCP. Use when a journey needs an E2E test, when asked whether the app still matches its journeys, or when status shows journeys with no test.
+argument-hint: "[journey id] [--url http://localhost:3000]"
+---
+
+# Journeys as tests
+
+A journey already says who does what on which screen. Add what must be true after each step, and it is most of an end-to-end test.
+
+CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (below: `$J`). Node 18+.
+
+## 1. Connect journeys to the app
+
+In `.journeys/project.json`:
+
+```json
+"app": { "url": "http://localhost:3000", "anchorAttr": "data-testid" },
+"screens": {
+  "Today":     { "status": "built", "surface": "phone", "route": "/today" },
+  "Task detail": { "status": "built", "surface": "phone", "route": "/tasks/:id" }
+}
+```
+
+- `route`: the screen's path in the real app. `:name` matches one segment, `*` anything. The first on-screen step opens its route; later steps check the URL when the screen changes.
+- `anchorAttr`: the attribute that names elements in the app. Default `data-je-anchor` (what previews use). With `data-testid`, specs use `page.getByTestId`.
+- Anchor names in `tap` beats and checks must exist in the app under that attribute. Read the app's code to find them; add the attribute to the app, or rename the anchors in the journey, and say which you did.
+
+## 2. Add checks to steps
+
+`checks` on a step: what must be true after it. One verb per check.
+
+| Check | Means |
+|---|---|
+| `{ "visible": "Book the dentist" }` | text visible |
+| `{ "visible": "Inbox", "in": "row:new" }` | text visible inside an anchor |
+| `{ "hidden": "Add task" }` | text not visible (`in` works too) |
+| `{ "anchor": "row:new" }` | the anchored element is visible |
+| `{ "url": "/today" }` | the URL matches the route |
+| `{ "note": "The count went up by one." }` | write by hand; exported as a TODO |
+
+Rules:
+- Check the step's outcome, not its setup. One to three checks per step.
+- Prefer `visible ... in` an anchor over bare text when the text could appear twice.
+- State the user can't see (a database row, an email sent) is a `note`.
+- Beats map to actions: `tap` (anchor) clicks, `tap` (x, y) clicks a point, `type` types into the focused field. Other beats are visual only. If typing needs a field focused first, add a `tap` on its anchor before the `type` beat.
+
+## 3. Export specs
+
+```bash
+$J export --playwright                 # every journey -> e2e/journeys/<id>.spec.ts
+$J export --playwright --journey j-tasks-01 -o tests/e2e
+$J status                              # "Tests: n of m", lists journeys with no test
+```
+
+- One `test` per journey, one `test.step` per step. Wanted journeys, and journeys with steps on missing screens, export as `test.fixme`.
+- Export sets the journey's `test` path (relative to the journeys folder) unless `--no-link`. A journey with `test` set exports to that path.
+- Existing spec files are kept; `--force` overwrites. After export, specs belong to the app: edit them, then keep the journey's checks in step with real changes.
+- Specs use relative `page.goto` routes: the project's `playwright.config` needs `use.baseURL`.
+
+## 4. Check for drift
+
+With the app running:
+
+```bash
+$J drift                       # uses app.url
+$J drift --url http://localhost:3000 --journey j-tasks-01,j-tasks-02
+$J drift --json                # machine-readable
+```
+
+It walks each journey in Chromium: opens the first screen, clicks and types the beats, checks the URL on screen changes, and runs the checks. It reports, per journey, `ok`, `DRIFT` with the step and reason, and "Anchors not found, by screen". A failed action stops that journey (later steps "not reached"); a failed check is reported and the walk goes on. A missing screen ends the walk without counting as drift. Wanted journeys are skipped unless `--wanted`. Exit code 1 on drift.
+
+It needs the `playwright` package in the project (`npm i -D playwright && npx playwright install chromium`) or installed globally.
+
+**Without the package, or to dig into one failure,** walk the journey with Playwright MCP: `browser_navigate` to the first route, `browser_snapshot` to read the page, `browser_click` / `browser_type` per beat, and compare the snapshot with each step's checks. Report the same way: step, expected, found. Use the snapshot to suggest the right anchor or check text.
+
+## Report
+
+Say which journeys drifted and why, in one line each. For each drift, propose one fix: change the app (missing anchor attribute, broken route) or change the journey (renamed screen, new wording). Do not change either without asking.

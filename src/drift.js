@@ -1,0 +1,134 @@
+// Drift check: walk journeys on the running app with Playwright and report what no longer matches.
+// Node only. Playwright is passed in (see loadPlaywright), so journeys keeps no dependencies.
+//
+// Each journey runs in a fresh page. A failed action (goto, click, wrong screen) stops that journey:
+// the app is no longer where the journey says, so later steps are "not reached". A failed check is
+// recorded and the walk goes on.
+
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { planJourney, routeRegex, DEFAULT_ANCHOR_ATTR } from "./e2e.js";
+
+/** Find Playwright from the project, then from this package or global paths. Returns null if absent. */
+export function loadPlaywright(cwd = process.cwd()) {
+  for (const from of [join(cwd, "noop.js"), import.meta.url]) {
+    for (const name of ["playwright", "@playwright/test", "playwright-core"]) {
+      try { const pw = createRequire(from)(name); if (pw && pw.chromium) return pw; } catch { /* next */ }
+    }
+  }
+  return null;
+}
+
+const describe = (c) => c.visible !== undefined ? `text "${c.visible}" visible${c.in ? ` in ${c.in}` : ""}`
+  : c.hidden !== undefined ? `text "${c.hidden}" hidden${c.in ? ` in ${c.in}` : ""}`
+  : c.anchor !== undefined ? `anchor "${c.anchor}" visible`
+  : c.url !== undefined ? `URL matches ${c.url}` : `note: ${c.note}`;
+
+/**
+ * Walk journeys. opts: { playwright, url, anchorAttr, ids, timeout, headed, includeWanted }.
+ * Returns [{ id, title, result, steps: [{ n, title, screen, problems: [{ kind, message, anchor? }], reached }], skipped? }].
+ * result: "ok", "drift", "skipped" (wanted or no screens), or "gap" (walked up to a missing screen, no drift before it).
+ */
+export async function drift(doc, opts) {
+  const { playwright, url, anchorAttr = DEFAULT_ANCHOR_ATTR, timeout = 3000, headed = false, includeWanted = false } = opts;
+  if (!url) throw new Error("No app URL. Pass --url or set app.url in project.json.");
+  const ids = opts.ids && opts.ids.length ? opts.ids : doc.journeys.map((j) => j.id);
+  const browser = await playwright.chromium.launch({ headless: !headed });
+  const out = [];
+  try {
+    for (const id of ids) {
+      const plan = planJourney(doc, id);
+      if (plan.status === "wanted" && !includeWanted) { out.push({ id, title: plan.title, result: "skipped", skipped: "wanted", steps: [] }); continue; }
+      if (!plan.steps.some((s) => s.ops.some((o) => o.op === "goto"))) { out.push({ id, title: plan.title, result: "skipped", skipped: "no on-screen steps", steps: [] }); continue; }
+      out.push(await walk(browser, plan, { url, anchorAttr, timeout }));
+    }
+  } finally { await browser.close(); }
+  return out;
+}
+
+async function walk(browser, plan, { url, anchorAttr, timeout }) {
+  const context = await browser.newContext(plan.viewport ? { viewport: { width: plan.viewport.width, height: plan.viewport.height } } : {});
+  const page = await context.newPage();
+  page.setDefaultTimeout(timeout);
+  const loc = (name) => page.locator(`[${anchorAttr}="${name.replace(/(["\\])/g, "\\$1")}"]`).first();
+  const steps = [];
+  let stopped = null, hitGap = false;
+  try {
+    for (const s of plan.steps) {
+      const st = { n: s.n, title: s.title, screen: s.screen, problems: [], reached: !stopped };
+      steps.push(st);
+      if (stopped) continue;
+      const fail = (kind, message, extra = {}) => st.problems.push({ kind, message, ...extra });
+      for (const o of s.ops) {
+        try {
+          if (o.op === "viewport") await page.setViewportSize({ width: o.width, height: o.height });
+          else if (o.op === "gap") { hitGap = true; stopped = `screen "${o.screen}" is missing`; fail("gap", `screen "${o.screen}" is not built; walk stops here`); break; }
+          else if (o.op === "goto") {
+            const target = o.route ? new URL(o.route.replace(/^\//, ""), url.endsWith("/") ? url : url + "/").href : url;
+            const res = await page.goto(target, { waitUntil: "load" });
+            if (res && res.status() >= 400) { stopped = "goto failed"; fail("screen", `${o.screen}: ${target} returned ${res.status()}`); break; }
+          }
+          else if (o.op === "url") {
+            try { await page.waitForURL(routeRegex(o.route), { timeout }); }
+            catch { stopped = "wrong screen"; fail("screen", `expected screen ${o.screen} (${o.route}), at ${new URL(page.url()).pathname}`); break; }
+          }
+          else if (o.op === "click") {
+            const el = loc(o.anchor);
+            try { await el.waitFor({ state: "visible", timeout }); }
+            catch { stopped = `anchor "${o.anchor}" not found`; fail("anchor", `anchor "${o.anchor}" not found${s.screen ? ` on ${s.screen}` : ""}`, { anchor: o.anchor }); break; }
+            await el.click();
+          }
+          else if (o.op === "clickAt") await page.mouse.click(o.x, o.y);
+          else if (o.op === "type") await page.keyboard.type(o.text);
+          else if (o.op === "check") {
+            const c = o.check;
+            if (c.note !== undefined) continue;
+            const scope = c.in ? loc(c.in) : page;
+            if (c.in) {
+              try { await loc(c.in).waitFor({ state: "visible", timeout }); }
+              catch { fail("anchor", `anchor "${c.in}" not found${s.screen ? ` on ${s.screen}` : ""} (check: ${describe(c)})`, { anchor: c.in }); continue; }
+            }
+            try {
+              if (c.visible !== undefined) await scope.getByText(c.visible).first().waitFor({ state: "visible", timeout });
+              else if (c.hidden !== undefined) await scope.getByText(c.hidden).first().waitFor({ state: "hidden", timeout });
+              else if (c.anchor !== undefined) await loc(c.anchor).waitFor({ state: "visible", timeout });
+              else if (c.url !== undefined) await page.waitForURL(routeRegex(c.url), { timeout });
+            } catch {
+              if (c.anchor !== undefined) fail("anchor", `anchor "${c.anchor}" not found${s.screen ? ` on ${s.screen}` : ""}`, { anchor: c.anchor });
+              else fail("check", `check failed: ${describe(c)}${c.url !== undefined ? ` (at ${new URL(page.url()).pathname})` : ""}`);
+            }
+          }
+        } catch (e) {
+          stopped = "error"; fail("error", String(e && e.message || e).split("\n")[0]); break;
+        }
+      }
+    }
+  } finally { await context.close(); }
+  const problems = steps.flatMap((s) => s.problems.filter((p) => p.kind !== "gap"));
+  return { id: plan.id, title: plan.title, result: problems.length ? "drift" : hitGap ? "gap" : "ok", steps };
+}
+
+/** Plain-text report lines. */
+export function driftReport(results) {
+  const lines = [];
+  const w = Math.max(4, ...results.map((r) => r.id.length));
+  for (const r of results) {
+    const head = r.result === "skipped" ? `skipped (${r.skipped})` : r.result === "ok" ? `ok (${r.steps.length} steps)`
+      : r.result === "gap" ? "ok up to a missing screen" : "DRIFT";
+    lines.push(`${r.id.padEnd(w)}  ${head.padEnd(26)} ${r.title}`);
+    for (const s of r.steps) {
+      for (const p of s.problems) lines.push(`${"".padEnd(w)}    step ${s.n}: ${p.message}`);
+    }
+    const notReached = r.steps.filter((s) => !s.reached).map((s) => s.n);
+    if (notReached.length && r.result === "drift") lines.push(`${"".padEnd(w)}    not reached: step${notReached.length > 1 ? "s" : ""} ${notReached.join(", ")}`);
+  }
+  const missing = {};
+  for (const r of results) for (const s of r.steps) for (const p of s.problems) if (p.anchor) (missing[s.screen || "(no screen)"] ||= new Set()).add(p.anchor);
+  if (Object.keys(missing).length) {
+    lines.push("", "Anchors not found, by screen:");
+    for (const [scr, set] of Object.entries(missing)) lines.push(`  ${scr}: ${[...set].join(", ")}`);
+  }
+  const n = (k) => results.filter((r) => r.result === k).length;
+  lines.push("", `${results.length} journey${results.length === 1 ? "" : "s"}: ${n("ok") + n("gap")} ok, ${n("drift")} drift, ${n("skipped")} skipped.`);
+  return lines;
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture todo app</title></head>
+<body>
+<div id="root"></div>
+<script>
+// A tiny real app for the export and drift tests: /today lists tasks, /add adds one.
+// The test server can rename the fab anchor (?fab=) to simulate drift.
+const tasks = ["Send the invoice"];
+const FAB = window.FAB_ANCHOR || "fab";
+const root = document.getElementById("root");
+function go(path) { history.pushState(null, "", path); draw(); }
+function draw() {
+  if (location.pathname === "/add") {
+    root.innerHTML = `<h1>New task</h1><input data-je-anchor="input" autofocus><button data-je-anchor="save">Add task</button>`;
+    const input = root.querySelector("input");
+    input.focus();
+    root.querySelector("button").onclick = () => { if (input.value) tasks.unshift(input.value); go("/today"); };
+  } else {
+    root.innerHTML = `<h1>Today</h1><ul>${tasks.map((t, i) => `<li data-je-anchor="row:${i}">${t} <em>Inbox</em></li>`).join("")}</ul>
+      <button data-je-anchor="${FAB}">+</button>`;
+    root.querySelector("button").onclick = () => go("/add");
+  }
+}
+addEventListener("popstate", draw);
+draw();
+</script>
+</body>
+</html>

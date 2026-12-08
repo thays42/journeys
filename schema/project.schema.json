@@ -154,7 +154,27 @@
               "minItems": 4,
               "maxItems": 4
             }
+          },
+          "route": {
+            "type": "string",
+            "description": "Path of this screen in the real app, e.g. '/today' or '/tasks/:id'. Used by 'journeys export' (page.goto) and 'journeys drift' (URL check)."
           }
+        }
+      }
+    },
+    "app": {
+      "type": "object",
+      "description": "The real app, for 'journeys export' and 'journeys drift'.",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Base URL of the running app, e.g. http://localhost:3000."
+        },
+        "anchorAttr": {
+          "type": "string",
+          "default": "data-je-anchor",
+          "description": "Attribute that names elements in the app. Anchor names in beats and checks are looked up by it. Use data-testid to match Playwright's getByTestId."
         }
       }
     }

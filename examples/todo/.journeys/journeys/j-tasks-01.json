@@ -68,6 +68,15 @@
         {
           "hold": 200
         }
+      ],
+      "checks": [
+        {
+          "anchor": "input"
+        },
+        {
+          "visible": "Add task",
+          "in": "save"
+        }
       ]
     },
     {
@@ -99,6 +108,18 @@
         },
         {
           "hold": 300
+        }
+      ],
+      "checks": [
+        {
+          "visible": "Book the dentist",
+          "in": "row:new"
+        },
+        {
+          "hidden": "Add task"
+        },
+        {
+          "note": "The new task shows which list it went to."
         }
       ]
     }

@@ -2,6 +2,7 @@
 
 import { checkBeats } from "./beats.js";
 
+export const CHECK_VERBS = ["visible", "hidden", "anchor", "url", "note"];
 export const CADENCES = ["daily", "weekly", "monthly", "rarely", "unknown"];
 // Rough occurrences per month, used to rank screens to build.
 export const CADENCE_WEIGHT = { daily: 30, weekly: 4, monthly: 1, rarely: 0.25, unknown: 0.5 };
@@ -32,6 +33,10 @@ export function validate(doc) {
     }
     if (s.viewport && s.frame) err(`surfaces.${id}`, "use viewport or frame, not both");
   }
+  if (doc.app !== undefined) {
+    if (!isObj(doc.app)) err("app", "must be an object");
+    else for (const k of ["url", "anchorAttr"]) if (doc.app[k] !== undefined && !isStr(doc.app[k])) err(`app.${k}`, "must be a string");
+  }
   const groupIds = new Set();
   if (doc.groups !== undefined) {
     if (!Array.isArray(doc.groups)) err("groups", "must be an array");
@@ -46,6 +51,7 @@ export function validate(doc) {
     else {
       if (s.surface && !doc.surfaces[s.surface]) err(`screens.${name}.surface`, `unknown surface "${s.surface}"`);
       if (s.anchors !== undefined && !(isObj(s.anchors) && Object.values(s.anchors).every((r) => Array.isArray(r) && r.length === 4 && r.every((n) => typeof n === "number")))) err(`screens.${name}.anchors`, "must map names to [x, y, w, h]");
+      if (s.route !== undefined && !(isStr(s.route) && s.route.startsWith("/"))) err(`screens.${name}.route`, 'must be a path starting with "/"');
       if (s.status === "missing" && s.preview) warn(`screens.${name}`, "missing screen has a preview; mark it built");
     }
   }
@@ -67,6 +73,7 @@ export function validate(doc) {
       else if (!groupIds.has(j.group)) err(`${p}.group`, `unknown group "${j.group}"`);
       (j.touches || []).forEach((t) => { if (!groupIds.has(t)) err(`${p}.touches`, `unknown group "${t}"`); });
     }
+    if (j.test !== undefined && !isStr(j.test)) err(`${p}.test`, "must be a path");
     if (!Array.isArray(j.steps) || !j.steps.length) return err(`${p}.steps`, "needs at least one step");
     j.steps.forEach((s, si) => {
       const sp = `${p}.steps[${si}]`;
@@ -90,11 +97,27 @@ export function validate(doc) {
           if (b && typeof b.tap === "string" && scr && !scr.preview && !(scr.anchors && scr.anchors[b.tap])) warn(`${sp}.beats[${bi}].tap`, `anchor "${b.tap}" is not in screens.${s.screen}.anchors and the screen has no preview to report it`);
         });
       }
+      if (s.checks !== undefined) {
+        if (!Array.isArray(s.checks)) err(`${sp}.checks`, "must be an array");
+        else s.checks.forEach((c, ci) => checkCheck(c).forEach((m) => err(`${sp}.checks[${ci}]`, m)));
+      }
       if (s.highlight && !(["x", "y", "w", "h"].every((k) => typeof s.highlight[k] === "number") && isStr(s.highlight.text))) err(`${sp}.highlight`, "needs numeric x, y, w, h and text");
     });
   });
   for (const name of Object.keys(doc.screens)) if (!usedScreens.has(name)) warn(`screens.${name}`, "not used by any step");
   return { errors, warnings };
+}
+
+/** Problems with one step check, as strings. */
+export function checkCheck(c) {
+  if (!isObj(c)) return ["must be an object"];
+  const verbs = CHECK_VERBS.filter((v) => c[v] !== undefined);
+  if (verbs.length !== 1) return [`needs exactly one of ${CHECK_VERBS.join(", ")}`];
+  const out = [];
+  if (!isStr(c[verbs[0]])) out.push(`${verbs[0]} must be a non-empty string`);
+  if (c.in !== undefined && !(isStr(c.in) && (verbs[0] === "visible" || verbs[0] === "hidden"))) out.push('"in" names an anchor, and only goes with visible or hidden');
+  for (const k of Object.keys(c)) if (!CHECK_VERBS.includes(k) && k !== "in" && k !== "label") out.push(`unknown key "${k}"`);
+  return out;
 }
 
 /** Frame id (a surface with a viewport) for a surface id, or null. */

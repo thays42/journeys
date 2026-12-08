@@ -45,11 +45,12 @@ The plugin gives you:
 | `author` | Write or edit journeys from docs, code or a description; rename screens; mark gaps. |
 | `screens` | Build or wire preview pages: the step message, `screen-client.js`, tap anchors, keyboard, dark mode. |
 | `beats` | Add step animations: taps, typing, keyboard, tweens, streamed text. |
+| `test` | Add step checks, export Playwright specs, check the running app for drift. |
 | `/journeys:validate [path]` | Check the journeys and report gaps and screens to build. |
 | `/journeys:view [path] [--theme css]` | Start the explorer on a local server. |
 | `/journeys:build [path] [-o out.html]` | Write one self-contained HTML file to share. |
 
-Claude picks the first five on its own when the task fits. Each one points at the schema, the CLI and the sample, so a fresh session in another project can do the job.
+Claude picks the first six on its own when the task fits. Each one points at the schema, the CLI and the sample, so a fresh session in another project can do the job.
 
 Requires Node 18 or later on the machine that runs Claude Code.
 
@@ -89,6 +90,8 @@ $J serve [--theme theme.css]       # http://localhost:4321/
 $J build -o journeys.html          # one self-contained HTML file
 $J split journeys.json             # old single file -> .journeys/
 $J join -o journeys.json           # folder -> one file
+$J export --playwright             # one Playwright spec per journey
+$J drift --url http://localhost:3000   # walk journeys on the running app
 ```
 
 With no path, commands look in the current folder for `.journeys/`, then
@@ -181,6 +184,38 @@ every step in order. **Copy ref** gives a precise pointer for review comments, s
 The message to the preview also has `chrome.keyboard` (keyboard height in px) so a
 screen can move its content above the keyboard.
 
+## Tests and drift
+
+A journey is most of an end-to-end test. Three additions make it one:
+
+- `checks` on a step: what must be true after it.
+- `route` on a screen: its path in the real app (`/today`, `/tasks/:id`).
+- `app` in `project.json`: `{ "url": "http://localhost:3000", "anchorAttr": "data-testid" }`.
+  `anchorAttr` names elements in the app; the default is `data-je-anchor`, as in previews.
+
+```json
+"checks": [
+  { "visible": "Book the dentist", "in": "row:new" },
+  { "hidden": "Add task" },
+  { "anchor": "row:new" },
+  { "url": "/today" },
+  { "note": "The new task shows which list it went to." }
+]
+```
+
+`journeys export --playwright [-o DIR]` writes one spec per journey (default
+`e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as
+`page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, checks as
+assertions, notes as TODOs. Wanted journeys and journeys with gaps export as
+`test.fixme`. Export sets each journey's `test` field to its spec and never overwrites
+a spec without `--force`. `journeys status` lists journeys with no test.
+
+`journeys drift` walks each journey on the running app with Playwright and reports
+what no longer matches: anchors not found, the wrong screen after a step, failed
+checks. A failed action stops that journey; a failed check does not. It exits 1 on
+drift. It needs the `playwright` package in the project or installed globally; the
+`test` skill also covers walking a journey with Playwright MCP.
+
 ## Theming
 
 The explorer has light and dark modes. It follows the system setting by default; the header toggle cycles auto, light and dark. Preview pages receive the mode as `chrome.theme` so screens can match.
@@ -198,10 +233,12 @@ Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the pho
 ## Layout
 
 ```
-cli/journeys.mjs           CLI: init, status, validate, serve, build, split, join
+cli/journeys.mjs           CLI: init, status, validate, serve, build, split, join, export, drift
 src/store.js               load and write the folder or single-file format (Node)
 src/model.js               validation and derived fields (no DOM)
 src/beats.js               beat timeline (no DOM)
+src/e2e.js                 journey -> test plan and Playwright spec (no DOM)
+src/drift.js               walk journeys on the running app with Playwright (Node)
 src/explorer.js            UI
 src/tokens.css             theme tokens (override these)
 src/explorer.css           layout, uses tokens only
@@ -209,7 +246,7 @@ src/screen-client.js       helper for preview pages
 tools/record-gifs.cjs      re-records the README GIFs
 schema/                    JSON Schemas: project, journey, single file
 examples/todo/             sample project (.journeys/ + screens/)
-skills/                    plugin skills: setup, interview, author, screens, beats, validate, view, build
+skills/                    plugin skills: setup, interview, author, screens, beats, test, validate, view, build
 .claude-plugin/            plugin and marketplace manifests
 themes/                    example themes
 ```

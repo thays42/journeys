@@ -100,6 +100,10 @@
     },
     "$schema": {
       "type": "string"
+    },
+    "test": {
+      "type": "string",
+      "description": "Path to this journey's Playwright spec, relative to the journeys folder. 'journeys export --playwright' writes it; 'journeys status' lists journeys without one."
     }
   },
   "$defs": {
@@ -186,6 +190,13 @@
           "description": "Animation script for this step. The explorer plays it and sends the state at each moment to the preview. See src/beats.js.",
           "items": {
             "$ref": "#/$defs/beat"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "description": "What must be true after this step, in the real app. 'journeys export' turns each check into an assertion; 'journeys drift' runs them.",
+          "items": {
+            "$ref": "#/$defs/check"
           }
         }
       }
@@ -299,6 +310,67 @@
         {
           "required": [
             "stream"
+          ]
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "description": "One check. Exactly one of: visible, hidden, anchor, url, note.",
+      "additionalProperties": false,
+      "properties": {
+        "visible": {
+          "type": "string",
+          "description": "This text is visible."
+        },
+        "hidden": {
+          "type": "string",
+          "description": "This text is not visible."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "The element with this anchor name is visible."
+        },
+        "url": {
+          "type": "string",
+          "description": "The page path matches this route (':name' matches one segment, '*' anything)."
+        },
+        "note": {
+          "type": "string",
+          "description": "A check to write by hand. Exported as a TODO."
+        },
+        "in": {
+          "type": "string",
+          "description": "For visible and hidden: look only inside this anchor."
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "visible"
+          ]
+        },
+        {
+          "required": [
+            "hidden"
+          ]
+        },
+        {
+          "required": [
+            "anchor"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "note"
           ]
         }
       ]

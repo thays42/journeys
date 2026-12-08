@@ -47,7 +47,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
 | `frequency` | `cadence`: daily, weekly, monthly, rarely, unknown. `note`. `estimated: true` if a guess. |
 | `evidence` | A quote or pain point, if you have one. Do not invent quotes. |
 
-Step fields: `actor` and `action` (one sentence, present tense) are required. `surface`: id, list of ids, or `null` for a background step; leave out if unknown. `screen`: a key in `project.json` `screens`. `state`: object sent to the preview so it shows this moment. `note`. `highlight {x,y,w,h,text}`: review callout in viewport pixels. `beats`: animation, see the `beats` skill. `ext`: host data passed to the preview untouched.
+Step fields: `actor` and `action` (one sentence, present tense) are required. `surface`: id, list of ids, or `null` for a background step; leave out if unknown. `screen`: a key in `project.json` `screens`. `state`: object sent to the preview so it shows this moment. `note`. `highlight {x,y,w,h,text}`: review callout in viewport pixels. `beats`: animation, see the `beats` skill. `checks`: what must be true after the step, and journey `test`: path to its spec; see the `test` skill. `ext`: host data passed to the preview untouched.
 
 ## Rules
 

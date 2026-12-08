@@ -185,6 +185,10 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
   }
   const groupWord = () => "groups";
 
+  const checkText = (c) => c.visible !== undefined ? `"${c.visible}" visible${c.in ? ` in ${c.in}` : ""}`
+    : c.hidden !== undefined ? `"${c.hidden}" hidden${c.in ? ` in ${c.in}` : ""}`
+    : c.anchor !== undefined ? `${c.anchor} visible` : c.url !== undefined ? `URL ${c.url}` : c.note;
+
   function fieldsDl(j) {
     return `<dl class="je-dl">
       <dt>Status</dt><dd>${esc(statusText(j))}</dd>
@@ -194,6 +198,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       <dt>Frequency</dt><dd>${esc(freqText(j.frequency))}</dd>
       <dt>Surfaces</dt><dd>${esc(j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "Background only")}</dd>
       ${j.evidence ? `<dt>Evidence</dt><dd class="je-muted">${esc(j.evidence)}</dd>` : ""}
+      ${j.test ? `<dt>Test</dt><dd class="je-muted">${esc(j.test)}</dd>` : ""}
     </dl>`;
   }
 
@@ -206,6 +211,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
           const f = s.frames[0];
           const inner = `<span class="n">${s.n}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${esc(s.action)}</span>
             <span class="chips"><span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
+            ${s.checks && s.checks.length ? `<span class="je-muted" style="font-size:13px">Checks: ${esc(s.checks.map(checkText).join("; "))}</span>` : ""}
             ${s.note ? `<span class="je-muted" style="font-size:13px">${esc(s.note)}</span>` : ""}</span>`;
           return f ? `<button class="je-step je-row" style="align-items:flex-start" data-act="walk" data-frame="${f}" data-n="${frameSteps(j, f).indexOf(s)}">${inner}</button>` : `<div class="je-step">${inner}</div>`;
         }).join("")}
