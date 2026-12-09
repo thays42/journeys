@@ -44,6 +44,7 @@ No other verb combines with another.
   The step's `screen` is where it starts.
   The screen named must be in `project.json` `screens`.
   Give the beat a `state` when the new screen should start clean, as a new step would; leave it out to keep the state so far.
+  To keep the data and change a few keys, leave `state` off and follow the `screen` beat with a `state` beat (`{ "screen": "Shelf" }, { "state": { "sheet": 0 } }`): both are instant, and facts about the data are not repeated.
 - After a `screen` beat, `tap` names are anchors of the new screen.
 - Typing: `keyboard: true`, `type`, short hold, `keyboard: false`.
 - Motion (sheets, progress, fades): `tween` a number from 0 to 1 and let the screen map it to CSS.

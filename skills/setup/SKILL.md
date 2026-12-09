@@ -47,10 +47,12 @@ With no path, commands look in the current folder for `.journeys/`, then `journe
    - `project`: `name`, `subject` (the person the journeys are about), `description`.
    - `actors`: who acts in steps. Keys are ids, each `{ "label": "..." }`.
    - `surfaces`: where steps happen. A surface with `viewport {width, height}` is a frame and gets its own walkthrough view. A surface without a screen of its own (voice, watch, notification) sets `"frame": "<other surface id>"` to render inside it.
+     A frame can set `"colorScheme": "dark"` when the product is shown and tested in dark; the default is light. Mocks and tests both use it.
    - `groups`: ordered list `{ "id", "label" }`. Journey ids follow `j-<group>-<nn>`.
    - `fixtures` (optional): sample data every screen shows, such as the tasks or books the journeys are walked on.
      Any object.
      It is sent to preview pages with every step; see the `screens` skill.
+     When the mock is built from the app's code (the default, see `screens`), the sample data lives in the app as its dev seed instead, and `fixtures` can stay empty.
    - `screens`: keys are screen names used by steps. Each has `status` `built` or `missing`, `surface`, optional `preview` URL and `description`. Start empty or with known screens. See the `screens` skill.
 4. Theme (optional). The explorer reads only `--je-*` CSS variables. Write `.journeys/theme.css` that maps the host design system onto them:
    ```css
@@ -65,4 +67,5 @@ With no path, commands look in the current folder for `.journeys/`, then `journe
    :root[data-je-theme="dark"] { /* same keys, dark values */ }
    ```
    The full list with defaults is in `${CLAUDE_PLUGIN_ROOT}/src/tokens.css`. Plain values work if the design system has no CSS variables. Pass it with `--theme .journeys/theme.css`.
-5. Run `journeys validate`. Then write journeys with the `interview` skill (from a person) or the `author` skill (from docs, code or a description).
+5. Decide how the screens will be mocked before the first one is made: from the app's own code (the default; it means choosing the app's stack and its sample data now) or as a throwaway HTML page for early exploration. The `screens` skill has both.
+6. Run `journeys validate`. Then write journeys with the `interview` skill (from a person) or the `author` skill (from docs, code or a description).

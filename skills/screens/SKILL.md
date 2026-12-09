@@ -1,6 +1,6 @@
 ---
 name: screens
-description: Build or wire up preview pages for Journeys screens so the walkthrough shows real screens - the step message, screen-client.js, data-je-anchor tap targets, state, keyboard and dark theme. Use when making a screen "built", fixing a blank or wrong preview, or adding tap anchors.
+description: Build or wire up preview pages for Journeys screens so the walkthrough shows real screens - the step message, screen-client.js, rendering from the app's own code, data-je-anchor tap targets, state, keyboard and color scheme. Use when making a screen "built", fixing a blank or wrong preview, or adding tap anchors.
 argument-hint: "[screen name]"
 ---
 
@@ -10,6 +10,26 @@ A preview is any web page. The explorer loads it in an iframe sized to the surfa
 Write one page per surface that draws every screen of that surface, not a page per screen.
 
 Reference pages: `${CLAUDE_PLUGIN_ROOT}/examples/todo/screens/app.html` (phone) and `planner.html` (desk).
+
+## Build the mock from the app's code
+
+The default is a preview that renders the app's own screens, not a separate page made to look like them.
+A hand-built page is a second copy of the layout, styles, sample data and sorting rules, and the app written afterwards matches it only by eye; the reviewer then sees differences between Mock and Live that nobody chose.
+
+- Pick the app's stack when the first screen is mocked: the one you would build the app in anyway.
+- Write each screen as a function that renders from data (a `views` module), with no fetching and no global state inside it.
+  The app calls it with real data; the preview calls it with sample data.
+- Keep the sample data in the app, as its dev seed, and import it into the preview.
+  The tests use the same data through the journey's `start.seed`.
+  `fixtures` in `project.json` is then not needed, or holds only what the app's data does not.
+- The preview page imports the app's views, its stylesheet and its sample data, turns each step's `state` into app data with the app's own functions (mark a book read, add a task), and renders.
+  `journeys serve` serves the project folder at `/data/`, so the page reaches the app's modules by relative import (`../src/views.js` from `screens/app.html`).
+- Write `state` as facts about the data ("Do Androids Dream is being read": `"reading": "androids"`), not as a picture of the screen.
+  Keys that only move things (a sheet's progress, a flash, a pulse, a loading flag, focus) are the preview's own layer on top; keep them few.
+- The message carries the journey's `start`, so the preview can load the same named data set as the test (`start.seed`).
+
+A throwaway HTML mock, drawn by hand with its own copy of the data, is still an option for exploring an idea before any stack is chosen.
+Call it that when you make one, and replace it before the app is built: an app written to match it by eye inherits every difference.
 
 ## Register the screen
 
@@ -37,7 +57,7 @@ In `.journeys/project.json`:
 On load and on every step change the page receives:
 
 ```js
-{ type: "journeys:step", journey, step, screen, state, fixtures, ext, chrome: { keyboard, theme } }
+{ type: "journeys:step", journey, step, screen, state, fixtures, start, ext, chrome: { keyboard, theme } }
 ```
 
 - `screen`: the name of the screen to show now.
@@ -46,7 +66,12 @@ On load and on every step change the page receives:
 - `fixtures`: the `fixtures` object from `project.json`, unchanged, on every message.
   Left out when the project has none.
 - `chrome.keyboard`: height in px of the on-screen keyboard now (0 when down). Lift bottom content by it.
-- `chrome.theme`: `"light"` or `"dark"`. Follow it if the screen has a dark style.
+- `start`: the journey's `start` (`params`, `seed`, `storage`), unchanged.
+  Left out when the journey has none.
+- `chrome.theme`: `"light"` or `"dark"`, the surface's `colorScheme` from `project.json` (light unless set).
+  It is the scheme the tests record in, and it does not follow the explorer's own theme.
+  `screen-client.js` applies it before each render: the page's `prefers-color-scheme` rules and `color-scheme` follow it, so the app's stylesheet works as it is.
+  A page that styles dark another way (a class on `body`) sets that from `chrome.theme` itself.
 - On first load the same object is in the URL hash `#je=<json>`, fixtures included.
 
 If the render callback throws, `screen-client.js` logs the error with `console.error` and posts `{ type: "journeys:error", message }` to the explorer, which shows the message over the preview until a later render succeeds.
@@ -112,5 +137,5 @@ Tap beats point at named anchors. Mark targets:
 After building or changing a preview, run `journeys check`: it loads every step's state headlessly and fails on a page that throws, a console error or warning, and a tap with no anchor.
 Previews do not run over `file://`, because browsers block module imports there; open them through `journeys serve` (or `journeys check`, which starts its own server).
 
-Run `journeys serve`, open the journey, step through it, and play beats (`.` and `,` step through beats). Check each built screen shows the right moment, taps land on their targets, and dark mode reads.
+Run `journeys serve`, open the journey, step through it, and play beats (`.` and `,` step through beats). Check each built screen shows the right moment and taps land on their targets.
 Press J to play the whole journey: a screen change should not blank or flash the preview, and no step should show a red "Preview error" panel. Run `journeys validate` for unknown screens and bad fixed anchors.

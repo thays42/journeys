@@ -113,6 +113,28 @@ As journeys accumulate, the seed becomes a puzzle no single journey owns.
 **Proposed fix:** a per-journey setup that export turns into a `beforeEach`, such as a `fixture` name the app's dev mode understands (`/?fixture=reading-02`) or a `localStorage` payload.
 The journey file would name the state it starts from, which also documents its preconditions for the reviewer.
 
+## 8. The phone changes size between Mock and Live
+
+Found on j-shelf-04 at 1440 × 900: the phone is drawn at 327 × 708 when the journey opens, and Mock shrinks it to 318 × 688 at beat 3, the screen beat.
+Live keeps 327 × 708, so switching between Mock and Live, or playing past a screen beat, changes the phone's size and everything around it.
+
+The right size is 688 tall: that is the slot's height once the stage has filled in.
+`layoutStage` measures `.je-device-slot` when the stage first renders, before the player bar below it has its content and grows (to 78 px), so the first measurement is about 20 px too tall.
+The `ResizeObserver` watches `.je-stage`, whose size does not change when the slot shrinks inside it, so nothing measures again until something else calls `layoutStage`: in Mock, the screen change does; in Live, nothing does.
+
+**Proposed fix:** observe `.je-device-slot` instead of (or as well as) `.je-stage`.
+A stronger rule is to size the phone from the stage's own box with the caption and player bar given fixed heights, so the phone's size depends only on the window and the surface, never on Mock or Live, Before or After, Frames or Video, or the step.
+
+## 9. Mock and Live show different themes
+
+The explorer sends its own theme to previews (`chrome.theme`), so with the explorer dark the mock is dark.
+Live evidence is recorded in the browser's default, light, so the same step is dark in Mock and light in Live.
+The app supports both (`prefers-color-scheme`); the run just records one.
+
+**Proposed fix:** separate the device's theme from the explorer's.
+The previews take the theme the run was recorded in (a `colorScheme` per surface, light by default, which export writes into `test.use`), so Mock and Live always match; a device-theme switch would then need a run in each scheme, or would show Live only when the run's scheme matches.
+Recording both schemes doubles test time, so it belongs behind an option.
+
 ## Smaller notes
 
 - **Typing needs a tap first.**
@@ -124,3 +146,23 @@ The journey file would name the state it starts from, which also documents its p
   **Status: open.** Export still cannot merge hand edits; the four workarounds no longer need any.
   The skill says to keep spec hand edits, but export cannot merge them, so a changed journey means re-exporting and redoing the edits, or editing the spec by hand.
   Moving the four workarounds above into export removes most of the edits reading-list needed.
+
+## 10. Build the mock from the app's own code
+
+reading-list's mock was a hand-built page, and the app was written afterwards to match it by eye.
+By the first Live review they differed in spacing (a 54 px status bar in the mock only), theme, sample data (the mock's own copy of the books, with an interest the app's data lacked) and sorting rules.
+Tyler's expectation of the workflow is Mock first, then Live, with Live changing only timing and runtime behavior; two hand-kept copies cannot meet it.
+
+reading-list now renders its mock from the app: the app's screens moved to a module that renders from data (`src/views.js`), and the preview page imports it, the app's stylesheet and the app's sample books, turns each step's state into app data with the app's own functions, and adds only the walkthrough's motion (sheet progress, glow, pulse, loading, focus, keyboard).
+Mock and Live end frames now differ by 0.1% to 1.5% of pixels per step, where they differed in layout, theme and data before.
+
+Tyler's view: this is opting into mocking the app's data up front, which is more infrastructure early, but it is what makes the mock a vehicle for realistic expectations.
+
+**Proposed changes:**
+- `screens` and `setup` recommend this as the default: pick the app's stack when the first screen is mocked (the default stack an agent would choose anyway), write screens as render-from-data functions, and keep sample data in the app (its dev seed), shared by previews and tests.
+  A throwaway HTML mock stays an option for early exploration, named as such, with the cost stated.
+- Step state describes app data ("Do Androids Dream is being read"), not pictures; motion-only keys (sheet, flash, pulse, loaded) stay as the preview's own layer.
+- Previews served by `serve` already reach the app's modules under `/data/`, which this relies on; the skill should say so.
+- A screen beat with `state` replaces the state, so data facts must be repeated on every screen beat (reading-list had to add `picked` twice to Rate a book).
+  With data-shaped state, merging would usually be what the author means; consider a `merge` form, or making data keys persist across screen beats.
+- The explorer could pass the journey's `start` (params, seed) to the preview, so a mock can start from the same named data set as the test.

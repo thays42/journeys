@@ -20,6 +20,7 @@
 - A journey can carry `start`, the state of the real app before its first step: `params` (values for the first screen's route, so a journey can start on `/books/:id`), `seed` (a named data set the app's dev mode loads, passed as `?seed=<name>`; `app.seedParam` renames the parameter) and `storage` (`localStorage` entries written before the app loads). Each journey can now have its own test data instead of sharing one seed.
 - `validate` warns when a journey's first screen has a route parameter with no value in `start.params`, and when `start.params` names a parameter the route does not have.
 - `validate` warns on a `type` beat into a different field from the last `type` beat with no `tap` between them: the mock fills the field, but a test types into whatever has focus.
+- A surface with a viewport can set `"colorScheme": "light" | "dark"` (default light): the scheme its screens are shown in and tested in. `validate` rejects any other value.
 
 ### Skills
 
@@ -39,6 +40,10 @@
 - `validate` also runs `journeys check` when the project has previews and Playwright, and reports its failures; `test` points from `drift` (the real app) to `check` (the mocks).
 - `test` has a new section on giving each journey its own data through `start`, says to use `start.params` instead of rewriting a journey to begin on another screen, and says not to hand-edit waits, tap markers, screenshot options or video size into specs.
 - `implement` says to run with `JOURNEYS_PACE=0` while building and at the mock's pace for the run recorded for review.
+- `screens` has a new first section, "Build the mock from the app's code", and makes it the default: screens written as functions that render from data, sample data kept in the app as its dev seed and shared by previews and tests, `state` written as facts about the data with motion-only keys as the preview's own layer, and the app's modules imported through `/data/`. A hand-built HTML mock stays an option for early exploration, named as throwaway, with its cost stated.
+- `setup` has a new step: decide how screens will be mocked before the first one is made; it also documents a surface's `colorScheme`.
+- `beats`: to change screen and keep the data, follow a `screen` beat that has no `state` with a `state` beat, instead of repeating the data in the `screen` beat's `state`.
+- `screens` documents `start` in the step message, and `chrome.theme` as the surface's color scheme rather than the explorer's theme.
 
 ### Explorer
 
@@ -61,6 +66,14 @@
 - The Frames | Video switch is in the top bar beside Mock | Live (it was in the right panel under Comments), and `V` toggles it. It shows whenever the journey's run has a video; a step with no place in the video stays on Frames. Below 1200 px wide, Previous and Next leave the bar while the switch is there (`[` and `]` still work).
 - Live opens on Video when the run was recorded at the mock's pace, and on Frames otherwise; a choice you make is kept.
 - A journey's `start` shows as **Starts from** in the "Why this journey" panel and the Definition.
+- The bar has two rows. The top row is global: the breadcrumb on the left, a search button and the theme button on the right. The second row is the page's own: the filters on the list, the switches on a journey.
+- The **Open ⌘K** button is now a magnifying-glass button the size of the theme button; `⌘K` / `Ctrl+K` still opens the same search.
+- A journey's switches no longer move when one is used. They sit left to right in a fixed order (Definition | Walkthrough, surface, Mock | Live, Frames | Video, Before | After), with Previous and Next at the right end; a switch that does not apply at the moment is greyed out in place instead of removed. Previous and Next no longer leave the bar below 1200 px.
+- The list's filters moved from the top of the list into the bar's second row.
+- Fixed: the device on the stage changed size between Mock and Live and at a screen beat (327 × 708 against 318 × 688 at 1440 × 900), because it was measured before the player bar below it had its height. The caption and the player bar now keep a fixed height, and the device's size depends only on the window and the surface.
+- Changed: the mock no longer follows the explorer's theme. Previews are shown in their surface's `colorScheme`, the one the tests record in, so the same step is not dark in Mock and light in Live; the theme button changes the explorer around the device only.
+- `screen-client.js` applies the color scheme to the preview page before each render (`color-scheme`, and the page's own `prefers-color-scheme` rules), so a mock that uses the app's stylesheet needs no theme code.
+- The `journeys:step` message and the `#je=` hash carry the journey's `start`, so a mock can begin from the same named data as the test.
 
 ### CLI
 
@@ -84,3 +97,4 @@
 - A tap on a point (`{ "x", "y" }`) is marked in Live like a tap on an anchor.
 - Specs and `drift` record when each tap happened, and `results` keeps it in the run (`taps` per step, ms from the start of the video) with whether the run was paced.
 - `export --playwright` and `drift` open the first screen from the journey's `start`: route parameters filled, `seed` in the query, `storage` written before the app loads.
+- Specs and `drift` run in the surface's `colorScheme` (export writes it into `test.use`), and `check` loads each preview in it; re-export after changing it.

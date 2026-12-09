@@ -243,6 +243,14 @@ The breadcrumb shows where you are: picking a group adds it as a crumb (Todo ›
 The group crumb of an open journey goes to the list filtered to that group.
 `Esc` goes back to the list as you left it.
 
+The explorer's bar has two rows.
+The top row is the same on every page: the breadcrumb on the left, and on the right a search button (the magnifying glass, or `⌘K` / `Ctrl+K`) that opens any journey by name and the theme button.
+The second row belongs to the page.
+On the list it holds the filters.
+On a journey it holds the switches, left to right: **Definition | Walkthrough**, the surface, **Mock | Live**, **Frames | Video**, **Before | After**, with **Previous** and **Next** at the right end.
+A switch does not move when you use one.
+Every switch the journey has is on the bar in both views, in the same place; one that does not apply at the moment (the surface in Definition, Frames | Video while Mock is on) is greyed out instead of removed, and one the journey does not have at all (no run yet, no batch) is left out.
+
 A journey has two views.
 
 **Walkthrough** is for reviewing: the step list, the screen for each step, and the player.
@@ -251,11 +259,14 @@ Above the step list, a panel gives the reason for the journey: its trigger or tr
 Collapse it with its heading; it stays collapsed or open for the rest of the browser session.
 Each step in the list shows the user's action and, on its own line, the app's response.
 
-Once tests have run, the bar above the stage has two switches.
+Once tests have run, the bar has two more switches.
 **Mock | Live** (`L`) changes between the mock screens and what a run on the real app recorded.
-**Frames | Video** (`V`), beside it while Live is on, changes between the run's screenshots and its video.
+**Frames | Video** (`V`), beside it and in use while Live is on, changes between the run's screenshots and its video.
 Both draw the same tap marker where the test tapped.
 Live opens on Video when the run was recorded at the mock's pace, and on Frames when it was not (an unpaced run plays too fast to follow); once you pick one, the explorer keeps your choice.
+
+The device on the stage is drawn at one size for a given window and surface.
+It does not change between Mock and Live, Frames and Video, Before and After, or from one step or beat to the next.
 
 **Definition** is the spec on one page, for the author and for whoever signs off the wording.
 It has everything the journey file says: status and its note, where the journey came from, group, every trigger with its own frequency and quote, outcome, surfaces, the Tests row, and every step on every surface with its checks, notes and gaps.
@@ -274,10 +285,11 @@ load, and by `postMessage` on each step change, each beat and each screen change
 
 ```js
 import { onJourneyStep } from "/src/screen-client.js";   // served by `serve`
-onJourneyStep(({ journey, step, screen, state, fixtures, ext }) => render(screen, state, fixtures));
+onJourneyStep(({ journey, step, screen, state, fixtures, start, ext }) => render(screen, state, fixtures));
 ```
 
 `screen` is the screen on show at this moment: the step's own, or the one a `screen` beat has changed to.
+`start` is the journey's `start` (its `params`, `seed` and `storage`), left out when the journey has none, so a mock can begin from the same named data as the test.
 
 **One page, many screens.**
 A page that draws several screens should be registered under the same `preview` URL for every one of them, and pick the screen to draw from `screen`:
@@ -305,6 +317,20 @@ A page that does not use `screen-client.js` can post the same message itself; it
 Screens render from it, and a step's `state` stays a small patch for its moment: which task is ticked, what was just added.
 
 `ext` carries host-specific step data untouched (for example animation scripts).
+
+**A mock built from the app's code.**
+A preview page hand-built beside the app is a second copy of its layout, styles, sample data and rules, and the two drift apart: by the first Live review the mock and the app differ in ways nobody chose.
+The recommended preview is the app's own screens: write each screen as a function that renders from data, and have the preview page import those functions, the app's stylesheet and the app's sample data, turn the step's `state` into app data, and add only the walkthrough's motion (a sheet's progress, a pulse, a loading flag).
+`serve` serves the project folder at `/data/`, so a preview page can import the app's modules by relative path.
+Mock and Live then differ only in timing and in what the real app does at run time.
+It costs more up front: the app's stack and its sample data are chosen when the first screen is mocked.
+A throwaway HTML page is still fine for exploring an idea early, as long as it is replaced before the app is built to match it.
+
+**The device's color scheme.**
+A surface has a `colorScheme`, `"light"` (the default) or `"dark"`, in `project.json`: the scheme its screens are shown and tested in.
+Previews receive it as `chrome.theme`, and tests record in it, so Mock and Live always show the same scheme.
+It is separate from the explorer's own theme: switching the explorer to dark does not change the device.
+`screen-client.js` applies it to the page before each render: it sets the page's `color-scheme` and makes the page's `prefers-color-scheme` rules follow it, so a stylesheet written for the system setting needs no change (stylesheets from another origin are left alone; follow `chrome.theme` there).
 
 A step's `highlight` (`{x, y, w, h, text}` in viewport pixels) draws a review callout over the preview.
 It shows while the step's own screen is on show, and hides once a `screen` beat has moved on.
@@ -344,6 +370,7 @@ Any beat can set `ms` and a `label` for the beat list.
 A `screen` beat names a screen from `project.json`.
 The preview changes to it, and taps after it are looked up on it.
 With a `state` object beside it (`{ "screen": "Today", "state": { "added": "Book the dentist" } }`) the new screen starts from that state, as a new step would; without one, the state so far carries over.
+To keep the state and change part of it, leave `state` off the `screen` beat and put a `state` beat straight after it: both are instant, so they land in the same frame, and facts about the data (which book is picked) do not have to be repeated.
 
 Start a step with a short hold and do not end with one: **Play journey** adds the pause between steps.
 That pause is 300 ms after a step with beats, once per boundary; a step that does end on a hold (older journeys) gets no extra pause.
@@ -437,6 +464,7 @@ Set `JOURNEYS_PACE=0` to run without the waits (`JOURNEYS_PACE=0 npx playwright 
 Specs record evidence as they run: a screenshot at each step start, after each action and at each step end, where and when each tap landed, and a video.
 Screenshots are taken with CSS animations at their end state, so a sheet that is still sliding in is captured fully open, and the end of one step matches the start of the next.
 The video is recorded at the size of the surface's viewport, not shrunk to Playwright's 800 px default.
+Specs and `drift` run in the surface's `colorScheme`, so the app's `prefers-color-scheme` styles match the mock; after changing it, export again.
 With Playwright's JSON reporter (`["json", { outputFile: "test-results/journeys.json" }]`), `journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per journey).
 `journeys status` then shows each journey as no test, not run, passing, failing k/n, or stale (its steps changed since the run).
 
@@ -474,7 +502,8 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
 
 ## Theming
 
-The explorer has light and dark modes. It follows the system setting by default; the header toggle cycles auto, light and dark. Preview pages receive the mode as `chrome.theme` so screens can match.
+The explorer has light and dark modes. It follows the system setting by default; the theme button in the top row cycles auto, light and dark.
+The mode is the explorer's own: the device on the stage keeps its surface's `colorScheme` (see Screen previews).
 
 The explorer uses only the `--je-*` CSS custom properties in `src/tokens.css`. A host
 project maps its design system onto them in one CSS file. See `themes/dark.css` and
