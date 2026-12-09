@@ -95,6 +95,9 @@
 .je-about dt { font-size: 11px; line-height: 16px; color: var(--je-muted); padding-top: 6px; }
 .je-about dd { margin: 0; }
 .je-about ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.je-start { display: flex; flex-direction: column; gap: 2px; }
+.je-start .k { color: var(--je-muted); }
+.je-start code { font-family: var(--je-font-mono); font-size: .92em; overflow-wrap: anywhere; }
 .je-about .quote { display: block; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--je-border); color: var(--je-muted); }
 .je-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px; background-color: var(--je-stage); background-image: radial-gradient(circle, var(--je-border) 1px, transparent 1.4px); background-size: 16px 16px; position: relative; }
 .je-caption { flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; gap: 10px; min-height: 34px; }
@@ -163,6 +166,9 @@
 .je-pal input { margin: 12px; height: 40px; padding: 0 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-bg); font-size: 15px; }
 .je-pal .items { overflow: auto; padding: 0 12px 12px; }
 .je-pal .foot { padding: 8px 12px; border-top: 1px solid var(--je-border); font-size: 12px; color: var(--je-muted); }
+
+/* Frames | Video joins the header only in Live: below 1200 px it takes the room of Previous and Next ( [ and ] still work). */
+@media (max-width: 1199px) { .je-header:has([aria-label="Live view"]) .je-btngroup { display: none; } }
 
 /* Narrow screens: one column. */
 @media (max-width: 999px) {

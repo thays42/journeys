@@ -2,7 +2,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join, extname } from "node:path";
 import { loadPlaywright } from "../src/drift.js";
@@ -14,7 +15,7 @@ const playwright = loadPlaywright();
 const skip = playwright ? false : "playwright is not installed";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-let server, url, browser;
+let server, url, browser, videoDir, videoFile;
 const pages = {};   // path -> html, for each test
 
 before(async () => {
@@ -22,6 +23,14 @@ before(async () => {
   server = createServer(async (req, res) => {
     const p = new URL(req.url, "http://x").pathname;
     if (pages[p]) { const send = () => { res.writeHead(200, { "content-type": "text/html" }); res.end(pages[p]); }; if (p.startsWith("/slow")) setTimeout(send, 500); else send(); return; }
+    // The recording made in before(), with byte ranges so the browser can seek in it.
+    if (p === "/video.webm" && videoFile) {
+      const body = await readFile(videoFile), m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || "");
+      const from = m ? +m[1] : 0, to = m && m[2] ? Math.min(+m[2], body.length - 1) : body.length - 1;
+      res.writeHead(m ? 206 : 200, { "content-type": "video/webm", "accept-ranges": "bytes", "content-length": to - from + 1, ...(m ? { "content-range": `bytes ${from}-${to}/${body.length}` } : {}) });
+      res.end(body.subarray(from, to + 1));
+      return;
+    }
     try {
       const body = await readFile(join(ROOT, p));
       res.writeHead(200, { "content-type": { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" }[extname(p)] || "text/plain" });
@@ -31,8 +40,19 @@ before(async () => {
   await new Promise((r) => server.listen(0, r));
   url = `http://localhost:${server.address().port}`;
   browser = await playwright.chromium.launch();
+  // A 3 s recording of a phone-sized page with a button where the evidence below says the run tapped.
+  videoDir = await mkdtemp(join(tmpdir(), "journeys-video-"));
+  const ctx = await browser.newContext({ viewport: VIEW, recordVideo: { dir: videoDir, size: VIEW } });
+  const pg = await ctx.newPage();
+  await pg.setContent(`<body style="margin:0;background:#fdf6e3"><style>@keyframes spin { to { transform: rotate(360deg) } }</style>
+    <div style="position:absolute;left:20px;top:20px;width:24px;height:24px;background:#657b83;animation:spin 1s linear infinite"></div>
+    <div style="position:absolute;left:${FAB[0]}px;top:${FAB[1]}px;width:${FAB[2]}px;height:${FAB[3]}px;border-radius:16px;background:#268bd2"></div>`);
+  await pg.waitForTimeout(3000);
+  await ctx.close();
+  videoFile = await pg.video().path();
 });
-after(async () => { if (browser) await browser.close(); if (server) server.close(); });
+after(async () => { if (browser) await browser.close(); if (server) server.close(); if (videoDir) await rm(videoDir, { recursive: true, force: true }); });
+const VIEW = { width: 390, height: 844 }, FAB = [300, 700, 56, 56];
 
 export const doc = () => ({
   version: 1, project: { name: "Fixture" },
@@ -371,6 +391,152 @@ test("explorer: a preview that throws shows its error over the screen, on load a
   assert.match(await page.textContent(".je-stage-err"), /Add failed to render.*items is not iterable/s);
   assert.ok(logs.some((l) => /journeys: render failed/.test(l)), "the page logs the render error");
   assert.ok(!logs.some((l) => /bad state in hash/.test(l)));
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+/** Evidence for doc(): a passing run with a video. Step 1 spans 0 to 2.5 s of it and taps the fab at 1.5 s. */
+const videoEvidence = (d, over = {}) => {
+  const j = d.journeys[0];
+  const rec = { status: "passed", hash: journeyHash(j), source: "playwright", at: "2026-12-09T00:00:00Z", run: "r1", video: "video.webm", ...over,
+    steps: [
+      { n: 1, key: stepKey(j.steps[0]), status: "passed", startShot: PNG, shot: PNG, beats: { 1: PNG }, boxes: { 1: FAB }, taps: { 1: 1500 }, start: 0, end: 2500 },
+      { n: 2, key: stepKey(j.steps[1]), status: "passed", startShot: PNG, shot: PNG, beats: {}, start: 2500, end: 2900 },
+    ] };
+  return { evidence: { runs: [{ id: "r1", source: "playwright", at: rec.at }], journeys: { [j.id]: rec }, tested: [j.id] } };
+};
+const store = (kv) => `(${(o) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }})(${JSON.stringify(kv)})`;
+const liveTag = async (page) => { await page.waitForSelector(".je-live"); return page.evaluate(() => document.querySelector(".je-live").tagName); };
+
+test("explorer: Frames | Video is on the stage controls beside Mock | Live, only while Live has a video; V toggles and the choice is kept", { skip }, async () => {
+  const page = await openExplorer("vswitch", doc(), videoEvidence(doc()), "#/j-add-01/phone/1");
+  // Mock: no switch. Live: it is the group right after Mock | Live, and not in the right panel.
+  assert.equal(await page.locator('[data-act="liveVideo"]').count(), 0);
+  assert.doesNotMatch(await page.textContent(".je-keys"), /V frames or video/);
+  await page.keyboard.press("l");
+  assert.equal(await liveTag(page), "IMG");                      // an unpaced run opens on Frames
+  assert.equal(await page.locator('.je-header [aria-label="Source"] + [aria-label="Live view"] [data-act="liveVideo"]').count(), 2);
+  assert.equal(await page.locator('.je-detail [data-act="liveVideo"]').count(), 0);
+  assert.match(await page.textContent(".je-evidence"), /Screenshots from the run.*V shows the video\./s);
+  assert.match(await page.textContent(".je-keys"), /L mock or live · V frames or video/);
+  assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), null);
+  await page.keyboard.press("v");
+  await page.waitForSelector("video.je-live");
+  assert.equal(await page.getAttribute('[data-act="liveVideo"][data-v="1"]', "aria-pressed"), "true");
+  assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), "1");
+  assert.match(await page.textContent(".je-evidence"), /The recording of this step, at the app's real speed\./);
+  await page.click('[data-act="liveVideo"][data-v="0"]');
+  await page.waitForSelector("img.je-live");
+  assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), "0");
+  // Definition has no stage, so no switch and V does nothing.
+  await page.keyboard.press("1");
+  assert.equal(await page.locator('[data-act="liveVideo"]').count(), 0);
+  await page.keyboard.press("v");
+  assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), "0");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+  // A run with no video: no switch, and V does nothing.
+  const none = await openExplorer("vswitch-none", doc(), videoEvidence(doc(), { video: null }), "#/j-add-01/phone/1", store({ "journeys-source": "live" }));
+  assert.equal(await liveTag(none), "IMG");
+  assert.equal(await none.locator('[data-act="liveVideo"]').count(), 0);
+  await none.keyboard.press("v");
+  assert.equal(await none.evaluate(() => localStorage.getItem("journeys-live-video")), null);
+  assert.deepEqual(none.errors, []);
+  await none.close();
+});
+
+test("explorer: Live opens on Video for a paced run and on Frames for an unpaced one; a stored choice wins", { skip }, async () => {
+  const open = async (name, over, stored) => {
+    const page = await openExplorer(name, doc(), videoEvidence(doc(), over), "#/j-add-01/phone/1", store({ "journeys-source": "live", ...stored }));
+    const tag = await liveTag(page);
+    assert.equal(await page.getAttribute('[data-act="liveVideo"][data-v="1"]', "aria-pressed"), String(tag === "VIDEO"));
+    assert.deepEqual(page.errors, []);
+    await page.close();
+    return tag;
+  };
+  assert.equal(await open("vdef-paced", { paced: true }), "VIDEO");
+  assert.equal(await open("vdef-unpaced", { paced: false }), "IMG");
+  assert.equal(await open("vdef-old", {}), "IMG");                                      // a run from before pacing
+  assert.equal(await open("vdef-paced-frames", { paced: true }, { "journeys-live-video": "0" }), "IMG");
+  assert.equal(await open("vdef-unpaced-video", { paced: false }, { "journeys-live-video": "1" }), "VIDEO");
+});
+
+test("explorer: Live video draws the tap marker on the recorded box for the beat's length before the click, and not otherwise", { skip }, async () => {
+  const page = await openExplorer("vtap", doc(), videoEvidence(doc(), { paced: true }), "#/j-add-01/phone/1", store({ "journeys-source": "live" }));
+  await page.waitForFunction(() => { const v = document.querySelector("video.je-live"); return v && v.readyState >= 2; });
+  const mark = () => page.evaluate(() => {
+    const css = (q) => { const el = document.querySelector(q), s = el.style; return { on: s.display === "block", left: parseFloat(s.left), top: parseFloat(s.top), width: parseFloat(s.width), height: parseFloat(s.height), opacity: parseFloat(s.opacity) }; };
+    return { t: document.querySelector("video.je-live").currentTime * 1000, press: css(".je-press"), tap: css(".je-tap") };
+  });
+  // Playing: sample every frame. The marker shows only while the video is within 360 ms before the click at 1500 ms.
+  const samples = await page.evaluate(() => new Promise((done) => {
+    const v = document.querySelector("video.je-live"), out = [];
+    const loop = () => { out.push([v.currentTime * 1000, document.querySelector(".je-press").style.display === "block"]); if (v.currentTime < 1.9 && out.length < 2000) requestAnimationFrame(loop); else done(out); };
+    loop();
+  }));
+  const shown = samples.filter((x) => x[1]).map((x) => x[0]);
+  assert.ok(shown.length > 3, "the marker shows while the video plays");
+  assert.ok(Math.min(...shown) >= 1140 - 60 && Math.max(...shown) <= 1500 + 60, `shown from ${Math.min(...shown)} to ${Math.max(...shown)}`);
+  assert.ok(samples.some((x) => !x[1] && x[0] < 1000) && samples.some((x) => !x[1] && x[0] > 1600));
+  // Paused and scrubbed on the player bar: inside the window it is on the fab, at the progress the video time gives.
+  const bar = await page.locator(".je-player .seg").boundingBox();
+  const scrub = async (ms) => { await page.mouse.click(bar.x + bar.width * ms / 2500, bar.y + bar.height / 2); return mark(); };
+  const mid = await scrub(1350);
+  assert.ok(Math.abs(mid.t - 1350) < 30, `video at ${mid.t}`);
+  assert.deepEqual([mid.press.on, mid.press.left, mid.press.top, mid.press.width, mid.press.height], [true, ...FAB]);
+  assert.deepEqual([mid.tap.on, mid.tap.left, mid.tap.top], [true, FAB[0] + FAB[2] / 2 - 24, FAB[1] + FAB[3] / 2 - 24]);
+  assert.ok(Math.abs(mid.tap.opacity - 0.9 * (1 - (mid.t - 1140) / 360)) < 0.02);
+  // The marker is drawn in viewport px inside the scaled screen, so it sits on the button in the video.
+  const geo = await page.evaluate(() => { const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }; return { v: r("video.je-live"), p: r(".je-press") }; });
+  const sc = geo.v[2] / VIEW.width;
+  assert.ok(sc < 1, "the screen is scaled down at this window size");
+  [0, 1].forEach((k) => assert.ok(Math.abs(geo.p[k] - (geo.v[k] + FAB[k] * sc)) < 1.5));
+  assert.ok(Math.abs(geo.p[2] - FAB[2] * sc) < 1.5);
+  for (const ms of [500, 1100, 1520, 2200]) assert.equal((await scrub(ms)).press.on, false, `no marker at ${ms} ms`);
+  assert.equal((await scrub(1160)).press.on, true);
+  // Step 2 has no taps: nothing drawn anywhere in it.
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => /Step 2 of 2/.test(document.querySelector(".je-detail").textContent));
+  await page.keyboard.press(" ");
+  assert.equal((await mark()).press.on, false);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+  // A run from before tap times: the video plays with no marker, even where the beats would tap.
+  const ev = videoEvidence(doc());
+  delete ev.evidence.journeys["j-add-01"].steps[0].taps;
+  const old = await openExplorer("vtap-old", doc(), ev, "#/j-add-01/phone/1", store({ "journeys-source": "live", "journeys-live-video": "1" }));
+  await old.waitForFunction(() => { const v = document.querySelector("video.je-live"); return v && v.readyState >= 2; });
+  const obar = await old.locator(".je-player .seg").boundingBox();
+  for (const ms of [300, 1350, 2400]) {
+    await old.mouse.click(obar.x + obar.width * ms / 2500, obar.y + obar.height / 2);
+    assert.equal(await old.evaluate(() => document.querySelector(".je-press").style.display), "none");
+  }
+  // Frames still draws it, from the beats.
+  await old.keyboard.press("v");
+  await old.waitForSelector("img.je-live");
+  await old.keyboard.press(".");
+  assert.equal(await old.evaluate(() => document.querySelector(".je-press").style.display), "block");
+  assert.deepEqual(old.errors, []);
+  await old.close();
+});
+
+test("explorer: a journey's start shows as Starts from in the Why panel and the Definition; nothing without one", { skip }, async () => {
+  const d = twoGroups();
+  d.journeys[0].start = { params: { id: "burning" }, seed: "reading-02", storage: { books: [{ id: "burning", title: "Burning Chrome" }], theme: "dark" } };
+  const page = await openExplorer("start", d, {}, "#/j-add-01");
+  await page.waitForSelector(".je-about .je-start");
+  const want = /Starts from\s*Seed reading-02\s*Route id = burning\s*Storage books, theme/;
+  assert.match(await page.textContent(".je-about"), want);
+  assert.doesNotMatch(await page.textContent(".je-about"), /Burning Chrome/);        // the payload is in the tooltip
+  assert.match(await page.getAttribute('.je-about .je-start code[title*="Burning"]', "title"), /"title": "Burning Chrome"/);
+  await page.keyboard.press("1");
+  assert.match(await page.textContent(".je-def .je-dl"), want);
+  await page.keyboard.press("]");
+  await page.waitForFunction(() => location.hash.startsWith("#/j-save-01/"));
+  assert.doesNotMatch(await page.textContent(".je-def"), /Starts from/);
+  await page.keyboard.press("2");
+  await page.waitForSelector(".je-about");
+  assert.doesNotMatch(await page.textContent(".je-about"), /Starts from/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
