@@ -109,5 +109,8 @@ Tap beats point at named anchors. Mark targets:
 
 ## Check
 
+After building or changing a preview, run `journeys check`: it loads every step's state headlessly and fails on a page that throws, a console error or warning, and a tap with no anchor.
+Previews do not run over `file://`, because browsers block module imports there; open them through `journeys serve` (or `journeys check`, which starts its own server).
+
 Run `journeys serve`, open the journey, step through it, and play beats (`.` and `,` step through beats). Check each built screen shows the right moment, taps land on their targets, and dark mode reads.
 Press J to play the whole journey: a screen change should not blank or flash the preview, and no step should show a red "Preview error" panel. Run `journeys validate` for unknown screens and bad fixed anchors.

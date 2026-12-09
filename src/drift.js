@@ -10,11 +10,15 @@ import { join, relative, sep } from "node:path";
 import { mkdir, rename } from "node:fs/promises";
 import { planJourney, routeRegex, DEFAULT_ANCHOR_ATTR } from "./e2e.js";
 import { journeyHash } from "./model.js";
+import { screenAtBeats } from "./beats.js";
 import { runId, RUNS_DIR } from "./runs.js";
 
-/** Find Playwright from the project, then from this package or global paths. Returns null if absent. */
-export function loadPlaywright(cwd = process.cwd()) {
-  for (const from of [join(cwd, "noop.js"), import.meta.url]) {
+/**
+ * Find Playwright from the given folders (default: the current one), then from this package or global paths.
+ * dirs: a folder or a list of folders, tried in order. Returns null if absent.
+ */
+export function loadPlaywright(dirs = process.cwd()) {
+  for (const from of [...[].concat(dirs).filter(Boolean).map((d) => join(d, "noop.js")), import.meta.url]) {
     for (const name of ["playwright", "@playwright/test", "playwright-core"]) {
       try { const pw = createRequire(from)(name); if (pw && pw.chromium) return pw; } catch { /* next */ }
     }
@@ -31,7 +35,8 @@ const describe = (c) => c.visible !== undefined ? `text "${c.visible}" visible${
  * Walk journeys. opts: { playwright, url, anchorAttr, ids, timeout, headed, includeWanted, capture }.
  * capture: { base, at, git } to save screenshots and video as a run in <base>/runs/ (see src/runs.js).
  * Then the return value also has .run, the run record to save with saveRun().
- * Returns [{ id, title, result, steps: [{ n, title, screen, problems: [{ kind, message, anchor? }], reached }], skipped? }].
+ * Returns [{ id, title, result, steps: [{ n, title, screen, problems: [{ kind, message, anchor?, screen? }], reached }], skipped? }].
+ * A problem with an anchor names the screen current at that point of the step, which a screen beat may have changed.
  * result: "ok", "drift", "skipped" (wanted or no screens), or "gap" (walked up to a missing screen, no drift before it).
  */
 export async function drift(doc, opts) {
@@ -47,7 +52,7 @@ export async function drift(doc, opts) {
       const plan = planJourney(doc, id);
       if (plan.status === "wanted" && !includeWanted) { out.push({ id, title: plan.title, result: "skipped", skipped: "wanted", steps: [] }); continue; }
       if (!plan.steps.some((s) => s.ops.some((o) => o.op === "goto"))) { out.push({ id, title: plan.title, result: "skipped", skipped: "no on-screen steps", steps: [] }); continue; }
-      out.push(await walk(browser, plan, { url, anchorAttr, timeout, cap }));
+      out.push(await walk(browser, plan, { url, anchorAttr, timeout, cap, journey: doc.journeys.find((x) => x.id === id) }));
     }
   } finally { await browser.close(); }
   if (cap) {
@@ -67,7 +72,7 @@ export async function drift(doc, opts) {
 
 const posix = (p) => p.split(sep).join("/");
 
-async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
+async function walk(browser, plan, { url, anchorAttr, timeout, cap, journey }) {
   const jdir = cap ? join(cap.dir, plan.id) : null;
   if (jdir) await mkdir(jdir, { recursive: true });
   const vp = plan.viewport ? { width: plan.viewport.width, height: plan.viewport.height } : null;
@@ -90,6 +95,9 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
       if (stopped) continue;
       st.start = Date.now() - t0;
       const fail = (kind, message, extra = {}) => st.problems.push({ kind, message, ...extra });
+      // The screen current at each beat (a screen beat changes it within the step), and the one the step ends on.
+      const current = screenAtBeats(journey && journey.steps[s.n - 1] && journey.steps[s.n - 1].beats, s.screen);
+      const endScreen = current.length ? current[current.length - 1] : s.screen;
       const arrived = async () => { if (jdir && !st.startShot && s.kind !== "gap" && s.kind !== "background") st.startShot = await shoot(`s${s.n}.start.png`); };
       for (const o of s.ops) {
         if (!(o.op === "viewport" || o.op === "goto" || o.op === "url")) await arrived();
@@ -108,7 +116,10 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
           else if (o.op === "click") {
             const el = loc(o.anchor);
             try { await el.waitFor({ state: "visible", timeout }); }
-            catch { stopped = `anchor "${o.anchor}" not found`; fail("anchor", `anchor "${o.anchor}" not found${s.screen ? ` on ${s.screen}` : ""}`, { anchor: o.anchor }); break; }
+            catch {
+              const on = current[o.beat] || s.screen;
+              stopped = `anchor "${o.anchor}" not found`; fail("anchor", `anchor "${o.anchor}" not found${on ? ` on ${on}` : ""}`, { anchor: o.anchor, screen: on }); break;
+            }
             const box = jdir ? await el.boundingBox().catch(() => null) : null;
             if (box) st.boxes[o.beat] = [box.x, box.y, box.width, box.height];
             await el.click();
@@ -122,7 +133,7 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
             const scope = c.in ? loc(c.in) : page;
             if (c.in) {
               try { await loc(c.in).waitFor({ state: "visible", timeout }); }
-              catch { fail("anchor", `anchor "${c.in}" not found${s.screen ? ` on ${s.screen}` : ""} (check: ${describe(c)})`, { anchor: c.in }); continue; }
+              catch { fail("anchor", `anchor "${c.in}" not found${endScreen ? ` on ${endScreen}` : ""} (check: ${describe(c)})`, { anchor: c.in, screen: endScreen }); continue; }
             }
             try {
               if (c.visible !== undefined) await scope.getByText(c.visible).first().waitFor({ state: "visible", timeout });
@@ -130,7 +141,7 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
               else if (c.anchor !== undefined) await loc(c.anchor).waitFor({ state: "visible", timeout });
               else if (c.url !== undefined) await page.waitForURL(routeRegex(c.url), { timeout });
             } catch {
-              if (c.anchor !== undefined) fail("anchor", `anchor "${c.anchor}" not found${s.screen ? ` on ${s.screen}` : ""}`, { anchor: c.anchor });
+              if (c.anchor !== undefined) fail("anchor", `anchor "${c.anchor}" not found${endScreen ? ` on ${endScreen}` : ""}`, { anchor: c.anchor, screen: endScreen });
               else fail("check", `check failed: ${describe(c)}${c.url !== undefined ? ` (at ${new URL(page.url()).pathname})` : ""}`);
             }
           }
@@ -168,7 +179,7 @@ export function driftReport(results) {
     if (notReached.length && r.result === "drift") lines.push(`${"".padEnd(w)}    not reached: step${notReached.length > 1 ? "s" : ""} ${notReached.join(", ")}`);
   }
   const missing = {};
-  for (const r of results) for (const s of r.steps) for (const p of s.problems) if (p.anchor) (missing[s.screen || "(no screen)"] ||= new Set()).add(p.anchor);
+  for (const r of results) for (const s of r.steps) for (const p of s.problems) if (p.anchor) (missing[p.screen || s.screen || "(no screen)"] ||= new Set()).add(p.anchor);
   if (Object.keys(missing).length) {
     lines.push("", "Anchors not found, by screen:");
     for (const [scr, set] of Object.entries(missing)) lines.push(`  ${scr}: ${[...set].join(", ")}`);

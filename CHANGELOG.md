@@ -31,6 +31,9 @@
 - `beats`: "hold, act, hold" is replaced by "start with a short hold, do not end with one"; journey play adds the pause between steps.
 - `beats` documents the `screen` beat and when to use it instead of starting a new step.
 - `screens` recommends one page per surface registered under a single `preview` URL and switching on `message.screen`, instead of `?screen=` per screen, which reloads the page on every screen change; it also says to draw nothing before the first message and to let render errors throw.
+- `beats`: the Check section says to run `journeys check` after every change to beats or previews and before review, in place of "check taps by playing them"; playing stays, for feel.
+- `screens`: the Check section says to run `journeys check` after building or changing a preview, and that previews do not run over `file://`.
+- `validate` also runs `journeys check` when the project has previews and Playwright, and reports its failures; `test` points from `drift` (the real app) to `check` (the mocks).
 
 ### Explorer
 
@@ -55,3 +58,12 @@
 - `status` shows a rate or a trigger total in words in the frequency column.
 - `export --playwright` writes each step's `response` and every trigger as comments; it and `drift` treat a `screen` beat as a URL check (or a missing-screen stop) at that point in the step.
 - `comments` prints a step's `response` beside its action.
+- New command `journeys check [path]`: loads every step's mock preview in a headless browser, the way the explorer does (state in the hash on load, then the state at each beat by `postMessage`, folded by the same code), on every frame the step applies to, and exits 1 when a preview does not load, a page throws or logs a console error or warning, or a tap's anchor is not on the screen current at that beat exactly once; each failure names the journey, step, beat and screen, and a last line gives the totals.
+- `check --shots DIR` writes a screenshot of each step's end state, named `<journey>-s<step>-<frame>.png` so they sort in journey and step order; `--journey ID,...` limits the run; `--json` prints the results; `--timeout` is how long to wait for a tap's anchor (default 1000 ms).
+- `check` starts and stops its own server on a free local port (previews do not run over `file://`), and needs the `playwright` package, like `drift`; without it, it says how to install it.
+- Changed: `serve` listens on `127.0.0.1` only, where it used to listen on every network interface, so the explorer is no longer reachable from other machines by default; `--host 0.0.0.0` restores the old behaviour, and `--host` takes any address.
+- `serve` prints the URL it answers on (`http://127.0.0.1:4321/`), with the real port when `--port 0` picks a free one, and says so plainly when the port is taken.
+- Every command answers `--help` and `-h` with its own usage and options, and so does `journeys help <command>`; `journeys serve --help` used to print `Not found: --help`.
+- `serve` no longer prints `batch: main vs main` on the base branch: it names a batch only on a branch, and on the base branch with nothing changed the explorer is given no batch.
+- Fixed: `drift` reported an anchor missed after a `screen` beat as "not found on" the screen the step started on; it now names the screen current at that beat, in the message and in "Anchors not found, by screen".
+- `drift` and `check` find the `playwright` package in the project being checked as well as in the current folder, so they work when run from elsewhere with a path.

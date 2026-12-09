@@ -10,6 +10,7 @@ import { loadReview, saveReview, applyReview, importComments, reviewFile, STATUS
 import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
+import { check as runCheck, checkReport } from "../src/check.js";
 import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, rebaseEvidence, RUNS_DIR } from "../src/runs.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,7 +23,8 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   init     [dir] [--name NAME]           Create .journeys/project.json, journeys/ and notes/
   status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
-  serve    [path] [--port 4321] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
+  serve    [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
+  check    [path] [--journey ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none] [--compare [REF]]
   split    <journeys.json> [--out DIR]   Convert one file to a folder (default .journeys/ beside it)
   join     [path] [-o journeys.json]     Convert a folder to one file
@@ -34,41 +36,116 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   comments import <file> [path]          Add comments copied from a shared page
   drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]
 
-serve   Serves --root (default: the current folder, or the journeys folder's
-        parent if it is outside it) at /data/, so relative preview URLs work.
-        The explorer's files are at /src/ (previews can import /src/screen-client.js).
-        Journey files are re-read on every page load. On a git branch, the explorer
-        compares with the branch point from --base (default main): a batch of new,
-        changed and removed journeys, each with Before and After versions.
-build   Writes one self-contained HTML file. Relative preview URLs are rewritten
-        to work from the output file's folder, or pass --base-url where they are hosted.
-        Live evidence (runs/) is linked by default; --evidence embed puts screenshots
-        and video in the file (large), none leaves it out. --compare adds the batch
-        (Before and After, vs REF or main); Before previews are copied from git into
-        <out>.before/ beside the file.
-export  Writes one Playwright spec per journey: one test.step per step, beats as clicks
-        and typing, checks as assertions. A journey's "test" path is used when set;
-        otherwise DIR/<id>.spec.ts (default: e2e/journeys/ in the project) and, in the
-        folder format, "test" is set in the journey file (--no-link to skip).
-        Existing specs are kept unless --force. Every journey is a plain test, so
-        journeys the app does not support yet fail; --fixme skips wanted journeys and
-        journeys with gaps instead. Specs capture a screenshot per step and action, and video.
-results Reads Playwright's JSON report (reporter ["json", { outputFile:
-        "test-results/journeys.json" }]) and saves results, screenshots and video as a
-        run in the journeys folder's runs/. status and the explorer show the latest
-        result per journey. Keeps the newest --keep runs.
-batch   The journeys this branch adds, changes or removes, compared with where it
-        left --base (default main, then origin/main, master). Uncommitted changes count.
-comments Review comments live in the journeys folder's review/<batch>.json; the
-        explorer writes them under serve. Reply to each with --status addressed once
-        acted on; the reviewer resolves it in the explorer.
-drift   Walks each journey on the running app (app.url in project.json, or --url) with
-        Playwright and reports screens, anchors and checks that no longer match.
-        Saves screenshots and video as a run (--no-capture to skip).
-        Exits 1 on drift. Needs the playwright package in the project or globally.`;
+journeys <command> --help (or journeys help <command>) explains one command and its options.`;
+
+// Per-command help: [usage lines, what it does, options]. Printed by --help, -h and "journeys help <command>".
+const HELP = {
+  init: [["init [dir] [--name NAME]"],
+    "Creates .journeys/ in dir (default: the current folder) with a starter project.json, journeys/ and notes/.",
+    { "--name NAME": "Project name. Default: the folder's name." }],
+  status: [["status [path]"],
+    "Prints every journey by group with its status, frequency, gaps and test result, then test coverage and the\nscreens to build, ranked by how often the journeys that need them happen.", {}],
+  validate: [["validate [path]"],
+    "Checks the project and every journey. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
+  serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]"],
+    `Starts the explorer on a local server and prints its URL. Journey files are re-read on every page load.
+Serves --root at /data/, so relative preview URLs work, and the explorer's files at /src/
+(previews can import /src/screen-client.js).
+On a git branch, the explorer compares with the branch point from --base: a batch of new, changed and
+removed journeys, each with Before and After versions. On the base branch itself there is no batch.`,
+    { "--port N, -p N": "Port. Default 4321. 0 picks a free one.",
+      "--host HOST": "Address to listen on. Default 127.0.0.1: this machine only. 0.0.0.0 listens on every interface, so other machines on the network can open it.",
+      "--theme FILE": "A CSS file of --je-* tokens.",
+      "--root DIR": "Folder served at /data/. Default: the current folder, or the journeys folder's parent if it is outside it.",
+      "--base REF": "Branch the batch is compared with. Default: main, then origin/main, master, origin/master.",
+      "--no-compare": "No batch, no Before and After." }],
+  check: [["check [path] [--journey ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]"],
+    `Checks the mock previews in a headless browser, the way the explorer shows them. For every step on a
+screen with a preview, on every frame it applies to, it loads the preview with the step's state, then
+sends the state at each beat. It fails when:
+  a preview does not load (HTTP error),
+  the page throws, reports a render error, or logs a console error or warning,
+  a tap's anchor is not on the screen current at that beat exactly once (reported by the page with
+  data-je-anchor, or fixed in screens.<name>.anchors). Taps on a point need no anchor.
+Each failure names the journey, step, beat and screen. Exits 1 on any failure.
+It starts its own server on a free local port, as serve does (previews do not run over file://), and
+stops it when done. Needs the playwright package in the project or globally.`,
+    { "--journey ID,...": "Only these journeys.",
+      "--shots DIR": "Write a screenshot of each step's end state: <journey>-s<step>-<frame>.png.",
+      "--timeout MS": "How long to wait for a tap's anchor to appear. Default 1000.",
+      "--root DIR": "Folder served at /data/, as for serve.",
+      "--json": "Print the results as JSON." }],
+  build: [["build [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none] [--compare [REF]]"],
+    "Writes one self-contained HTML file.",
+    { "-o FILE, --out FILE": "Output file. Default journeys.html.",
+      "--theme FILE": "A CSS file of --je-* tokens.",
+      "--base-url URL": "Where the previews are hosted. Without it, relative preview URLs are rewritten to work from the output file's folder.",
+      "--evidence MODE": "Live evidence (runs/): link (default), embed (screenshots and video in the file; large) or none.",
+      "--compare [REF]": "Add the batch (Before and After, vs REF or main). Before previews are copied from git into <out>.before/ beside the file." }],
+  split: [["split <journeys.json> [--out DIR]"],
+    "Converts a single journeys.json to the folder format.",
+    { "--out DIR": "Output folder. Default: .journeys/ beside the file." }],
+  join: [["join [path] [-o journeys.json]"],
+    "Converts a journeys folder to one file.",
+    { "-o FILE, --out FILE": "Output file. Default journeys.json." }],
+  export: [["export [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link] [--fixme]"],
+    `Writes one Playwright spec per journey: one test.step per step, beats as clicks and typing, checks as
+assertions. A journey's "test" path is used when set. Every journey is a plain test, so journeys the app
+does not support yet fail. Specs capture a screenshot per step and action, and video.`,
+    { "--playwright": "The format. Required; the only one so far.",
+      "-o DIR, --out DIR": "Folder for specs of journeys with no \"test\" path. Default: e2e/journeys/ in the project.",
+      "--journey ID,...": "Only these journeys.",
+      "--force": "Overwrite existing specs. Without it they are kept.",
+      "--no-link": "Do not set \"test\" in the journey file (folder format).",
+      "--fixme": "Export wanted journeys and journeys with gaps as test.fixme (skipped) instead of failing." }],
+  results: [["results [path] [--report FILE] [--keep 10]"],
+    `Reads Playwright's JSON report (reporter ["json", { outputFile: "test-results/journeys.json" }]) and saves
+results, screenshots and video as a run in the journeys folder's runs/. status and the explorer show the
+latest result per journey.`,
+    { "--report FILE": "The report. Default: test-results/journeys.json in the project or the current folder.",
+      "--keep N": "Keep the newest N runs. Default 10." }],
+  batch: [["batch [path] [--base REF] [--json]"],
+    "Prints the journeys this branch adds, changes or removes, compared with where it left the base branch.\nUncommitted changes count.",
+    { "--base REF": "Base branch. Default: main, then origin/main, master, origin/master.",
+      "--json": "Print as JSON." }],
+  comments: [["comments [path] [--all] [--json] [--batch NAME]",
+    "comments reply <id> <text> [--status addressed|open|resolved] [--author NAME] [path]",
+    "comments import <file> [path]"],
+    `Review comments live in the journeys folder's review/<batch>.json; the explorer writes them under serve.
+Lists open and addressed comments. Reply to each with --status addressed once acted on; the reviewer
+resolves it in the explorer. import adds comments copied from a shared page ("-" reads stdin).`,
+    { "--all": "Include resolved comments.",
+      "--json": "Print as JSON.",
+      "--batch NAME": "Which review file. Default: the current git branch.",
+      "--status S": "With reply: set the comment to addressed, open or resolved.",
+      "--author NAME": "With reply: who is replying. Default Claude." }],
+  drift: [["drift [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]"],
+    `Walks each journey on the running app with Playwright and reports screens, anchors and checks that no
+longer match. Saves screenshots and video as a run. Exits 1 on drift.
+Needs the playwright package in the project or globally. To check mock previews instead, use journeys check.`,
+    { "--url URL": "The running app. Default: app.url in project.json.",
+      "--journey ID,...": "Only these journeys.",
+      "--timeout MS": "How long to wait for each anchor, URL and check. Default 3000.",
+      "--headed": "Show the browser.",
+      "--wanted": "Walk wanted journeys too.",
+      "--json": "Print the results as JSON.",
+      "--no-capture": "Do not save screenshots and video.",
+      "--keep N": "Keep the newest N runs. Default 10." }],
+};
+const PATH_HELP = "path: a journeys folder, a journeys.json file, or a project folder that contains one. Default: the current folder.";
+function helpFor(name) {
+  const [usage, what, options] = HELP[name];
+  const w = Math.max(0, ...Object.keys(options).map((k) => k.length));
+  return [usage.map((u, i) => `${i ? "       " : "Usage: "}journeys ${u}`).join("\n"), "", what,
+    ...(Object.keys(options).length ? ["", "Options:", ...Object.entries(options).map(([k, v]) => `  ${k.padEnd(w)}  ${v}`)] : []),
+    ...(usage.some((u) => u.includes("[path]")) ? ["", PATH_HELP] : [])].join("\n");
+}
 
 const args = process.argv.slice(2);
 const cmd = args.shift();
+// journeys <command> --help, journeys help <command>
+if (cmd === "help" && HELP[args[0]]) { console.log(helpFor(args[0])); process.exit(0); }
+if (HELP[cmd] && (args.includes("--help") || args.includes("-h"))) { console.log(helpFor(cmd)); process.exit(0); }
 const opt = (name, short) => {
   const i = args.findIndex((a) => a === `--${name}` || (short && a === `-${short}`));
   if (i < 0) return undefined;
@@ -86,6 +163,9 @@ const ids = (v) => (v ? v.split(",").map((x) => x.trim()).filter(Boolean) : []);
 const exists = (p) => stat(p).then(() => true, () => false);
 const rel = (p) => relative(process.cwd(), p) || ".";
 const die = (m) => { console.error(m); process.exit(1); };
+
+/** The project folder: the parent of .journeys/ (or journeys/), else where the journeys are. */
+const projectRootOf = (loc) => (loc.kind === "folder" && FOLDER_NAMES.includes(basename(loc.dir)) ? dirname(loc.dir) : loc.base);
 
 async function open(arg) {
   let loc;
@@ -175,7 +255,7 @@ async function exportCmd() {
   const { doc, loc, sources } = o;
   const unknown = only.filter((id) => !doc.journeys.some((j) => j.id === id));
   if (unknown.length) die(`Unknown journey: ${unknown.join(", ")}`);
-  const projectRoot = loc.kind === "folder" && FOLDER_NAMES.includes(basename(loc.dir)) ? dirname(loc.dir) : loc.base;
+  const projectRoot = projectRootOf(loc);
   const outDir = resolve(outOpt || join(projectRoot, "e2e", "journeys"));
   const anchorAttr = (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR;
   let wrote = 0, kept = 0, linked = 0;
@@ -208,7 +288,7 @@ async function resultsCmd() {
   const keep = Number(opt("keep") || 10);
   const o = await open(args[0]);
   if (!report(o, { quiet: true })) process.exit(1);
-  const projectRoot = o.loc.kind === "folder" && FOLDER_NAMES.includes(basename(o.loc.dir)) ? dirname(o.loc.dir) : o.loc.base;
+  const projectRoot = projectRootOf(o.loc);
   const file = reportOpt ? resolve(reportOpt) : await findReport(projectRoot) || await findReport(process.cwd());
   if (!file) die('No Playwright JSON report found. Add ["json", { outputFile: "test-results/journeys.json" }] to the reporters in playwright.config, run the tests, then pass --report if it is elsewhere.');
   let data;
@@ -241,7 +321,7 @@ async function driftCmd() {
   if (unknown.length) die(`Unknown journey: ${unknown.join(", ")}`);
   const appUrl = url || (doc.app && doc.app.url);
   if (!appUrl) die("No app URL. Pass --url http://localhost:3000 or set app.url in project.json.");
-  const playwright = loadPlaywright();
+  const playwright = loadPlaywright([process.cwd(), projectRootOf(o.loc)]);
   if (!playwright) die("drift needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nOr walk the journey with Playwright MCP (see the test skill).");
   let results;
   try {
@@ -413,14 +493,20 @@ async function batchCmd() {
   if (sc.length) console.log(`Screens: ${sc.map(([k, v]) => `${k} (${v})`).join(", ")}`);
 }
 
-async function serve() {
-  const port = Number(opt("port", "p") || 4321);
-  const theme = opt("theme");
-  const rootOpt = opt("root");
-  const baseOpt = opt("base");
-  const noCompare = flag("no-compare");
-  const o = await open(args[0]);
-  report(o);
+/** True when the current branch is the base branch itself: nothing is proposed against it, so there is no batch to name. */
+const onBase = (b) => !!b && b.branch === b.name;
+
+/** The URL a server listening on host:port is reachable at from this machine. */
+function reachableUrl(host, port) {
+  const h = !host || host === "0.0.0.0" || host === "::" ? "localhost" : host.includes(":") ? `[${host}]` : host;
+  return `http://${h}:${port}/`;
+}
+
+/**
+ * Start the explorer's server. Used by serve and, on a free loopback port, by check.
+ * Returns { server, url, dataUrl (path of the journeys data, which relative previews resolve against), root, gitBase }.
+ */
+async function startServer(o, { port = 4321, host = "127.0.0.1", theme, rootOpt, baseOpt, noCompare = false } = {}) {
   const gitBase = noCompare ? null : await resolveBase(o.loc.base, baseOpt);
   const base = o.loc.base;
   const cwd = process.cwd();
@@ -433,7 +519,7 @@ async function serve() {
     `<script>window.JOURNEYS=${JSON.stringify({ dataUrl, extrasUrl, themeUrl: themePath ? "/_theme.css" : undefined })}</script>`)
     .replace(/href="src\//g, 'href="/src/').replace('from "./src/', 'from "/src/');
   let reviewQueue = Promise.resolve();
-  createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const p = decodeURIComponent(url.pathname);
     if (p === "/__review__" && req.method === "POST") {
@@ -471,7 +557,10 @@ async function serve() {
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       const cur = { ...o, doc, sources };
       const review = await loadReview(o.loc.base, await reviewBatch(cur, gitBase ? baseOpt : false));
-      res.end(JSON.stringify(await extrasFor(cur, { batch: gitBase ? await batchFor(cur, baseOpt) : null, review, writable: true })));
+      let batch = gitBase ? await batchFor(cur, baseOpt) : null;
+      // On the base branch with nothing changed there is no batch: say so, rather than send an empty one.
+      if (batch && onBase(gitBase) && !Object.keys(batch.journeys).length && !Object.keys(batch.screens).length) batch = null;
+      res.end(JSON.stringify(await extrasFor(cur, { batch, review, writable: true })));
     }
     else if (gitBase && p.startsWith(`/git/${gitBase.sha}/`)) {
       // Files as they were at the batch's base, for Before previews.
@@ -485,7 +574,56 @@ async function serve() {
     else if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5), req);
     else if (p.startsWith("/data/")) await sendFile(res, root, p.slice(6), req);
     else { res.writeHead(404).end("Not found"); }
-  }).listen(port, () => console.log(`Journeys: http://localhost:${port}/  (data: ${rel(o.loc.kind === "folder" ? o.loc.dir : o.loc.file)}, root: ${rel(root)}${gitBase ? `, batch: ${gitBase.branch} vs ${gitBase.name} @ ${gitBase.short}` : ""})`));
+  });
+  try {
+    await new Promise((ok, no) => { server.once("error", no); server.listen(port, host, ok); });
+  } catch (e) {
+    die(e.code === "EADDRINUSE" ? `Port ${port} on ${host} is in use. Pass --port.` : `Cannot listen on ${host}:${port}: ${e.message}`);
+  }
+  return { server, url: reachableUrl(host, server.address().port), dataUrl, root, gitBase };
+}
+
+async function serve() {
+  const portOpt = opt("port", "p");
+  const port = portOpt === undefined ? 4321 : Number(portOpt);
+  const host = opt("host") || "127.0.0.1";
+  const theme = opt("theme");
+  const rootOpt = opt("root");
+  const baseOpt = opt("base");
+  const noCompare = flag("no-compare");
+  if (!Number.isInteger(port) || port < 0 || port > 65535) die("--port must be a number from 0 to 65535.");
+  const o = await open(args[0]);
+  report(o);
+  const { url, root, gitBase } = await startServer(o, { port, host, theme, rootOpt, baseOpt, noCompare });
+  const every = host === "0.0.0.0" || host === "::";
+  console.log(`Journeys: ${url}  (${every ? "listening on every interface, " : ""}data: ${rel(o.loc.kind === "folder" ? o.loc.dir : o.loc.file)}, root: ${rel(root)}${gitBase && !onBase(gitBase) ? `, batch: ${gitBase.branch} vs ${gitBase.name} @ ${gitBase.short}` : ""})`);
+}
+
+async function checkCmd() {
+  const only = ids(opt("journey"));
+  const shotsOpt = opt("shots");
+  const timeout = Number(opt("timeout") || 1000);
+  const rootOpt = opt("root");
+  const asJson = flag("json");
+  const o = await open(args[0]);
+  if (!report(o, { quiet: true })) process.exit(1);
+  const { doc } = o;
+  const unknown = only.filter((id) => !doc.journeys.some((j) => j.id === id));
+  if (unknown.length) die(`Unknown journey: ${unknown.join(", ")}`);
+  const playwright = loadPlaywright([process.cwd(), projectRootOf(o.loc)]);
+  if (!playwright) die("check needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nWithout it, play the journeys in the explorer (journeys serve) and watch each tap.");
+  const { server, url, dataUrl } = await startServer(o, { port: 0, host: "127.0.0.1", rootOpt, noCompare: true });
+  let results;
+  try {
+    results = await runCheck(doc, { playwright, baseUrl: new URL(dataUrl, url).href, ids: only, shots: shotsOpt ? resolve(shotsOpt) : null, timeout });
+  } catch (e) { server.close(); die(`check: ${e.message.split("\n")[0]}`); }
+  server.close();
+  if (asJson) console.log(JSON.stringify(results, null, 2));
+  else {
+    for (const l of checkReport(results)) console.log(l);
+    if (shotsOpt) console.log(`Screenshots: ${rel(resolve(shotsOpt)).startsWith("..") ? resolve(shotsOpt) : rel(resolve(shotsOpt))}/`);
+  }
+  process.exit(results.some((r) => r.status === "failed") ? 1 : 0);
 }
 
 /**
@@ -596,6 +734,7 @@ switch (cmd) {
   case "status": await status(); break;
   case "validate": { const o = await open(args[0]); process.exit(report(o) ? 0 : 1); }
   case "serve": await serve(); break;
+  case "check": await checkCmd(); break;
   case "build": await build(); break;
   case "split": await split(); break;
   case "join": await join_(); break;
@@ -604,5 +743,5 @@ switch (cmd) {
   case "results": await resultsCmd(); break;
   case "batch": await batchCmd(); break;
   case "comments": await commentsCmd(); break;
-  default: console.log(USAGE); process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 2 : 0);
+  default: console.log(USAGE); process.exit(cmd && !["help", "--help", "-h"].includes(cmd) ? 2 : 0);
 }

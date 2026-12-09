@@ -73,6 +73,10 @@ It walks each journey in Chromium and saves the run as evidence (`--no-capture` 
 
 It needs the `playwright` package in the project (`npm i -D playwright && npx playwright install chromium`) or installed globally.
 
+A missing anchor is reported on the screen current at that point of the step: after a `screen` beat, that is the new screen.
+
+`drift` walks the real app. To check the mock previews instead (every step's state renders, every tap has its anchor), run `$J check`; see the `beats` skill.
+
 **Without the package, or to dig into one failure,** walk the journey with Playwright MCP: `browser_navigate` to the first route, `browser_snapshot` to read the page, `browser_click` / `browser_type` per beat, and compare the snapshot with each step's checks. Report the same way: step, expected, found. Use the snapshot to suggest the right anchor or check text.
 
 ## Report

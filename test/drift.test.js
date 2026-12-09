@@ -102,3 +102,19 @@ test("drift: capture saves screenshots per step and beat, and video, as a run", 
   for (const p of [rec.steps[0].shot, rec.steps[1].beats["1"], rec.video]) assert.ok((await stat(join(base, p))).size > 0, p);
   assert.ok(rec.steps[1].start >= rec.steps[0].end - 1);
 });
+
+test("drift: an anchor missed after a screen beat is reported on the screen current at that beat", { skip }, async () => {
+  const d = doc();
+  // One step: tap + on Today, the Add screen opens, then tap something Add does not have.
+  d.journeys[0].steps = [{ actor: "user", action: "Tap + and save.", surface: "phone", screen: "Today",
+    beats: [{ tap: "fab" }, { screen: "Add" }, { tap: "nope" }], checks: [{ anchor: "gone" }] }];
+  const [r] = await drift(d, { playwright, url, timeout: 500 });
+  assert.equal(r.result, "drift");
+  assert.equal(r.steps[0].problems[0].message, 'anchor "nope" not found on Add');
+  assert.equal(r.steps[0].problems[0].screen, "Add");
+  assert.match(driftReport([r]).join("\n"), /Add: nope/);
+  // A check runs after the step's beats, so its anchor is looked for on the screen the step ends on.
+  d.journeys[0].steps[0].beats.pop();
+  const [r2] = await drift(d, { playwright, url, timeout: 500 });
+  assert.equal(r2.steps[0].problems[0].message, 'anchor "gone" not found on Add');
+});

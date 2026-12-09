@@ -93,7 +93,7 @@ Open the explorer:
 J serve
 ```
 
-Go to http://localhost:4321/. Open a journey.
+Go to http://127.0.0.1:4321/. Open a journey.
 It opens on **Walkthrough**, because its screens are built now; before the mocks it opened on **Definition**.
 Press **Play journey**.
 
@@ -109,6 +109,18 @@ J validate
 
 It should print no warnings about steps that could merge or journeys that walk the same path.
 If it does, ask Claude to merge them.
+
+`validate` reads the files; it does not open the mocks.
+`check` does, for every step, without you playing them:
+
+```bash
+J check --shots /tmp/reading-list-shots
+```
+
+It needs Playwright in the project (`npm i -D playwright && npx playwright install chromium`).
+It should end with `0 failed`.
+A failure names the journey, step, beat and screen, for example `step 1, beat 2, List: anchor "add" not found`: ask Claude to fix the mock or the beat.
+The folder has one screenshot per step, in journey and step order.
 
 Commit the proposal.
 These first journeys go straight to `main`; branches start with the next batch.
