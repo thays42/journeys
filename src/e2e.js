@@ -91,21 +91,32 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
   line("// Written by `journeys export --playwright`. Edit freely: export does not overwrite it without --force.");
   line("// Anchor names come from data-je-anchor in the screen previews and beats. Match them in the app,");
   line("// or set app.anchorAttr in project.json (e.g. data-testid) and export again.");
-  line('import { test, expect, type Page } from "@playwright/test";');
+  line('import { test as base, expect, type Page, type Locator } from "@playwright/test";');
   line();
   line(anchorAttr === "data-testid"
     ? "const anchor = (page: Page, name: string) => page.getByTestId(name).first();"
     : `const anchor = (page: Page, name: string) => page.locator(\`[${anchorAttr}="\${name}"]\`).first();`);
   line();
-  line("// Evidence for `journeys results`: screenshots after each action and step, and step times.");
-  line("const snap = async (page: Page, name: string) =>");
-  line('test.info().attach(`journeys:${name}`, { body: await page.screenshot(), contentType: "image/png" });', 1);
+  line("// Evidence for `journeys results`: screenshots at the start and end of each step and after each");
+  line("// action, the box of each tapped element, and step times. Keep these helpers when you edit.");
+  line("// The video starts when the page is created; record that time so step times line up with it.");
+  line("const test = base.extend({");
+  line('page: async ({ page }, use, testInfo) => { await testInfo.attach("journeys:video.start", { body: JSON.stringify(Date.now()), contentType: "application/json" }); await use(page); },', 1);
+  line("});");
+  line("const attach = (name: string, body: Buffer | string, contentType: string) => test.info().attach(`journeys:${name}`, { body, contentType });");
+  line("const snap = async (page: Page, name: string) => attach(name, await page.screenshot(), \"image/png\");");
+  line("const tap = async (page: Page, name: string, target: Locator) => {");
+  line("const box = await target.boundingBox().catch(() => null);", 1);
+  line("await target.click();", 1);
+  line("if (box) await attach(`${name}.box`, JSON.stringify([box.x, box.y, box.width, box.height]), \"application/json\");", 1);
+  line("await snap(page, name);", 1);
+  line("};");
   line("const step = async (page: Page, n: number, title: string, body: () => Promise<void>) => {");
   line("const start = Date.now();", 1);
   line("try { await test.step(title, body); }", 1);
   line("finally {", 1);
   line("await snap(page, `s${n}`).catch(() => {});", 2);
-  line('await test.info().attach(`journeys:s${n}.time`, { body: JSON.stringify([start, Date.now()]), contentType: "application/json" });', 2);
+  line("await attach(`s${n}.time`, JSON.stringify([start, Date.now()]), \"application/json\");", 2);
   line("}", 1);
   line("};");
   line();
@@ -122,18 +133,23 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
     line(`await step(page, ${s.n}, ${q(s.title)}, async () => {`, 1);
     const where = [s.screen && `screen ${s.screen}`, s.surface && `on ${s.surface}`, s.kind === "background" && "background step"].filter(Boolean);
     if (where.length) line(`// ${where.join(", ")}`, 2);
-    for (const o of s.ops) {
+    // A screenshot once the step has arrived on its screen, before its actions.
+    const arrive = (o) => o.op === "viewport" || o.op === "goto" || o.op === "url";
+    const startAt = s.ops.findIndex((o) => !arrive(o));
+    const shootStart = s.kind !== "gap" && s.kind !== "background";
+    s.ops.forEach((o, k) => {
+      if (shootStart && k === startAt) line(`await snap(page, "s${s.n}.start");`, 2);
       if (o.op === "viewport") line(`await page.setViewportSize({ width: ${o.width}, height: ${o.height} }); // ${o.frame}`, 2);
       else if (o.op === "gap") line(fixme ? `// TODO: screen ${q(o.screen)} is missing. Write this step when it is built.`
         : `throw new Error(${q(`Screen "${o.screen}" is missing. Build it, then write this step.`)});`, 2);
       else if (o.op === "goto") line(o.route ? `await page.goto(${q(o.route)});` : `await page.goto("/"); // TODO: set screens[${q(o.screen)}].route in project.json`, 2);
       else if (o.op === "url") line(`await expect(page).toHaveURL(${routeRegex(o.route)}); // ${o.screen}`, 2);
-      else if (o.op === "click") line(`await anchor(page, ${q(o.anchor)}).click();${o.label ? ` // ${o.label}` : ""}`, 2);
-      else if (o.op === "clickAt") line(`await page.mouse.click(${o.x}, ${o.y}); // TODO: name this target with an anchor`, 2);
-      else if (o.op === "type") line(`await page.keyboard.type(${q(o.text)}); // into the focused field (state key ${q(o.into)})`, 2);
-      if (o.beat !== undefined) line(`await snap(page, "s${s.n}.b${o.beat}");`, 2);
+      else if (o.op === "click") line(`await tap(page, "s${s.n}.b${o.beat}", anchor(page, ${q(o.anchor)}));${o.label ? ` // ${o.label}` : ""}`, 2);
+      else if (o.op === "clickAt") { line(`await page.mouse.click(${o.x}, ${o.y}); // TODO: name this target with an anchor`, 2); line(`await snap(page, "s${s.n}.b${o.beat}");`, 2); }
+      else if (o.op === "type") { line(`await page.keyboard.type(${q(o.text)}); // into the focused field (state key ${q(o.into)})`, 2); line(`await snap(page, "s${s.n}.b${o.beat}");`, 2); }
       else if (o.op === "check") line(checkCode(o.check), 2);
-    }
+    });
+    if (shootStart && startAt < 0 && s.ops.length) line(`await snap(page, "s${s.n}.start");`, 2);
     if (!s.ops.some((o) => o.op === "check")) line("// TODO: add checks (what must be true after this step)", 2);
     line("});", 1);
   }

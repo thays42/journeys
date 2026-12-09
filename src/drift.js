@@ -59,7 +59,7 @@ export async function drift(doc, opts) {
       out.run.journeys[r.id] = { status: r.result === "ok" ? "passed" : "failed", hash: journeyHash(j), duration: r.duration, video: r.video || null,
         error: r.result === "ok" ? null : (r.steps.flatMap((s) => s.problems)[0] || {}).message || null,
         steps: r.steps.map((s) => ({ n: s.n, key: s.key, status: !s.reached ? "not run" : s.problems.length ? "failed" : "passed",
-          error: s.problems[0] ? s.problems[0].message : null, shot: s.shot || null, beats: s.beats || {}, start: s.start ?? null, end: s.end ?? null })) };
+          error: s.problems[0] ? s.problems[0].message : null, startShot: s.startShot || null, shot: s.shot || null, beats: s.beats || {}, boxes: s.boxes || {}, start: s.start ?? null, end: s.end ?? null })) };
     }
   }
   return out;
@@ -72,8 +72,8 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
   if (jdir) await mkdir(jdir, { recursive: true });
   const vp = plan.viewport ? { width: plan.viewport.width, height: plan.viewport.height } : null;
   const context = await browser.newContext({ ...(vp ? { viewport: vp } : {}), ...(jdir ? { recordVideo: { dir: jdir, ...(vp ? { size: vp } : {}) } } : {}) });
-  const t0 = Date.now();
   const page = await context.newPage();
+  const t0 = Date.now();   // the video starts with the page
   const shoot = async (name) => {
     if (!jdir) return null;
     const file = join(jdir, name);
@@ -85,12 +85,14 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
   let stopped = null, hitGap = false, videoPath = null;
   try {
     for (const s of plan.steps) {
-      const st = { n: s.n, title: s.title, screen: s.screen, key: s.key, problems: [], reached: !stopped, beats: {} };
+      const st = { n: s.n, title: s.title, screen: s.screen, key: s.key, problems: [], reached: !stopped, beats: {}, boxes: {} };
       steps.push(st);
       if (stopped) continue;
       st.start = Date.now() - t0;
       const fail = (kind, message, extra = {}) => st.problems.push({ kind, message, ...extra });
+      const arrived = async () => { if (jdir && !st.startShot && s.kind !== "gap" && s.kind !== "background") st.startShot = await shoot(`s${s.n}.start.png`); };
       for (const o of s.ops) {
+        if (!(o.op === "viewport" || o.op === "goto" || o.op === "url")) await arrived();
         try {
           if (o.op === "viewport") await page.setViewportSize({ width: o.width, height: o.height });
           else if (o.op === "gap") { hitGap = true; stopped = `screen "${o.screen}" is missing`; fail("gap", `screen "${o.screen}" is not built; walk stops here`); break; }
@@ -107,6 +109,8 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
             const el = loc(o.anchor);
             try { await el.waitFor({ state: "visible", timeout }); }
             catch { stopped = `anchor "${o.anchor}" not found`; fail("anchor", `anchor "${o.anchor}" not found${s.screen ? ` on ${s.screen}` : ""}`, { anchor: o.anchor }); break; }
+            const box = jdir ? await el.boundingBox().catch(() => null) : null;
+            if (box) st.boxes[o.beat] = [box.x, box.y, box.width, box.height];
             await el.click();
           }
           else if (o.op === "clickAt") await page.mouse.click(o.x, o.y);
@@ -134,6 +138,7 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
           stopped = "error"; fail("error", String(e && e.message || e).split("\n")[0]); break;
         }
       }
+      if (!stopped) await arrived();
       st.shot = await shoot(`s${s.n}.png`);
       st.end = Date.now() - t0;
     }

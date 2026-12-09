@@ -8,7 +8,7 @@ import { validate, buildModel, testState } from "../src/model.js";
 import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
-import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, RUNS_DIR } from "../src/runs.js";
+import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, rebaseEvidence, RUNS_DIR } from "../src/runs.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
@@ -21,7 +21,7 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
   serve    [path] [--port 4321] [--theme theme.css] [--root DIR]
-  build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL]
+  build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none]
   split    <journeys.json> [--out DIR]   Convert one file to a folder (default .journeys/ beside it)
   join     [path] [-o journeys.json]     Convert a folder to one file
   export   [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link] [--fixme]
@@ -34,6 +34,8 @@ serve   Serves --root (default: the current folder, or the journeys folder's
         Journey files are re-read on every page load.
 build   Writes one self-contained HTML file. Relative preview URLs are rewritten
         to work from the output file's folder, or pass --base-url where they are hosted.
+        Live evidence (runs/) is linked by default; --evidence embed puts screenshots
+        and video in the file (large), none leaves it out.
 export  Writes one Playwright spec per journey: one test.step per step, beats as clicks
         and typing, checks as assertions. A journey's "test" path is used when set;
         otherwise DIR/<id>.spec.ts (default: e2e/journeys/ in the project) and, in the
@@ -266,15 +268,34 @@ async function join_() {
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2" };
 
-async function sendFile(res, base, rel) {
+// Serves a file under base. Supports Range requests, which browsers need to seek in video.
+async function sendFile(res, base, rel, req) {
   const full = resolve(base, "." + sep + rel);
   if (full !== base && !full.startsWith(base + sep)) { res.writeHead(403).end(); return; }
   try {
     const st = await stat(full);
     if (!st.isFile()) throw new Error("not a file");
-    res.writeHead(200, { "content-type": MIME[extname(full).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
-    res.end(await readFile(full));
+    const head = { "content-type": MIME[extname(full).toLowerCase()] || "application/octet-stream", "cache-control": "no-store", "accept-ranges": "bytes" };
+    const body = await readFile(full);
+    const m = req && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? +m[1] : Math.max(0, body.length - +m[2]);
+      const end = m[1] && m[2] ? Math.min(+m[2], body.length - 1) : body.length - 1;
+      if (start > end || start >= body.length) { res.writeHead(416, { "content-range": `bytes */${body.length}` }).end(); return; }
+      res.writeHead(206, { ...head, "content-range": `bytes ${start}-${end}/${body.length}`, "content-length": end - start + 1 });
+      res.end(body.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { ...head, "content-length": body.length });
+    res.end(body);
   } catch { res.writeHead(404).end("Not found"); }
+}
+
+/** Extra data for the explorer: evidence (latest run per journey) and which journeys have a test file. */
+async function extrasFor(o) {
+  const evidence = await loadEvidence(o.loc.base);
+  evidence.tested = (await testCoverage(o)).with;
+  return { evidence };
 }
 
 async function serve() {
@@ -287,10 +308,11 @@ async function serve() {
   const cwd = process.cwd();
   const root = resolve(rootOpt || ((base + sep).startsWith(cwd + sep) ? cwd : dirname(base)));
   if (!(base + sep).startsWith(root + sep)) die(`The journeys folder must be inside --root (${rel(root)}).`);
-  const dataUrl = "/data/" + relative(root, base).split(sep).map(encodeURIComponent).join("/") + "/__journeys__.json";
+  const dataUrl = ("/data/" + relative(root, base).split(sep).map(encodeURIComponent).join("/") + "/__journeys__.json").replace("//", "/");
+  const extrasUrl = dataUrl.replace(/__journeys__\.json$/, "__extras__.json");
   const themePath = theme ? resolve(theme) : null;
   const page = (await readFile(join(ROOT, "index.html"), "utf8")).replace("<!--JE:SCRIPT-->",
-    `<script>window.JOURNEYS=${JSON.stringify({ dataUrl: dataUrl.replace("//", "/"), themeUrl: themePath ? "/_theme.css" : undefined })}</script>`)
+    `<script>window.JOURNEYS=${JSON.stringify({ dataUrl, extrasUrl, themeUrl: themePath ? "/_theme.css" : undefined })}</script>`)
     .replace(/href="src\//g, 'href="/src/').replace('from "./src/', 'from "/src/');
   createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
@@ -301,20 +323,57 @@ async function serve() {
       if (!doc || problems.length) { res.writeHead(500, { "content-type": "text/plain" }); res.end(problems.join("\n") || "Cannot read journeys"); return; }
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(doc));
     }
+    else if (p === extrasUrl) {
+      const { doc, sources, problems } = await load(o.loc);
+      if (!doc || problems.length) { res.writeHead(500).end(); return; }
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+      res.end(JSON.stringify(await extrasFor({ ...o, doc, sources })));
+    }
     else if (p === "/_theme.css" && themePath) { res.writeHead(200, { "content-type": "text/css", "cache-control": "no-store" }); res.end(await readFile(themePath)); }
-    else if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5));
-    else if (p.startsWith("/data/")) await sendFile(res, root, p.slice(6));
+    else if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5), req);
+    else if (p.startsWith("/data/")) await sendFile(res, root, p.slice(6), req);
     else { res.writeHead(404).end("Not found"); }
   }).listen(port, () => console.log(`Journeys: http://localhost:${port}/  (data: ${rel(o.loc.kind === "folder" ? o.loc.dir : o.loc.file)}, root: ${rel(root)})`));
+}
+
+/** Replace evidence file paths with data: URLs. */
+async function embedEvidence(ev, base) {
+  const cache = {};
+  const data = async (p) => {
+    if (!p) return p;
+    if (!(p in cache)) {
+      try { cache[p] = `data:${p.endsWith(".webm") ? "video/webm" : "image/png"};base64,${(await readFile(resolve(base, p))).toString("base64")}`; }
+      catch { cache[p] = null; }
+    }
+    return cache[p];
+  };
+  const journeys = {};
+  for (const [id, r] of Object.entries(ev.journeys)) {
+    const steps = [];
+    for (const st of r.steps) {
+      const beats = {};
+      for (const [k, v] of Object.entries(st.beats || {})) beats[k] = await data(v);
+      steps.push({ ...st, shot: await data(st.shot), startShot: await data(st.startShot), beats });
+    }
+    journeys[id] = { ...r, video: await data(r.video), steps };
+  }
+  return { ...ev, journeys };
 }
 
 async function build() {
   const out = resolve(opt("out", "o") || "journeys.html");
   const theme = opt("theme");
   const baseUrl = opt("base-url");
+  const evMode = opt("evidence") || "link";
+  if (!["link", "embed", "none"].includes(evMode)) die("--evidence must be link, embed or none");
   const o = await open(args[0]);
   if (!report(o)) process.exit(1);
   const data = { ...o.doc, screens: baseUrl ? o.doc.screens : rebasePreviews(o.doc.screens, o.loc.base, dirname(out)) };
+  const extras = evMode === "none" ? {} : await extrasFor(o);
+  if (extras.evidence) {
+    if (evMode === "embed") extras.evidence = await embedEvidence(extras.evidence, o.loc.base);
+    else if (!baseUrl) extras.evidence = { ...rebaseEvidence(extras.evidence, o.loc.base, dirname(out)), tested: extras.evidence.tested };
+  }
   const [tokens, css, beats, model, explorer, html] = await Promise.all(
     ["src/tokens.css", "src/explorer.css", "src/beats.js", "src/model.js", "src/explorer.js", "index.html"].map((f) => readFile(join(ROOT, f), "utf8")));
   const themeCss = theme ? await readFile(resolve(theme), "utf8") : "";
@@ -329,7 +388,8 @@ async function build() {
   const safe = (s) => s.replace(/<\/(script|style)/gi, "<\\/$1");
   const boot = `const data = ${JSON.stringify(data)};
 document.title = (data.project && data.project.name ? data.project.name + " · " : "") + "Journeys";
-mount(document.getElementById("app"), { data, baseUrl: ${JSON.stringify(baseUrl || "")} || location.href });`;
+const extras = ${JSON.stringify(extras)};
+mount(document.getElementById("app"), { data, extras, baseUrl: ${JSON.stringify(baseUrl || "")} || location.href });`;
   const page = html
     .replace(/<!--JE:STYLES-->[\s\S]*<!--\/JE:STYLES-->/, () => `<style>\n${safe(tokens)}\n${safe(css)}\n${safe(themeCss)}\n</style>`)
     .replace(/<!--JE:SCRIPT-->[\s\S]*<!--\/JE:SCRIPT-->/, () => `<script type="module">\n${safe(js)}\n${safe(boot)}\n</script>`);

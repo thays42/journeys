@@ -97,7 +97,8 @@ test("drift: capture saves screenshots per step and beat, and video, as a run", 
   assert.equal(out.run.source, "drift");
   assert.equal(rec.status, "passed");
   assert.deepEqual(rec.steps.map((s) => s.status), ["passed", "passed", "passed"]);
-  assert.ok(rec.steps[1].beats["0"] && rec.steps[1].beats["1"]);
+  assert.ok(rec.steps[1].beats["0"] && rec.steps[1].beats["1"] && rec.steps[0].startShot);
+  assert.equal(rec.steps[0].boxes["0"].length, 4);
   for (const p of [rec.steps[0].shot, rec.steps[1].beats["1"], rec.video]) assert.ok((await stat(join(base, p))).size > 0, p);
   assert.ok(rec.steps[1].start >= rec.steps[0].end - 1);
 });

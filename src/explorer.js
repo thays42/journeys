@@ -1,14 +1,16 @@
 // Journeys UI. Plain DOM, no dependencies.
 // mount(rootEl, { data, baseUrl }) renders a journeys document into rootEl.
 
-import { validate, buildModel, screenUsers } from "./model.js";
+import { validate, buildModel, screenUsers, testState, stepKey } from "./model.js";
 import { compile } from "./beats.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
-export function mount(root, { data, baseUrl = location.href } = {}) {
+// extras (all optional): { evidence } where evidence is { runs, journeys, tested } from src/runs.js loadEvidence();
+// its paths resolve against baseUrl.
+export function mount(root, { data, baseUrl = location.href, extras = {} } = {}) {
   const check = validate(data);
   if (check.errors.length) {
     root.innerHTML = `<div class="je"><div style="padding:24px;max-width:800px"><h1 style="font-size:20px">Journeys file has errors</h1>
@@ -19,7 +21,14 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
 
   const M = buildModel(data);
   const D = data;
-  const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, pal: false, palQ: "", palI: 0 };
+  const EV = extras.evidence || { runs: [], journeys: {}, tested: [] };
+  const hasEvidence = Object.keys(EV.journeys).length > 0;
+  const hasTests = hasEvidence || (EV.tested && EV.tested.length) || data.journeys.some((j) => j.test);
+  const pref = (k, d, ok) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch { return d; } };
+  const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+  const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, pal: false, palQ: "", palI: 0,
+    source: hasEvidence ? pref("journeys-source", "mock", (v) => v === "mock" || v === "live") : "mock",
+    video: pref("journeys-live-video", "0", (v) => v === "0" || v === "1") === "1" };
   let walkKey = null, stage = null, ro = null;
 
   root.innerHTML = `<div class="je" tabindex="-1"><header class="je-header"></header><div class="je-body"></div><div class="je-pal-slot"></div></div>`;
@@ -50,6 +59,33 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
   const groupsText = (j) => j.groupLabel + (j.touches && j.touches.length ? `. Touches ${j.touches.map((t) => (M.groups.find((g) => g.id === t) || { label: t }).label).join(", ")}` : "");
   const jMeta = (j) => [cap(j.status), cap(j.frequency.cadence), j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "background"].join(" · ");
   const gapChip = (j) => j.gaps ? `<span class="je-chip gap">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview">Walkable</span>` : "";
+
+  // ---------- evidence (captured runs on the real app) ----------
+  const evUrl = (p) => (p ? new URL(p, baseUrl).href : null);
+  const rawJourney = (j) => D.journeys[j.index];
+  const tstate = (j) => testState(rawJourney(j), EV.journeys[j.id], { tested: EV.tested ? EV.tested.includes(j.id) || !!j.test : !!j.test });
+  /** Live capture for a step: { ok, rec, st } or { ok: false, why }. A step matches when its key is unchanged since the run. */
+  const liveFor = (j, s) => {
+    const rec = EV.journeys[j.id];
+    if (!rec) return { ok: false, why: "this journey has no run yet" };
+    const key = stepKey(s);
+    const st = rec.steps.find((x) => x.n === s.n && x.key === key) || rec.steps.find((x) => x.key === key);
+    if (!st) return { ok: false, why: "this step changed since the last run", rec };
+    if (st.status === "not run" || !(st.shot || st.startShot)) return { ok: false, why: "the run did not reach this step", rec, st };
+    return { ok: true, rec, st };
+  };
+  const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } };
+  const stateChip = (j) => {
+    if (!hasTests) return "";
+    const t = tstate(j);
+    const cls = t.result === "passing" ? "preview" : t.result === "failing" ? "gap" : "";
+    return `<span class="je-chip ${cls}" title="Tests: ${esc(t.label)}">${esc(t.label)}</span>`;
+  };
+  const stepMark = (j, s) => {
+    const L = liveFor(j, s);
+    if (!L.st) return "";
+    return { passed: `<span class="je-mark ok" title="Passed in the last run">✓</span>`, failed: `<span class="je-mark bad" title="Failed in the last run: ${esc(L.st.error || "")}">✗</span>` }[L.st.status] || `<span class="je-mark" title="Not reached in the last run">○</span>`;
+  };
 
   // ---------- routing ----------
   // Hash: #/ (home), #/<journey id> (definition), #/<journey id>/<frame>/<step number in the journey>
@@ -134,6 +170,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
           ? `<div class="je-seg" role="group" aria-label="Surface">${j.frames.map((f) => `<button data-act="surface" data-frame="${f}" aria-pressed="${S.tab === f}" title="Surface (S cycles)">${esc(D.surfaces[f].label)}</button>`).join("")}</div>`
           : `<select class="je-select" data-in="surface" aria-label="Surface" title="Surface (S cycles)">${j.frames.map((f) => `<option value="${f}" ${S.tab === f ? "selected" : ""}>${esc(D.surfaces[f].label)}</option>`).join("")}</select>`;
       } else if (walk) surf = `<span class="je-surface-label">${esc(D.surfaces[S.tab].label)}</span>`;
+      if (walk && hasEvidence) surf += `<div class="je-seg" role="group" aria-label="Source"><button data-act="source" data-v="mock" aria-pressed="${S.source === "mock"}" title="Mock screens (L toggles)">Mock</button><button data-act="source" data-v="live" aria-pressed="${S.source === "live"}" title="Captures from the real app (L toggles)">Live</button></div>`;
       right = `<div class="je-seg" role="group" aria-label="View">
           <button data-act="view" data-v="def" aria-pressed="${!walk}" title="Definition (1)">Definition</button>
           <button data-act="view" data-v="walk" aria-pressed="${walk}" ${hasWalk ? "" : "disabled"} title="${hasWalk ? "Walkthrough (2)" : "No on-screen steps"}">Walkthrough</button>
@@ -160,7 +197,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
         ${groups.map((g) => {
           const rows = list.filter((j) => j.group === g.id), ng = rows.filter((j) => j.gaps).length;
           return `<section class="je-group"><div class="je-group-head"><h2>${esc(g.label)}</h2><span class="je-muted" style="font-size:12px">${plural(rows.length, "journey")}${ng ? ` · ${ng} with gaps` : ""}</span></div>
-            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${gapChip(j)}</button>`).join("")}</section>`;
+            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${stateChip(j)}${gapChip(j)}</button>`).join("")}</section>`;
         }).join("") || `<p class="je-muted">No journeys match.</p>`}
       </div>
       <aside class="side">
@@ -173,7 +210,10 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
             <div class="je-stat"><b>${st.withGaps}</b><span>with gaps</span></div>
             <div class="je-stat"><b>${st.gapSteps}</b><span>gap steps</span></div>
             <div class="je-stat"><b>${st.walkable}</b><span>walkable</span></div>
+            ${hasTests ? (() => { const ts = M.journeys.map(tstate); const n = (r) => ts.filter((t) => t.tested && t.result === r).length;
+              return `<div class="je-stat"><b>${n("passing")}</b><span>tests passing</span></div><div class="je-stat"><b>${n("failing")}</b><span>tests failing</span></div><div class="je-stat"><b>${ts.filter((t) => !t.tested).length}</b><span>no test</span></div>`; })() : ""}
           </div>
+          ${EV.runs.length ? `<p class="je-muted" style="font-size:12px;margin:8px 0 0">Latest run: ${esc(EV.runs[0].source)}, ${esc(when(EV.runs[0].at))}${EV.runs[0].commit ? ` · ${esc(EV.runs[0].branch || "")} @ ${esc(EV.runs[0].commit)}` : ""}</p>` : ""}
         </div>
         <div>
           <h2 class="je-kicker">Screens to build</h2>
@@ -198,7 +238,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       <dt>Frequency</dt><dd>${esc(freqText(j.frequency))}</dd>
       <dt>Surfaces</dt><dd>${esc(j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "Background only")}</dd>
       ${j.evidence ? `<dt>Evidence</dt><dd class="je-muted">${esc(j.evidence)}</dd>` : ""}
-      ${j.test ? `<dt>Test</dt><dd class="je-muted">${esc(j.test)}</dd>` : ""}
+      ${hasTests ? (() => { const t = tstate(j); return `<dt>Tests</dt><dd>${esc(cap(t.label))}${t.at ? `<span class="je-muted"> · ${esc(t.source)} run, ${esc(when(t.at))}</span>` : ""}${j.test ? `<br><span class="je-muted" style="font-size:13px">${esc(j.test)}</span>` : ""}</dd>`; })() : ""}
     </dl>`;
   }
 
@@ -209,7 +249,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       <section class="steps"><h2 class="je-kicker" style="padding-bottom:6px">Steps · ${j.steps.length}</h2>
         ${j.steps.map((s) => {
           const f = s.frames[0];
-          const inner = `<span class="n">${s.n}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${esc(s.action)}</span>
+          const inner = `<span class="n">${s.n}${stepMark(j, s)}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${esc(s.action)}</span>
             <span class="chips"><span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
             ${s.checks && s.checks.length ? `<span class="je-muted" style="font-size:13px">Checks: ${esc(s.checks.map(checkText).join("; "))}</span>` : ""}
             ${s.note ? `<span class="je-muted" style="font-size:13px">${esc(s.note)}</span>` : ""}</span>`;
@@ -247,12 +287,16 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     if (cur_) cur_.scrollIntoView({ block: "nearest" });
 
     // New step: compile its beats and start playing.
-    const pkey = key + "|" + S.step + "|" + (s ? s.n : "");
+    // Live video: the player clock runs over the step's span of the recording instead of the beats.
+    const LV = s && S.source === "live" && S.video ? liveFor(j, s) : null;
+    const vspan = LV && LV.ok && LV.rec.video && LV.st.start != null && LV.st.end != null ? Math.max(200, LV.st.end - LV.st.start) : 0;
+    const pkey = key + "|" + S.step + "|" + (s ? s.n : "") + "|" + S.source + "|" + (vspan ? "v" : "");
     if (P.key !== pkey) {
-      P.key = pkey; P.tl = compile(s && s.beats, (s && s.state) || {}); P.t = 0; P.endAt = 0; P.sent = null; P.copied = false;
+      P.key = pkey; P.tl = vspan ? compile([{ hold: vspan, label: "Live video" }], {}) : compile(s && s.beats, (s && s.state) || {}); P.t = 0; P.endAt = 0; P.sent = null; P.copied = false;
       P.playing = !!s;
     }
     const tl = P.tl;
+    const LS = s && S.source === "live" ? liveFor(j, s) : null;
     $body.querySelector(".je-detail").innerHTML = s ? `
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="je-muted" style="font-size:12px">Step ${s.n} of ${j.steps.length} · ${esc(s.actorLabel)} · ${esc(surfaceText(s))}</span>
@@ -262,15 +306,19 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
         <div class="nav"><button class="je-btn" data-act="prevS" title="Previous step (←)">← Step</button><button class="je-btn primary" data-act="nextS" title="Next step (→)">Step →</button></div>
       </div>
+      ${LS ? evidenceSection(LS) : ""}
       ${tl.segments.length ? `<section class="je-beats" aria-label="Beats"><h2 class="je-kicker" style="padding-bottom:4px">Beats · click to jump</h2>
         ${tl.segments.map((g) => `<button data-act="beat" data-b="${g.i}"><span class="n">${g.i + 1}</span><span class="name">${esc(g.label)}</span><span class="at">${fmt(g.start)}</span></button>`).join("")}
         <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn primary" data-act="copyRef">Copy ref</button></div>
         <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
         <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
       <section><h2 class="je-kicker" style="padding-bottom:4px">Journey</h2>${fieldsDl(j)}</section>
-      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""} · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""} · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
-    stage.el.querySelector(".je-caption").innerHTML = s ? `<p title="${esc(s.action)}">${esc(s.action)}</p><button class="je-btn" data-act="jplay" title="Play every step in order (J)" aria-pressed="${P.jplay}">${P.jplay ? "Stop journey" : "Play journey"}</button>` : "";
+    const srcBadge = !LS ? "" : LS.ok
+      ? `<span class="je-src live" title="Captured from the real app">Live · ${esc(when(LS.rec.at))}</span>`
+      : `<span class="je-src" title="No live capture: ${esc(LS.why)}">Mock · ${esc(LS.why)}</span>`;
+    stage.el.querySelector(".je-caption").innerHTML = s ? `<p title="${esc(s.action)}">${esc(s.action)}</p>${srcBadge}<button class="je-btn" data-act="jplay" title="Play every step in order (J)" aria-pressed="${P.jplay}">${P.jplay ? "Stop journey" : "Play journey"}</button>` : "";
     stage.el.querySelector(".je-player").innerHTML = s ? `<div class="bar">
         <button class="je-btn" data-act="play" style="width:72px" title="Play or pause (Space)"></button>
         ${tl.segments.some((g) => g.d > 0) ? `<div class="segs" role="group" aria-label="Beats: click or drag to seek">${tl.segments.filter((g) => g.d > 0).map((g) => `<span class="seg" data-seg="${g.i}" style="flex:${g.d} 1 0" title="${g.i + 1}. ${esc(g.label)}"><span class="fill"></span></span>`).join("")}</div>` : `<div class="segs"><span class="seg" style="flex:1"><span class="fill"></span></span></div>`}
@@ -278,6 +326,18 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
       </div><div class="info"><span class="cur"></span><span class="time"></span></div>` : "";
     renderStage(s, frame, j);
     startLoop();
+  }
+
+  function evidenceSection(L) {
+    const rec = L.rec, st = L.st;
+    const status = st ? ({ passed: "Passed", failed: "Failed", "not run": "Not reached" }[st.status] || st.status) : null;
+    return `<section class="je-evidence" aria-label="Evidence"><h2 class="je-kicker" style="padding-bottom:4px">Live evidence</h2>
+      ${rec ? `<p class="je-muted" style="font-size:12px;margin:0">${esc(rec.source === "drift" ? "Drift walk" : "Playwright run")}, ${esc(when(rec.at))}${rec.commit ? ` · ${esc(rec.commit)}` : ""}</p>` : ""}
+      ${L.ok ? `<p style="margin:4px 0 0">Step: <b class="${st.status === "passed" ? "je-ok" : st.status === "failed" ? "je-bad" : ""}">${esc(status)}</b></p>` : `<p style="margin:4px 0 0">Showing the mock: ${esc(L.why)}.</p>`}
+      ${st && st.error ? `<p class="je-err">${esc(st.error)}</p>` : ""}
+      ${L.ok && rec.video ? `<div class="je-seg" role="group" aria-label="Live view" style="margin-top:8px;width:max-content"><button data-act="liveVideo" data-v="0" aria-pressed="${!S.video}">Frames</button><button data-act="liveVideo" data-v="1" aria-pressed="${S.video}" ${st.start == null ? "disabled" : ""}>Video</button></div>` : ""}
+      ${L.ok ? `<p class="je-muted" style="font-size:12px;line-height:16px;margin:6px 0 0">${S.video && rec.video ? "The recording of this step, at the app's real speed." : "Screenshots from the run: at step start, after each action, and at step end. Taps show where the run clicked."}</p>` : ""}
+    </section>`;
   }
 
   function renderStage(s, frame, j) {
@@ -292,13 +352,42 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     }
     const layer = stage.device.querySelector(".layer"), overlay = stage.device.querySelector(".overlay");
     stage.kbOn = vp.width < 600;
-    if (!s) { layer.innerHTML = ""; overlay.innerHTML = ""; stage.src = null; stage.iframe = null; layoutStage(); return; }
+    if (!s) { layer.innerHTML = ""; overlay.innerHTML = ""; stage.src = null; stage.iframe = null; stage.live = null; layoutStage(); return; }
+    const L = S.source === "live" ? liveFor(j, s) : null;
+    stage.live = L && L.ok ? L : null;
+    stage.liveWhy = L && !L.ok ? L.why : null;
+    if (stage.live) {
+      const { rec, st } = stage.live;
+      const useVideo = S.video && rec.video && st.start != null && st.end != null;
+      const src = useVideo ? "video:" + rec.video : "img:" + st.n + ":" + rec.run;
+      if (stage.src !== src) {
+        layer.innerHTML = useVideo
+          ? `<video class="je-live" muted playsinline preload="auto" width="${vp.width}" height="${vp.height}" src="${esc(evUrl(rec.video))}"></video>`
+          : `<img class="je-live" alt="${esc(s.screen ? s.screen.name : "Step")} on the real app" width="${vp.width}" height="${vp.height}">`;
+        stage.src = src;
+        // Preload this step's captures so stepping through beats does not flicker.
+        if (!useVideo) [st.startShot, st.shot, ...Object.values(st.beats || {})].filter(Boolean).forEach((p) => { new Image().src = evUrl(p); });
+      }
+      stage.iframe = null; stage.anchors = {};
+      stage.videoEl = useVideo ? layer.firstElementChild : null;
+      stage.imgEl = useVideo ? null : layer.firstElementChild;
+      if (stage.videoEl) {
+        const v = stage.videoEl, seekTo = st.start / 1000;
+        const go = () => { if (Math.abs(v.currentTime - seekTo) > 0.05) v.currentTime = seekTo; if (P.playing) v.play().catch(() => {}); };
+        if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true });
+      }
+      overlay.innerHTML = s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "";
+      stage.hl = s.highlight || null;
+      layoutStage();
+      return;
+    }
+    stage.videoEl = null; stage.imgEl = null;
     if (s.kind === "preview") {
       const url = new URL(s.screen.preview, baseUrl);
       const bare = url.href.split("#")[0];
       const msg = frameMsg(j, s, P.tl.at(P.t));
       url.hash = "je=" + encodeURIComponent(JSON.stringify(msg));
-      if (stage.src !== bare || !stage.iframe) {
+      if (stage.src !== bare || !stage.iframe || !layer.querySelector("iframe")) {
         layer.innerHTML = `<iframe title="${esc(s.screen.name)} preview" width="${vp.width}" height="${vp.height}"></iframe>`;
         stage.iframe = layer.firstElementChild;
         stage.anchors = {};
@@ -336,6 +425,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     stage.device.style.height = Math.round(vp.height * sc) + "px";
     stage.device.querySelectorAll(".chrome, .overlay").forEach((el) => Object.assign(el.style, { width: vp.width + "px", height: vp.height + "px", transform: `scale(${sc})` }));
     if (stage.iframe) stage.iframe.style.transform = `scale(${sc})`;
+    stage.device.querySelectorAll(".je-live").forEach((el) => { el.style.transform = `scale(${sc})`; });
     const hl = stage.device.querySelector("[data-hl]");
     if (hl && stage.hl) Object.assign(hl.style, { left: stage.hl.x + "px", top: stage.hl.y + "px", width: stage.hl.w + "px", height: stage.hl.h + "px" });
     drawFrame();
@@ -346,8 +436,9 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     if (!stage || !stage.iframe || e.source !== stage.iframe.contentWindow) return;
     if (e.data && e.data.type === "journeys:anchors" && e.data.anchors) stage.anchors = e.data.anchors;
   });
-  const anchorRect = (s, target) => {
+  const anchorRect = (s, target, beat) => {
     if (target && typeof target === "object") return [target.x - 22, target.y - 22, 44, 44];
+    if (stage.live && stage.live.st.boxes && stage.live.st.boxes[beat]) return stage.live.st.boxes[beat];
     const r = (stage.anchors && stage.anchors[target]) || (s.screen && s.screen.anchors && s.screen.anchors[target]);
     if (r) return r;
     const vp = D.surfaces[S.tab].viewport;
@@ -359,6 +450,21 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     const j = cur(), s = frameSteps(j, S.tab)[S.step];
     if (!s) return;
     const tl = P.tl, f = tl.at(P.t);
+    // Live captures: the screen at step start, after each action beat as it completes, and at step end.
+    if (stage.imgEl && stage.live) {
+      const st = stage.live.st;
+      let p = st.startShot || st.shot;
+      if (P.t >= tl.total && st.shot) p = st.shot;
+      else for (const g of tl.segments) if (g.start + g.d <= P.t && st.beats && st.beats[g.i]) p = st.beats[g.i];
+      const url = evUrl(p);
+      if (stage.imgEl.getAttribute("src") !== url) stage.imgEl.setAttribute("src", url);
+    }
+    if (stage.videoEl && stage.live) {
+      const v = stage.videoEl, want = (stage.live.st.start + P.t) / 1000;
+      v.playbackRate = P.speed;
+      if (P.playing && P.t < tl.total) { if (v.paused) v.play().catch(() => {}); if (Math.abs(v.currentTime - want) > 0.3) v.currentTime = want; }
+      else { if (!v.paused) v.pause(); if (v.readyState >= 1 && Math.abs(v.currentTime - want) > 0.04) v.currentTime = want; }
+    }
     // Send state to the preview when it changes.
     if (stage.iframe && stage.iframe.contentWindow) {
       const msg = frameMsg(j, s, f), k = JSON.stringify(msg);
@@ -367,12 +473,12 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     // Chrome: keyboard and tap.
     const kb = stage.device.querySelector(".je-kb");
     const vp = D.surfaces[S.tab].viewport;
-    kb.style.display = stage.kbOn && f.keyboard > 0 ? "flex" : "none";
+    kb.style.display = stage.kbOn && !stage.live && f.keyboard > 0 ? "flex" : "none";
     kb.style.top = (vp.height - KB_H * f.keyboard) + "px";
     kb.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("on", !!f.key && el.dataset.k === f.key));
     const press = stage.device.querySelector(".je-press"), tap = stage.device.querySelector(".je-tap");
-    if (f.tap) {
-      const [x, y, w, h] = anchorRect(s, f.tap.target), p = f.tap.p;
+    if (f.tap && !stage.videoEl) {
+      const [x, y, w, h] = anchorRect(s, f.tap.target, f.beat), p = f.tap.p;
       Object.assign(press.style, { display: "block", left: x + "px", top: y + "px", width: w + "px", height: h + "px", opacity: p < 0.45 ? 1 : Math.max(0, 1 - (p - 0.45) / 0.55), transform: `scale(${p < 0.3 ? 0.97 : 1})` });
       Object.assign(tap.style, { display: "block", left: x + w / 2 - 24 + "px", top: y + h / 2 - 24 + "px", opacity: 0.9 * (1 - p), transform: `scale(${0.55 + 0.7 * p})` });
     } else { press.style.display = "none"; tap.style.display = "none"; }
@@ -495,6 +601,8 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
         break;
       }
       case "surface": S.lastFrame = t.dataset.frame; set({ tab: t.dataset.frame, step: 0 }); break;
+      case "source": S.source = t.dataset.v; savePref("journeys-source", S.source); P.key = null; render(); break;
+      case "liveVideo": S.video = t.dataset.v === "1"; savePref("journeys-live-video", S.video ? "1" : "0"); P.key = null; render(); break;
       case "theme": { const m = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length]; try { localStorage.setItem("journeys-theme", m); } catch {} applyTheme(); renderHeader(); drawFrame(); break; }
       case "walk": S.lastFrame = t.dataset.frame; set({ tab: t.dataset.frame, step: +t.dataset.n || 0 }); break;
       case "step": P.jplay = false; set({ step: +t.dataset.n }); break;
@@ -546,6 +654,7 @@ export function mount(root, { data, baseUrl = location.href } = {}) {
     else if (e.key === "," && walk) stepBeat(-1);
     else if (e.key === "." && walk) stepBeat(1);
     else if (e.key.toLowerCase() === "j" && walk) toggleJourney();
+    else if (e.key.toLowerCase() === "l" && walk && hasEvidence) { S.source = S.source === "live" ? "mock" : "live"; savePref("journeys-source", S.source); P.key = null; render(); }
     else if (e.key === "]") stepJourney(1);
     else if (e.key === "[") stepJourney(-1);
     else if (e.key === "Escape") goHome();

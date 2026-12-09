@@ -6,9 +6,13 @@
 // run.json:
 //   { id, source: "playwright" | "drift", at, commit, branch, app,
 //     journeys: { <id>: { status: "passed" | "failed" | "skipped", hash, error, duration, video,
-//                         steps: [{ n, key, status: "passed" | "failed" | "not run", error, shot, beats: { <i>: path }, start, end }] } } }
+//                         steps: [{ n, key, status: "passed" | "failed" | "not run", error,
+//                                   startShot, shot, beats: { <i>: path }, boxes: { <i>: [x, y, w, h] }, start, end }] } } }
+// startShot: the screen once the step arrived, before its actions. shot: at the end of the step.
+// beats: after the action of beat i. boxes: the element a tap beat clicked.
 // Paths in run.json are relative to the journeys folder, so serve and build can use them as URLs.
-// Video times (start, end) are ms from the start of the video, approximate for Playwright runs.
+// Video times (start, end) are ms from the start of the video: specs record when the page (and so its
+// video) was created; older specs fall back to the test's start time, which is less exact.
 
 import { readFile, writeFile, readdir, mkdir, rm, copyFile, stat } from "node:fs/promises";
 import { join, resolve, relative, sep } from "node:path";
@@ -74,19 +78,22 @@ export async function ingestPlaywright(report, doc, { base, at = new Date(), git
       return posix(relative(base, file));
     };
     const shots = {}, times = {};
-    let video = null;
+    let video = null, videoStart = null;
+    const json = async (a) => { try { return JSON.parse(a.body ? Buffer.from(a.body, "base64").toString("utf8") : await readFile(resolve(reportDir || base, a.path), "utf8")); } catch { return null; } };
     for (const a of r.attachments || []) {
-      const sm = /^journeys:s(\d+)(?:\.b(\d+))?$/.exec(a.name);
-      const tm = /^journeys:s(\d+)\.time$/.exec(a.name);
-      if (sm) {
-        const path = await save(a, `s${sm[1]}${sm[2] !== undefined ? `.b${sm[2]}` : ""}.png`);
-        const k = (shots[sm[1]] ||= { beats: {} });
-        if (sm[2] !== undefined) k.beats[sm[2]] = path; else k.shot = path;
-      } else if (tm) {
-        try { times[tm[1]] = JSON.parse(a.body ? Buffer.from(a.body, "base64").toString("utf8") : await readFile(resolve(reportDir || base, a.path), "utf8")); } catch { /* skip */ }
-      } else if (a.name === "video" && (a.path || a.body)) video = await save(a, "video.webm").catch(() => null);
+      const m = /^journeys:s(\d+)(?:\.(start|time|b(\d+)(\.box)?))?$/.exec(a.name);
+      if (a.name === "video" && (a.path || a.body)) { video = await save(a, "video.webm").catch(() => null); continue; }
+      if (a.name === "journeys:video.start") { videoStart = await json(a); continue; }
+      if (!m) continue;
+      const [, n, what, beat, box] = m;
+      const k = (shots[n] ||= { beats: {}, boxes: {} });
+      if (what === "time") times[n] = await json(a);
+      else if (box) k.boxes[beat] = await json(a);
+      else if (beat !== undefined) k.beats[beat] = await save(a, `s${n}.b${beat}.png`);
+      else if (what === "start") k.startShot = await save(a, `s${n}.start.png`);
+      else k.shot = await save(a, `s${n}.png`);
     }
-    const t0 = Date.parse(r.startTime);
+    const t0 = typeof videoStart === "number" ? videoStart : Date.parse(r.startTime);
     const stepRes = {};
     for (const s of r.steps || []) {
       const sm = /^(\d+)\./.exec(s.title);
@@ -98,9 +105,9 @@ export async function ingestPlaywright(report, doc, { base, at = new Date(), git
       status, hash: journeyHash(j), duration: r.duration, video,
       error: status === "failed" ? firstLine((r.error && (r.error.message || r.error.stack)) || (failedAt && failedAt[1].error)) : null,
       steps: j.steps.map((st, k) => {
-        const n = String(k + 1), res = stepRes[n], sh = shots[n] || { beats: {} }, tt = times[n];
+        const n = String(k + 1), res = stepRes[n], sh = shots[n] || { beats: {}, boxes: {} }, tt = times[n];
         return { n: k + 1, key: stepKey(st), status: res ? res.status : "not run", error: res && res.error || null,
-          shot: sh.shot || null, beats: sh.beats, start: tt && t0 ? Math.max(0, tt[0] - t0) : null, end: tt && t0 ? Math.max(0, tt[1] - t0) : null };
+          startShot: sh.startShot || null, shot: sh.shot || null, beats: sh.beats, boxes: sh.boxes, start: tt && t0 ? Math.max(0, tt[0] - t0) : null, end: tt && t0 ? Math.max(0, tt[1] - t0) : null };
       }),
     };
   }
@@ -157,7 +164,7 @@ export function rebaseEvidence(ev, fromDir, toDir) {
   const fix = (p) => (p ? posix(relative(toDir, resolve(fromDir, p))) : p);
   const journeys = {};
   for (const [id, r] of Object.entries(ev.journeys)) {
-    journeys[id] = { ...r, video: fix(r.video), steps: r.steps.map((s) => ({ ...s, shot: fix(s.shot), beats: Object.fromEntries(Object.entries(s.beats || {}).map(([k, v]) => [k, fix(v)])) })) };
+    journeys[id] = { ...r, video: fix(r.video), steps: r.steps.map((s) => ({ ...s, shot: fix(s.shot), startShot: fix(s.startShot), beats: Object.fromEntries(Object.entries(s.beats || {}).map(([k, v]) => [k, fix(v)])) })) };
   }
   return { ...ev, journeys };
 }

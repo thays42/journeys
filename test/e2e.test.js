@@ -41,6 +41,7 @@ test("plan: goto first screen, URL check on screen change, beats and checks beco
   d.screens.Today.route = "/today";
   d.screens["Quick add"].route = "/add";
   const j = d.journeys.find((x) => x.id === "j-tasks-01");
+  j.steps[0].checks = [];
   j.steps[1].checks = [];
   j.steps[2].checks = [{ visible: "Book the dentist" }, { note: "It is at the top." }];
   const p = planJourney(d, "j-tasks-01");
@@ -60,13 +61,15 @@ test("plan: gaps and frame changes", () => {
 test("spec: one test.step per step, fixme for wanted or gap journeys, anchorAttr", () => {
   const d = todo();
   const spec = toPlaywrightSpec(planJourney(d, "j-tasks-01"));
-  assert.match(spec, /import \{ test, expect, type Page \} from "@playwright\/test";/);
+  assert.match(spec, /import \{ test as base, expect, type Page, type Locator \} from "@playwright\/test";/);
+  assert.match(spec, /const test = base.extend/);
   assert.equal((spec.match(/await step\(page, \d, /g) || []).length, 3);
-  assert.match(spec, /await snap\(page, "s1\.b1"\);/);
+  assert.match(spec, /await tap\(page, "s1\.b1", anchor\(page, "fab"\)\);/);
+  assert.match(spec, /await snap\(page, "s1\.start"\);/);
+  assert.match(spec, /await snap\(page, "s2\.b3"\);/);
   assert.match(spec, /video: "on"/);
   assert.match(spec, /\ntest\("j-tasks-01: /);
   assert.match(spec, /\[data-je-anchor=/);
-  assert.match(spec, /anchor\(page, "fab"\)\.click\(\)/);
   assert.match(spec, /TODO: set screens\["Today"\]\.route/);
   assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01")), /\ntest\("j-lists-01/);       // red by default
   assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01"), { fixme: true }), /\ntest\.fixme\(/);

@@ -28,6 +28,11 @@
         {
           "hold": 200
         }
+      ],
+      "checks": [
+        {
+          "anchor": "input"
+        }
       ]
     },
     {
@@ -67,15 +72,6 @@
         },
         {
           "hold": 200
-        }
-      ],
-      "checks": [
-        {
-          "anchor": "input"
-        },
-        {
-          "visible": "Add task",
-          "in": "save"
         }
       ]
     },

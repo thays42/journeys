@@ -160,3 +160,13 @@
   .je-hide-narrow { display: none; }
   .je-crumbs { flex-basis: 100%; }
 }
+
+/* Evidence: test states and live captures */
+.je-mark { display: block; font-size: 11px; line-height: 14px; color: var(--je-muted); }
+.je-mark.ok, .je-ok { color: var(--je-ok); }
+.je-mark.bad, .je-bad { color: var(--je-gap); }
+.je-src { flex: none; font-size: 11px; font-weight: 600; line-height: 16px; border-radius: 4px; padding: 1px 6px; color: var(--je-muted); border: 1px solid var(--je-border); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.je-src.live { background: var(--je-ok-bg); color: var(--je-ok); border-color: transparent; }
+.je-device .je-live { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; background: var(--je-surface); object-fit: fill; }
+.je-evidence { display: flex; flex-direction: column; }
+.je-err { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--je-gap-bg); color: var(--je-gap); font-family: var(--je-font-mono); font-size: 12px; line-height: 16px; word-break: break-word; }
