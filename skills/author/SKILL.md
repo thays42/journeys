@@ -59,6 +59,14 @@ Step fields: `actor` and `action` (one sentence, present tense) are required. `s
 - New journey: next free number in the group. Order in the explorer is group order, then id.
 - Keep JSON 2-space indented. Keep `$schema` at the top of each file.
 
+## New or changed journeys for review
+
+Proposals go on a git branch, never straight to main. The explorer shows the branch as a batch: new, changed and removed journeys, each with Before (the branch point) and After. `journeys batch` lists it.
+
+- Change a journey in place; do not copy it to a new id. Before and After are matched by id, and steps by content.
+- A changed step on a built screen still renders the current preview. If the change needs a new look, update the preview on the branch, or add a missing screen for the new part. The reviewer then sees the live app where nothing changed and the mock where it did.
+- Review comments come back through the `review` skill.
+
 ## Check
 
 Run `journeys validate` after every change and fix all errors (each names its file). Then `journeys status` to report journeys, gaps and screens to build. Offer `/journeys:view` to look at the result.

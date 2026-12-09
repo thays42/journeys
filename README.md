@@ -46,6 +46,8 @@ The plugin gives you:
 | `screens` | Build or wire preview pages: the step message, `screen-client.js`, tap anchors, keyboard, dark mode. |
 | `beats` | Add step animations: taps, typing, keyboard, tweens, streamed text. |
 | `test` | Add step checks, export Playwright specs, check the running app for drift. |
+| `implement` | Build the app test-first from journeys: red specs, green, record runs as evidence. |
+| `review` | Act on comments left in the explorer: change journeys or the app, reply, mark addressed. |
 | `/journeys:validate [path]` | Check the journeys and report gaps and screens to build. |
 | `/journeys:view [path] [--theme css]` | Start the explorer on a local server. |
 | `/journeys:build [path] [-o out.html]` | Write one self-contained HTML file to share. |
@@ -72,6 +74,9 @@ Journeys live in a `.journeys/` folder at the project root:
   project.json          project, actors, surfaces, groups, screens
   journeys/
     j-tasks-01.json     one journey per file; file name = id
+  notes/                interview notes (markdown), before they become journeys
+  review/<branch>.json  review comments for a batch (commit these)
+  runs/                 test runs and evidence (git-ignored)
   theme.css             optional --je-* theme
 ```
 
@@ -92,6 +97,9 @@ $J split journeys.json             # old single file -> .journeys/
 $J join -o journeys.json           # folder -> one file
 $J export --playwright             # one Playwright spec per journey
 $J drift --url http://localhost:3000   # walk journeys on the running app
+$J results                         # save the last Playwright run as evidence
+$J batch                           # journeys new, changed, removed on this branch
+$J comments                        # open review comments for this branch
 ```
 
 With no path, commands look in the current folder for `.journeys/`, then
@@ -206,15 +214,43 @@ A journey is most of an end-to-end test. Three additions make it one:
 `journeys export --playwright [-o DIR]` writes one spec per journey (default
 `e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as
 `page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, checks as
-assertions, notes as TODOs. Wanted journeys and journeys with gaps export as
-`test.fixme`. Export sets each journey's `test` field to its spec and never overwrites
-a spec without `--force`. `journeys status` lists journeys with no test.
+assertions, notes as TODOs. Steps on missing screens throw, so a journey is red until
+its screens exist; `--fixme` exports wanted journeys and journeys with gaps as
+`test.fixme` instead. Export sets each journey's `test` field to its spec and never
+overwrites a spec without `--force`.
+
+Specs record evidence as they run: a screenshot at each step start, after each action
+and at each step end, where each tap landed, and a video. With Playwright's JSON
+reporter (`["json", { outputFile: "test-results/journeys.json" }]`),
+`journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per
+journey). `journeys status` then shows each journey as no test, not run, passing,
+failing k/n, or stale (its steps changed since the run).
 
 `journeys drift` walks each journey on the running app with Playwright and reports
 what no longer matches: anchors not found, the wrong screen after a step, failed
 checks. A failed action stops that journey; a failed check does not. It exits 1 on
 drift. It needs the `playwright` package in the project or installed globally; the
-`test` skill also covers walking a journey with Playwright MCP.
+`test` skill also covers walking a journey with Playwright MCP. Drift runs are saved
+as evidence too (`--no-capture` to skip).
+
+## The loop
+
+1. **Interview.** Notes go to `.journeys/notes/<date>-<subject>.md`, then become journeys (`interview`, `author`).
+2. **Mock.** Preview pages render each screen; the explorer walks the journeys (`screens`, `beats`).
+3. **Review the proposal.** Work on a branch. The explorer shows the branch as a batch: new, changed and removed
+   journeys, with a step diff and **Before** (the branch point, from git) and **After** (the working tree).
+4. **Comment.** Press `C`, click the element the comment is about. A comment records the journey, version, step,
+   beat, time, and the element's anchor, text and position. `serve` saves to `.journeys/review/<branch>.json`.
+   Claude reads them with `journeys comments` and replies with `journeys comments reply <id> <text> --status addressed`
+   (`review`). Repeat until the proposal is right.
+5. **Build test-first.** Export red specs, build until they pass, `journeys results` after runs (`implement`).
+6. **Review the real app.** **Live** shows what the tests saw for each step: screenshots per beat with the taps
+   marked, or the video in step. Steps that changed since the last run, or never ran, show the mock, labeled.
+   `L` switches Mock and Live. Comment on live captures the same way. Approve, then merge.
+
+`journeys batch` prints the batch. `journeys build --compare` writes a shareable page with Before and After;
+`--evidence embed` puts screenshots and video in it. A shared page keeps comments in the reader's browser:
+"Copy comments for Claude", then `journeys comments import <file>`.
 
 ## Theming
 
@@ -227,18 +263,22 @@ By convention a project keeps its theme at `.journeys/theme.css`.
 
 ## Keys
 
-`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1` definition · `2` walkthrough · `S` next surface · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
-Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the phone.
+`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1` definition · `2` walkthrough · `S` next surface · `L` mock or live · `B` before or after · `C` comment · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
+Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the phone; `#/j-tasks-01@before/phone/2` opens its Before version.
 
 ## Layout
 
 ```
-cli/journeys.mjs           CLI: init, status, validate, serve, build, split, join, export, drift
+cli/journeys.mjs           CLI: init, status, validate, serve, build, split, join, export, results, drift, batch, comments
 src/store.js               load and write the folder or single-file format (Node)
 src/model.js               validation and derived fields (no DOM)
 src/beats.js               beat timeline (no DOM)
 src/e2e.js                 journey -> test plan and Playwright spec (no DOM)
 src/drift.js               walk journeys on the running app with Playwright (Node)
+src/runs.js                test runs and evidence in runs/: Playwright report ingest (Node)
+src/git.js                 batch base and files at a git ref (Node)
+src/comments.js            review comment changes (no DOM)
+src/review.js              review files in review/ (Node)
 src/explorer.js            UI
 src/tokens.css             theme tokens (override these)
 src/explorer.css           layout, uses tokens only
@@ -246,7 +286,7 @@ src/screen-client.js       helper for preview pages
 tools/record-gifs.cjs      re-records the README GIFs
 schema/                    JSON Schemas: project, journey, single file
 examples/todo/             sample project (.journeys/ + screens/)
-skills/                    plugin skills: setup, interview, author, screens, beats, test, validate, view, build
+skills/                    plugin skills: setup, interview, author, screens, beats, test, implement, review, validate, view, build
 .claude-plugin/            plugin and marketplace manifests
 themes/                    example themes
 ```
