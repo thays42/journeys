@@ -2,7 +2,9 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { drift, driftReport, loadPlaywright } from "../src/drift.js";
 import { validate } from "../src/model.js";
 
@@ -86,4 +88,16 @@ test("drift: stops at a missing screen without calling it drift; skips wanted jo
   const [a, b] = await drift(d, { playwright, url, timeout: 500 });
   assert.equal(a.result, "gap");
   assert.equal(b.result, "skipped");
+});
+
+test("drift: capture saves screenshots per step and beat, and video, as a run", { skip }, async () => {
+  const base = await mkdtemp(join(tmpdir(), "je-drift-"));
+  const out = await drift(doc(), { playwright, url, timeout: 1500, capture: { base, at: new Date("2026-12-09T00:00:00Z") } });
+  const rec = out.run.journeys["j-add-01"];
+  assert.equal(out.run.source, "drift");
+  assert.equal(rec.status, "passed");
+  assert.deepEqual(rec.steps.map((s) => s.status), ["passed", "passed", "passed"]);
+  assert.ok(rec.steps[1].beats["0"] && rec.steps[1].beats["1"]);
+  for (const p of [rec.steps[0].shot, rec.steps[1].beats["1"], rec.video]) assert.ok((await stat(join(base, p))).size > 0, p);
+  assert.ok(rec.steps[1].start >= rec.steps[0].end - 1);
 });

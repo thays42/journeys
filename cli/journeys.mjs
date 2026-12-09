@@ -4,10 +4,11 @@ import { createServer } from "node:http";
 import { readFile, writeFile, stat, mkdir } from "node:fs/promises";
 import { resolve, dirname, join, extname, basename, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validate, buildModel } from "../src/model.js";
+import { validate, buildModel, testState } from "../src/model.js";
 import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
+import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, RUNS_DIR } from "../src/runs.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
@@ -17,14 +18,15 @@ journeys.json file, or a project folder that contains one. Default: the current
 folder, looking for .journeys/, then journeys/, then journeys.json.
 
   init     [dir] [--name NAME]           Create .journeys/project.json, journeys/ and notes/
-  status   [path]                        Summary: journeys, gaps, screens to build, tests
+  status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
   serve    [path] [--port 4321] [--theme theme.css] [--root DIR]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL]
   split    <journeys.json> [--out DIR]   Convert one file to a folder (default .journeys/ beside it)
   join     [path] [-o journeys.json]     Convert a folder to one file
-  export   [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link]
-  drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json]
+  export   [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link] [--fixme]
+  results  [path] [--report FILE] [--keep 10]   Read a Playwright JSON report into runs/
+  drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]
 
 serve   Serves --root (default: the current folder, or the journeys folder's
         parent if it is outside it) at /data/, so relative preview URLs work.
@@ -36,9 +38,16 @@ export  Writes one Playwright spec per journey: one test.step per step, beats as
         and typing, checks as assertions. A journey's "test" path is used when set;
         otherwise DIR/<id>.spec.ts (default: e2e/journeys/ in the project) and, in the
         folder format, "test" is set in the journey file (--no-link to skip).
-        Existing specs are kept unless --force.
+        Existing specs are kept unless --force. Every journey is a plain test, so
+        journeys the app does not support yet fail; --fixme skips wanted journeys and
+        journeys with gaps instead. Specs capture a screenshot per step and action, and video.
+results Reads Playwright's JSON report (reporter ["json", { outputFile:
+        "test-results/journeys.json" }]) and saves results, screenshots and video as a
+        run in the journeys folder's runs/. status and the explorer show the latest
+        result per journey. Keeps the newest --keep runs.
 drift   Walks each journey on the running app (app.url in project.json, or --url) with
         Playwright and reports screens, anchors and checks that no longer match.
+        Saves screenshots and video as a run (--no-capture to skip).
         Exits 1 on drift. Needs the playwright package in the project or globally.`;
 
 const args = process.argv.slice(2);
@@ -92,6 +101,7 @@ async function init() {
   const name = nameOpt || basename(resolve(args[0] || "."));
   await writeFolder(starterProject(name), dir);
   await mkdir(join(dir, "notes"), { recursive: true });
+  await writeFile(join(dir, ".gitignore"), `# Captured test evidence (screenshots, video). Remove this line to commit it.\n${RUNS_DIR}/\n`);
   console.log(`Created ${rel(join(dir, "project.json"))}, ${rel(join(dir, "journeys"))}/ and ${rel(join(dir, "notes"))}/ (interview notes).
 Next: set surfaces, actors and groups in project.json, then add journeys/<id>.json files.`);
 }
@@ -101,17 +111,22 @@ async function status() {
   if (!report(o, { quiet: true })) process.exit(1);
   const m = buildModel(o.doc), s = m.stats;
   console.log(`${o.doc.project.name}: ${s.total} journeys (${s.exists} exist, ${s.wanted} wanted), ${s.withGaps} with gaps, ${s.walkable} walkable.\n`);
+  const t = await testCoverage(o);
+  const ev = await loadEvidence(o.loc.base);
+  const states = Object.fromEntries(o.doc.journeys.map((j) => [j.id, testState(j, ev.journeys[j.id], { tested: t.with.includes(j.id) })]));
   const w = Math.max(4, ...m.journeys.map((j) => j.id.length));
+  const tw = Math.max(7, ...Object.values(states).map((x) => x.label.length));
   for (const g of m.groups) {
     const js = m.journeys.filter((j) => j.group === g.id);
     if (!js.length) continue;
     console.log(g.label);
-    for (const j of js) console.log(`  ${j.id.padEnd(w)}  ${j.status.padEnd(7)} ${j.frequency.cadence.padEnd(8)} ${(j.gaps ? j.gaps + " gap" + (j.gaps > 1 ? "s" : "") : j.walkable ? "walkable" : "").padEnd(9)} ${j.title}`);
+    for (const j of js) console.log(`  ${j.id.padEnd(w)}  ${j.status.padEnd(7)} ${j.frequency.cadence.padEnd(8)} ${(j.gaps ? j.gaps + " gap" + (j.gaps > 1 ? "s" : "") : j.walkable ? "walkable" : "").padEnd(9)} ${states[j.id].label.padEnd(tw)}  ${j.title}`);
   }
-  const t = await testCoverage(o);
-  console.log(`\nTests: ${t.with.length} of ${m.journeys.length} journeys have a Playwright spec.`);
+  const by = (r) => Object.values(states).filter((x) => x.tested && x.result === r).length;
+  console.log(`\nTests: ${t.with.length} of ${m.journeys.length} journeys have a Playwright spec. ${by("passing")} passing, ${by("failing")} failing, ${by("stale")} stale (journey changed since the run), ${by("not run")} not run.`);
   if (t.without.length) console.log(`  No test: ${t.without.join(", ")}`);
   for (const x of t.broken) console.log(`  Test file not found: ${x.id} -> ${x.test}`);
+  if (ev.runs.length) console.log(`  Latest run: ${ev.runs[0].id}${ev.runs[0].commit ? ` (${ev.runs[0].branch || "?"} @ ${ev.runs[0].commit})` : ""}`);
   if (m.toBuild.length) {
     console.log("\nScreens to build (by how often the journeys that need them happen):");
     for (const t of m.toBuild) console.log(`  ${t.name}  (${t.journeys.length} journey${t.journeys.length > 1 ? "s" : ""}: ${t.journeys.join(", ")})`);
@@ -133,6 +148,7 @@ async function exportCmd() {
   const playwright = flag("playwright");
   const force = flag("force");
   const noLink = flag("no-link");
+  const fixme = flag("fixme");
   const outOpt = opt("out", "o");
   const only = ids(opt("journey"));
   if (!playwright) die("Usage: journeys export [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link]\nPlaywright is the only format so far.");
@@ -150,7 +166,7 @@ async function exportCmd() {
     const file = j.test ? resolve(loc.base, j.test) : join(outDir, `${j.id}.spec.ts`);
     if (!force && await exists(file)) { console.log(`kept     ${rel(file)} (exists; --force to overwrite)`); kept++; }
     else {
-      const spec = toPlaywrightSpec(planJourney(doc, j.id), { anchorAttr, source: sources[j.id] && relative(dirname(file), sources[j.id]).split(sep).join("/") });
+      const spec = toPlaywrightSpec(planJourney(doc, j.id), { anchorAttr, fixme, source: sources[j.id] && relative(dirname(file), sources[j.id]).split(sep).join("/") });
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, spec);
       console.log(`wrote    ${rel(file)}`);
@@ -169,6 +185,28 @@ async function exportCmd() {
   console.log(`${wrote} written, ${kept} kept, ${linked} linked.${loc.kind === "file" && !noLink ? ' Single-file format: set "test" on each journey by hand.' : ""}`);
 }
 
+async function resultsCmd() {
+  const reportOpt = opt("report");
+  const keep = Number(opt("keep") || 10);
+  const o = await open(args[0]);
+  if (!report(o, { quiet: true })) process.exit(1);
+  const projectRoot = o.loc.kind === "folder" && FOLDER_NAMES.includes(basename(o.loc.dir)) ? dirname(o.loc.dir) : o.loc.base;
+  const file = reportOpt ? resolve(reportOpt) : await findReport(projectRoot) || await findReport(process.cwd());
+  if (!file) die('No Playwright JSON report found. Add ["json", { outputFile: "test-results/journeys.json" }] to the reporters in playwright.config, run the tests, then pass --report if it is elsewhere.');
+  let data;
+  try { data = JSON.parse(await readFile(file, "utf8")); } catch (e) { die(`Cannot read ${rel(file)}: ${e.message}`); }
+  const { run, dir, unmatched } = await ingestPlaywright(data, o.doc, { base: o.loc.base, git: await gitInfo(o.loc.base), app: (o.doc.app && o.doc.app.url) || null, reportDir: dirname(file) });
+  await pruneRuns(o.loc.base, keep);
+  const ids = Object.keys(run.journeys);
+  console.log(`Read ${rel(file)}: ${ids.length} journey test${ids.length === 1 ? "" : "s"}. Saved ${rel(dir)}/`);
+  const w = Math.max(4, ...ids.map((x) => x.length));
+  for (const id of ids) {
+    const r = run.journeys[id], ok = r.steps.filter((x) => x.status === "passed").length;
+    console.log(`  ${id.padEnd(w)}  ${r.status.padEnd(7)} ${ok}/${r.steps.length} steps${r.error ? `  ${r.error.slice(0, 100)}` : ""}`);
+  }
+  if (unmatched.length) console.log(`  Not journeys (title does not start with a journey id): ${unmatched.length}`);
+}
+
 async function driftCmd() {
   const url = opt("url");
   const only = ids(opt("journey"));
@@ -176,6 +214,8 @@ async function driftCmd() {
   const headed = flag("headed");
   const asJson = flag("json");
   const includeWanted = flag("wanted");
+  const noCapture = flag("no-capture");
+  const keep = Number(opt("keep") || 10);
   const o = await open(args[0]);
   if (!report(o, { quiet: true })) process.exit(1);
   const { doc } = o;
@@ -187,10 +227,16 @@ async function driftCmd() {
   if (!playwright) die("drift needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nOr walk the journey with Playwright MCP (see the test skill).");
   let results;
   try {
-    results = await runDrift(doc, { playwright, url: appUrl, anchorAttr: (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR, ids: only, timeout, headed, includeWanted });
+    const capture = noCapture ? null : { base: o.loc.base, at: new Date(), git: await gitInfo(o.loc.base) };
+    results = await runDrift(doc, { playwright, url: appUrl, anchorAttr: (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR, ids: only, timeout, headed, includeWanted, capture });
   } catch (e) { die(`drift: ${e.message.split("\n")[0]}`); }
+  if (results.run) { await saveRun(results.run, o.loc.base); await pruneRuns(o.loc.base, keep); }
   if (asJson) console.log(JSON.stringify(results, null, 2));
-  else { console.log(`Drift check against ${appUrl}\n`); for (const l of driftReport(results)) console.log(l); }
+  else {
+    console.log(`Drift check against ${appUrl}\n`);
+    for (const l of driftReport(results)) console.log(l);
+    if (results.run) console.log(`Saved run ${rel(join(o.loc.base, RUNS_DIR, results.run.id))}/`);
+  }
   process.exit(results.some((r) => r.result === "drift") ? 1 : 0);
 }
 
@@ -302,5 +348,6 @@ switch (cmd) {
   case "join": await join_(); break;
   case "export": await exportCmd(); break;
   case "drift": await driftCmd(); break;
+  case "results": await resultsCmd(); break;
   default: console.log(USAGE); process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 2 : 0);
 }

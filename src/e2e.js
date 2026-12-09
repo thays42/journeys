@@ -11,7 +11,7 @@
 //   beats                  tap -> click the anchor, type -> keyboard.type; other beats are visual only
 //   checks                 visible, hidden, anchor, url -> assertions; note -> TODO
 
-import { buildModel } from "./model.js";
+import { buildModel, stepKey } from "./model.js";
 
 export const DEFAULT_ANCHOR_ATTR = "data-je-anchor";
 
@@ -51,14 +51,14 @@ export function planJourney(doc, journeyOrId) {
       started = true;
     }
     if (scr) lastScreen = scr.name;
-    for (const b of s.beats || []) {
-      if (typeof b.tap === "string") ops.push({ op: "click", anchor: b.tap, label: b.label });
-      else if (b.tap && typeof b.tap === "object") ops.push({ op: "clickAt", x: b.tap.x, y: b.tap.y, label: b.label });
-      else if (typeof b.type === "string") ops.push({ op: "type", text: b.type, into: b.into || "draft", label: b.label });
-    }
+    (s.beats || []).forEach((b, beat) => {
+      if (typeof b.tap === "string") ops.push({ op: "click", anchor: b.tap, label: b.label, beat });
+      else if (b.tap && typeof b.tap === "object") ops.push({ op: "clickAt", x: b.tap.x, y: b.tap.y, label: b.label, beat });
+      else if (typeof b.type === "string") ops.push({ op: "type", text: b.type, into: b.into || "draft", label: b.label, beat });
+    });
     for (const c of s.checks || []) ops.push({ op: "check", check: c });
     return { n: s.n, title: `${s.n}. ${s.actorLabel}: ${s.action}`, actor: s.actor, action: s.action,
-      screen: scr ? scr.name : null, surface: s.surfaces.join(", ") || null, kind: s.kind, ops };
+      screen: scr ? scr.name : null, surface: s.surfaces.join(", ") || null, kind: s.kind, key: stepKey(s), ops };
   });
   return { id: j.id, title: j.title, trigger: j.trigger, outcome: j.outcome, status: j.status, gaps: j.gaps, viewport, steps };
 }
@@ -78,9 +78,13 @@ export function checkCode(c) {
 
 /**
  * Render a plan as a Playwright spec (TypeScript).
- * opts: { anchorAttr, source } where source is the journey file, for the header comment.
+ * opts: { anchorAttr, source, fixme } where source is the journey file, for the header comment.
+ * By default every journey is a plain test, so journeys the app does not support yet fail (red).
+ * With fixme, wanted journeys and journeys with gaps are test.fixme (skipped).
+ * The spec captures evidence for `journeys results`: a screenshot after each action and each step,
+ * step times, and video.
  */
-export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, source } = {}) {
+export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, source, fixme = false } = {}) {
   const L = [];
   const line = (s = "", ind = 0) => L.push("  ".repeat(ind) + s);
   line(`// Journey ${plan.id}${source ? ` (${source})` : ""}.`);
@@ -93,8 +97,21 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
     ? "const anchor = (page: Page, name: string) => page.getByTestId(name).first();"
     : `const anchor = (page: Page, name: string) => page.locator(\`[${anchorAttr}="\${name}"]\`).first();`);
   line();
-  if (plan.viewport) { line(`test.use({ viewport: { width: ${plan.viewport.width}, height: ${plan.viewport.height} } }); // ${plan.viewport.frame}`); line(); }
-  const why = plan.status === "wanted" ? "journey is wanted, not built yet"
+  line("// Evidence for `journeys results`: screenshots after each action and step, and step times.");
+  line("const snap = async (page: Page, name: string) =>");
+  line('test.info().attach(`journeys:${name}`, { body: await page.screenshot(), contentType: "image/png" });', 1);
+  line("const step = async (page: Page, n: number, title: string, body: () => Promise<void>) => {");
+  line("const start = Date.now();", 1);
+  line("try { await test.step(title, body); }", 1);
+  line("finally {", 1);
+  line("await snap(page, `s${n}`).catch(() => {});", 2);
+  line('await test.info().attach(`journeys:s${n}.time`, { body: JSON.stringify([start, Date.now()]), contentType: "application/json" });', 2);
+  line("}", 1);
+  line("};");
+  line();
+  line(`test.use({ ${plan.viewport ? `viewport: { width: ${plan.viewport.width}, height: ${plan.viewport.height} }, ` : ""}video: "on" });${plan.viewport ? ` // ${plan.viewport.frame}` : ""}`);
+  line();
+  const why = !fixme ? null : plan.status === "wanted" ? "journey is wanted, not built yet"
     : plan.gaps ? `${plan.gaps} step${plan.gaps > 1 ? "s" : ""} on missing screens` : null;
   if (why) line(`// fixme: ${why}. Change test.fixme to test when the app supports it.`);
   line(`${why ? "test.fixme" : "test"}(${q(`${plan.id}: ${plan.title}`)}, async ({ page }) => {`);
@@ -102,17 +119,19 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
   line(`// Outcome: ${plan.outcome}`, 1);
   for (const s of plan.steps) {
     line();
-    line(`await test.step(${q(s.title)}, async () => {`, 1);
+    line(`await step(page, ${s.n}, ${q(s.title)}, async () => {`, 1);
     const where = [s.screen && `screen ${s.screen}`, s.surface && `on ${s.surface}`, s.kind === "background" && "background step"].filter(Boolean);
     if (where.length) line(`// ${where.join(", ")}`, 2);
     for (const o of s.ops) {
       if (o.op === "viewport") line(`await page.setViewportSize({ width: ${o.width}, height: ${o.height} }); // ${o.frame}`, 2);
-      else if (o.op === "gap") line(`// TODO: screen ${q(o.screen)} is missing. Write this step when it is built.`, 2);
+      else if (o.op === "gap") line(fixme ? `// TODO: screen ${q(o.screen)} is missing. Write this step when it is built.`
+        : `throw new Error(${q(`Screen "${o.screen}" is missing. Build it, then write this step.`)});`, 2);
       else if (o.op === "goto") line(o.route ? `await page.goto(${q(o.route)});` : `await page.goto("/"); // TODO: set screens[${q(o.screen)}].route in project.json`, 2);
       else if (o.op === "url") line(`await expect(page).toHaveURL(${routeRegex(o.route)}); // ${o.screen}`, 2);
       else if (o.op === "click") line(`await anchor(page, ${q(o.anchor)}).click();${o.label ? ` // ${o.label}` : ""}`, 2);
       else if (o.op === "clickAt") line(`await page.mouse.click(${o.x}, ${o.y}); // TODO: name this target with an anchor`, 2);
       else if (o.op === "type") line(`await page.keyboard.type(${q(o.text)}); // into the focused field (state key ${q(o.into)})`, 2);
+      if (o.beat !== undefined) line(`await snap(page, "s${s.n}.b${o.beat}");`, 2);
       else if (o.op === "check") line(checkCode(o.check), 2);
     }
     if (!s.ops.some((o) => o.op === "check")) line("// TODO: add checks (what must be true after this step)", 2);

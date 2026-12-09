@@ -61,12 +61,16 @@ test("spec: one test.step per step, fixme for wanted or gap journeys, anchorAttr
   const d = todo();
   const spec = toPlaywrightSpec(planJourney(d, "j-tasks-01"));
   assert.match(spec, /import \{ test, expect, type Page \} from "@playwright\/test";/);
-  assert.equal((spec.match(/await test\.step\(/g) || []).length, 3);
+  assert.equal((spec.match(/await step\(page, \d, /g) || []).length, 3);
+  assert.match(spec, /await snap\(page, "s1\.b1"\);/);
+  assert.match(spec, /video: "on"/);
   assert.match(spec, /\ntest\("j-tasks-01: /);
   assert.match(spec, /\[data-je-anchor=/);
   assert.match(spec, /anchor\(page, "fab"\)\.click\(\)/);
   assert.match(spec, /TODO: set screens\["Today"\]\.route/);
-  assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01")), /\ntest\.fixme\(/);
+  assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01")), /\ntest\("j-lists-01/);       // red by default
+  assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01"), { fixme: true }), /\ntest\.fixme\(/);
+  assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-05")), /throw new Error\("Screen \\"Overdue review\\" is missing/);
   assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-01"), { anchorAttr: "data-testid" }), /getByTestId\(name\)/);
 });
 

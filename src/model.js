@@ -181,3 +181,46 @@ export function buildModel(doc) {
 export function screenUsers(model, name) {
   return model.journeys.filter((j) => j.steps.some((s) => s.screen && s.screen.name === name));
 }
+
+// ---------- test evidence ----------
+// Runs (test or drift) record a hash per journey and a key per step, so the explorer and the
+// CLI can tell whether evidence still matches the journey as written.
+
+/** JSON with sorted keys, for hashing. */
+export function stableJson(v) {
+  if (Array.isArray(v)) return `[${v.map(stableJson).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => `${JSON.stringify(k)}:${stableJson(v[k])}`).join(",")}}`;
+  return JSON.stringify(v);
+}
+/** FNV-1a, 32 bit, as 8 hex digits. Not for security; for change detection. */
+export function hash(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}
+/** Key of what a step shows and does. Notes and review callouts do not change it. */
+export function stepKey(s) {
+  const { note, highlight, n, kind, frames, surfaces, actorLabel, ...rest } = s;
+  if (rest.screen && typeof rest.screen === "object") rest.screen = rest.screen.name;
+  return hash(stableJson(rest));
+}
+/** Hash of a journey as written (without $schema and test). */
+export function journeyHash(j) {
+  const { $schema, test, ...rest } = j;
+  return hash(stableJson({ ...rest, steps: (rest.steps || []).map((s) => stepKey(s)) }));
+}
+
+/**
+ * Test state of a journey from its latest run record (or none) and whether it has a test.
+ * Returns { label, result, passed, total, tested, source, at }.
+ * result: "passing", "failing", "stale" (journey changed since the run), "not run".
+ */
+export function testState(j, rec, { tested = !!j.test } = {}) {
+  const total = (j.steps || []).length;
+  if (!rec) return { result: "not run", tested, total, passed: 0, label: tested ? "not run" : "no test" };
+  const passed = (rec.steps || []).filter((s) => s.status === "passed").length;
+  const base = { tested, total, passed, source: rec.source, at: rec.at };
+  if (rec.hash !== journeyHash(j)) return { ...base, result: "stale", label: `stale (${rec.status === "passed" ? "passed" : `${passed}/${total}`} before)` };
+  if (rec.status === "passed") return { ...base, result: "passing", label: tested ? "passing" : `no test, ${rec.source} ok` };
+  return { ...base, result: "failing", label: `${tested ? "failing" : `no test, ${rec.source}`} ${passed}/${total}` };
+}

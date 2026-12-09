@@ -6,8 +6,11 @@
 // recorded and the walk goes on.
 
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
+import { mkdir, rename } from "node:fs/promises";
 import { planJourney, routeRegex, DEFAULT_ANCHOR_ATTR } from "./e2e.js";
+import { journeyHash } from "./model.js";
+import { runId, RUNS_DIR } from "./runs.js";
 
 /** Find Playwright from the project, then from this package or global paths. Returns null if absent. */
 export function loadPlaywright(cwd = process.cwd()) {
@@ -25,7 +28,9 @@ const describe = (c) => c.visible !== undefined ? `text "${c.visible}" visible${
   : c.url !== undefined ? `URL matches ${c.url}` : `note: ${c.note}`;
 
 /**
- * Walk journeys. opts: { playwright, url, anchorAttr, ids, timeout, headed, includeWanted }.
+ * Walk journeys. opts: { playwright, url, anchorAttr, ids, timeout, headed, includeWanted, capture }.
+ * capture: { base, at, git } to save screenshots and video as a run in <base>/runs/ (see src/runs.js).
+ * Then the return value also has .run, the run record to save with saveRun().
  * Returns [{ id, title, result, steps: [{ n, title, screen, problems: [{ kind, message, anchor? }], reached }], skipped? }].
  * result: "ok", "drift", "skipped" (wanted or no screens), or "gap" (walked up to a missing screen, no drift before it).
  */
@@ -35,29 +40,55 @@ export async function drift(doc, opts) {
   const ids = opts.ids && opts.ids.length ? opts.ids : doc.journeys.map((j) => j.id);
   const browser = await playwright.chromium.launch({ headless: !headed });
   const out = [];
+  const cap = opts.capture ? { ...opts.capture, id: runId(opts.capture.at || new Date(), "drift") } : null;
+  if (cap) cap.dir = join(cap.base, RUNS_DIR, cap.id);
   try {
     for (const id of ids) {
       const plan = planJourney(doc, id);
       if (plan.status === "wanted" && !includeWanted) { out.push({ id, title: plan.title, result: "skipped", skipped: "wanted", steps: [] }); continue; }
       if (!plan.steps.some((s) => s.ops.some((o) => o.op === "goto"))) { out.push({ id, title: plan.title, result: "skipped", skipped: "no on-screen steps", steps: [] }); continue; }
-      out.push(await walk(browser, plan, { url, anchorAttr, timeout }));
+      out.push(await walk(browser, plan, { url, anchorAttr, timeout, cap }));
     }
   } finally { await browser.close(); }
+  if (cap) {
+    const at = (opts.capture.at || new Date()).toISOString();
+    out.run = { id: cap.id, source: "drift", at, commit: (cap.git || {}).commit || null, branch: (cap.git || {}).branch || null, app: url, journeys: {} };
+    for (const r of out) {
+      if (r.result === "skipped") continue;
+      const j = doc.journeys.find((x) => x.id === r.id);
+      out.run.journeys[r.id] = { status: r.result === "ok" ? "passed" : "failed", hash: journeyHash(j), duration: r.duration, video: r.video || null,
+        error: r.result === "ok" ? null : (r.steps.flatMap((s) => s.problems)[0] || {}).message || null,
+        steps: r.steps.map((s) => ({ n: s.n, key: s.key, status: !s.reached ? "not run" : s.problems.length ? "failed" : "passed",
+          error: s.problems[0] ? s.problems[0].message : null, shot: s.shot || null, beats: s.beats || {}, start: s.start ?? null, end: s.end ?? null })) };
+    }
+  }
   return out;
 }
 
-async function walk(browser, plan, { url, anchorAttr, timeout }) {
-  const context = await browser.newContext(plan.viewport ? { viewport: { width: plan.viewport.width, height: plan.viewport.height } } : {});
+const posix = (p) => p.split(sep).join("/");
+
+async function walk(browser, plan, { url, anchorAttr, timeout, cap }) {
+  const jdir = cap ? join(cap.dir, plan.id) : null;
+  if (jdir) await mkdir(jdir, { recursive: true });
+  const vp = plan.viewport ? { width: plan.viewport.width, height: plan.viewport.height } : null;
+  const context = await browser.newContext({ ...(vp ? { viewport: vp } : {}), ...(jdir ? { recordVideo: { dir: jdir, ...(vp ? { size: vp } : {}) } } : {}) });
+  const t0 = Date.now();
   const page = await context.newPage();
+  const shoot = async (name) => {
+    if (!jdir) return null;
+    const file = join(jdir, name);
+    try { await page.screenshot({ path: file }); return posix(relative(cap.base, file)); } catch { return null; }
+  };
   page.setDefaultTimeout(timeout);
   const loc = (name) => page.locator(`[${anchorAttr}="${name.replace(/(["\\])/g, "\\$1")}"]`).first();
   const steps = [];
-  let stopped = null, hitGap = false;
+  let stopped = null, hitGap = false, videoPath = null;
   try {
     for (const s of plan.steps) {
-      const st = { n: s.n, title: s.title, screen: s.screen, problems: [], reached: !stopped };
+      const st = { n: s.n, title: s.title, screen: s.screen, key: s.key, problems: [], reached: !stopped, beats: {} };
       steps.push(st);
       if (stopped) continue;
+      st.start = Date.now() - t0;
       const fail = (kind, message, extra = {}) => st.problems.push({ kind, message, ...extra });
       for (const o of s.ops) {
         try {
@@ -80,6 +111,7 @@ async function walk(browser, plan, { url, anchorAttr, timeout }) {
           }
           else if (o.op === "clickAt") await page.mouse.click(o.x, o.y);
           else if (o.op === "type") await page.keyboard.type(o.text);
+          if (o.beat !== undefined && (o.op === "click" || o.op === "clickAt" || o.op === "type")) st.beats[o.beat] = await shoot(`s${s.n}.b${o.beat}.png`);
           else if (o.op === "check") {
             const c = o.check;
             if (c.note !== undefined) continue;
@@ -102,10 +134,18 @@ async function walk(browser, plan, { url, anchorAttr, timeout }) {
           stopped = "error"; fail("error", String(e && e.message || e).split("\n")[0]); break;
         }
       }
+      st.shot = await shoot(`s${s.n}.png`);
+      st.end = Date.now() - t0;
     }
-  } finally { await context.close(); }
+  } finally {
+    const video = page.video();
+    await context.close();
+    if (video && jdir) {
+      try { await rename(await video.path(), join(jdir, "video.webm")); videoPath = posix(relative(cap.base, join(jdir, "video.webm"))); } catch { /* no video */ }
+    }
+  }
   const problems = steps.flatMap((s) => s.problems.filter((p) => p.kind !== "gap"));
-  return { id: plan.id, title: plan.title, result: problems.length ? "drift" : hitGap ? "gap" : "ok", steps };
+  return { id: plan.id, title: plan.title, result: problems.length ? "drift" : hitGap ? "gap" : "ok", steps, duration: Date.now() - t0, video: videoPath };
 }
 
 /** Plain-text report lines. */
