@@ -186,6 +186,11 @@
           "type": "string",
           "default": "data-je-anchor",
           "description": "Attribute that names elements in the app. Anchor names in beats and checks are looked up by it. Use data-testid to match Playwright's getByTestId."
+        },
+        "seedParam": {
+          "type": "string",
+          "default": "seed",
+          "description": "Query parameter that carries a journey's start.seed to the app. Default seed, as in ?seed=reading-02."
         }
       }
     }
@@ -298,6 +303,32 @@
         "test": {
           "type": "string",
           "description": "Path to this journey's Playwright spec, relative to the journeys folder. 'journeys export --playwright' writes it; 'journeys status' lists journeys without one."
+        },
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The state of the real app before the first step. It only concerns tests and drift: the mock screens take each step's state.",
+          "properties": {
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "description": "Values for the ':name' parameters in the first screen's route, so a journey can start on /books/:id."
+            },
+            "seed": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A named data set the app's dev mode loads. The test opens the first screen with ?seed=<name>; app.seedParam in project.json renames the parameter."
+            },
+            "storage": {
+              "type": "object",
+              "description": "localStorage entries written before the app loads, one per key. A value that is not a string is stored as JSON."
+            }
+          }
         }
       },
       "anyOf": [

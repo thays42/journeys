@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { validate, checkCheck } from "../src/model.js";
 import { locate, load } from "../src/store.js";
-import { planJourney, toPlaywrightSpec, routeRegex, checkCode } from "../src/e2e.js";
+import { planJourney, toPlaywrightSpec, routeRegex, checkCode, startPath, startStorage } from "../src/e2e.js";
+import { compile } from "../src/beats.js";
 
 const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
 const loaded = (await load(await locate(TODO))).doc;
@@ -83,10 +84,10 @@ test("spec: one test.step per step, fixme for wanted or gap journeys, anchorAttr
   assert.match(spec, /\/\/ App: The sheet closes and the task lands at the top of Today\./);
   assert.match(spec, /\/\/ screen Today, then Quick add, on phone/);
   assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-02")), /\/\/ Trigger: Working through the day\./);
-  assert.match(spec, /await tap\(page, "s1\.b1", anchor\(page, "fab"\)\);/);
-  assert.match(spec, /await snap\(page, "s1\.start"\);/);
-  assert.match(spec, /await snap\(page, "s1\.b6"\);/);
-  assert.match(spec, /video: "on"/);
+  assert.match(spec, /await tap\(page, "s1\.b1", anchor\(page, "fab"\), 500, 360, 1640\); \/\/ tap \+/);
+  assert.match(spec, /await arrived\(page, 1, 500\);/);
+  assert.match(spec, /await type\(page, "s1\.b6", "Book the dentist", 1640, 40\);/);
+  assert.match(spec, /Edit freely/);
   assert.match(spec, /\ntest\("j-tasks-01: /);
   assert.match(spec, /\[data-je-anchor=/);
   assert.match(spec, /TODO: set screens\["Today"\]\.route/);
@@ -102,4 +103,92 @@ test("checkCode renders each verb", () => {
   assert.equal(checkCode({ anchor: "fab" }), 'await expect(anchor(page, "fab")).toBeVisible();');
   assert.match(checkCode({ url: "/today" }), /^await expect\(page\)\.toHaveURL\(\/.*\\\/today.*\/i\);$/);
   assert.equal(checkCode({ note: "Count goes up" }), "// TODO check: Count goes up");
+});
+
+test("plan: tap and type ops carry their beat's times, and each step its length in the mock", () => {
+  const d = todo();
+  const j = d.journeys.find((x) => x.id === "j-tasks-01");
+  const p = planJourney(d, "j-tasks-01");
+  j.steps.forEach((st, k) => {
+    const tl = compile(st.beats);
+    assert.equal(p.steps[k].total, tl.total);
+    for (const o of p.steps[k].ops.filter((x) => x.beat !== undefined)) assert.deepEqual([o.at, o.ms], [tl.segments[o.beat].start, tl.segments[o.beat].d]);
+  });
+  const [click, type] = p.steps[0].ops.filter((o) => o.at !== undefined);
+  assert.equal(click.until, type.at);          // the app has until the next action
+  assert.equal(type.until, p.steps[0].total);  // or the end of the step
+  assert.equal(type.delay, 40);
+  assert.equal(type.ms, 16 * 40);
+  // A tap on a point and a slower type beat.
+  j.steps[1].beats = [{ tap: { x: 10, y: 20 }, ms: 500 }, { type: "ab", ms: 100 }];
+  const q = planJourney(d, "j-tasks-01").steps[1];
+  assert.deepEqual(q.ops.filter((o) => o.at !== undefined).map((o) => [o.op, o.at, o.ms, o.until]), [["clickAt", 0, 500, 500], ["type", 500, 200, 700]]);
+  assert.equal(q.total, 700);
+});
+
+test("spec: paced from the beats, with a switch, screenshots at the animations' end, tap times and video at viewport size", () => {
+  const d = todo();
+  const j = d.journeys.find((x) => x.id === "j-tasks-01");
+  j.steps[1].beats = [{ hold: 100 }, { tap: { x: 10, y: 20 } }, { type: "ab", ms: 100 }];
+  const spec = toPlaywrightSpec(planJourney(d, "j-tasks-01"));
+  // The step's length and each action's time come from compile() of its beats.
+  const t1 = compile(j.steps[0].beats).total;
+  assert.ok(spec.includes(`await step(page, 1, "1. Sam: Tap + and type the task.", ${t1}, async () => {`));
+  assert.match(spec, /await step\(page, 2, "2\. Sam: Save\.", 660, async/);
+  assert.match(spec, /await arrived\(page, 2, 100\);\n    await tap\(page, "s2\.b1", \[10, 20\], 100, 360, 460\);/);
+  assert.match(spec, /await type\(page, "s2\.b2", "ab", 460, 100\);/);
+  // The helpers wait on the step's clock, and JOURNEYS_PACE=0 turns the waits and typing delays off.
+  assert.match(spec, /const PACE = process\.env\.JOURNEYS_PACE !== "0";/);
+  assert.match(spec, /if \(PACE && clock && left > 0\) await new Promise/);
+  assert.match(spec, /if \(!PACE \|\| !delay\) \{ await at\(start\); await page\.keyboard\.type\(text\); \}/);
+  assert.match(spec, /await at\(start \+ ms\);\n  const when = Date\.now\(\);\n  if \(Array\.isArray\(target\)\) await page\.mouse\.click/);
+  // The remainder of a step is waited out inside the step, after its body: not when the body threw.
+  assert.match(spec, /try \{ await test\.step\(title, async \(\) => \{ await body\(\); await at\(total\); \}\); \}/);
+  assert.match(spec, /JSON\.stringify\(\[clock \|\| began, end\]\)/);
+  // Evidence: tap times, whether the run was paced, screenshots with animations ended, video at the viewport's size.
+  assert.match(spec, /attach\(`\$\{name\}\.tap`, JSON\.stringify\(when\)/);
+  assert.match(spec, /attach\("journeys:paced", \{ body: JSON\.stringify\(PACE\)/);
+  assert.match(spec, /page\.screenshot\(\{ animations: "disabled" \}\)/);
+  assert.match(spec, /test\.use\(\{ viewport: \{ width: 390, height: 844 \}, video: \{ mode: "on", size: \{ width: 390, height: 844 \} \} \}\); \/\/ phone/);
+  assert.match(spec, /come from export/);
+  assert.match(spec, /export again/);
+  // No viewport, no size.
+  for (const st of j.steps) st.surface = null;
+  assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-01")), /test\.use\(\{ video: "on" \}\);/);
+});
+
+test("start: params fill the route, the seed goes in the query, storage is written before the app loads", () => {
+  assert.equal(startPath("/books/:id", { params: { id: "burning chrome/2" } }), "/books/burning%20chrome%2F2");
+  assert.equal(startPath("/books/:id", {}), "/books/:id");
+  assert.equal(startPath("/shelf", { seed: "reading-02" }), "/shelf?seed=reading-02");
+  assert.equal(startPath("/app.html?screen=book&id=:id#top", { params: { id: 7 }, seed: "a b" }, "data"), "/app.html?screen=book&id=7&data=a%20b#top");
+  assert.equal(startPath(null, { seed: "s" }), "/?seed=s");
+  assert.deepEqual(startStorage({ storage: { books: [{ id: "burning" }], theme: "dark", n: 2 } }), { books: '[{"id":"burning"}]', theme: "dark", n: "2" });
+  assert.equal(startStorage({ seed: "x" }), null);
+
+  const d = todo();
+  d.screens.Today.route = "/lists/:list/today";
+  d.app = { ...(d.app || {}), seedParam: "data" };
+  const j = d.journeys.find((x) => x.id === "j-tasks-01");
+  j.start = { params: { list: "home" }, seed: "busy-day", storage: { tasks: ["Send the invoice"], theme: "dark" } };
+  assert.deepEqual(validate(d).errors, []);
+  const p = planJourney(d, "j-tasks-01");
+  assert.deepEqual(p.start, j.start);
+  const go = p.steps[0].ops[0];
+  assert.deepEqual([go.op, go.route, go.path], ["goto", "/lists/:list/today", "/lists/home/today?data=busy-day"]);
+  assert.deepEqual(go.storage, { tasks: '["Send the invoice"]', theme: "dark" });
+  const spec = toPlaywrightSpec(p);
+  assert.match(spec, /await page\.goto\("\/lists\/home\/today\?data=busy-day"\);/);
+  // Storage goes in before the goto, and only once per tab.
+  const init = spec.indexOf("await page.addInitScript("), goto = spec.indexOf("await page.goto(");
+  assert.ok(init > 0 && init < goto);
+  assert.match(spec, /if \(window !== window\.top \|\| sessionStorage\.getItem\("journeys:start"\)\) return;/);
+  assert.ok(spec.includes(`}, {"tasks":"[\\"Send the invoice\\"]","theme":"dark"});`));
+  // Later steps are unchanged by start, and a journey without one opens the route as written.
+  assert.equal((spec.match(/page\.goto\(/g) || []).length, 1);
+  delete j.start;
+  d.screens.Today.route = "/today";
+  const plain = toPlaywrightSpec(planJourney(d, "j-tasks-01"));
+  assert.match(plain, /await page\.goto\("\/today"\);/);
+  assert.ok(!plain.includes("addInitScript"));
 });

@@ -219,3 +219,62 @@ test("the single-file schema matches the journey and project schemas", async () 
   const { journeys, ...pp } = all.properties;
   assert.deepEqual(pp, project.properties);
 });
+
+test("start: shape errors, and warnings when the first route's parameters and start.params do not match", () => {
+  const d = todo();
+  const j = d.journeys.find((x) => x.id === "j-tasks-01");
+  const mine = (list) => list.filter((m) => m.includes("(j-tasks-01)") && m.includes("start"));
+  // No start and no parameters: nothing to say. buildModel hands the start over as written.
+  assert.deepEqual(mine(validate(d).warnings), []);
+  assert.equal(buildModel(d).byId["j-tasks-01"].start, undefined);
+  j.start = { seed: "busy-day", storage: { tasks: [] } };
+  assert.deepEqual([validate(d).errors, mine(validate(d).warnings)], [[], []]);
+  assert.deepEqual(buildModel(d).byId["j-tasks-01"].start, j.start);
+  // The first screen's route has a parameter and start.params has no value for it.
+  d.screens.Today.route = "/lists/:list/today";
+  let w = mine(validate(d).warnings);
+  assert.equal(w.length, 1, w.join("\n"));
+  assert.match(w[0], /first screen "Today" has the route \/lists\/:list\/today and start\.params has no "list"/);
+  delete j.start;
+  assert.equal(mine(validate(d).warnings).length, 1);   // the same with no start at all
+  j.start = { params: { list: "home" } };
+  assert.deepEqual(mine(validate(d).warnings), []);
+  // A value for a parameter the route does not have.
+  j.start.params.id = 4;
+  w = mine(validate(d).warnings);
+  assert.equal(w.length, 1, w.join("\n"));
+  assert.match(w[0], /start\.params\.id: the first screen "Today" has no ":id" in its route/);
+  assert.deepEqual(validate(d).errors, []);
+  // Shape.
+  j.start = { params: { list: {} }, seed: "", storage: [], fixture: "x" };
+  assert.equal(mine(validate(d).errors).length, 4, validate(d).errors.join("\n"));
+  j.start = "reading-02";
+  assert.equal(mine(validate(d).errors).length, 1);
+  delete j.start;
+  d.app = { seedParam: 5 };
+  assert.match(validate(d).errors.join("\n"), /app\.seedParam: must be a string/);
+});
+
+test("a changed start makes a run stale", async () => {
+  const { journeyHash } = await import("../src/model.js");
+  const j = todo().journeys[0];
+  const before = journeyHash(j);
+  assert.notEqual(journeyHash({ ...j, start: { seed: "a" } }), before);
+  assert.notEqual(journeyHash({ ...j, start: { seed: "a" } }), journeyHash({ ...j, start: { seed: "b" } }));
+});
+
+test("a type beat into another field with no tap before it warns; the example does not", () => {
+  const typing = (doc) => validate(doc).warnings.filter((m) => /types into/.test(m));
+  const d = todo();
+  assert.deepEqual(typing(d), []);
+  const s = d.journeys.find((x) => x.id === "j-tasks-01").steps[0];
+  s.beats.push({ type: "Tuesday", into: "due" });
+  const w = typing(d);
+  assert.equal(w.length, 1, w.join("\n"));
+  assert.match(w[0], /types into "due" after "draft" with no tap between them/);
+  // A tap between them, or the same field again, is fine; so is the first type beat of a step whatever its field.
+  s.beats.splice(s.beats.length - 1, 0, { tap: "due" });
+  assert.deepEqual(typing(d), []);
+  s.beats = [{ type: "a", into: "title" }, { hold: 100 }, { type: "b", into: "title" }, { tap: "x" }, { type: "c" }, { type: "d", into: "draft" }];
+  assert.deepEqual(typing(d), []);
+});

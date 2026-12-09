@@ -34,7 +34,7 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   comments [path] [--all] [--json] [--batch NAME]        Review comments for this batch (open and addressed)
   comments reply <id> <text> [--status addressed|open|resolved] [--author NAME] [path]
   comments import <file> [path]          Add comments copied from a shared page
-  drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]
+  drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture] [--no-pace]
 
 journeys <command> --help (or journeys help <command>) explains one command and its options.`;
 
@@ -91,7 +91,10 @@ stops it when done. Needs the playwright package in the project or globally.`,
   export: [["export [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link] [--fixme]"],
     `Writes one Playwright spec per journey: one test.step per step, beats as clicks and typing, checks as
 assertions. A journey's "test" path is used when set. Every journey is a plain test, so journeys the app
-does not support yet fail. Specs capture a screenshot per step and action, and video.`,
+does not support yet fail. Specs capture a screenshot per step and action, when and where each tap landed,
+and video. They run at the mock's pace: the times of each tap, typed character and step end are written
+from the journey's beats, so export again (--force) after changing beats. JOURNEYS_PACE=0 in the
+environment runs a spec without the waits. The first screen opens from the journey's "start".`,
     { "--playwright": "The format. Required; the only one so far.",
       "-o DIR, --out DIR": "Folder for specs of journeys with no \"test\" path. Default: e2e/journeys/ in the project.",
       "--journey ID,...": "Only these journeys.",
@@ -119,9 +122,11 @@ resolves it in the explorer. import adds comments copied from a shared page ("-"
       "--batch NAME": "Which review file. Default: the current git branch.",
       "--status S": "With reply: set the comment to addressed, open or resolved.",
       "--author NAME": "With reply: who is replying. Default Claude." }],
-  drift: [["drift [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]"],
+  drift: [["drift [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture] [--no-pace]"],
     `Walks each journey on the running app with Playwright and reports screens, anchors and checks that no
-longer match. Saves screenshots and video as a run. Exits 1 on drift.
+longer match. Each journey starts from its "start" (route parameters, seed, storage). Saves screenshots
+and video as a run, recorded at the mock's pace: each tap and each step waits for its time in the step's
+beats, so the video plays like the walkthrough. Exits 1 on drift.
 Needs the playwright package in the project or globally. To check mock previews instead, use journeys check.`,
     { "--url URL": "The running app. Default: app.url in project.json.",
       "--journey ID,...": "Only these journeys.",
@@ -129,7 +134,8 @@ Needs the playwright package in the project or globally. To check mock previews 
       "--headed": "Show the browser.",
       "--wanted": "Walk wanted journeys too.",
       "--json": "Print the results as JSON.",
-      "--no-capture": "Do not save screenshots and video.",
+      "--no-capture": "Do not save screenshots and video. The walk is then never paced.",
+      "--no-pace": "Walk at full speed and still save the run. JOURNEYS_PACE=0 in the environment does the same.",
       "--keep N": "Keep the newest N runs. Default 10." }],
 };
 const PATH_HELP = "path: a journeys folder, a journeys.json file, or a project folder that contains one. Default: the current folder.";
@@ -313,6 +319,7 @@ async function driftCmd() {
   const asJson = flag("json");
   const includeWanted = flag("wanted");
   const noCapture = flag("no-capture");
+  const noPace = flag("no-pace");
   const keep = Number(opt("keep") || 10);
   const o = await open(args[0]);
   if (!report(o, { quiet: true })) process.exit(1);
@@ -326,7 +333,7 @@ async function driftCmd() {
   let results;
   try {
     const capture = noCapture ? null : { base: o.loc.base, at: new Date(), git: await gitInfo(o.loc.base) };
-    results = await runDrift(doc, { playwright, url: appUrl, anchorAttr: (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR, ids: only, timeout, headed, includeWanted, capture });
+    results = await runDrift(doc, { playwright, url: appUrl, anchorAttr: (doc.app && doc.app.anchorAttr) || DEFAULT_ANCHOR_ATTR, ids: only, timeout, headed, includeWanted, capture, pace: !noPace });
   } catch (e) { die(`drift: ${e.message.split("\n")[0]}`); }
   if (results.run) { await saveRun(results.run, o.loc.base); await pruneRuns(o.loc.base, keep); }
   if (asJson) console.log(JSON.stringify(results, null, 2));

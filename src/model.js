@@ -2,6 +2,10 @@
 
 import { checkBeats, verbOf, beatScreens, screenAtBeats } from "./beats.js";
 
+const START_KEYS = ["params", "seed", "storage"];
+/** Names of the ':name' parameters in a route. */
+export const routeParams = (route) => [...String(route || "").matchAll(/:([A-Za-z_]\w*)/g)].map((m) => m[1]);
+
 export const CHECK_VERBS = ["visible", "hidden", "anchor", "url", "note"];
 export const CADENCES = ["daily", "weekly", "monthly", "rarely", "unknown"];
 // Rough occurrences per month, used to rank screens to build.
@@ -146,7 +150,7 @@ export function validate(doc) {
   if (doc.fixtures !== undefined && !isObj(doc.fixtures)) err("fixtures", "must be an object");
   if (doc.app !== undefined) {
     if (!isObj(doc.app)) err("app", "must be an object");
-    else for (const k of ["url", "anchorAttr"]) if (doc.app[k] !== undefined && !isStr(doc.app[k])) err(`app.${k}`, "must be a string");
+    else for (const k of ["url", "anchorAttr", "seedParam"]) if (doc.app[k] !== undefined && !isStr(doc.app[k])) err(`app.${k}`, "must be a string");
   }
   const groupIds = new Set();
   if (doc.groups !== undefined) {
@@ -199,6 +203,16 @@ export function validate(doc) {
       (j.touches || []).forEach((t) => { if (!groupIds.has(t)) err(`${p}.touches`, `unknown group "${t}"`); });
     }
     if (j.test !== undefined && !isStr(j.test)) err(`${p}.test`, "must be a path");
+    if (j.start !== undefined) {
+      if (!isObj(j.start)) err(`${p}.start`, `must be an object with ${START_KEYS.join(", ")}`);
+      else {
+        for (const k of Object.keys(j.start)) if (!START_KEYS.includes(k)) err(`${p}.start`, `unknown key "${k}" (it takes ${START_KEYS.join(", ")})`);
+        const sp = j.start.params;
+        if (sp !== undefined && !(isObj(sp) && Object.values(sp).every((v) => isStr(v) || (typeof v === "number" && Number.isFinite(v))))) err(`${p}.start.params`, "must map route parameter names to a string or a number");
+        if (j.start.seed !== undefined && !isStr(j.start.seed)) err(`${p}.start.seed`, "must be the name of a data set");
+        if (j.start.storage !== undefined && !isObj(j.start.storage)) err(`${p}.start.storage`, "must map localStorage keys to values");
+      }
+    }
     if (!Array.isArray(j.steps) || !j.steps.length) return err(`${p}.steps`, "needs at least one step");
     j.steps.forEach((s, si) => {
       const sp = `${p}.steps[${si}]`;
@@ -232,6 +246,17 @@ export function validate(doc) {
             const scr = at[bi] && doc.screens[at[bi]];
             if (typeof b.tap === "string" && isObj(scr) && !scr.preview && !(scr.anchors && scr.anchors[b.tap])) warn(`${sp}.beats[${bi}].tap`, `anchor "${b.tap}" is not in screens.${at[bi]}.anchors and the screen has no preview to report it`);
           });
+          // The mock fills whatever field a type beat names; a test types into the field that has focus.
+          let typedInto = null, tapSince = false;
+          s.beats.forEach((b, bi) => {
+            if (!isObj(b)) return;
+            const v = verbOf(b);
+            if (v === "tap") tapSince = true;
+            if (v !== "type") return;
+            const into = b.into || "draft";
+            if (typedInto !== null && into !== typedInto && !tapSince) warn(`${sp}.beats[${bi}].type`, `types into "${into}" after "${typedInto}" with no tap between them: the mock fills the field, but a test types into whatever has focus. Add a tap on the field before this beat`);
+            typedInto = into; tapSince = false;
+          });
           if (s.beats.length && s.beats.every((b) => isObj(b) && verbOf(b) === "hold")) warn(`${sp}.beats`, "only holds: the step waits and nothing happens. Drop the beats, or show what the user does and how the app responds");
         }
       }
@@ -241,6 +266,14 @@ export function validate(doc) {
       }
       if (s.highlight && !(["x", "y", "w", "h"].every((k) => typeof s.highlight[k] === "number") && isStr(s.highlight.text))) err(`${sp}.highlight`, "needs numeric x, y, w, h and text");
     });
+    // Where the journey starts: its test opens the first on-screen step's route, with start.params filled in.
+    const firstScreen = (j.steps.find((s) => isObj(s) && isStr(s.screen) && isObj(doc.screens[s.screen])) || {}).screen;
+    const given = isObj(j.start) && isObj(j.start.params) ? Object.keys(j.start.params) : [];
+    if (firstScreen) {
+      const route = doc.screens[firstScreen].route, names = isStr(route) ? routeParams(route) : [];
+      for (const name of names) if (!given.includes(name)) warn(`${p}.start`, `the first screen "${firstScreen}" has the route ${route} and start.params has no "${name}": its test cannot open the screen. Add "start": { "params": { "${name}": ... } }`);
+      for (const name of given) if (!names.includes(name)) warn(`${p}.start.params.${name}`, isStr(route) ? `the first screen "${firstScreen}" has no ":${name}" in its route ${route}` : `the first screen "${firstScreen}" has no route to take it`);
+    } else for (const name of given) warn(`${p}.start.params.${name}`, "the journey has no screen to open");
     // Steps that could probably merge into the one before: every step should be worth stopping on.
     for (let si = 1; si < j.steps.length; si++) {
       const a = j.steps[si - 1], b = j.steps[si], sp = `${p}.steps[${si}]`;

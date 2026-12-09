@@ -5,13 +5,18 @@
 //
 // run.json:
 //   { id, source: "playwright" | "drift", at, commit, branch, app,
-//     journeys: { <id>: { status: "passed" | "failed" | "skipped", hash, error, duration, video,
+//     journeys: { <id>: { status: "passed" | "failed" | "skipped", hash, error, duration, video, paced,
 //                         steps: [{ n, key, status: "passed" | "failed" | "not run", error,
-//                                   startShot, shot, beats: { <i>: path }, boxes: { <i>: [x, y, w, h] }, start, end }] } } }
+//                                   startShot, shot, beats: { <i>: path }, boxes: { <i>: [x, y, w, h] },
+//                                   taps: { <i>: ms }, start, end }] } } }
+// paced: whether the run waited for the mock's times (true) or ran at full speed (false). Runs saved before
+// pacing have no paced and no taps.
 // startShot: the screen once the step arrived, before its actions. shot: at the end of the step.
-// beats: after the action of beat i. boxes: the element a tap beat clicked.
+// beats: after the action of beat i. boxes: the element a tap beat clicked ([x, y, 0, 0] for a tap on a point).
+// taps: the moment tap beat i clicked. start, end: the step, from its arrival on its screen (where the mock
+// step starts) to its end, before its checks' screenshot; a step that never arrived starts where it began.
 // Paths in run.json are relative to the journeys folder, so serve and build can use them as URLs.
-// Video times (start, end) are ms from the start of the video: specs record when the page (and so its
+// Video times (start, end, taps) are ms from the start of the video: specs record when the page (and so its
 // video) was created; older specs fall back to the test's start time, which is less exact.
 
 import { readFile, writeFile, readdir, mkdir, rm, copyFile, stat } from "node:fs/promises";
@@ -78,22 +83,25 @@ export async function ingestPlaywright(report, doc, { base, at = new Date(), git
       return posix(relative(base, file));
     };
     const shots = {}, times = {};
-    let video = null, videoStart = null;
+    let video = null, videoStart = null, paced = null;
     const json = async (a) => { try { return JSON.parse(a.body ? Buffer.from(a.body, "base64").toString("utf8") : await readFile(resolve(reportDir || base, a.path), "utf8")); } catch { return null; } };
     for (const a of r.attachments || []) {
-      const m = /^journeys:s(\d+)(?:\.(start|time|b(\d+)(\.box)?))?$/.exec(a.name);
+      const m = /^journeys:s(\d+)(?:\.(start|time|b(\d+)(\.box|\.tap)?))?$/.exec(a.name);
       if (a.name === "video" && (a.path || a.body)) { video = await save(a, "video.webm").catch(() => null); continue; }
       if (a.name === "journeys:video.start") { videoStart = await json(a); continue; }
+      if (a.name === "journeys:paced") { paced = (await json(a)) === true; continue; }
       if (!m) continue;
-      const [, n, what, beat, box] = m;
-      const k = (shots[n] ||= { beats: {}, boxes: {} });
+      const [, n, what, beat, extra] = m;
+      const k = (shots[n] ||= { beats: {}, boxes: {}, taps: {} });
       if (what === "time") times[n] = await json(a);
-      else if (box) k.boxes[beat] = await json(a);
+      else if (extra === ".box") k.boxes[beat] = await json(a);
+      else if (extra === ".tap") k.taps[beat] = await json(a);
       else if (beat !== undefined) k.beats[beat] = await save(a, `s${n}.b${beat}.png`);
       else if (what === "start") k.startShot = await save(a, `s${n}.start.png`);
       else k.shot = await save(a, `s${n}.png`);
     }
     const t0 = typeof videoStart === "number" ? videoStart : Date.parse(r.startTime);
+    const fromVideo = (ms) => (typeof ms === "number" && t0 ? Math.max(0, ms - t0) : null);
     const stepRes = {};
     for (const s of r.steps || []) {
       const sm = /^(\d+)\./.exec(s.title);
@@ -102,12 +110,13 @@ export async function ingestPlaywright(report, doc, { base, at = new Date(), git
     const failedAt = Object.entries(stepRes).find(([, v]) => v.status === "failed");
     const status = r.status === "passed" ? "passed" : r.status === "skipped" ? "skipped" : "failed";
     run.journeys[j.id] = {
-      status, hash: journeyHash(j), duration: r.duration, video,
+      status, hash: journeyHash(j), duration: r.duration, video, ...(paced === null ? {} : { paced }),
       error: status === "failed" ? firstLine((r.error && (r.error.message || r.error.stack)) || (failedAt && failedAt[1].error)) : null,
       steps: j.steps.map((st, k) => {
-        const n = String(k + 1), res = stepRes[n], sh = shots[n] || { beats: {}, boxes: {} }, tt = times[n];
+        const n = String(k + 1), res = stepRes[n], sh = shots[n] || { beats: {}, boxes: {}, taps: {} }, tt = times[n];
+        const taps = Object.fromEntries(Object.entries(sh.taps).map(([b, ms]) => [b, fromVideo(ms)]).filter(([, ms]) => ms !== null));
         return { n: k + 1, key: stepKey(st), status: res ? res.status : "not run", error: res && res.error || null,
-          startShot: sh.startShot || null, shot: sh.shot || null, beats: sh.beats, boxes: sh.boxes, start: tt && t0 ? Math.max(0, tt[0] - t0) : null, end: tt && t0 ? Math.max(0, tt[1] - t0) : null };
+          startShot: sh.startShot || null, shot: sh.shot || null, beats: sh.beats, boxes: sh.boxes, taps, start: tt ? fromVideo(tt[0]) : null, end: tt ? fromVideo(tt[1]) : null };
       }),
     };
   }

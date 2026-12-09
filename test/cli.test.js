@@ -41,6 +41,10 @@ test("help: every command answers --help, -h and `help <command>` with its own u
   assert.match(serve, /--host HOST +Address to listen on\. Default 127\.0\.0\.1/);
   assert.match(serve, /0\.0\.0\.0 listens on every interface/);
   assert.match((await run(["check", "--help"])).stdout, /--shots DIR/);
+  const drift = (await run(["drift", "--help"])).stdout;
+  assert.match(drift, /--no-pace +Walk at full speed and still save the run\. JOURNEYS_PACE=0/);
+  assert.match(drift, /--no-capture +Do not save screenshots and video\. The walk is then never paced/);
+  assert.match((await run(["export", "--help"])).stdout, /JOURNEYS_PACE=0/);
   // --help anywhere on the line, and it does nothing else.
   assert.match((await run(["serve", "examples/todo", "--port", "0", "--help"])).stdout, /^Usage: journeys serve/);
   // The overview lists every command and says where the detail is.

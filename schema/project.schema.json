@@ -179,6 +179,11 @@
           "type": "string",
           "default": "data-je-anchor",
           "description": "Attribute that names elements in the app. Anchor names in beats and checks are looked up by it. Use data-testid to match Playwright's getByTestId."
+        },
+        "seedParam": {
+          "type": "string",
+          "default": "seed",
+          "description": "Query parameter that carries a journey's start.seed to the app. Default seed, as in ?seed=reading-02."
         }
       }
     }

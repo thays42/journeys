@@ -13,13 +13,15 @@ const doc = () => ({
     steps: [{ actor: "user", action: "One." }, { actor: "user", action: "Two." }, { actor: "user", action: "Three." }] }],
 });
 const att = (name, body, contentType = "image/png") => ({ name, contentType, body });
-const report = (status, steps) => {
+const json = (v) => Buffer.from(JSON.stringify(v)).toString("base64");
+const report = (status, steps, more = []) => {
   const result = {
     status, duration: 900, startTime: "2026-12-09T00:00:00.000Z", steps,
     error: status === "failed" ? { message: "\u001b[2mError: boom\nLocator: getByText('x')" } : undefined,
     attachments: [
       att("journeys:s1", PNG), att("journeys:s1.b0", PNG), att("journeys:s2", PNG),
       att("journeys:s1.time", Buffer.from("[1796774400100,1796774400300]").toString("base64"), "application/json"),
+      ...more,
     ],
   };
   const other = { title: "other test", tests: [{ results: [{ status: "passed", steps: [], attachments: [] }] }] };
@@ -41,6 +43,41 @@ test("ingest a Playwright report: statuses per step, screenshots, step times", a
   assert.equal(rec.steps[0].key, stepKey(doc().journeys[0].steps[0]));
   assert.ok((await stat(join(base, rec.steps[0].shot))).isFile());
   assert.equal(JSON.parse(await readFile(join(dir, "run.json"), "utf8")).id, run.id);
+});
+
+test("ingest: tap times from the start of the video, tap boxes, and whether the run was paced", async () => {
+  const base = await mkdtemp(join(tmpdir(), "je-runs-"));
+  const T = 1796774400000;   // the report's startTime
+  const more = [
+    att("journeys:video.start", json(T + 40), "application/json"),
+    att("journeys:paced", json(true), "application/json"),
+    att("journeys:s1.b0.box", json([10, 20, 30, 40]), "application/json"),
+    att("journeys:s1.b0.tap", json(T + 400), "application/json"),
+    att("journeys:s1.b2.box", json([5, 6, 0, 0]), "application/json"),
+    att("journeys:s1.b2.tap", json(T + 900), "application/json"),
+  ];
+  const steps = [{ title: "1. U: One." }, { title: "2. U: Two." }, { title: "3. U: Three." }];
+  const { run } = await ingestPlaywright(report("passed", steps, more), doc(), { base, at: new Date("2026-12-09T00:00:01Z") });
+  const rec = run.journeys["j-a-01"];
+  assert.equal(rec.paced, true);
+  // Same time base as the step's start and end: ms from the video's start.
+  assert.deepEqual(rec.steps[0].taps, { 0: 360, 2: 860 });
+  assert.deepEqual([rec.steps[0].start, rec.steps[0].end], [60, 260]);
+  assert.deepEqual(rec.steps[0].boxes, { 0: [10, 20, 30, 40], 2: [5, 6, 0, 0] });
+  assert.deepEqual(rec.steps[1].taps, {});
+  // They survive the trip to the explorer.
+  const ev = await loadEvidence(base);
+  assert.equal(ev.journeys["j-a-01"].paced, true);
+  assert.deepEqual(ev.journeys["j-a-01"].steps[0].taps, { 0: 360, 2: 860 });
+  const moved = rebaseEvidence(ev, base, join(base, "out"));
+  assert.equal(moved.journeys["j-a-01"].paced, true);
+  assert.deepEqual(moved.journeys["j-a-01"].steps[0].taps, { 0: 360, 2: 860 });
+  // An unpaced run says so; a spec exported before pacing says nothing.
+  const fast = await ingestPlaywright(report("passed", steps, [att("journeys:paced", json(false), "application/json")]), doc(), { base, at: new Date("2026-12-09T00:00:02Z") });
+  assert.equal(fast.run.journeys["j-a-01"].paced, false);
+  const old = await ingestPlaywright(report("passed", steps), doc(), { base, at: new Date("2026-12-09T00:00:03Z") });
+  assert.ok(!("paced" in old.run.journeys["j-a-01"]));
+  assert.deepEqual(old.run.journeys["j-a-01"].steps[0].taps, {});
 });
 
 test("evidence: newest run per journey, prune, rebase", async () => {

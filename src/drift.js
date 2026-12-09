@@ -4,6 +4,9 @@
 // Each journey runs in a fresh page. A failed action (goto, click, wrong screen) stops that journey:
 // the app is no longer where the journey says, so later steps are "not reached". A failed check is
 // recorded and the walk goes on.
+//
+// A walk that captures a run is paced like an exported spec: each tap, typed character and step end waits
+// for its time in the step's beats (see src/e2e.js), so the video of a step lasts as long as the mock step.
 
 import { createRequire } from "node:module";
 import { join, relative, sep } from "node:path";
@@ -32,9 +35,10 @@ const describe = (c) => c.visible !== undefined ? `text "${c.visible}" visible${
   : c.url !== undefined ? `URL matches ${c.url}` : `note: ${c.note}`;
 
 /**
- * Walk journeys. opts: { playwright, url, anchorAttr, ids, timeout, headed, includeWanted, capture }.
+ * Walk journeys. opts: { playwright, url, anchorAttr, ids, timeout, headed, includeWanted, capture, pace }.
  * capture: { base, at, git } to save screenshots and video as a run in <base>/runs/ (see src/runs.js).
  * Then the return value also has .run, the run record to save with saveRun().
+ * A capturing walk runs at the mock's pace unless pace is false or JOURNEYS_PACE=0; without capture it never does.
  * Returns [{ id, title, result, steps: [{ n, title, screen, problems: [{ kind, message, anchor?, screen? }], reached }], skipped? }].
  * A problem with an anchor names the screen current at that point of the step, which a screen beat may have changed.
  * result: "ok", "drift", "skipped" (wanted or no screens), or "gap" (walked up to a missing screen, no drift before it).
@@ -47,12 +51,13 @@ export async function drift(doc, opts) {
   const out = [];
   const cap = opts.capture ? { ...opts.capture, id: runId(opts.capture.at || new Date(), "drift") } : null;
   if (cap) cap.dir = join(cap.base, RUNS_DIR, cap.id);
+  const pace = !!cap && opts.pace !== false && process.env.JOURNEYS_PACE !== "0";
   try {
     for (const id of ids) {
       const plan = planJourney(doc, id);
       if (plan.status === "wanted" && !includeWanted) { out.push({ id, title: plan.title, result: "skipped", skipped: "wanted", steps: [] }); continue; }
       if (!plan.steps.some((s) => s.ops.some((o) => o.op === "goto"))) { out.push({ id, title: plan.title, result: "skipped", skipped: "no on-screen steps", steps: [] }); continue; }
-      out.push(await walk(browser, plan, { url, anchorAttr, timeout, cap, journey: doc.journeys.find((x) => x.id === id) }));
+      out.push(await walk(browser, plan, { url, anchorAttr, timeout, cap, pace, journey: doc.journeys.find((x) => x.id === id) }));
     }
   } finally { await browser.close(); }
   if (cap) {
@@ -61,10 +66,10 @@ export async function drift(doc, opts) {
     for (const r of out) {
       if (r.result === "skipped") continue;
       const j = doc.journeys.find((x) => x.id === r.id);
-      out.run.journeys[r.id] = { status: r.result === "ok" ? "passed" : "failed", hash: journeyHash(j), duration: r.duration, video: r.video || null,
+      out.run.journeys[r.id] = { status: r.result === "ok" ? "passed" : "failed", hash: journeyHash(j), duration: r.duration, video: r.video || null, paced: pace,
         error: r.result === "ok" ? null : (r.steps.flatMap((s) => s.problems)[0] || {}).message || null,
         steps: r.steps.map((s) => ({ n: s.n, key: s.key, status: !s.reached ? "not run" : s.problems.length ? "failed" : "passed",
-          error: s.problems[0] ? s.problems[0].message : null, startShot: s.startShot || null, shot: s.shot || null, beats: s.beats || {}, boxes: s.boxes || {}, start: s.start ?? null, end: s.end ?? null })) };
+          error: s.problems[0] ? s.problems[0].message : null, startShot: s.startShot || null, shot: s.shot || null, beats: s.beats || {}, boxes: s.boxes || {}, taps: s.taps || {}, start: s.start ?? null, end: s.end ?? null })) };
     }
   }
   return out;
@@ -72,7 +77,25 @@ export async function drift(doc, opts) {
 
 const posix = (p) => p.split(sep).join("/");
 
-async function walk(browser, plan, { url, anchorAttr, timeout, cap, journey }) {
+// These two run in the app's page. Storage is written before the app's own scripts and once per tab, so a
+// later reload or navigation keeps what the app saved. Settle resolves when the finite animations now running
+// have ended, or after ms: a screenshot with animations disabled ends them, so a paced walk lets them play first.
+const writeStorage = (data) => {
+  try {
+    if (window !== window.top || sessionStorage.getItem("journeys:start")) return;
+    sessionStorage.setItem("journeys:start", "1");
+    for (const k of Object.keys(data)) localStorage.setItem(k, data[k]);
+  } catch { /* a page with no storage, such as about:blank */ }
+};
+const animationsEnd = (ms) => Promise.race([
+  new Promise((done) => setTimeout(done, ms)),
+  new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const finite = document.getAnimations().filter((a) => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime));
+    Promise.all(finite.map((a) => a.finished.catch(() => {}))).then(done);
+  }))),
+]);
+
+async function walk(browser, plan, { url, anchorAttr, timeout, cap, pace, journey }) {
   const jdir = cap ? join(cap.dir, plan.id) : null;
   if (jdir) await mkdir(jdir, { recursive: true });
   const vp = plan.viewport ? { width: plan.viewport.width, height: plan.viewport.height } : null;
@@ -82,30 +105,43 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap, journey }) {
   const shoot = async (name) => {
     if (!jdir) return null;
     const file = join(jdir, name);
-    try { await page.screenshot({ path: file }); return posix(relative(cap.base, file)); } catch { return null; }
+    try { await page.screenshot({ path: file, animations: "disabled" }); return posix(relative(cap.base, file)); } catch { return null; }
   };
   page.setDefaultTimeout(timeout);
+  // The step's clock (ms since the epoch; 0 until the step has arrived on its screen) and waits against it.
+  let clock = 0;
+  const at = async (ms) => { const left = clock + ms - Date.now(); if (pace && clock && left > 0) await new Promise((done) => setTimeout(done, left)); };
+  const settle = async (until) => { const left = clock + until - Date.now(); if (pace && clock && left > 0) await page.evaluate(animationsEnd, left).catch(() => {}); };
   const loc = (name) => page.locator(`[${anchorAttr}="${name.replace(/(["\\])/g, "\\$1")}"]`).first();
   const steps = [];
   let stopped = null, hitGap = false, videoPath = null;
   try {
     for (const s of plan.steps) {
-      const st = { n: s.n, title: s.title, screen: s.screen, key: s.key, problems: [], reached: !stopped, beats: {}, boxes: {} };
+      const st = { n: s.n, title: s.title, screen: s.screen, key: s.key, problems: [], reached: !stopped, beats: {}, boxes: {}, taps: {} };
       steps.push(st);
       if (stopped) continue;
-      st.start = Date.now() - t0;
+      const began = Date.now();
+      clock = 0;
       const fail = (kind, message, extra = {}) => st.problems.push({ kind, message, ...extra });
       // The screen current at each beat (a screen beat changes it within the step), and the one the step ends on.
       const current = screenAtBeats(journey && journey.steps[s.n - 1] && journey.steps[s.n - 1].beats, s.screen);
       const endScreen = current.length ? current[current.length - 1] : s.screen;
-      const arrived = async () => { if (jdir && !st.startShot && s.kind !== "gap" && s.kind !== "background") st.startShot = await shoot(`s${s.n}.start.png`); };
+      const first = s.ops.find((o) => o.at !== undefined);
+      const arrived = async () => {
+        if (clock) return;
+        clock = Date.now();
+        if (jdir && s.kind !== "gap" && s.kind !== "background") { await settle(first ? first.at : s.total); st.startShot = await shoot(`s${s.n}.start.png`); }
+      };
+      // The mock shows the tap marker over the beat, then the app reacts: wait for the beat's end, then click.
+      const tapped = async (o, click) => { await at(o.at + o.ms); st.taps[o.beat] = Date.now() - t0; await click(); };
       for (const o of s.ops) {
         if (!(o.op === "viewport" || o.op === "goto" || o.op === "url")) await arrived();
         try {
           if (o.op === "viewport") await page.setViewportSize({ width: o.width, height: o.height });
           else if (o.op === "gap") { hitGap = true; stopped = `screen "${o.screen}" is missing`; fail("gap", `screen "${o.screen}" is not built; walk stops here`); break; }
           else if (o.op === "goto") {
-            const target = o.route ? new URL(o.route.replace(/^\//, ""), url.endsWith("/") ? url : url + "/").href : url;
+            if (o.storage) await page.addInitScript(writeStorage, o.storage);
+            const target = new URL(o.path.replace(/^\//, ""), url.endsWith("/") ? url : url + "/").href;
             const res = await page.goto(target, { waitUntil: "load" });
             if (res && res.status() >= 400) { stopped = "goto failed"; fail("screen", `${o.screen}: ${target} returned ${res.status()}`); break; }
           }
@@ -114,6 +150,7 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap, journey }) {
             catch { stopped = "wrong screen"; fail("screen", `expected screen ${o.screen} (${o.route}), at ${new URL(page.url()).pathname}`); break; }
           }
           else if (o.op === "click") {
+            await at(o.at);
             const el = loc(o.anchor);
             try { await el.waitFor({ state: "visible", timeout }); }
             catch {
@@ -122,11 +159,21 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap, journey }) {
             }
             const box = jdir ? await el.boundingBox().catch(() => null) : null;
             if (box) st.boxes[o.beat] = [box.x, box.y, box.width, box.height];
-            await el.click();
+            await tapped(o, () => el.click());
           }
-          else if (o.op === "clickAt") await page.mouse.click(o.x, o.y);
-          else if (o.op === "type") await page.keyboard.type(o.text);
-          if (o.beat !== undefined && (o.op === "click" || o.op === "clickAt" || o.op === "type")) st.beats[o.beat] = await shoot(`s${s.n}.b${o.beat}.png`);
+          else if (o.op === "clickAt") {
+            await at(o.at);
+            if (jdir) st.boxes[o.beat] = [o.x, o.y, 0, 0];
+            await tapped(o, () => page.mouse.click(o.x, o.y));
+          }
+          else if (o.op === "type") {
+            if (!pace || !o.delay) { await at(o.at); await page.keyboard.type(o.text); }
+            else for (const [i, ch] of Array.from(o.text).entries()) { await at(o.at + o.delay * (i + 1)); await page.keyboard.type(ch); }
+          }
+          if (o.beat !== undefined && (o.op === "click" || o.op === "clickAt" || o.op === "type")) {
+            if (o.op !== "type") await settle(o.until);
+            st.beats[o.beat] = await shoot(`s${s.n}.b${o.beat}.png`);
+          }
           else if (o.op === "check") {
             const c = o.check;
             if (c.note !== undefined) continue;
@@ -149,9 +196,11 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap, journey }) {
           stopped = "error"; fail("error", String(e && e.message || e).split("\n")[0]); break;
         }
       }
-      if (!stopped) await arrived();
-      st.shot = await shoot(`s${s.n}.png`);
+      // A step that stopped ends there; one that did not lasts as long as it does in the mock.
+      if (!stopped) { await arrived(); await at(s.total); }
+      st.start = (clock || began) - t0;
       st.end = Date.now() - t0;
+      st.shot = await shoot(`s${s.n}.png`);
     }
   } finally {
     const video = page.video();
