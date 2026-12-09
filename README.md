@@ -236,17 +236,54 @@ Warnings point at journeys that load but could be better:
 
 ## The explorer's views
 
-**The list** groups the journeys.
-Filter it by text, by group, to journeys with gaps, or to the batch.
-The breadcrumb shows where you are: picking a group adds it as a crumb (Todo › Journeys › Tasks).
-**Journeys** in the breadcrumb, or the project name, always goes back to every journey: it clears the group, the search text, Gaps only and Batch only.
+**The list** is one table of every journey, a row each, under a heading per group.
+Its columns are the id, the title with its trigger, status, frequency, surfaces, screens (the gap count, or Walkable), tests, open comments and the batch.
+The tests, comments and batch columns are there only when the project has them.
+A journey in the open batch is an ordinary row marked **New**, **Changed** (with what changed) or **Removed**; the batch has no section of its own.
+
+Above the table are a filter field and, under it, a row of filter buttons.
+Both stay in place while the table scrolls.
+The field takes plain words and filter keywords, in any mix: `lend has:gaps group:saving`.
+Words match a journey's id, title, group, trigger and outcome; every word has to match.
+
+| Keyword | Journeys it keeps |
+|---|---|
+| `is:exists` `is:wanted` | by status |
+| `has:gaps` `is:walkable` | with a missing screen; with a preview for every on-screen step |
+| `is:passing` `is:failing` `is:stale` `is:untested` | by the state of their test |
+| `has:comments` | with an open review comment |
+| `is:batch` `is:new` `is:changed` `is:removed` | in the open batch; by what the batch does to them |
+| `group:<id>` `surface:<id>` | in a group; using a surface (the id, or the label with `-` for spaces) |
+
+A `-` in front turns a keyword around (`-has:gaps`).
+Two keywords of the same kind widen the result (`group:tasks group:lists`); keywords of different kinds narrow it.
+`is:` and `has:` mean the same, so either reads.
+
+Each button is one keyword: clicking it writes the keyword into the field, and clicking again takes it out, so the buttons teach the keywords.
+A button carries the count of journeys it would keep, out of all of them: **Exists** and **Wanted**, **Gaps** and **Walkable**, **Passing**, **Failing**, **Stale** and **No test**, **Comments**, **Batch**, and a menu of groups.
+These counts replace the panel of numbers that used to sit beside the list.
+The test, comment and batch buttons are there only when the project has tests, comments or a batch.
+The count of gap steps is in the tooltip of **Gaps**.
+The right end of the row says which batch is open and when the latest run was.
+
+`/` puts the cursor in the field.
+`↑` and `↓` move through the rows, in the field or out of it, and `Enter` opens the marked one.
+`Esc` in the field clears it.
+
+The columns keep their widths as the filter changes the rows.
+In a narrow window the table scrolls sideways, and the bar stays pinned to the top.
+
+**Screens to build**, the missing screens ranked by how often the journeys that need them happen, is a second table under the journeys.
+
+The breadcrumb shows where you are: filtering to one group adds it as a crumb (Todo › Journeys › Tasks).
+**Journeys** in the breadcrumb, or the project name, always goes back to every journey: it clears the filter.
 The group crumb of an open journey goes to the list filtered to that group.
 `Esc` goes back to the list as you left it.
 
 The explorer's bar has two rows.
 The top row is the same on every page: the breadcrumb on the left, and on the right a search button (the magnifying glass, or `⌘K` / `Ctrl+K`) that opens any journey by name and the theme button.
 The second row belongs to the page.
-On the list it holds the filters.
+On the list it is two lines: the filter field, then the filter buttons.
 On a journey it holds the switches, left to right: **Definition | Walkthrough**, the surface, **Mock | Live**, **Frames | Video**, **Before | After**, with **Previous** and **Next** at the right end.
 A switch does not move when you use one.
 Each control shows its own key: on a button the key presses it (`1`, `2`, `[`, `]`, `←`, `→`, `Space`, `J`, `C`), and after a switch it flips the switch (`S`, `L`, `V`, `B`).

@@ -52,7 +52,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const hasTests = hasEvidence || (EV.tested && EV.tested.length) || data.journeys.some((j) => j.test);
   const pref = (k, d, ok) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch { return d; } };
   const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
-  const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, batchOnly: false, pal: false, palQ: "", palI: 0, version: "after",
+  const S = { view: "home", id: null, tab: "def", step: 0, q: "", sel: -1, pal: false, palQ: "", palI: 0, version: "after",
     commenting: false, draft: null, selC: null,
     about: (() => { try { return sessionStorage.getItem("journeys-about") !== "0"; } catch { return true; } })(),
     source: hasEvidence ? pref("journeys-source", "mock", (v) => v === "mock" || v === "live") : "mock",
@@ -65,11 +65,54 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const $head = app.querySelector(".je-header"), $body = app.querySelector(".je-body"), $pal = app.querySelector(".je-pal-slot"), $float = app.querySelector(".je-float-slot");
 
   // ---------- derived helpers ----------
-  const filtered = () => {
-    const q = S.q.trim().toLowerCase();
-    return M.journeys.filter((j) => (S.group === "all" || j.group === S.group) && (!S.gapsOnly || j.gaps > 0) && (!S.batchOnly || (BA && BA.journeys[j.id]))
-      && (!q || `${j.id} ${j.title} ${j.groupLabel} ${j.triggerText} ${j.outcome}`.toLowerCase().includes(q)));
+  // ---------- the list's filter ----------
+  // One string holds every filter: plain words and keywords (is:wanted, has:gaps, group:tasks, -is:batch).
+  // The buttons under the field only write keywords into it, so there is no second copy of the filter to keep in step.
+  // A row is { j, v }: v is "before" for a journey the batch removes, which only the base still has.
+  const slug = (x) => String(x).toLowerCase().trim().replace(/\s+/g, "-");
+  const testIs = (r, want) => { if (r.v) return false; const t = tstate(r.j); return want === "untested" ? !t.tested : want === "stale" ? t.result === "stale" : t.tested && t.result === want; };
+  // Each keyword after is: or has:, with its kind. Keywords of one kind widen the result; kinds narrow it.
+  const FLAGS = {
+    exists: ["status", (r) => r.j.status === "exists"], wanted: ["status", (r) => r.j.status === "wanted"],
+    gaps: ["screens", (r) => r.j.gaps > 0], walkable: ["screens", (r) => !!r.j.walkable],
+    passing: ["test", (r) => testIs(r, "passing")], failing: ["test", (r) => testIs(r, "failing")], stale: ["test", (r) => testIs(r, "stale")], untested: ["test", (r) => testIs(r, "untested")],
+    comments: ["comments", (r) => openCount(r.j.id) > 0],
+    batch: ["batch", (r) => !!batchKind(r.j.id)], new: ["batch", (r) => batchKind(r.j.id) === "new"], changed: ["batch", (r) => batchKind(r.j.id) === "changed"], removed: ["batch", (r) => batchKind(r.j.id) === "removed"],
   };
+  const qWords = () => S.q.trim().split(/\s+/).filter(Boolean);
+  const tokOf = (w) => { const m = /^(-?)(is|has|group|surface):(.+)$/i.exec(w); return m ? { neg: !!m[1], key: /^(is|has)$/i.test(m[2]) ? "is" : m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
+  const canon = (w) => { const t = tokOf(w); return t ? `${t.neg ? "-" : ""}${t.key}:${t.val}` : null; };
+  const parseQ = () => { const words = [], toks = []; for (const w of qWords()) { const t = tokOf(w); if (t) toks.push(t); else words.push(w.toLowerCase()); } return { words, toks }; };
+  const groupFor = (val) => allGroups().find((g) => g.id.toLowerCase() === val || slug(g.label) === val);
+  const surfLabel = (x) => (D.surfaces[x] || { label: x }).label;
+  const tokKnown = (t) => t.key === "is" ? !!FLAGS[t.val] : t.key === "group" ? !!groupFor(t.val) : Object.keys(D.surfaces).some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
+  const tokHit = (t, r) => t.key === "is" ? !!FLAGS[t.val] && FLAGS[t.val][1](r)
+    : t.key === "group" ? r.j.group.toLowerCase() === t.val || slug(r.j.groupLabel) === t.val
+    : r.j.surfacesUsed.some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
+  const matchQ = (p, r) => {
+    const j = r.j, hay = `${j.id} ${j.title} ${j.groupLabel} ${j.triggerText} ${j.outcome}`.toLowerCase();
+    if (!p.words.every((w) => hay.includes(w))) return false;
+    const kinds = {};
+    for (const t of p.toks) {
+      if (t.neg) { if (tokHit(t, r)) return false; continue; }
+      const kind = t.key === "is" ? (FLAGS[t.val] || ["unknown"])[0] : t.key;
+      kinds[kind] = kinds[kind] || tokHit(t, r);
+    }
+    return Object.values(kinds).every(Boolean);
+  };
+  const hasTok = (tok) => qWords().some((w) => canon(w) === canon(tok));
+  /** Rewrite the filter: drop the keywords drop() picks, then add one. */
+  const retok = (drop, add) => { S.q = [...qWords().filter((w) => { const c = canon(w); return !(c && drop(c)); }), ...(add ? [add] : [])].join(" "); S.sel = -1; };
+  const setGroup = (id) => retok((c) => c.startsWith("group:"), id && id !== "all" ? `group:${id}` : null);
+  /** The one group the list is filtered to, when it is exactly one. */
+  const listGroup = () => { const g = parseQ().toks.filter((t) => t.key === "group" && !t.neg); return g.length === 1 ? groupFor(g[0].val) || null : null; };
+  const allGroups = () => [...V.after.M.groups, ...(V.before ? V.before.M.groups.filter((g) => !V.after.M.groups.some((x) => x.id === g.id)) : [])];
+  /** Every row of the list: the journeys as they are now, then the ones the batch removes. */
+  const allRows = () => [...V.after.M.journeys.map((j) => ({ j, v: null })),
+    ...(BA && V.before ? Object.keys(BA.journeys).filter((id) => BA.journeys[id] === "removed" && V.before.M.byId[id] && !V.after.M.byId[id]).map((id) => ({ j: V.before.M.byId[id], v: "before" })) : [])];
+  /** The list's rows in the order shown: by group, the filter applied. */
+  const homeRows = () => { const p = parseQ(), rows = allRows().filter((r) => matchQ(p, r)); return allGroups().flatMap((g) => rows.filter((r) => r.j.group === g.id)); };
+  const filtered = () => { const p = parseQ(); return M.journeys.filter((j) => matchQ(p, { j, v: null })); };
   const cur = () => M.byId[S.id];
   const frameSteps = (j, frame) => j.steps.filter((s) => s.frames.includes(frame));
   const surfaceText = (s) => s.surface === null ? "background" : s.surface === undefined ? "surface not stated" : s.surfaces.map((x) => D.surfaces[x].label).join(" + ");
@@ -227,8 +270,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     history.pushState(null, "", toHash());
     render();
   };
-  // Back to the list. all: show every journey, clearing the group, the search text, gaps only and batch only.
-  const goHome = (all) => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home", ...(all ? { group: "all", q: "", gapsOnly: false, batchOnly: false } : {}) }); };
+  // Back to the list. all: show every journey, clearing the filter.
+  const goHome = (all) => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home", ...(all ? { q: "", sel: -1 } : {}) }); };
   /** Switch Before and After on the open journey, keeping the matching step. */
   const switchVersion = (v) => {
     if (!inVersion(v, S.id) || v === S.version) return;
@@ -318,78 +361,105 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       ['data-act="version" data-v="after"', S.version === "after", inA ? `As proposed in ${BA.name} (B toggles)` : "Removed in this batch", "After", !inA]], "B"); }
     return h + `<div class="je-btngroup je-push" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">${kbd("[", 1)}Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next${kbd("]")}</button></div>`;
   }
-  const filtersHtml = () => `<input type="search" data-in="q" placeholder="Filter by name, id, trigger or outcome" value="${esc(S.q)}" aria-label="Filter journeys">
-    ${M.groups.length > 1 ? `<select data-in="group" aria-label="Group"><option value="all">All ${esc(groupWord())}</option>${M.groups.map((g) => `<option value="${esc(g.id)}" ${S.group === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : ""}
-    <button class="je-btn" data-act="gaps" aria-pressed="${S.gapsOnly}">Gaps only</button>
-    ${BA ? `<button class="je-btn" data-act="batchOnly" aria-pressed="${S.batchOnly}">Batch only</button>` : ""}`;
+  // The list's two lines: the filter field, then one button per keyword with the count of journeys it keeps.
+  const filtersHtml = () => `<label class="je-search">${ICON.search}<input type="search" data-in="q" autocomplete="off" spellcheck="false" placeholder="Filter: words, or keywords such as has:gaps is:wanted${M.groups.length > 1 ? ` group:${esc(M.groups[0].id)}` : ""}" value="${esc(S.q)}" aria-label="Filter journeys"
+      title="Words match id, title, group, trigger and outcome. Keywords: is:exists is:wanted has:gaps is:walkable is:passing is:failing is:stale is:untested has:comments is:batch is:new is:changed is:removed group:&lt;id&gt; surface:&lt;id&gt;. A - in front turns one around.">${kbd("/")}</label>
+    <span class="je-count je-muted" aria-live="polite"></span><span class="je-keyhint je-muted">${kbd("↑")}${kbd("↓")} move ${kbd("Enter")} open</span>`;
+  const facetSeg = (label, items) => `<div class="je-seg" role="group" aria-label="${label}">${items.map(([tok, text, n, title]) => `<button data-act="tok" data-tok="${tok}" data-fam="${items.map((x) => x[0]).join(" ")}" aria-pressed="${hasTok(tok)}"${n ? "" : ' class="zero"'} title="${esc(title)} Keyword: ${tok}">${text}<span class="n">${n}</span></button>`).join("")}</div>`;
+  function facetsHtml() {
+    const rows = allRows(), n = (f) => rows.filter(FLAGS[f][1]).length, lg = listGroup();
+    const prov = [BA ? `Batch ${BA.name} · vs ${BA.base} @ ${BA.short}` : "", EV.runs.length ? `Latest run: ${EV.runs[0].source}, ${when(EV.runs[0].at)}${EV.runs[0].commit ? ` · ${EV.runs[0].branch || ""} @ ${EV.runs[0].commit}` : ""}` : ""].filter(Boolean).join(" · ");
+    return facetSeg("Status", [["is:exists", "Exists", n("exists"), "Journeys the product supports today."], ["is:wanted", "Wanted", n("wanted"), "Journeys the product does not support yet."]])
+      + facetSeg("Screens", [["has:gaps", "Gaps", n("gaps"), `Journeys with a missing screen (${plural(M.stats.gapSteps, "gap step")} in all).`], ["is:walkable", "Walkable", n("walkable"), "Journeys with a preview for every on-screen step."]])
+      + (hasTests ? facetSeg("Tests", [["is:passing", "Passing", n("passing"), "Journeys whose test passed in the last run."], ["is:failing", "Failing", n("failing"), "Journeys whose test failed in the last run."], ["is:stale", "Stale", n("stale"), "Journeys whose steps changed since the last run."], ["is:untested", "No test", n("untested"), "Journeys with no test."]]) : "")
+      + (RV.comments.length ? facetSeg("Review", [["has:comments", "Comments", n("comments"), "Journeys with an open review comment."]]) : "")
+      + (BA ? facetSeg("Batch", [["is:batch", "Batch", n("batch"), `Journeys in batch ${BA.name}: new, changed or removed.`]]) : "")
+      + (M.groups.length > 1 ? `<select data-in="group" aria-label="Group" title="Journeys in one group. Keyword: group:&lt;id&gt;"><option value="all">All groups</option>${allGroups().map((g) => `<option value="${esc(g.id)}" ${lg && lg.id === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : "")
+      + (prov ? `<span class="je-prov je-push je-muted" title="${esc(prov)}">${esc(prov)}</span>` : "");
+  }
+  /** After typing in the field: bring the buttons, the group menu and the breadcrumb in step, leaving the field alone. */
+  function syncFilters() {
+    $head.querySelectorAll("[data-tok]").forEach((b) => b.setAttribute("aria-pressed", String(hasTok(b.dataset.tok))));
+    const sel = $head.querySelector('[data-in="group"]'), lg = listGroup();
+    if (sel) sel.value = lg ? lg.id : "all";
+    $head.querySelector(".je-crumbs").innerHTML = crumbsHtml();
+  }
 
+  function crumbsHtml() {
+    const j = cur();
+    const lg = S.view === "home" ? listGroup() : null;
+    let crumbs = `<button data-act="home" class="project" title="Every journey">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" title="Every journey (Esc goes back to the list as you left it)" ${S.view === "home" && !lg ? 'aria-current="page"' : ""}>Journeys</button>`;
+    if (lg) crumbs += `<span class="sep">›</span><button aria-current="page" data-act="noop">${esc(lg.label)}</button>`;
+    if (S.view === "journey" && j) crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
+    return crumbs;
+  }
   function renderHeader() {
     const j = cur();
-    const listGroup = S.view === "home" && S.group !== "all" ? M.groups.find((g) => g.id === S.group) : null;
-    let crumbs = `<button data-act="home" class="project" title="Every journey">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" title="Every journey (Esc goes back to the list as you left it)" ${S.view === "home" && !listGroup ? 'aria-current="page"' : ""}>Journeys</button>`;
-    if (listGroup) crumbs += `<span class="sep">›</span><button aria-current="page" data-act="noop">${esc(listGroup.label)}</button>`;
+    const crumbs = crumbsHtml();
     const onJourney = S.view === "journey" && j;
-    if (onJourney) crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
     const mode = themePref();
     // Rebuilding the bar must not take the keyboard away from the control in use (the filter field, a switch).
     const act = document.activeElement, had = act && $head.contains(act) ? act : null;
-    const sel = had && ["in", "act", "v", "frame"].filter((k) => had.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(had.dataset[k])}"]`).join("");
+    const sel = had && ["in", "act", "v", "frame", "tok"].filter((k) => had.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(had.dataset[k])}"]`).join("");
     const caret = had && had.tagName === "INPUT" ? [had.selectionStart, had.selectionEnd] : null;
     $head.innerHTML = `<div class="je-bar je-bar-global"><nav class="je-crumbs" aria-label="Breadcrumb">${crumbs}</nav>
         <button class="je-btn je-icon" data-act="pal" title="Open a journey (⌘K or Ctrl+K)" aria-label="Open a journey">${ICON.search}</button>
         <button class="je-btn je-icon" data-act="theme" title="Theme: ${mode} (click to change)" aria-label="Theme: ${mode}">${ICON[mode]}</button></div>
-      <div class="je-bar je-bar-local${onJourney ? "" : " je-filters"}" role="group" aria-label="${onJourney ? "Journey views" : "Filters"}">${onJourney ? journeySwitches(j) : filtersHtml()}</div>`;
+      ${onJourney ? `<div class="je-bar je-bar-local" role="group" aria-label="Journey views">${journeySwitches(j)}</div>`
+        : `<div class="je-bar je-bar-local je-filters" role="search">${filtersHtml()}</div><div class="je-bar je-bar-local je-facets" role="group" aria-label="Filters">${facetsHtml()}</div>`}`;
     if (sel) {
       const el = $head.querySelector(sel);
       if (el && !el.disabled) { el.focus(); if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
     }
   }
 
+  // The list is one table: a row per journey under a heading per group. A batch journey is an ordinary row with
+  // a mark in the last column. The filter is in the bar, which does not scroll.
+  let homeList = [];
   function renderHome() {
-    const list = filtered();
-    const groups = M.groups.filter((g) => list.some((j) => j.group === g.id));
-    const st = M.stats;
-    $body.innerHTML = `<div class="je-home">
-      <div class="list">
-        ${BA ? (() => {
-          const ids = Object.keys(BA.journeys);
-          const row = (id) => {
-            const k = BA.journeys[id], v = k === "removed" ? "before" : "after", j = V[v] && V[v].M.byId[id];
-            if (!j) return "";
-            return `<button class="je-row" data-act="open" data-id="${esc(id)}" data-version="${v}"><span class="num">${esc(id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc([j.groupLabel, diffSummary(id)].filter(Boolean).join(" · "))}</span></span>${commentChip(id)}${batchChip(id)}</button>`;
-          };
-          return `<section class="je-group je-batch"><div class="je-group-head"><h2>Batch · ${esc(BA.name)}</h2><span class="je-muted" style="font-size:12px">${plural(ids.length, "journey")} · vs ${esc(BA.base)} @ ${esc(BA.short)}</span></div>${ids.map(row).join("")}</section>`;
-        })() : ""}
-        ${groups.map((g) => {
-          const rows = list.filter((j) => j.group === g.id), ng = rows.filter((j) => j.gaps).length;
-          return `<section class="je-group"><div class="je-group-head"><h2>${esc(g.label)}</h2><span class="je-muted" style="font-size:12px">${plural(rows.length, "journey")}${ng ? ` · ${ng} with gaps` : ""}</span></div>
-            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${commentChip(j.id)}${batchChip(j.id)}${stateChip(j)}${gapChip(j)}</button>`).join("")}</section>`;
-        }).join("") || `<p class="je-muted">No journeys match.</p>`}
-      </div>
-      <aside class="side">
-        <div>
-          <p class="je-kicker" style="padding-bottom:8px">${esc(D.project.name)}${D.project.subject ? ` · ${esc(D.project.subject)}` : ""}</p>
-          <div class="je-stats">
-            <div class="je-stat"><b>${st.total}</b><span>journeys</span></div>
-            <div class="je-stat"><b>${st.exists}</b><span>exist today</span></div>
-            <div class="je-stat"><b>${st.wanted}</b><span>wanted</span></div>
-            <div class="je-stat"><b>${st.withGaps}</b><span>with gaps</span></div>
-            <div class="je-stat"><b>${st.gapSteps}</b><span>gap steps</span></div>
-            <div class="je-stat"><b>${st.walkable}</b><span>walkable</span></div>
-            ${hasTests ? (() => { const ts = M.journeys.map(tstate); const n = (r) => ts.filter((t) => t.tested && t.result === r).length;
-              return `<div class="je-stat"><b>${n("passing")}</b><span>tests passing</span></div><div class="je-stat"><b>${n("failing")}</b><span>tests failing</span></div><div class="je-stat"><b>${ts.filter((t) => !t.tested).length}</b><span>no test</span></div>`; })() : ""}
-          </div>
-          ${EV.runs.length ? `<p class="je-muted" style="font-size:12px;margin:8px 0 0">Latest run: ${esc(EV.runs[0].source)}, ${esc(when(EV.runs[0].at))}${EV.runs[0].commit ? ` · ${esc(EV.runs[0].branch || "")} @ ${esc(EV.runs[0].commit)}` : ""}</p>` : ""}
-        </div>
-        <div>
-          <h2 class="je-kicker">Screens to build</h2>
-          <p class="je-muted" style="font-size:12px;margin:4px 0 6px">Ranked by how often the journeys that need them happen.</p>
-          <ol class="je-build">${M.toBuild.map((t) => `<li><b>${esc(t.name)}</b><span>${plural(t.journeys.length, "journey")}, ${plural(t.steps, "step")}${t.surface && D.surfaces[t.surface] ? ` · ${esc(D.surfaces[t.surface].label)}` : ""}</span>
-            <span>${t.journeys.map((id) => `<button class="je-linkish" data-act="open" data-id="${esc(id)}">${esc(id.replace(/^j-/, ""))}</button>`).join(" ")}</span></li>`).join("") || `<li><span>No missing screens.</span></li>`}</ol>
-        </div>
-      </aside></div>`;
+    const total = allRows().length, rows = homeList = homeRows();
+    S.sel = Math.min(S.sel, rows.length - 1);
+    const cm = RV.comments.length > 0;
+    // Column widths are fixed (explorer.css), so the table does not reflow as the filter changes its rows.
+    const cols = [["ID", "c-id"], ["Journey", "c-title"], ["Status", "c-status"], ["Frequency", "c-freq"], ["Surfaces", "c-surf"], ["Screens", "c-screens"], ...(hasTests ? [["Tests", "c-tests"]] : []), ...(cm ? [["Comments", "c-cm"]] : []), ...(BA ? [["Batch", "c-batch"]] : [])];
+    const missing = (j) => [...new Set(j.steps.flatMap((s) => s.screens.filter((x) => x.status === "missing").map((x) => x.name)))];
+    const row = (r, i) => {
+      const j = r.j, id = esc(j.id), ver = r.v ? ` data-version="${r.v}"` : "";
+      return `<tr class="je-row" data-act="open" data-id="${id}"${ver} aria-selected="${i === S.sel}">
+        <td class="num c-id">${esc(j.id.replace(/^j-/, ""))}</td>
+        <td class="title" title="${esc(j.title)}${j.triggerText ? ` · ${esc(j.triggerText)}` : ""}"><button data-act="open" data-id="${id}"${ver}>${esc(j.title)}</button><span class="trig">${esc(j.triggerText || "")}</span></td>
+        <td>${j.status === "wanted" ? `<span class="je-chip hl" title="${esc(statusText(j))}">Wanted</span>` : `<span title="${esc(statusText(j))}">${esc(cap(j.status))}</span>`}</td>
+        <td>${esc(j.freq.label)}</td>
+        <td>${esc(j.surfacesUsed.map(surfLabel).join(", ") || "background")}</td>
+        <td>${j.gaps ? `<span class="je-chip gap" title="Missing: ${esc(missing(j).join(", "))}">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview" title="Every on-screen step has a preview">Walkable</span>` : ""}</td>
+        ${hasTests ? `<td>${r.v ? "" : stateChip(j)}</td>` : ""}${cm ? `<td>${commentChip(j.id)}</td>` : ""}
+        ${BA ? `<td>${batchChip(j.id)}${batchKind(j.id) === "changed" ? ` <span class="je-muted">${esc(diffSummary(j.id))}</span>` : ""}</td>` : ""}</tr>`;
+    };
+    let i = 0;
+    const body = allGroups().filter((g) => rows.some((r) => r.j.group === g.id)).map((g) => {
+      const rs = rows.filter((r) => r.j.group === g.id), ng = rs.filter((r) => r.j.gaps).length;
+      return `<tr class="je-group-row"><th colspan="${cols.length}" scope="colgroup"><span class="g">${esc(g.label)}</span><span class="je-muted">${rs.length}${ng ? ` · ${ng} with gaps` : ""}</span></th></tr>${rs.map((r) => row(r, i++)).join("")}`;
+    }).join("");
+    const bad = parseQ().toks.filter((t) => !tokKnown(t)).map((t) => t.raw);
+    const th = (c) => `<th scope="col" class="${c[1]}">${c[0]}</th>`;
+    $body.innerHTML = `<div class="je-home"><div class="list">
+      <table class="je-table je-journeys"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${body}</tbody></table>
+      ${rows.length ? "" : `<p class="je-none je-muted">No journeys match.${bad.length ? ` Not a keyword this list knows: ${esc(bad.join(", "))}.` : ""}</p>`}
+      ${M.toBuild.length ? `<table class="je-table je-build"><thead><tr><th scope="col" class="c-title" title="Missing screens, ranked by how often the journeys that need them happen">Screens to build</th><th scope="col" class="c-surf">Surface</th><th scope="col" class="c-need">Needed by</th><th scope="col" class="c-js">Journeys</th></tr></thead><tbody>
+        ${M.toBuild.map((t) => `<tr><td class="title"><span class="je-chip gap">Missing</span> ${esc(t.name)}</td><td>${t.surface && D.surfaces[t.surface] ? esc(D.surfaces[t.surface].label) : ""}</td><td>${plural(t.journeys.length, "journey")}, ${plural(t.steps, "step")}</td>
+          <td>${t.journeys.map((id) => `<button class="je-linkish" data-act="open" data-id="${esc(id)}">${esc(id.replace(/^j-/, ""))}</button>`).join(" ")}</td></tr>`).join("")}</tbody></table>` : ""}
+      </div></div>`;
+    // The title column takes what the fixed columns leave; below 260 px for it, the table scrolls sideways instead.
+    $body.querySelectorAll(".je-table").forEach((t) => { t.style.minWidth = `${[...t.querySelectorAll("thead th:not(.c-title)")].reduce((a, c) => a + c.offsetWidth, 260)}px`; });
+    const count = $head.querySelector(".je-count");
+    if (count) count.textContent = rows.length === total ? plural(total, "journey") : `${rows.length} of ${total} journeys`;
   }
-  const groupWord = () => "groups";
+  /** Move the list's mark by d rows without redrawing, so the table keeps its scroll position. */
+  function moveSel(d) {
+    if (!homeList.length) return;
+    S.sel = Math.max(0, Math.min(homeList.length - 1, S.sel + d));
+    $body.querySelectorAll(".je-journeys tr.je-row").forEach((tr, k) => { tr.setAttribute("aria-selected", String(k === S.sel)); if (k === S.sel) tr.scrollIntoView({ block: "nearest" }); });
+  }
 
   const checkText = (c) => c.visible !== undefined ? `"${c.visible}" visible${c.in ? ` in ${c.in}` : ""}`
     : c.hidden !== undefined ? `"${c.hidden}" hidden${c.in ? ` in ${c.in}` : ""}`
@@ -1015,11 +1085,11 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (a === "palClose" && e.target !== t) return; // clicks inside the dialog
     switch (a) {
       case "home": goHome(true); break;
-      case "group": goHome(); set({ group: t.dataset.group }); break;
+      case "group": setGroup(t.dataset.group); goHome(); break;
+      case "tok": { const fam = t.dataset.fam.split(" ").map(canon), on = hasTok(t.dataset.tok); retok((c) => fam.includes(c), on ? null : t.dataset.tok); render(); break; }
       case "about": S.about = !S.about; try { sessionStorage.setItem("journeys-about", S.about ? "1" : "0"); } catch { /* private mode */ } render(); break;
       case "open": openJourney(t.dataset.id, undefined, t.dataset.version); break;
       case "version": switchVersion(t.dataset.v); break;
-      case "batchOnly": set({ batchOnly: !S.batchOnly }); break;
       case "view": {
         const j = cur();
         if (t.dataset.v === "def") set({ tab: "def", step: 0 });
@@ -1078,7 +1148,6 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       case "nextS": P.jplay = false; set({ step: S.step + 1 }); break;
       case "prevJ": stepJourney(-1); break;
       case "nextJ": stepJourney(1); break;
-      case "gaps": set({ gapsOnly: !S.gapsOnly }); break;
       case "pal": set({ pal: true, palQ: "", palI: 0 }); break;
       case "palClose": set({ pal: false }); break;
     }
@@ -1086,12 +1155,12 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   app.addEventListener("input", (e) => {
     const k = e.target.dataset && e.target.dataset.in;
     // The field is in the bar, which is not redrawn here, so typing keeps its focus and caret.
-    if (k === "q") { S.q = e.target.value; renderHome(); }
+    if (k === "q") { S.q = e.target.value; S.sel = -1; renderHome(); syncFilters(); }
     else if (k === "palQ") { S.palQ = e.target.value; S.palI = 0; renderPal(); }
   });
   app.addEventListener("change", (e) => {
     const k = e.target.dataset && e.target.dataset.in;
-    if (k === "group") set({ group: e.target.value });
+    if (k === "group") { setGroup(e.target.value); render(); }
     else if (k === "surface") { S.lastFrame = e.target.value; set({ tab: e.target.value, step: 0 }); }
   });
   window.addEventListener("keydown", (e) => {
@@ -1110,6 +1179,15 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       if (e.target.dataset.in === "replyText") { e.preventDefault(); const b = app.querySelector('[data-act="sendReply"]'); if (b) b.click(); return; }
     }
     const tag = e.target.tagName;
+    if (S.view === "home" && !(e.metaKey || e.ctrlKey || e.altKey)) {
+      // The list: / goes to the filter field; ↑ ↓ move the mark and Enter opens it, in the field or out of it.
+      const inQ = !!e.target.dataset && e.target.dataset.in === "q", free = !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(tag);
+      const field = $head.querySelector('[data-in="q"]');
+      if (e.key === "/" && !inQ && tag !== "INPUT" && tag !== "TEXTAREA" && field) { e.preventDefault(); field.focus(); field.select(); return; }
+      if ((inQ || free) && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); moveSel(e.key === "ArrowDown" ? 1 : -1); return; }
+      if ((inQ || free) && e.key === "Enter" && homeList[S.sel]) { e.preventDefault(); openJourney(homeList[S.sel].j.id, undefined, homeList[S.sel].v || undefined); return; }
+      if (inQ && e.key === "Escape") { e.preventDefault(); if (S.q) { S.q = ""; S.sel = -1; field.value = ""; renderHome(); syncFilters(); } else field.blur(); return; }
+    }
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (S.view !== "journey") return;
     const j = cur();

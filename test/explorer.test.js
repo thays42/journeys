@@ -103,7 +103,7 @@ test("explorer: live mode shows captures for unchanged steps and the mock, label
   await page.close();
 });
 
-test("explorer: batch section, Before and After keep the matching step, diff marks", { skip }, async () => {
+test("explorer: batch journeys are rows marked in the Batch column, Before and After keep the matching step, diff marks", { skip }, async () => {
   const after = doc();
   const before = doc();
   before.journeys[0].steps.push({ actor: "user", action: "Old last step.", surface: "phone", screen: "Today" });
@@ -111,9 +111,14 @@ test("explorer: batch section, Before and After keep the matching step, diff mar
   after.journeys.push({ ...structuredClone(after.journeys[0]), id: "j-add-02", title: "Snooze" });
   const extras = { batch: { name: "feature", base: "main", short: "abc1234", journeys: { "j-add-01": "changed", "j-add-02": "new" }, screens: {}, before, beforeUrl: url + "/before/" } };
   const page = await openExplorer("batch", after, extras, "#/");
-  assert.match(await page.textContent(".je-batch"), /Batch · feature.*2 journeys · vs main @ abc1234/s);
-  assert.match(await page.textContent(".je-batch"), /1 changed, -1 steps/);
-  await page.click('.je-batch [data-id="j-add-01"]');
+  // No section of its own: each journey is listed once, with its mark and what changed in the last column.
+  assert.equal(await page.locator(".je-batch").count(), 0);
+  assert.equal(await page.locator('.list tr.je-row[data-id="j-add-01"]').count(), 1);
+  assert.match(await page.textContent('.list tr[data-id="j-add-01"] td:last-child'), /Changed\s*1 changed, -1 steps/);
+  assert.match(await page.textContent('.list tr[data-id="j-add-02"] td:last-child'), /New/);
+  assert.match(await page.textContent(".je-facets .je-prov"), /Batch feature · vs main @ abc1234/);
+  assert.match(await page.textContent('[data-tok="is:batch"]'), /Batch\s*2/);
+  await page.click('.list tr[data-id="j-add-01"]');
   await page.keyboard.press("1");
   assert.match(await page.textContent(".je-def"), /Removed in this batch/);
   // Walkthrough on step 2 (changed), then Before: still step 2.
@@ -200,7 +205,7 @@ test("explorer: a screen beat changes the screen within a step; the message carr
   assert.match(def, /Triggers.*Saw it in a shop\..*Every other month.*I take a photo and forget.*Heard it on a podcast\..*Monthly/s);
   assert.match(def, /Frequency\s*About 1\.5 × a month, across 2 triggers/);
   await page.keyboard.press("Escape");
-  assert.match(await page.textContent(".je-home"), /Exists · About 1\.5 × a month · Phone/);
+  assert.match(await page.textContent('.list tr[data-id="j-add-01"]'), /Exists\s*About 1\.5 × a month\s*Phone/);
   await page.fill('[data-in="q"]', "podcast");
   assert.equal(await page.locator('.je-row[data-id="j-add-01"]').count(), 1);
   assert.deepEqual(page.errors, []);
@@ -243,15 +248,16 @@ test("explorer: the list shows its group as a crumb, and Journeys clears every f
   assert.equal(await crumbs(page), "Fixture › Journeys");
   assert.equal(await page.locator(".list .je-row").count(), 3);
   assert.equal(await page.inputValue('[data-in="group"]'), "all");
-  // The other filters go too: search text and gaps only. The project crumb does the same.
-  await page.selectOption('[data-in="group"]', "b");
+  // The whole filter goes: words, the group and Gaps. The project crumb does the same.
   await page.fill('[data-in="q"]', "lend");
-  await page.click('[data-act="gaps"]');
+  await page.selectOption('[data-in="group"]', "b");
+  await page.click('[data-tok="has:gaps"]');
+  assert.equal(await page.inputValue('[data-in="q"]'), "lend group:b has:gaps");
   assert.equal(await page.locator(".list .je-row").count(), 1);
   await page.click(".je-crumbs .project");
   assert.equal(await page.locator(".list .je-row").count(), 3);
   assert.equal(await page.inputValue('[data-in="q"]'), "");
-  assert.equal(await page.getAttribute('[data-act="gaps"]', "aria-pressed"), "false");
+  assert.equal(await page.getAttribute('[data-tok="has:gaps"]', "aria-pressed"), "false");
   // The group crumb of an open journey goes to the filtered list; Esc goes back to the list as it was.
   await page.click('.je-row[data-id="j-save-01"]');
   await page.click('.je-crumbs [data-act="group"]');
@@ -546,12 +552,13 @@ test("explorer: a journey's start shows as Starts from in the Why panel and the 
 
 // ---------- the two-row bar ----------
 
-test("explorer: the bar has a global row (breadcrumb, search, theme) and the page's row; the list's filters are in it and typing keeps the caret", { skip }, async () => {
+test("explorer: the bar has a global row (breadcrumb, search, theme) and the page's rows; the list's filter field and buttons are in it and typing keeps the caret", { skip }, async () => {
   const page = await openExplorer("bar", twoGroups(), {}, "#/");
   const rows = async () => page.evaluate(() => [...document.querySelectorAll(".je-header > .je-bar")].map((r) => ({ h: r.getBoundingClientRect().height, kids: [...r.children].map((c) => c.dataset.act || c.dataset.in || c.getAttribute("aria-label")) })));
   let r = await rows();
-  assert.deepEqual(r.map((x) => x.kids), [["Breadcrumb", "pal", "theme"], ["q", "group", "gaps"]]);
-  assert.equal(await page.locator(".je-home [data-in], .je-home [data-act='gaps']").count(), 0);   // not in the list any more
+  assert.deepEqual(r.map((x) => x.kids), [["Breadcrumb", "pal", "theme"], [null, null, null], ["Status", "Screens", "Tests", "group"]]);
+  assert.equal(await page.locator(".je-filters [data-in='q']").count(), 1);
+  assert.equal(await page.locator(".je-home [data-in], .je-home [data-tok]").count(), 0);   // the filter is in the bar, not in the list
   // Search is an icon button the size of the theme button, and opens the same palette as Ctrl + K.
   const box = (sel) => page.evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }, sel);
   assert.deepEqual(await box('[data-act="pal"]'), [30, 30]);
@@ -578,18 +585,105 @@ test("explorer: the bar has a global row (breadcrumb, search, theme) and the pag
   await page.fill('[data-in="q"]', "book");
   assert.equal(await page.locator(".list .je-row").count(), 2);
   // A filter button redraws the bar: focus stays on it, and the text stays in the field.
-  await page.focus('[data-act="gaps"]');
+  await page.focus('[data-tok="has:gaps"]');
   await page.keyboard.press("Enter");
-  assert.deepEqual(await page.evaluate(() => [document.activeElement.dataset.act, document.activeElement.getAttribute("aria-pressed"), document.querySelector('[data-in="q"]').value]), ["gaps", "true", "book"]);
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.dataset.tok, document.activeElement.getAttribute("aria-pressed"), document.querySelector('[data-in="q"]').value]), ["has:gaps", "true", "book has:gaps"]);
   assert.equal(await page.locator(".list .je-row").count(), 1);
-  // Both rows keep their height from the list to a journey, so the body starts at the same place.
+  // The global row is the same on a journey; the list has one more row than a journey does.
   const top = () => page.evaluate(() => document.querySelector(".je-body").getBoundingClientRect().top);
   const homeTop = await top();
   await page.click(".list .je-row");
   await page.waitForSelector('.je-header [aria-label="View"]');
   r = await rows();
+  assert.equal(r.length, 2);
   assert.deepEqual(r[0].kids, ["Breadcrumb", "pal", "theme"]);
-  assert.equal(await top(), homeTop);
+  assert.equal(await top(), homeTop - 34);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: the list is one table; keywords and their buttons filter it, a removed journey is a row, and the keyboard moves through it", { skip }, async () => {
+  const after = twoGroups(), before = twoGroups();
+  before.journeys.push({ ...structuredClone(before.journeys[1]), id: "j-save-09", title: "Print the shelf" });
+  const extras = { batch: { name: "feature", base: "main", short: "abc1234", journeys: { "j-save-02": "new", "j-save-09": "removed" }, screens: {}, before, beforeUrl: url + "/before/" },
+    evidence: { runs: [], journeys: {}, tested: ["j-add-01"] } };
+  const page = await openExplorer("table", after, extras, "#/");
+  const ids = () => page.locator(".list tr.je-row").evaluateAll((trs) => trs.map((t) => t.dataset.id));
+  const type = async (q) => { await page.fill('[data-in="q"]', q); return ids(); };
+  // One table, no side panel: column heads, a heading per group, and the removed journey in the group it had.
+  assert.equal(await page.locator(".je-home .side, .je-stats, .je-batch").count(), 0);
+  assert.deepEqual(await page.locator(".je-journeys thead th").allTextContents(), ["ID", "Journey", "Status", "Frequency", "Surfaces", "Screens", "Tests", "Batch"]);
+  assert.deepEqual(await page.locator(".je-group-row .g").allTextContents(), ["Adding", "Saving books"]);
+  assert.deepEqual(await ids(), ["j-add-01", "j-save-01", "j-save-02", "j-save-09"]);
+  assert.match(await page.textContent('tr[data-id="j-save-09"] td:last-child'), /Removed/);
+  assert.equal(await page.textContent(".je-count"), "4 journeys");
+  // The numbers are on the buttons.
+  const n = async (tok) => (await page.textContent(`[data-tok="${tok}"] .n`)).trim();
+  assert.deepEqual([await n("is:exists"), await n("is:wanted"), await n("has:gaps"), await n("is:untested"), await n("is:batch")], ["3", "1", "1", "1", "2"]);
+  // Screens to build is a second table.
+  assert.match(await page.textContent(".je-build"), /Screens to build.*Later.*1 journey, 1 step.*save-02/s);
+  // Keywords: kinds narrow, one kind widens, - turns one around, has: and is: mean the same, words each have to match.
+  assert.deepEqual(await type("is:wanted"), ["j-save-02"]);
+  assert.equal(await page.textContent(".je-count"), "1 of 4 journeys");
+  assert.equal(await page.getAttribute('[data-tok="is:wanted"]', "aria-pressed"), "true");
+  assert.deepEqual(await type("is:gaps"), ["j-save-02"]);
+  assert.equal(await page.getAttribute('[data-tok="has:gaps"]', "aria-pressed"), "true");
+  assert.deepEqual(await type("-has:gaps group:b"), ["j-save-01", "j-save-09"]);
+  assert.equal(await crumbs(page), "Fixture › Journeys › Saving books");
+  assert.equal(await page.inputValue('[data-in="group"]'), "b");
+  assert.deepEqual(await type("group:adding group:saving-books is:exists"), ["j-add-01", "j-save-01", "j-save-09"]);
+  assert.deepEqual(await type("is:removed"), ["j-save-09"]);
+  assert.deepEqual(await type("is:new is:removed"), ["j-save-02", "j-save-09"]);
+  assert.deepEqual(await type("surface:phone lend book"), ["j-save-02"]);
+  assert.deepEqual(await type("-surface:phone"), []);
+  assert.deepEqual(await type("is:passing"), []);
+  assert.deepEqual(await type("is:nonsense"), []);
+  assert.match(await page.textContent(".je-none"), /No journeys match\. Not a keyword this list knows: is:nonsense\./);
+  // A button writes its keyword and takes it out again; its neighbour in the same switch replaces it.
+  await type("save");
+  await page.click('[data-tok="is:exists"]');
+  assert.equal(await page.inputValue('[data-in="q"]'), "save is:exists");
+  await page.click('[data-tok="is:wanted"]');
+  assert.equal(await page.inputValue('[data-in="q"]'), "save is:wanted");
+  await page.click('[data-tok="is:wanted"]');
+  assert.equal(await page.inputValue('[data-in="q"]'), "save");
+  // Keys: / goes to the field, the arrows move the mark, Enter opens it, Esc clears the field.
+  await page.click(".je-count");
+  await page.keyboard.press("/");
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.in), "q");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual(await page.locator('.list tr.je-row[aria-selected="true"]').evaluateAll((t) => t.map((x) => x.dataset.id)), ["j-save-02"]);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.inputValue('[data-in="q"]'), "");
+  assert.equal((await ids()).length, 4);
+  await page.keyboard.type("print");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('.je-header [aria-label="View"]');
+  assert.match(await page.evaluate(() => location.hash), /^#\/j-save-09@before\//);   // the removed journey, as the base has it
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: the list's filter stays in view while the table scrolls, wide and narrow", { skip }, async () => {
+  const d = twoGroups();
+  for (let k = 3; k < 60; k++) d.journeys.push({ ...structuredClone(d.journeys[1]), id: `j-save-${k}`, title: `Save book ${k}` });
+  const page = await openExplorer("sticky", d, {}, "#/");
+  const tops = () => page.evaluate(() => ["[data-in='q']", "[data-tok='has:gaps']", ".je-journeys thead th"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top)));
+  const before = await tops();
+  await page.evaluate(() => { document.querySelector(".je-home .list").scrollTop = 900; });
+  assert.deepEqual(await tops(), before);
+  assert.ok(await page.evaluate(() => document.querySelector(".list tr.je-row").getBoundingClientRect().top < 0));
+  assert.equal(await page.evaluate(() => document.querySelector(".list tr.je-row").offsetHeight), 32);
+  // Narrow: the page scrolls, and the bar is pinned to its top.
+  await page.setViewportSize({ width: 600, height: 700 });
+  await page.evaluate(() => window.scrollTo(0, 900));
+  assert.ok(await page.evaluate(() => window.scrollY > 0));
+  const pinned = (await tops()).slice(0, 2);
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  assert.deepEqual((await tops()).slice(0, 2), pinned);
+  assert.ok(pinned[0] >= 40 && pinned[1] < 120, String(pinned));
   assert.deepEqual(page.errors, []);
   await page.close();
 });

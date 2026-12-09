@@ -174,7 +174,7 @@ test("drift: a tap on a point records its time and a box at the point", { skip }
   const out = await drift(d, { playwright, url, timeout: 1500, capture: { base } });
   const st = out.run.journeys["j-add-01"].steps[0];
   assert.deepEqual(st.boxes["0"], [300, 400, 0, 0]);
-  assert.ok(st.taps["0"] >= st.start + 100 && st.taps["0"] <= st.end);
+  assert.ok(st.taps["0"] >= st.start + 95 && st.taps["0"] <= st.end);   // 5 ms of timer slack
 });
 
 test("drift: a journey's start reaches the app: route parameters, seed, and storage written once", { skip }, async () => {

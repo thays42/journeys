@@ -196,7 +196,8 @@ It lists `changed j-...-01 Add a book (steps: ~1)` and `new j-...-02 Mark a book
 
 Reload the explorer.
 
-- The home page has a **Batch · feature/mark-read** section. `Batch only` filters to it.
+- On the home page the batch's journeys are marked **New** or **Changed** in the table's last column.
+  **Batch** above the table (or `is:batch` in the filter field) shows only those.
 - Open **Add a book**. Changed steps are marked `Changed`; in **Definition** (`1`) a removed step shows as a ghost row.
 - Press `B` (or **Before** / **After** in the bar's second row). Before is the journey as it is on `main`, with `main`'s mock. You stay on the same step.
 - On After, press `L`. Unchanged steps show the live app; the changed step shows the mock, labeled `Mock · this step changed since the last run`.
