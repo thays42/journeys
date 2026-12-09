@@ -245,32 +245,32 @@ A journey in the open batch is an ordinary row marked **New**, **Changed** (with
 
 Above the table are a filter field and, under it, a row of filter buttons.
 Both stay in place while the table scrolls.
-The field takes plain words and filter keywords, in any mix: `lend has:gaps group:saving`.
+The field takes plain words and filter keywords, in any mix: `lend screens:gaps group:saving`.
 Typing does not change the table.
 `Enter` applies what you typed: each word and each keyword becomes a chip in the field, and the table is filtered by the chips.
 The × on a chip removes it, `Backspace` in the empty field removes the last one, and the × at the end of the field removes them all.
 Words match a journey's id, title, group, trigger and outcome; every word has to match.
 
 While you type, a menu under the field suggests keywords.
-In the empty field it lists the kinds (`is:`, `has:`, `freq:`, `group:`, `surface:`) with a line on each.
-After a kind it lists that kind's values with the count of journeys each would keep; a few letters of a value (`wan`) are enough to find it (`is:wanted`).
+In the empty field it lists the kinds (`status:`, `screens:`, `test:`, `comments:`, `batch:`, `freq:`, `group:`, `surface:`) with a line on each.
+After a kind it lists that kind's values with the count of journeys each would keep; a few letters of a value (`wan`) are enough to find it (`status:wanted`).
 `↓` and `↑` move through the menu, and `Enter` or `Tab` takes the marked suggestion: a kind is written into the field for you to go on, a value becomes a chip at once.
 `Esc` closes the menu.
 A keyword the list does not know becomes a chip marked as unknown, and filters nothing.
 
 | Keyword | Journeys it keeps |
 |---|---|
-| `is:exists` `is:wanted` | by status |
-| `has:gaps` `is:walkable` | with a missing screen; with a preview for every on-screen step |
-| `is:passing` `is:failing` `is:stale` `is:untested` | by the state of their test |
-| `has:comments` | with an open review comment |
-| `is:batch` `is:new` `is:changed` `is:removed` | in the open batch; by what the batch does to them |
+| `status:exists` `status:wanted` | by status |
+| `screens:gaps` `screens:walkable` | with a missing screen; with a preview for every on-screen step |
+| `test:passing` `test:failing` `test:stale` `test:none` | by the state of their test |
+| `comments:open` | with an open review comment |
+| `batch:any` `batch:new` `batch:changed` `batch:removed` | in the open batch; by what the batch does to them |
 | `freq:daily` `freq:weekly` `freq:monthly` `freq:rarely` `freq:unknown` | by frequency |
 | `group:<id>` `surface:<id>` | in a group; using a surface (the id, or the label with `-` for spaces) |
 
-A `-` in front turns a keyword around (`-has:gaps`).
+Every keyword is a kind and a value, and the kind names what the value describes.
+A `-` in front turns a keyword around (`-screens:gaps`).
 Two keywords of the same kind widen the result (`group:tasks group:lists`); keywords of different kinds narrow it.
-`is:` and `has:` mean the same, so either reads.
 
 Each button is one keyword: clicking it adds the keyword's chip to the field at once, and clicking again takes it out, so the buttons teach the keywords.
 A button carries the count of journeys it would keep, out of all of them: **Exists** and **Wanted**, **Gaps** and **Walkable**, **Passing**, **Failing**, **Stale** and **No test**, **Comments**, **Batch**, and a menu of groups.

@@ -66,30 +66,31 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
 
   // ---------- derived helpers ----------
   // ---------- the list's filter ----------
-  // One string, S.q, holds every filter in force: plain words and keywords (is:wanted, has:gaps, group:tasks, -is:batch).
+  // One string, S.q, holds every filter in force: plain words and keywords (status:wanted, screens:gaps, group:tasks, -batch:any).
   // Typing does not change it: S.typed is the text in the field, and Enter (or taking a suggestion) moves it into S.q.
   // The buttons under the field only write keywords into it, so there is no second copy of the filter to keep in step.
   // A row is { j, v }: v is "before" for a journey the batch removes, which only the base still has.
   const slug = (x) => String(x).toLowerCase().trim().replace(/\s+/g, "-");
   const testIs = (r, want) => { if (r.v) return false; const t = tstate(r.j); return want === "untested" ? !t.tested : want === "stale" ? t.result === "stale" : t.tested && t.result === want; };
-  // Each keyword after is: or has:, with its kind. Keywords of one kind widen the result; kinds narrow it.
+  // The keywords with a fixed set of values, named for what the value describes. Keywords of one kind widen the result; kinds narrow it.
   const FLAGS = {
-    exists: ["status", (r) => r.j.status === "exists"], wanted: ["status", (r) => r.j.status === "wanted"],
-    gaps: ["screens", (r) => r.j.gaps > 0], walkable: ["screens", (r) => !!r.j.walkable],
-    passing: ["test", (r) => testIs(r, "passing")], failing: ["test", (r) => testIs(r, "failing")], stale: ["test", (r) => testIs(r, "stale")], untested: ["test", (r) => testIs(r, "untested")],
-    comments: ["comments", (r) => openCount(r.j.id) > 0],
-    batch: ["batch", (r) => !!batchKind(r.j.id)], new: ["batch", (r) => batchKind(r.j.id) === "new"], changed: ["batch", (r) => batchKind(r.j.id) === "changed"], removed: ["batch", (r) => batchKind(r.j.id) === "removed"],
+    "status:exists": (r) => r.j.status === "exists", "status:wanted": (r) => r.j.status === "wanted",
+    "screens:gaps": (r) => r.j.gaps > 0, "screens:walkable": (r) => !!r.j.walkable,
+    "test:passing": (r) => testIs(r, "passing"), "test:failing": (r) => testIs(r, "failing"), "test:stale": (r) => testIs(r, "stale"), "test:none": (r) => testIs(r, "untested"),
+    "comments:open": (r) => openCount(r.j.id) > 0,
+    "batch:any": (r) => !!batchKind(r.j.id), "batch:new": (r) => batchKind(r.j.id) === "new", "batch:changed": (r) => batchKind(r.j.id) === "changed", "batch:removed": (r) => batchKind(r.j.id) === "removed",
   };
+  const flagOf = (t) => FLAGS[`${t.key}:${t.val}`];
   const qWords = () => S.q.trim().split(/\s+/).filter(Boolean);
-  const tokOf = (w) => { const m = /^(-?)(is|has|freq|group|surface):(.+)$/i.exec(w); return m ? { neg: !!m[1], key: /^(is|has)$/i.test(m[2]) ? "is" : m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
+  const tokOf = (w) => { const m = /^(-?)(status|screens|test|comments|batch|freq|group|surface):(.+)$/i.exec(w); return m ? { neg: !!m[1], key: m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
   const canon = (w) => { const t = tokOf(w); return t ? `${t.neg ? "-" : ""}${t.key}:${t.val}` : null; };
   const parseQ = () => { const words = [], toks = []; for (const w of qWords()) { const t = tokOf(w); if (t) toks.push(t); else words.push(w.toLowerCase()); } return { words, toks }; };
   const groupFor = (val) => allGroups().find((g) => g.id.toLowerCase() === val || slug(g.label) === val);
   const surfLabel = (x) => (D.surfaces[x] || { label: x }).label;
-  const tokKnown = (t) => t.key === "is" ? !!FLAGS[t.val] : t.key === "freq" ? CADENCES.includes(t.val) : t.key === "group" ? !!groupFor(t.val) : Object.keys(D.surfaces).some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
-  const tokHit = (t, r) => t.key === "is" ? !!FLAGS[t.val] && FLAGS[t.val][1](r)
-    : t.key === "freq" ? r.j.freq.cadence === t.val
+  const tokKnown = (t) => t.key === "freq" ? CADENCES.includes(t.val) : t.key === "group" ? !!groupFor(t.val) : t.key !== "surface" ? !!flagOf(t) : Object.keys(D.surfaces).some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
+  const tokHit = (t, r) => t.key === "freq" ? r.j.freq.cadence === t.val
     : t.key === "group" ? r.j.group.toLowerCase() === t.val || slug(r.j.groupLabel) === t.val
+    : t.key !== "surface" ? !!flagOf(t) && flagOf(t)(r)
     : r.j.surfacesUsed.some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
   const matchQ = (p, r) => {
     const j = r.j, hay = `${j.id} ${j.title} ${j.groupLabel} ${j.triggerText} ${j.outcome}`.toLowerCase();
@@ -98,8 +99,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     for (const t of p.toks) {
       if (!tokKnown(t)) continue;   // shown as an unknown chip; it filters nothing
       if (t.neg) { if (tokHit(t, r)) return false; continue; }
-      const kind = t.key === "is" ? (FLAGS[t.val] || ["unknown"])[0] : t.key;
-      kinds[kind] = kinds[kind] || tokHit(t, r);
+      kinds[t.key] = kinds[t.key] || tokHit(t, r);
     }
     return Object.values(kinds).every(Boolean);
   };
@@ -369,26 +369,26 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   // The field shows the filter in force as chips, then the text being typed, which is not applied until Enter.
   const chipsHtml = () => qWords().map((w, k) => { const t = tokOf(w), bad = t && !tokKnown(t);
     return `<span class="je-tok${t ? " kw" : ""}${bad ? " bad" : ""}" title="${bad ? "Not a keyword this list knows. It filters nothing." : t ? "Keyword" : "Word: has to appear in the id, title, group, trigger or outcome"}">${esc(w)}<button data-act="untok" data-i="${k}" tabindex="-1" aria-label="Remove ${esc(w)}">×</button></span>`; }).join("");
-  const filtersHtml = () => `<div class="je-search" data-act="focusQ" data-q="${esc(S.q)}">${ICON.search}<span class="je-toks">${chipsHtml()}</span><input type="text" data-in="q" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${S.q ? "Add a filter" : "Filter: a word or a keyword such as has:gaps, then Enter"}" value="${esc(S.typed)}" aria-label="Filter journeys">${S.q ? `<button class="x" data-act="clearQ" title="Remove every filter" aria-label="Remove every filter">×</button>` : kbd("/")}</div>
+  const filtersHtml = () => `<div class="je-search" data-act="focusQ" data-q="${esc(S.q)}">${ICON.search}<span class="je-toks">${chipsHtml()}</span><input type="text" data-in="q" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${S.q ? "Add a filter" : "Filter: a word or a keyword such as screens:gaps, then Enter"}" value="${esc(S.typed)}" aria-label="Filter journeys">${S.q ? `<button class="x" data-act="clearQ" title="Remove every filter" aria-label="Remove every filter">×</button>` : kbd("/")}</div>
     <span class="je-count je-muted" aria-live="polite"></span><span class="je-keyhint je-muted">${kbd("↑")}${kbd("↓")} move ${kbd("Enter")} open</span>`;
   // Suggestions for the word being typed: the kinds of keyword first, then a kind's values with the count each keeps.
   let menuItems = [];
   const curWord = () => /(\S*)$/.exec(S.typed)[1];
   const keywordValues = () => [
-    ["is:exists", "works today"], ["is:wanted", "not supported yet"], ["has:gaps", "a screen is missing"], ["is:walkable", "every on-screen step has a preview"],
-    ...(hasTests ? [["is:passing", "test passed in the last run"], ["is:failing", "test failed in the last run"], ["is:stale", "steps changed since the last run"], ["is:untested", "no test"]] : []),
-    ["has:comments", "an open review comment"],
-    ...(BA ? [["is:batch", `in batch ${BA.name}`], ["is:new", "new in the batch"], ["is:changed", "changed in the batch"], ["is:removed", "removed in the batch"]] : []),
+    ["status:exists", "works today"], ["status:wanted", "not supported yet"], ["screens:gaps", "a screen is missing"], ["screens:walkable", "every on-screen step has a preview"],
+    ...(hasTests ? [["test:passing", "test passed in the last run"], ["test:failing", "test failed in the last run"], ["test:stale", "steps changed since the last run"], ["test:none", "no test"]] : []),
+    ["comments:open", "an open review comment"],
+    ...(BA ? [["batch:any", `in batch ${BA.name}`], ["batch:new", "new in the batch"], ["batch:changed", "changed in the batch"], ["batch:removed", "removed in the batch"]] : []),
     ...CADENCES.map((c) => [`freq:${c}`, cap(c)]),
     ...allGroups().map((g) => [`group:${g.id}`, g.label]),
     ...Object.keys(D.surfaces).map((x) => [`surface:${x}`, surfLabel(x)]),
   ];
   function suggest() {
     const word = curWord(), neg = word.startsWith("-") ? "-" : "", w = word.slice(neg.length).toLowerCase();
-    const kinds = [["is:", "status, screens, tests, batch"], ["has:", "gaps, comments"], ["freq:", "how often it happens"], ["group:", "one group"], ["surface:", "a surface it uses"]].map(([tok, text]) => ({ tok: neg + tok, text, kind: true }));
+    const kinds = [["status:", "works today, or wanted"], ["screens:", "gaps, or walkable"], ...(hasTests ? [["test:", "how its test stands"]] : []), ["comments:", "review comments"], ...(BA ? [["batch:", "what the batch does to it"]] : []), ["freq:", "how often it happens"], ["group:", "one group"], ["surface:", "a surface it uses"]].map(([tok, text]) => ({ tok: neg + tok, text, kind: true }));
     if (!w) return kinds;
-    const norm = (x) => x.replace(/^has:/, "is:"), rows = allRows();
-    const vals = keywordValues().filter(([tok, text]) => w.includes(":") ? norm(tok).startsWith(norm(w)) : w.length >= 2 && (tok.split(":")[1].startsWith(w) || text.toLowerCase().startsWith(w)));
+    const rows = allRows();
+    const vals = keywordValues().filter(([tok, text]) => w.includes(":") ? tok.startsWith(w) : w.length >= 2 && (tok.split(":")[1].startsWith(w) || text.toLowerCase().startsWith(w)));
     return [...(w.includes(":") ? [] : kinds.filter((k) => k.tok.slice(neg.length).startsWith(w))),
       ...vals.map(([tok, text]) => { const t = tokOf(tok), n = rows.filter((r) => tokHit(t, r)).length; return { tok: neg + tok, text, n: neg ? rows.length - n : n }; })];
   }
@@ -424,13 +424,13 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   }
   const facetSeg = (label, items) => `<div class="je-seg" role="group" aria-label="${label}">${items.map(([tok, text, n, title]) => `<button data-act="tok" data-tok="${tok}" data-fam="${items.map((x) => x[0]).join(" ")}" aria-pressed="${hasTok(tok)}"${n ? "" : ' class="zero"'} title="${esc(title)} Keyword: ${tok}">${text}<span class="n">${n}</span></button>`).join("")}</div>`;
   function facetsHtml() {
-    const rows = allRows(), n = (f) => rows.filter(FLAGS[f][1]).length, lg = listGroup();
+    const rows = allRows(), n = (f) => rows.filter(FLAGS[f]).length, lg = listGroup();
     const prov = [BA ? `Batch ${BA.name} · vs ${BA.base} @ ${BA.short}` : "", EV.runs.length ? `Latest run: ${EV.runs[0].source}, ${when(EV.runs[0].at)}${EV.runs[0].commit ? ` · ${EV.runs[0].branch || ""} @ ${EV.runs[0].commit}` : ""}` : ""].filter(Boolean).join(" · ");
-    return facetSeg("Status", [["is:exists", "Exists", n("exists"), "Journeys the product supports today."], ["is:wanted", "Wanted", n("wanted"), "Journeys the product does not support yet."]])
-      + facetSeg("Screens", [["has:gaps", "Gaps", n("gaps"), `Journeys with a missing screen (${plural(M.stats.gapSteps, "gap step")} in all).`], ["is:walkable", "Walkable", n("walkable"), "Journeys with a preview for every on-screen step."]])
-      + (hasTests ? facetSeg("Tests", [["is:passing", "Passing", n("passing"), "Journeys whose test passed in the last run."], ["is:failing", "Failing", n("failing"), "Journeys whose test failed in the last run."], ["is:stale", "Stale", n("stale"), "Journeys whose steps changed since the last run."], ["is:untested", "No test", n("untested"), "Journeys with no test."]]) : "")
-      + (RV.comments.length ? facetSeg("Review", [["has:comments", "Comments", n("comments"), "Journeys with an open review comment."]]) : "")
-      + (BA ? facetSeg("Batch", [["is:batch", "Batch", n("batch"), `Journeys in batch ${BA.name}: new, changed or removed.`]]) : "")
+    return facetSeg("Status", [["status:exists", "Exists", n("status:exists"), "Journeys the product supports today."], ["status:wanted", "Wanted", n("status:wanted"), "Journeys the product does not support yet."]])
+      + facetSeg("Screens", [["screens:gaps", "Gaps", n("screens:gaps"), `Journeys with a missing screen (${plural(M.stats.gapSteps, "gap step")} in all).`], ["screens:walkable", "Walkable", n("screens:walkable"), "Journeys with a preview for every on-screen step."]])
+      + (hasTests ? facetSeg("Tests", [["test:passing", "Passing", n("test:passing"), "Journeys whose test passed in the last run."], ["test:failing", "Failing", n("test:failing"), "Journeys whose test failed in the last run."], ["test:stale", "Stale", n("test:stale"), "Journeys whose steps changed since the last run."], ["test:none", "No test", n("test:none"), "Journeys with no test."]]) : "")
+      + (RV.comments.length ? facetSeg("Review", [["comments:open", "Comments", n("comments:open"), "Journeys with an open review comment."]]) : "")
+      + (BA ? facetSeg("Batch", [["batch:any", "Batch", n("batch:any"), `Journeys in batch ${BA.name}: new, changed or removed.`]]) : "")
       + (M.groups.length > 1 ? `<select data-in="group" aria-label="Group" title="Journeys in one group. Keyword: group:&lt;id&gt;"><option value="all">All groups</option>${allGroups().map((g) => `<option value="${esc(g.id)}" ${lg && lg.id === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : "")
       + (prov ? `<span class="je-prov je-push je-muted" title="${esc(prov)}">${esc(prov)}</span>` : "");
   }
