@@ -408,14 +408,14 @@ const videoEvidence = (d, over = {}) => {
 const store = (kv) => `(${(o) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }})(${JSON.stringify(kv)})`;
 const liveTag = async (page) => { await page.waitForSelector(".je-live"); return page.evaluate(() => document.querySelector(".je-live").tagName); };
 
-test("explorer: Frames | Video is on the stage controls beside Mock | Live, only while Live has a video; V toggles and the choice is kept", { skip }, async () => {
+test("explorer: Frames | Video is in the bar beside Mock | Live whenever the run has a video, greyed out unless Live is on; V toggles and the choice is kept", { skip }, async () => {
   const page = await openExplorer("vswitch", doc(), videoEvidence(doc()), "#/j-add-01/phone/1");
-  // Mock: no switch. Live: it is the group right after Mock | Live, and not in the right panel.
-  assert.equal(await page.locator('[data-act="liveVideo"]').count(), 0);
+  // It is the group right after Mock | Live, and not in the right panel. Mock: there, and disabled.
+  assert.equal(await page.locator('.je-header [aria-label="Source"] + [aria-label="Live view"] [data-act="liveVideo"]:disabled').count(), 2);
   assert.doesNotMatch(await page.textContent(".je-keys"), /V frames or video/);
   await page.keyboard.press("l");
   assert.equal(await liveTag(page), "IMG");                      // an unpaced run opens on Frames
-  assert.equal(await page.locator('.je-header [aria-label="Source"] + [aria-label="Live view"] [data-act="liveVideo"]').count(), 2);
+  assert.equal(await page.locator('.je-header [aria-label="Source"] + [aria-label="Live view"] [data-act="liveVideo"]:enabled').count(), 2);
   assert.equal(await page.locator('.je-detail [data-act="liveVideo"]').count(), 0);
   assert.match(await page.textContent(".je-evidence"), /Screenshots from the run.*V shows the video\./s);
   assert.match(await page.textContent(".je-keys"), /L mock or live · V frames or video/);
@@ -428,9 +428,10 @@ test("explorer: Frames | Video is on the stage controls beside Mock | Live, only
   await page.click('[data-act="liveVideo"][data-v="0"]');
   await page.waitForSelector("img.je-live");
   assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), "0");
-  // Definition has no stage, so no switch and V does nothing.
+  // Definition has no stage: the switch stays, disabled, and V does nothing.
   await page.keyboard.press("1");
-  assert.equal(await page.locator('[data-act="liveVideo"]').count(), 0);
+  assert.equal(await page.locator('[data-act="liveVideo"]:disabled').count(), 2);
+  assert.equal(await page.locator('[data-act="source"]:disabled').count(), 2);
   await page.keyboard.press("v");
   assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), "0");
   assert.deepEqual(page.errors, []);
@@ -539,4 +540,299 @@ test("explorer: a journey's start shows as Starts from in the Why panel and the 
   assert.doesNotMatch(await page.textContent(".je-about"), /Starts from/);
   assert.deepEqual(page.errors, []);
   await page.close();
+});
+
+// ---------- the two-row bar ----------
+
+test("explorer: the bar has a global row (breadcrumb, search, theme) and the page's row; the list's filters are in it and typing keeps the caret", { skip }, async () => {
+  const page = await openExplorer("bar", twoGroups(), {}, "#/");
+  const rows = async () => page.evaluate(() => [...document.querySelectorAll(".je-header > .je-bar")].map((r) => ({ h: r.getBoundingClientRect().height, kids: [...r.children].map((c) => c.dataset.act || c.dataset.in || c.getAttribute("aria-label")) })));
+  let r = await rows();
+  assert.deepEqual(r.map((x) => x.kids), [["Breadcrumb", "pal", "theme"], ["q", "group", "gaps"]]);
+  assert.equal(await page.locator(".je-home [data-in], .je-home [data-act='gaps']").count(), 0);   // not in the list any more
+  // Search is an icon button the size of the theme button, and opens the same palette as Ctrl + K.
+  const box = (sel) => page.evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }, sel);
+  assert.deepEqual(await box('[data-act="pal"]'), [34, 34]);
+  assert.deepEqual(await box('[data-act="theme"]'), [34, 34]);
+  assert.equal(await page.locator('[data-act="pal"] svg').count(), 1);
+  assert.equal(await page.getAttribute('[data-act="pal"]', "title"), "Open a journey (Ctrl or Cmd + K)");
+  assert.ok(await page.getAttribute('[data-act="pal"]', "aria-label"));
+  assert.doesNotMatch(await page.textContent(".je-header"), /Open|⌘K/);
+  await page.click('[data-act="pal"]');
+  await page.waitForSelector(".je-pal input");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".je-pal input");
+  await page.keyboard.press("Escape");
+  // Typing in the filter: the field is the same element, focused, with the caret where it was left.
+  await page.click('[data-in="q"]');
+  await page.evaluate(() => { window.__q = document.querySelector('[data-in="q"]'); });
+  await page.keyboard.type("book");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("X");
+  assert.deepEqual(await page.evaluate(() => { const i = document.activeElement; return [i === window.__q, i.value, i.selectionStart]; }), [true, "boXok", 3]);
+  assert.equal(await page.locator(".list .je-row").count(), 0);
+  await page.fill('[data-in="q"]', "book");
+  assert.equal(await page.locator(".list .je-row").count(), 2);
+  // A filter button redraws the bar: focus stays on it, and the text stays in the field.
+  await page.focus('[data-act="gaps"]');
+  await page.keyboard.press("Enter");
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.dataset.act, document.activeElement.getAttribute("aria-pressed"), document.querySelector('[data-in="q"]').value]), ["gaps", "true", "book"]);
+  assert.equal(await page.locator(".list .je-row").count(), 1);
+  // Both rows keep their height from the list to a journey, so the body starts at the same place.
+  const top = () => page.evaluate(() => document.querySelector(".je-body").getBoundingClientRect().top);
+  const homeTop = await top();
+  await page.click(".list .je-row");
+  await page.waitForSelector('.je-header [aria-label="View"]');
+  r = await rows();
+  assert.deepEqual(r[0].kids, ["Breadcrumb", "pal", "theme"]);
+  assert.equal(await top(), homeTop);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+/** Two surfaces, previews, a run with a video and a batch: a journey with every switch the bar can hold. */
+const fullBar = () => {
+  pages["/scr.html"] = pages["/scr.html"] || `<!doctype html><body><script type="module">import { onJourneyStep } from "/src/screen-client.js"; onJourneyStep((m) => { document.body.textContent = m.screen; });</script>`;
+  const d = doc();
+  d.surfaces.desk = { label: "Desk", viewport: { width: 1280, height: 800 } };
+  d.screens.Today.preview = "scr.html?s=today";
+  d.screens.Add.preview = "scr.html?s=add";
+  d.screens.Board = { status: "built", surface: "desk", preview: "scr.html?s=board" };
+  d.journeys[0].steps.push({ actor: "user", action: "See it on the board.", surface: "desk", screen: "Board" });
+  d.journeys.push({ ...structuredClone(d.journeys[0]), id: "j-add-02", title: "Snooze" });
+  const before = structuredClone(d);
+  before.journeys.pop();
+  before.journeys[0].steps[1].action = "Type it.";
+  const j = d.journeys[0];
+  const rec = { status: "passed", hash: journeyHash(j), source: "playwright", at: "2026-12-09T00:00:00Z", run: "r1", video: "video.webm", paced: true,
+    steps: j.steps.map((s, k) => ({ n: k + 1, key: stepKey(s), status: "passed", startShot: PNG, shot: PNG, beats: {}, start: k * 900, end: k * 900 + 800 })) };
+  return { d, extras: { evidence: { runs: [{ id: "r1", source: "playwright", at: rec.at }], journeys: { [j.id]: rec }, tested: [j.id] },
+    batch: { name: "feature", base: "main", short: "abc1234", journeys: { "j-add-01": "changed", "j-add-02": "new" }, screens: {}, before, beforeUrl: url + "/" } } };
+};
+
+test("explorer: a journey's switches keep one order and do not move or resize when one is used; one that does not apply is disabled in place", { skip }, async () => {
+  const { d, extras } = fullBar();
+  const page = await openExplorer("still", d, extras, "#/j-add-01/def");
+  await page.waitForSelector('.je-header [aria-label="View"]');
+  /** Every control of the bar: [label, x, width], left to right in each row. */
+  const layout = () => page.evaluate(() => [...document.querySelectorAll(".je-header > .je-bar > *")].filter((el) => !el.matches(".je-crumbs")).map((el) => {
+    const b = el.getBoundingClientRect();
+    return [el.getAttribute("aria-label").replace(/^Theme.*/, "Theme"), b.x, b.width];
+  }));
+  const disabled = () => page.evaluate(() => [...document.querySelectorAll(".je-bar-local [role=group]")].filter((g) => [...g.querySelectorAll("button")].every((b) => b.disabled)).map((g) => g.getAttribute("aria-label")));
+  const first = await layout();
+  assert.deepEqual(first.map((x) => x[0]), ["Open a journey", "Theme", "View", "Surface", "Source", "Live view", "Version", "Journey"]);
+  assert.ok(first.every((x) => x[2] > 0));
+  // Previous and Next are at the right end of the row, under the theme button.
+  assert.ok(Math.abs(first.at(-1)[1] + first.at(-1)[2] - (first[1][1] + first[1][2])) < 1, JSON.stringify(first));
+  assert.deepEqual(await disabled(), ["Surface", "Source", "Live view"]);            // Definition
+  const same = async (what) => assert.deepEqual(await layout(), first, `the bar moved after ${what}`);
+  const click = async (sel, what, off) => {
+    await page.click(sel);
+    assert.equal(await page.getAttribute(sel, "aria-pressed"), "true", what);
+    await same(what);
+    if (off) assert.deepEqual(await disabled(), off, what);
+  };
+  await click('[data-act="view"][data-v="walk"]', "Walkthrough", ["Live view"]);        // Mock is on: Frames | Video waits
+  await click('[data-act="source"][data-v="live"]', "Live", []);
+  await click('[data-act="liveVideo"][data-v="0"]', "Frames", []);
+  await click('[data-act="liveVideo"][data-v="1"]', "Video", []);
+  await click('[data-act="surface"][data-frame="desk"]', "the Desk surface", []);
+  await click('[data-act="surface"][data-frame="phone"]', "the Phone surface", []);
+  await click('[data-act="version"][data-v="before"]', "Before", []);
+  await click('[data-act="version"][data-v="after"]', "After", []);
+  await click('[data-act="source"][data-v="mock"]', "Mock", ["Live view"]);
+  for (const mode of ["light", "dark", "auto"]) { await page.click('[data-act="theme"]'); await same(`theme ${mode}`); }
+  await click('[data-act="surface"][data-frame="desk"]', "the Desk surface in Mock", ["Live view"]);
+  await click('[data-act="view"][data-v="def"]', "Definition", ["Surface", "Source", "Live view"]);
+  // Definition keeps the surface Walkthrough goes back to.
+  assert.equal(await page.getAttribute('[data-act="surface"][data-frame="desk"]', "aria-pressed"), "true");
+  await click('[data-act="view"][data-v="walk"]', "Walkthrough again", ["Live view"]);
+  assert.match(await page.evaluate(() => location.hash), /^#\/j-add-01\/desk\//);
+  // The keys do the same and move nothing.
+  for (const k of ["l", "v", "s", "b", "b", "1", "2"]) { await page.keyboard.press(k); await same(`key ${k}`); }
+  // A journey with no run has no Mock | Live and no Frames | Video; the others keep their order.
+  await page.keyboard.press("]");
+  await page.waitForFunction(() => location.hash.startsWith("#/j-add-02/"));
+  assert.deepEqual((await layout()).map((x) => x[0]), ["Open a journey", "Theme", "View", "Surface", "Version", "Journey"]);
+  assert.equal(await page.locator('[data-act="prevJ"]').isVisible(), true);
+  // Narrower than 1200 px, Previous and Next stay.
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.keyboard.press("[");
+  await page.waitForFunction(() => location.hash.startsWith("#/j-add-01/"));
+  assert.equal(await page.locator('[data-act="prevJ"]').isVisible(), true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+  // One surface, no run, no batch: the surface is a plain label, greyed out in Definition, and nothing else is added.
+  const one = await openExplorer("still-one", doc(), {}, "#/j-add-01/def");
+  await one.waitForSelector('.je-header [aria-label="View"]');
+  const labels = () => one.evaluate(() => [...document.querySelectorAll(".je-bar-local > *")].map((el) => [el.getAttribute("aria-label"), el.getBoundingClientRect().x, el.getBoundingClientRect().width]));
+  const def = await labels();
+  assert.deepEqual(def.map((x) => x[0]), ["View", "Surface", "Journey"]);
+  assert.equal(await one.locator(".je-surface-label.off").textContent(), "Phone");
+  await one.keyboard.press("2");
+  await one.waitForSelector(".je-stage");
+  assert.deepEqual(await labels(), def);
+  assert.equal(await one.locator(".je-surface-label.off").count(), 0);
+  assert.deepEqual(one.errors, []);
+  await one.close();
+});
+
+// ---------- the device's size ----------
+
+test("explorer: the device keeps one size for a window and surface: Mock or Live, Frames or Video, each step, and across a screen beat", { skip }, async () => {
+  const { d, extras } = fullBar();
+  delete extras.batch;
+  d.journeys.pop();
+  const j = d.journeys[0];
+  j.steps[0].beats = [{ hold: 300 }, { screen: "Add" }, { hold: 3000 }];
+  extras.evidence.journeys[j.id].steps[0].key = stepKey(j.steps[0]);
+  extras.evidence.journeys[j.id].hash = journeyHash(j);
+  const page = await openExplorer("size", d, extras, "#/j-add-01/phone/1");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const size = async () => {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    return page.evaluate(() => {
+      const b = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.width, r.height]; };
+      const p = document.querySelector(".je-player"), c = document.querySelector(".je-caption");
+      // Nothing in the caption or the player may stick out of its fixed height.
+      const fits = [p, c].every((box) => [...box.querySelectorAll("*")].every((el) => { const r = el.getBoundingClientRect(), o = box.getBoundingClientRect(); return r.top >= o.top - 0.5 && r.bottom <= o.bottom + 0.5; }));
+      return { device: b(".je-device"), slot: b(".je-device-slot"), player: b(".je-player")[1], caption: b(".je-caption")[1], fits };
+    });
+  };
+  const shown = () => page.frameLocator(".je-device iframe:not(.pending)").locator("body");
+  await shown().filter({ hasText: "Today" }).waitFor();
+  const first = await size();
+  assert.ok(first.device[1] > 400 && first.fits, JSON.stringify(first));
+  assert.equal(first.player, 78);
+  const same = async (what) => assert.deepEqual(await size(), first, what);
+  await shown().filter({ hasText: "Add" }).waitFor();                                 // the screen beat has played
+  await same("after the screen beat");
+  await page.keyboard.press("l");
+  await page.waitForSelector("video.je-live");
+  await same("Live, Video");
+  await page.keyboard.press("v");
+  await page.waitForSelector("img.je-live");
+  await same("Live, Frames");
+  await page.keyboard.press("ArrowRight");                                              // a step with no beats
+  await page.waitForFunction(() => /#\/j-add-01\/phone\/2$/.test(location.hash));
+  await same("step 2 in Live");
+  await page.keyboard.press("l");
+  await shown().filter({ hasText: "Add" }).waitFor();
+  await same("step 2 in Mock");
+  await page.keyboard.press("ArrowLeft");
+  await shown().filter({ hasText: "Today" }).waitFor();
+  await same("back on step 1");
+  await page.click('[data-act="theme"]');
+  await same("another explorer theme");
+  // Another surface has its own size; coming back gives the first one again.
+  await page.keyboard.press("s");
+  await page.waitForFunction(() => /\/desk\//.test(location.hash));
+  assert.notDeepEqual((await size()).device, first.device);
+  await page.keyboard.press("s");
+  await shown().filter({ hasText: "Today" }).waitFor();
+  await same("back on the phone");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+// ---------- the device's color scheme, and start ----------
+
+test("explorer: previews get their surface's colorScheme as chrome.theme, not the explorer's theme, and the journey's start", { skip }, async () => {
+  pages["/msg.html"] = `<!doctype html><body><script>
+    window.n = 0;
+    const show = (m) => { window.n++; document.body.textContent = [m.screen, m.chrome.theme, "start" in m ? JSON.stringify(m.start) : "no start"].join("|"); };
+    const h = /je=([^&]*)/.exec(location.hash); if (h) show(JSON.parse(decodeURIComponent(h[1])));
+    addEventListener("message", (e) => { if (e.data && e.data.type === "journeys:step") show(e.data); });
+  </script>`;
+  const d = doc();
+  d.surfaces.desk = { label: "Desk", viewport: { width: 1280, height: 800 }, colorScheme: "dark" };
+  d.screens.Today.preview = "msg.html?s=today";
+  d.screens.Add.preview = "msg.html?s=add";
+  d.screens.Board = { status: "built", surface: "desk", preview: "msg.html?s=board" };
+  const start = { params: { id: "burning" }, seed: "reading-02", storage: { theme: "dark" } };
+  d.journeys[0].start = start;
+  d.journeys[0].steps = [{ actor: "user", action: "Open Today.", surface: "phone", screen: "Today" }, { actor: "user", action: "See the board.", surface: "desk", screen: "Board" }];
+  d.journeys.push({ ...structuredClone(d.journeys[0]), id: "j-add-02", title: "No start" });
+  delete d.journeys[1].start;
+  // The explorer is dark; the phone surface states no scheme, so its previews are light.
+  const page = await openExplorer("scheme", d, {}, "#/j-add-01/phone/1", store({ "journeys-theme": "dark" }));
+  const frame = page.frameLocator(".je-device iframe:not(.pending)"), body = frame.locator("body");
+  await body.filter({ hasText: `Today|light|${JSON.stringify(start)}` }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.jeTheme), "dark");
+  // The hash carries the same message.
+  const hash = JSON.parse(decodeURIComponent((await page.getAttribute(".je-device iframe:not(.pending)", "src")).split("#je=")[1]));
+  assert.deepEqual([hash.start, hash.chrome.theme], [start, "light"]);
+  // The theme button restyles the explorer and sends the preview nothing.
+  const sent = await frame.locator("body").evaluate(() => window.n);
+  await page.click('[data-act="theme"]');   // dark -> auto (light in this browser)
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.jeTheme), "light");
+  await page.click('[data-act="theme"]');   // auto -> light
+  await page.waitForTimeout(100);
+  assert.equal(await frame.locator("body").evaluate(() => window.n), sent);
+  await body.filter({ hasText: "Today|light|" }).waitFor();
+  // A surface with colorScheme dark: dark, with the explorer light.
+  await page.keyboard.press("s");
+  await body.filter({ hasText: `Board|dark|${JSON.stringify(start)}` }).waitFor();
+  // A journey with no start: the message has no start key.
+  await page.keyboard.press("]");
+  await body.filter({ hasText: "Board|dark|no start" }).waitFor();
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("screen-client: chrome.theme sets color-scheme and makes the page's prefers-color-scheme rules follow it, either way and back", { skip }, async () => {
+  pages["/sheet.css"] = "";
+  pages["/pcs.html"] = `<!doctype html><style>
+      body { background: rgb(255, 255, 255); color: rgb(1, 1, 1); }
+      @media (prefers-color-scheme: dark) { body { background: rgb(0, 0, 0); } }
+      @supports (display: block) { @media screen and (prefers-color-scheme: dark) and (min-width: 10px) { body { color: rgb(200, 200, 200); } } }
+      @media (prefers-color-scheme: light) { p { margin-left: 7px; } }
+      @media not all and (prefers-color-scheme: dark) { p { margin-right: 9px; } }
+      @media (min-width: 100000px), (prefers-color-scheme: dark) { p { padding-top: 3px; } }
+      @media (min-width: 100000px) and (prefers-color-scheme: dark) { p { padding-left: 5px; } }
+    </style>
+    <style media="(prefers-color-scheme: dark)">p { padding-bottom: 4px; }</style>
+    <body><p>x</p><script type="module">
+      import { onJourneyStep, applyColorScheme } from "/src/screen-client.js";
+      window.calls = [];
+      window.applyColorScheme = applyColorScheme;
+      onJourneyStep((m) => { window.calls.push(getComputedStyle(document.body).backgroundColor); });
+      window.ready = true;
+    </script>`;
+  const look = (page) => page.evaluate(() => { const b = getComputedStyle(document.body), p = getComputedStyle(document.querySelector("p"));
+    return { bg: b.backgroundColor, color: b.color, ml: p.marginLeft, mr: p.marginRight, pt: p.paddingTop, pl: p.paddingLeft, pb: p.paddingBottom, scheme: document.documentElement.style.colorScheme, sys: matchMedia("(prefers-color-scheme: dark)").matches }; });
+  const DARK = { bg: "rgb(0, 0, 0)", color: "rgb(200, 200, 200)", ml: "0px", mr: "0px", pt: "3px", pl: "0px", pb: "4px", scheme: "dark" };
+  const LIGHT = { bg: "rgb(255, 255, 255)", color: "rgb(1, 1, 1)", ml: "7px", mr: "9px", pt: "0px", pl: "0px", pb: "0px", scheme: "light" };
+  const msg = (theme, step = 1) => ({ type: "journeys:step", journey: "j", step, screen: "S", state: {}, ext: {}, chrome: { keyboard: 0, ...(theme ? { theme } : {}) } });
+  const send = (page, m) => page.evaluate((x) => new Promise((r) => { addEventListener("message", () => r(), { once: true }); postMessage(x, "*"); }), m);
+  for (const sys of ["light", "dark"]) {
+    const other = sys === "light" ? "dark" : "light", want = { light: LIGHT, dark: DARK };
+    const ctx = await browser.newContext({ colorScheme: sys });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // No chrome.theme: the page is left as the system has it.
+    await page.goto(`${url}/pcs.html#je=${encodeURIComponent(JSON.stringify(msg(null)))}`);
+    await page.waitForFunction(() => window.ready);
+    assert.deepEqual(await look(page), { ...want[sys], scheme: "", sys: sys === "dark" }, `${sys} system, no theme`);
+    // The theme the system does not have, then back, then again: each is applied before the render callback runs.
+    for (const [k, theme] of [other, sys, other, other].entries()) {
+      await send(page, msg(theme, k + 2));
+      assert.deepEqual(await look(page), { ...want[theme], sys: sys === "dark" }, `${sys} system, theme ${theme}`);
+      assert.equal(await page.evaluate(() => window.calls.at(-1)), want[theme].bg, "applied before the callback");
+    }
+    // A stylesheet added later is picked up by the next message, or by calling applyColorScheme.
+    await page.evaluate(() => { const st = document.createElement("style"); st.textContent = "@media (prefers-color-scheme: dark) { p { text-indent: 11px; } } @media (prefers-color-scheme: light) { p { text-indent: 12px; } }"; document.head.append(st); });
+    await send(page, msg(other, 9));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("p")).textIndent), other === "dark" ? "11px" : "12px");
+    await page.evaluate((t) => window.applyColorScheme(t), sys);
+    assert.deepEqual(await look(page), { ...want[sys], sys: sys === "dark" });
+    await page.evaluate(() => window.applyColorScheme("sepia"));   // not a scheme: nothing changes
+    assert.deepEqual(await look(page), { ...want[sys], sys: sys === "dark" });
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
 });

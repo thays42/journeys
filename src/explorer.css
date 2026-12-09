@@ -13,11 +13,12 @@
 .je-seg button { height: 32px; padding: 0 14px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
 .je-seg button[aria-pressed="true"] { background: var(--je-primary); color: var(--je-on-primary); }
 .je-seg button:disabled { opacity: .4; cursor: default; }
+.je-select:disabled, .je-surface-label.off { opacity: .4; }
 .je-btngroup { display: flex; flex: none; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); overflow: hidden; background: var(--je-surface); }
 .je-btngroup button { height: 32px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
 .je-btngroup button + button { border-left: 1px solid var(--je-border-strong); }
 .je-btngroup button:hover { background: var(--je-selected); }
-.je-icon { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.je-icon { flex: none; width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .je-select { height: 34px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; }
 .je-surface-label { font-size: 13px; color: var(--je-muted); padding: 0 4px; }
 .je-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--je-muted); margin: 0; }
@@ -28,7 +29,12 @@
 .je-chip.hl { color: var(--je-highlight); border-color: var(--je-highlight); }
 
 /* Header */
-.je-header { flex: none; height: 56px; padding: 0 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--je-border); }
+/* Two rows of fixed height, so the body starts at the same place on every page. */
+.je-header { flex: none; border-bottom: 1px solid var(--je-border); }
+.je-bar { height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 10px; }
+.je-bar-local { border-top: 1px solid var(--je-border); overflow-x: auto; scrollbar-width: none; }
+.je-bar-local > * { flex: none; }
+.je-bar-local .je-push { margin-left: auto; }
 .je-crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; white-space: nowrap; overflow: hidden; }
 .je-crumbs button { height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--je-muted); font-size: 14px; }
 .je-crumbs button:hover { background: var(--je-selected); }
@@ -42,8 +48,7 @@
 .je-home { flex: 1; min-height: 0; display: flex; }
 .je-home .list { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 16px 24px 32px; }
 .je-home .side { flex: 0 0 360px; overflow: auto; padding: 16px 20px 32px; border-left: 1px solid var(--je-border); display: flex; flex-direction: column; gap: 20px; }
-.je-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-bottom: 12px; }
-.je-filters input[type="search"] { flex: 1 1 220px; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
+.je-filters input[type="search"] { flex: 0 1 360px; min-width: 120px; height: 34px; padding: 0 10px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
 .je-filters select { height: 34px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
 .je-group { padding-bottom: 18px; }
 .je-group-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px; }
@@ -100,18 +105,19 @@
 .je-start code { font-family: var(--je-font-mono); font-size: .92em; overflow-wrap: anywhere; }
 .je-about .quote { display: block; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--je-border); color: var(--je-muted); }
 .je-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px; background-color: var(--je-stage); background-image: radial-gradient(circle, var(--je-border) 1px, transparent 1.4px); background-size: 16px 16px; position: relative; }
-.je-caption { flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.je-caption { flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; gap: 10px; height: 34px; }
 .je-caption p { flex: 1; min-width: 0; margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .je-device-slot { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-.je-player { flex: none; width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--je-bg); border: 1px solid var(--je-border); border-radius: 10px; }
-.je-player:empty { display: none; }
+/* The caption and the player keep their height whatever is in them, so the device slot between them depends on the window only. */
+.je-player { flex: none; width: 100%; max-width: 640px; height: 78px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--je-bg); border: 1px solid var(--je-border); border-radius: 10px; }
+.je-player:empty { visibility: hidden; }
 .je-player .bar { display: flex; align-items: center; gap: 8px; }
 .je-player .segs { flex: 1; min-width: 0; height: 12px; display: flex; gap: 2px; touch-action: none; }
 .je-player .seg { position: relative; min-width: 4px; height: 100%; background: var(--je-border); border-radius: 2px; overflow: hidden; cursor: pointer; }
 .je-player .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--je-primary); }
 .je-player .seg.cur .fill { background: var(--je-accent); }
 .je-player .je-seg button { height: 30px; padding: 0 8px; font-size: 12px; }
-.je-player .info { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--je-muted); }
+.je-player .info { min-height: 20px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--je-muted); }
 .je-player .info .cur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .je-device .chrome, .je-device .overlay { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden; }
 .je-device .layer { position: absolute; inset: 0; }
@@ -167,13 +173,12 @@
 .je-pal .items { overflow: auto; padding: 0 12px 12px; }
 .je-pal .foot { padding: 8px 12px; border-top: 1px solid var(--je-border); font-size: 12px; color: var(--je-muted); }
 
-/* Frames | Video joins the header only in Live: below 1200 px it takes the room of Previous and Next ( [ and ] still work). */
-@media (max-width: 1199px) { .je-header:has([aria-label="Live view"]) .je-btngroup { display: none; } }
-
 /* Narrow screens: one column. */
 @media (max-width: 999px) {
   .je { height: auto; min-height: 100vh; }
-  .je-header { height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 12px; }
+  .je-bar { padding: 0 12px; }
+  .je-bar-local { height: auto; min-height: 48px; flex-wrap: wrap; padding: 7px 12px; overflow-x: visible; }
+  .je-filters input[type="search"] { flex: 1 1 220px; }
   .je-body, .je-home, .je-walk { flex-direction: column; }
   .je-home .side { flex: none; border-left: 0; border-top: 1px solid var(--je-border); }
   .je-home .list { padding: 12px; }
@@ -181,7 +186,6 @@
   .je-stage { min-height: 70vh; }
   .je-detail { flex: none; border-left: 0; }
   .je-hide-narrow { display: none; }
-  .je-crumbs { flex-basis: 100%; }
 }
 
 /* Evidence: test states and live captures */

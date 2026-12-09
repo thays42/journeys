@@ -133,7 +133,11 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   };
   /** Whether Live shows the video for a journey: the reviewer's choice, or by default only a run recorded at the mock's pace. */
   const videoOn = (j) => { const rec = j && EV.journeys[j.id]; return !!(rec && rec.video) && (S.videoPref !== null ? S.videoPref === "1" : !!rec.paced); };
-  const canVideo = (j) => S.source === "live" && !!(j && EV.journeys[j.id] && EV.journeys[j.id].video);
+  // What a journey has, whatever is on show now: a run record (Mock | Live) and a video in it (Frames | Video).
+  const hasRun = (j) => !!(j && EV.journeys[j.id]);
+  const hasVideo = (j) => !!(j && EV.journeys[j.id] && EV.journeys[j.id].video);
+  /** Whether Frames | Video is in use at this moment: only while Live is on. */
+  const canVideo = (j) => S.source === "live" && hasVideo(j);
   const setVideo = (on) => { S.videoPref = on ? "1" : "0"; savePref("journeys-live-video", S.videoPref); P.key = null; render(); };
   const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } };
   const stateChip = (j) => {
@@ -204,6 +208,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   };
   const set = (patch) => {
     if (("step" in patch && patch.step !== S.step) || ("id" in patch && patch.id !== S.id) || ("tab" in patch && patch.tab !== S.tab)) { S.draft = S.draft && S.draft.inline ? S.draft : null; S.commenting = false; }
+    if (patch.tab === "def" && S.view === "journey" && S.tab !== "def" && !("id" in patch)) S.lastFrame = S.tab;
     Object.assign(S, patch);
     const h = toHash();
     if (location.hash !== h) history.replaceState(null, "", h);
@@ -270,58 +275,77 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     light: svg('<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>'),
     dark: svg('<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/>'),
     auto: svg('<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/>'),
+    search: svg('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),
   };
   const themePref = () => { try { return THEMES.includes(localStorage.getItem("journeys-theme")) ? localStorage.getItem("journeys-theme") : "auto"; } catch { return "auto"; } };
   const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const effectiveTheme = () => { const m = themePref(); return m === "auto" ? (mq && mq.matches ? "dark" : "light") : m; };
-  const applyTheme = () => { document.documentElement.dataset.jeTheme = effectiveTheme(); P.sent = null; };
-  if (mq && mq.addEventListener) mq.addEventListener("change", () => { applyTheme(); drawFrame(); });
+  // The theme is the explorer's own. Previews get their surface's color scheme (frameMsg), so nothing is sent to them here.
+  const applyTheme = () => { document.documentElement.dataset.jeTheme = effectiveTheme(); };
+  if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
+
+  // The bar has two rows. The top one is global: breadcrumb, search, theme. The second belongs to the page:
+  // the filters on the list, the switches on a journey.
+  // A journey's switches never move when one is used: they keep one order, every switch the journey has is there
+  // in Definition and in Walkthrough, and one that does not apply now is disabled in place, not removed.
+  const segHtml = (label, off, why, buttons) => `<div class="je-seg" role="group" aria-label="${label}"${off ? ` aria-disabled="true" title="${esc(why)}"` : ""}>${buttons.map(([attrs, pressed, title, text, dis]) => `<button ${attrs} aria-pressed="${!!pressed}" ${off || dis ? "disabled" : ""} title="${esc(off ? why : title)}">${esc(text)}</button>`).join("")}</div>`;
+  function journeySwitches(j) {
+    const walk = S.tab !== "def", hasWalk = j.frames.length > 0;
+    let h = segHtml("View", false, "", [
+      ['data-act="view" data-v="def"', !walk, "Definition (1)", "Definition"],
+      ['data-act="view" data-v="walk"', walk, hasWalk ? "Walkthrough (2)" : "No on-screen steps", "Walkthrough", !hasWalk]]);
+    if (hasWalk) {
+      // Surface: segmented for 2-4 surfaces, a dropdown beyond, the plain label for one. In Definition it shows the surface Walkthrough opens on.
+      const frame = walk ? S.tab : j.frames.includes(S.lastFrame) ? S.lastFrame : j.frames[0];
+      const why = "Used in Walkthrough";
+      if (j.frames.length === 1) h += `<span class="je-surface-label${walk ? "" : " off"}" aria-label="Surface">${esc(D.surfaces[frame].label)}</span>`;
+      else if (j.frames.length <= 4) h += segHtml("Surface", !walk, why, j.frames.map((f) => [`data-act="surface" data-frame="${esc(f)}"`, frame === f, "Surface (S cycles)", D.surfaces[f].label]));
+      else h += `<select class="je-select" data-in="surface" aria-label="Surface" title="${walk ? "Surface (S cycles)" : why}" ${walk ? "" : "disabled"}>${j.frames.map((f) => `<option value="${esc(f)}" ${frame === f ? "selected" : ""}>${esc(D.surfaces[f].label)}</option>`).join("")}</select>`;
+      if (hasRun(j)) h += segHtml("Source", !walk, why, [
+        ['data-act="source" data-v="mock"', S.source === "mock", "Mock screens (L toggles)", "Mock"],
+        ['data-act="source" data-v="live"', S.source === "live", "Captures from the real app (L toggles)", "Live"]]);
+      if (hasVideo(j)) { const v = videoOn(j); h += segHtml("Live view", !walk || S.source !== "live", walk ? "Used while Live is on" : why, [
+        ['data-act="liveVideo" data-v="0"', !v, "Screenshots from the run (V toggles)", "Frames"],
+        ['data-act="liveVideo" data-v="1"', v, "The recording of the run (V toggles)", "Video"]]); }
+    }
+    if (batchKind(j.id) && V.before) { const inB = inVersion("before", j.id), inA = inVersion("after", j.id); h += segHtml("Version", false, "", [
+      ['data-act="version" data-v="before"', S.version === "before", inB ? `As on ${BA.base} (B toggles)` : "New in this batch", "Before", !inB],
+      ['data-act="version" data-v="after"', S.version === "after", inA ? `As proposed in ${BA.name} (B toggles)` : "Removed in this batch", "After", !inA]]); }
+    return h + `<div class="je-btngroup je-push" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">‹ Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next ›</button></div>`;
+  }
+  const filtersHtml = () => `<input type="search" data-in="q" placeholder="Filter by name, id, trigger or outcome" value="${esc(S.q)}" aria-label="Filter journeys">
+    ${M.groups.length > 1 ? `<select data-in="group" aria-label="Group"><option value="all">All ${esc(groupWord())}</option>${M.groups.map((g) => `<option value="${esc(g.id)}" ${S.group === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : ""}
+    <button class="je-btn" data-act="gaps" aria-pressed="${S.gapsOnly}">Gaps only</button>
+    ${BA ? `<button class="je-btn" data-act="batchOnly" aria-pressed="${S.batchOnly}">Batch only</button>` : ""}`;
 
   function renderHeader() {
     const j = cur();
     const listGroup = S.view === "home" && S.group !== "all" ? M.groups.find((g) => g.id === S.group) : null;
     let crumbs = `<button data-act="home" class="project" title="Every journey">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" title="Every journey" ${S.view === "home" && !listGroup ? 'aria-current="page"' : ""}>Journeys</button>`;
     if (listGroup) crumbs += `<span class="sep">›</span><button aria-current="page" data-act="noop">${esc(listGroup.label)}</button>`;
-    let right = "";
-    if (S.view === "journey" && j) {
-      crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
-      const walk = S.tab !== "def";
-      const hasWalk = j.frames.length > 0;
-      // View: Definition | Walkthrough. Surface: segmented for 2-4 surfaces, dropdown beyond.
-      let surf = "";
-      if (walk && j.frames.length > 1) {
-        surf = j.frames.length <= 4
-          ? `<div class="je-seg" role="group" aria-label="Surface">${j.frames.map((f) => `<button data-act="surface" data-frame="${f}" aria-pressed="${S.tab === f}" title="Surface (S cycles)">${esc(D.surfaces[f].label)}</button>`).join("")}</div>`
-          : `<select class="je-select" data-in="surface" aria-label="Surface" title="Surface (S cycles)">${j.frames.map((f) => `<option value="${f}" ${S.tab === f ? "selected" : ""}>${esc(D.surfaces[f].label)}</option>`).join("")}</select>`;
-      } else if (walk) surf = `<span class="je-surface-label">${esc(D.surfaces[S.tab].label)}</span>`;
-      if (walk && hasEvidence) surf += `<div class="je-seg" role="group" aria-label="Source"><button data-act="source" data-v="mock" aria-pressed="${S.source === "mock"}" title="Mock screens (L toggles)">Mock</button><button data-act="source" data-v="live" aria-pressed="${S.source === "live"}" title="Captures from the real app (L toggles)">Live</button></div>`;
-      if (walk && canVideo(j)) { const v = videoOn(j); surf += `<div class="je-seg" role="group" aria-label="Live view"><button data-act="liveVideo" data-v="0" aria-pressed="${!v}" title="Screenshots from the run (V toggles)">Frames</button><button data-act="liveVideo" data-v="1" aria-pressed="${v}" title="The recording of the run (V toggles)">Video</button></div>`; }
-      const bk = batchKind(j.id);
-      const ver = bk && V.before ? `<div class="je-seg" role="group" aria-label="Version"><button data-act="version" data-v="before" aria-pressed="${S.version === "before"}" ${inVersion("before", j.id) ? "" : "disabled"} title="${inVersion("before", j.id) ? `As on ${esc(BA.base)} (B toggles)` : "New in this batch"}">Before</button><button data-act="version" data-v="after" aria-pressed="${S.version === "after"}" ${inVersion("after", j.id) ? "" : "disabled"} title="${inVersion("after", j.id) ? `As proposed in ${esc(BA.name)} (B toggles)` : "Removed in this batch"}">After</button></div>` : "";
-      right = ver + `<div class="je-seg" role="group" aria-label="View">
-          <button data-act="view" data-v="def" aria-pressed="${!walk}" title="Definition (1)">Definition</button>
-          <button data-act="view" data-v="walk" aria-pressed="${walk}" ${hasWalk ? "" : "disabled"} title="${hasWalk ? "Walkthrough (2)" : "No on-screen steps"}">Walkthrough</button>
-        </div>${surf}
-        <div class="je-btngroup je-hide-narrow" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">‹ Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next ›</button></div>`;
-    }
+    const onJourney = S.view === "journey" && j;
+    if (onJourney) crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
     const mode = themePref();
-    right += `<button class="je-btn je-icon" data-act="theme" title="Theme: ${mode} (click to change)" aria-label="Theme: ${mode}">${ICON[mode]}</button>`;
-    $head.innerHTML = `<nav class="je-crumbs" aria-label="Breadcrumb">${crumbs}</nav>${right}<button class="je-btn primary" data-act="pal" title="Open a journey (Ctrl or Cmd + K)">Open <span style="opacity:.7;font-size:12px;padding-left:4px">⌘K</span></button>`;
+    // Rebuilding the bar must not take the keyboard away from the control in use (the filter field, a switch).
+    const act = document.activeElement, had = act && $head.contains(act) ? act : null;
+    const sel = had && ["in", "act", "v", "frame"].filter((k) => had.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(had.dataset[k])}"]`).join("");
+    const caret = had && had.tagName === "INPUT" ? [had.selectionStart, had.selectionEnd] : null;
+    $head.innerHTML = `<div class="je-bar je-bar-global"><nav class="je-crumbs" aria-label="Breadcrumb">${crumbs}</nav>
+        <button class="je-btn je-icon" data-act="pal" title="Open a journey (Ctrl or Cmd + K)" aria-label="Open a journey">${ICON.search}</button>
+        <button class="je-btn je-icon" data-act="theme" title="Theme: ${mode} (click to change)" aria-label="Theme: ${mode}">${ICON[mode]}</button></div>
+      <div class="je-bar je-bar-local${onJourney ? "" : " je-filters"}" role="group" aria-label="${onJourney ? "Journey views" : "Filters"}">${onJourney ? journeySwitches(j) : filtersHtml()}</div>`;
+    if (sel) {
+      const el = $head.querySelector(sel);
+      if (el && !el.disabled) { el.focus(); if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
+    }
   }
 
   function renderHome() {
     const list = filtered();
     const groups = M.groups.filter((g) => list.some((j) => j.group === g.id));
     const st = M.stats;
-    const showGroupSelect = M.groups.length > 1;
     $body.innerHTML = `<div class="je-home">
       <div class="list">
-        <div class="je-filters">
-          <input type="search" data-in="q" placeholder="Filter by name, id, trigger or outcome" value="${esc(S.q)}" aria-label="Filter journeys">
-          ${showGroupSelect ? `<select data-in="group" aria-label="Group"><option value="all">All ${esc(groupWord())}</option>${M.groups.map((g) => `<option value="${esc(g.id)}" ${S.group === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : ""}
-          <button class="je-btn" data-act="gaps" aria-pressed="${S.gapsOnly}">Gaps only</button>
-          ${BA ? `<button class="je-btn" data-act="batchOnly" aria-pressed="${S.batchOnly}">Batch only</button>` : ""}
-        </div>
         ${BA ? (() => {
           const ids = Object.keys(BA.journeys);
           const row = (id) => {
@@ -463,6 +487,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       if (ro) ro.disconnect();
       ro = new ResizeObserver(() => layoutStage());
       ro.observe(stage.el);
+      ro.observe(stage.slot);
       P.key = null;
     }
     const s = steps[S.step];
@@ -499,7 +524,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn primary" data-act="copyRef">Copy ref</button></div>
         <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
         <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
-      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""}${canVideo(j) ? " · V frames or video" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · C comment · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasRun(j) ? " · L mock or live" : ""}${canVideo(j) ? " · V frames or video" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · C comment · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     const srcBadge = !LS ? "" : LS.ok
       ? `<span class="je-src live" title="Captured from the real app">Live · ${esc(when(LS.rec.at))}</span>`
@@ -555,7 +580,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     // Beside the device, so the composer does not hide what the comment is about.
     let x = dr && dr.right + 12 + w <= window.innerWidth - 8 ? dr.right + 12 : dr && dr.left - 12 - w >= 8 ? dr.left - 12 - w : d.cx + 12;
     x = Math.max(8, Math.min(window.innerWidth - w - 8, x));
-    const y = Math.max(64, Math.min(window.innerHeight - 220, d.cy - 20));
+    const y = Math.max(104, Math.min(window.innerHeight - 220, d.cy - 20));
     $float.innerHTML = `<div class="je-float" role="dialog" aria-label="New comment" style="left:${x}px;top:${y}px;width:${w}px">${composerHtml(d)}</div>`;
     $float.querySelector("textarea").focus();
   }
@@ -769,9 +794,12 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const shownKind = (s, scr) => (!scr || (s.screen && scr.name === s.screen.name) ? s.kind : scr.status === "missing" ? "gap" : scr.preview ? "preview" : "built");
   // The message a preview receives. screen is the screen current at this moment (a screen beat changes it
   // within a step); fixtures is project.json's sample data, the same on every step.
+  // start is the journey's own start, when it has one. chrome.theme is the surface's color scheme, the one the
+  // tests record in: it does not follow the explorer's theme.
+  const journeyStart = (j) => j.start || (rawJourney(j) || {}).start;
   const frameMsg = (j, s, f) => ({ type: "journeys:step", journey: j.id, step: s.n, screen: (shownScreen(s, f) || {}).name,
-    state: f.state, ext: s.ext || {}, ...(D.fixtures ? { fixtures: D.fixtures } : {}),
-    chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0, theme: effectiveTheme() } });
+    state: f.state, ext: s.ext || {}, ...(D.fixtures ? { fixtures: D.fixtures } : {}), ...(journeyStart(j) ? { start: journeyStart(j) } : {}),
+    chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0, theme: (D.surfaces[S.tab] || {}).colorScheme === "dark" ? "dark" : "light" } });
 
   function layoutStage() {
     if (!stage || !stage.device) return;
@@ -1032,7 +1060,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       }
       case "source": S.source = t.dataset.v; savePref("journeys-source", S.source); P.key = null; render(); break;
       case "liveVideo": setVideo(t.dataset.v === "1"); break;
-      case "theme": { const m = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length]; try { localStorage.setItem("journeys-theme", m); } catch {} applyTheme(); renderHeader(); drawFrame(); break; }
+      case "theme": { const m = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length]; try { localStorage.setItem("journeys-theme", m); } catch {} applyTheme(); renderHeader(); break; }
       case "walk": S.lastFrame = t.dataset.frame; set({ tab: t.dataset.frame, step: +t.dataset.n || 0 }); break;
       case "step": P.jplay = false; set({ step: +t.dataset.n }); break;
       case "play": togglePlay(); break;
@@ -1054,7 +1082,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   });
   app.addEventListener("input", (e) => {
     const k = e.target.dataset && e.target.dataset.in;
-    if (k === "q") { S.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const i = $body.querySelector('[data-in="q"]'); i.focus(); i.setSelectionRange(pos, pos); }
+    // The field is in the bar, which is not redrawn here, so typing keeps its focus and caret.
+    if (k === "q") { S.q = e.target.value; renderHome(); }
     else if (k === "palQ") { S.palQ = e.target.value; S.palI = 0; renderPal(); }
   });
   app.addEventListener("change", (e) => {
@@ -1090,7 +1119,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     else if (e.key.toLowerCase() === "j" && walk) toggleJourney();
     else if (e.key.toLowerCase() === "b" && batchKind(S.id) && V.before) switchVersion(otherVersion());
     else if (e.key.toLowerCase() === "c" && walk) { S.commenting = !S.commenting; S.draft = null; if (S.commenting) { P.playing = false; P.jplay = false; } render(); }
-    else if (e.key.toLowerCase() === "l" && walk && hasEvidence) { S.source = S.source === "live" ? "mock" : "live"; savePref("journeys-source", S.source); P.key = null; render(); }
+    else if (e.key.toLowerCase() === "l" && walk && hasRun(j)) { S.source = S.source === "live" ? "mock" : "live"; savePref("journeys-source", S.source); P.key = null; render(); }
     else if (e.key.toLowerCase() === "v" && walk && canVideo(j)) setVideo(!videoOn(j));
     else if (e.key === "]") stepJourney(1);
     else if (e.key === "[") stepJourney(-1);
