@@ -58,7 +58,7 @@
 - In the walkthrough step list a step's `response` is on its own line under the action.
 - Fixed: a step's review callout (`highlight`) stayed over every screen of a step that changes screen; it now shows only on the step's own screen.
 - Live video shows the taps: the same marker as Frames and the mock, drawn over the video where and when the test tapped. Runs recorded before this have no tap times and play without markers.
-- The Frames | Video switch is on the stage beside Mock | Live (it was in the right panel under Comments), and `V` toggles it.
+- The Frames | Video switch is in the top bar beside Mock | Live (it was in the right panel under Comments), and `V` toggles it. It shows whenever the journey's run has a video; a step with no place in the video stays on Frames. Below 1200 px wide, Previous and Next leave the bar while the switch is there (`[` and `]` still work).
 - Live opens on Video when the run was recorded at the mock's pace, and on Frames otherwise; a choice you make is kept.
 - A journey's `start` shows as **Starts from** in the "Why this journey" panel and the Definition.
 
@@ -80,5 +80,7 @@
 - `drift` records at the mock's pace too when it saves a run; `--no-pace` or `JOURNEYS_PACE=0` walks at full speed, and `--no-capture` is never paced.
 - Fixed: Live Frames jumped at step boundaries when a screenshot caught a CSS animation partway (a sheet half up at the end of one step, fully up at the start of the next). Specs and `drift` take screenshots with animations at their end state. A transient highlight that fades is gone from the screenshot; the video still shows it.
 - Fixed: Live video was softer than Frames, because Playwright shrinks a recording to 800 px on its longest side. Specs record video at the surface's viewport size (`drift` already did). Still soft on a screen with twice the pixel density, where Playwright cannot record sharper.
+- A step's recorded time in a run now starts when the step has arrived on its screen, not before the page load or URL check, so the first step's video no longer opens on a blank page.
+- A tap on a point (`{ "x", "y" }`) is marked in Live like a tap on an anchor.
 - Specs and `drift` record when each tap happened, and `results` keeps it in the run (`taps` per step, ms from the start of the video) with whether the run was paced.
 - `export --playwright` and `drift` open the first screen from the journey's `start`: route parameters filled, `seed` in the query, `storage` written before the app loads.

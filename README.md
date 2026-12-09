@@ -251,7 +251,7 @@ Above the step list, a panel gives the reason for the journey: its trigger or tr
 Collapse it with its heading; it stays collapsed or open for the rest of the browser session.
 Each step in the list shows the user's action and, on its own line, the app's response.
 
-Once tests have run, the stage has two switches above the screen.
+Once tests have run, the bar above the stage has two switches.
 **Mock | Live** (`L`) changes between the mock screens and what a run on the real app recorded.
 **Frames | Video** (`V`), beside it while Live is on, changes between the run's screenshots and its video.
 Both draw the same tap marker where the test tapped.
