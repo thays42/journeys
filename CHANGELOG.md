@@ -81,15 +81,19 @@
 - Changed: the mock no longer follows the explorer's theme. Previews are shown in their surface's `colorScheme`, the one the tests record in, so the same step is not dark in Mock and light in Live; the theme button changes the explorer around the device only.
 - `screen-client.js` applies the color scheme to the preview page before each render (`color-scheme`, and the page's own `prefers-color-scheme` rules), so a mock that uses the app's stylesheet needs no theme code.
 - The `journeys:step` message and the `#je=` hash carry the journey's `start`, so a mock can begin from the same named data as the test.
-- The list is one table: a row per journey under a heading per group, with columns for id, title and trigger, status, frequency, surfaces, screens, tests, comments and batch. Rows are 32 px tall (they were 53), so about 22 journeys fit at 1440 × 900 where 14 did.
+- The list is one table: a row per journey under a heading per group, with columns for id, title, status, frequency, surfaces, screens, tests, comments and batch. Rows are 32 px tall (they were 53), so about 22 journeys fit at 1440 × 900 where 14 did.
 - The side panel is gone. Its numbers are the counts on the filter buttons (Exists, Wanted, Gaps, Walkable, Passing, Failing, No test); "journeys" is the count beside the filter field, and "gap steps" is in the tooltip of **Gaps**.
 - **Screens to build** is a second table under the journeys instead of a list in the side panel.
 - The batch no longer has its own section that repeats its journeys: each is an ordinary row marked New, Changed (with what changed) or Removed in the table's last column. A removed journey is listed in the group it had.
-- The filter field takes keywords beside plain words: `is:exists`, `is:wanted`, `has:gaps`, `is:walkable`, `is:passing`, `is:failing`, `is:stale`, `is:untested`, `has:comments`, `is:batch`, `is:new`, `is:changed`, `is:removed`, `group:<id>`, `surface:<id>`; a `-` in front turns one around.
-- The filter buttons sit in a row under the field, each with its count, and each writes its keyword into the field. **Gaps only** and **Batch only** are now **Gaps** and **Batch**; Stale, Comments and the status and test filters are new.
+- The filter field takes keywords beside plain words: `is:exists`, `is:wanted`, `has:gaps`, `is:walkable`, `is:passing`, `is:failing`, `is:stale`, `is:untested`, `has:comments`, `is:batch`, `is:new`, `is:changed`, `is:removed`, `freq:<daily|weekly|monthly|rarely|unknown>`, `group:<id>`, `surface:<id>`; a `-` in front turns one around.
+- The filter buttons sit in a row under the field, each with its count, and each adds its keyword to the field as a chip. **Gaps only** and **Batch only** are now **Gaps** and **Batch**; Stale, Comments and the status and test filters are new.
 - Plain words in the filter now each have to match, in any order; before, the whole text had to appear as typed.
 - The filter field and buttons stay in place while the table scrolls, at every width; below 1000 px the bar used to scroll away with the page.
-- On the list, `/` puts the cursor in the filter field, `↑` and `↓` move through the rows, `Enter` opens the marked row and `Esc` clears the field.
+- The filter applies on `Enter`, not as you type: each word and keyword becomes a chip in the field, with an × to remove it; `Backspace` in the empty field removes the last chip.
+- A menu under the filter field suggests keywords as you type: the kinds first, then a kind's values with their counts. `Enter` or `Tab` takes a suggestion.
+- A keyword the list does not know becomes a chip marked as unknown and filters nothing; it no longer empties the table.
+- The list's Frequency column shows one of five values (Daily, Weekly, Monthly, Rarely, Unknown) instead of each journey's own wording, and the Journey column shows the title alone; the rate and the trigger are in tooltips and in Definition.
+- On the list, `/` puts the cursor in the filter field, `↑` and `↓` move through the rows (or the menu, while it is open), `Enter` opens the marked row and `Esc` closes the menu, then clears unapplied text.
 
 ### CLI
 

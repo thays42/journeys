@@ -237,14 +237,26 @@ Warnings point at journeys that load but could be better:
 ## The explorer's views
 
 **The list** is one table of every journey, a row each, under a heading per group.
-Its columns are the id, the title with its trigger, status, frequency, surfaces, screens (the gap count, or Walkable), tests, open comments and the batch.
+Its columns are the id, the title, status, frequency, surfaces, screens (the gap count, or Walkable), tests, open comments and the batch.
 The tests, comments and batch columns are there only when the project has them.
+Frequency is always one of five values: Daily, Weekly, Monthly, Rarely or Unknown; a journey with a rate ("every other month") shows the value its rate falls in, and Definition gives the rate itself.
+The trigger is in the tooltip of the title.
 A journey in the open batch is an ordinary row marked **New**, **Changed** (with what changed) or **Removed**; the batch has no section of its own.
 
 Above the table are a filter field and, under it, a row of filter buttons.
 Both stay in place while the table scrolls.
 The field takes plain words and filter keywords, in any mix: `lend has:gaps group:saving`.
+Typing does not change the table.
+`Enter` applies what you typed: each word and each keyword becomes a chip in the field, and the table is filtered by the chips.
+The × on a chip removes it, `Backspace` in the empty field removes the last one, and the × at the end of the field removes them all.
 Words match a journey's id, title, group, trigger and outcome; every word has to match.
+
+While you type, a menu under the field suggests keywords.
+In the empty field it lists the kinds (`is:`, `has:`, `freq:`, `group:`, `surface:`) with a line on each.
+After a kind it lists that kind's values with the count of journeys each would keep; a few letters of a value (`wan`) are enough to find it (`is:wanted`).
+`↓` and `↑` move through the menu, and `Enter` or `Tab` takes the marked suggestion: a kind is written into the field for you to go on, a value becomes a chip at once.
+`Esc` closes the menu.
+A keyword the list does not know becomes a chip marked as unknown, and filters nothing.
 
 | Keyword | Journeys it keeps |
 |---|---|
@@ -253,13 +265,14 @@ Words match a journey's id, title, group, trigger and outcome; every word has to
 | `is:passing` `is:failing` `is:stale` `is:untested` | by the state of their test |
 | `has:comments` | with an open review comment |
 | `is:batch` `is:new` `is:changed` `is:removed` | in the open batch; by what the batch does to them |
+| `freq:daily` `freq:weekly` `freq:monthly` `freq:rarely` `freq:unknown` | by frequency |
 | `group:<id>` `surface:<id>` | in a group; using a surface (the id, or the label with `-` for spaces) |
 
 A `-` in front turns a keyword around (`-has:gaps`).
 Two keywords of the same kind widen the result (`group:tasks group:lists`); keywords of different kinds narrow it.
 `is:` and `has:` mean the same, so either reads.
 
-Each button is one keyword: clicking it writes the keyword into the field, and clicking again takes it out, so the buttons teach the keywords.
+Each button is one keyword: clicking it adds the keyword's chip to the field at once, and clicking again takes it out, so the buttons teach the keywords.
 A button carries the count of journeys it would keep, out of all of them: **Exists** and **Wanted**, **Gaps** and **Walkable**, **Passing**, **Failing**, **Stale** and **No test**, **Comments**, **Batch**, and a menu of groups.
 These counts replace the panel of numbers that used to sit beside the list.
 The test, comment and batch buttons are there only when the project has tests, comments or a batch.
@@ -267,8 +280,8 @@ The count of gap steps is in the tooltip of **Gaps**.
 The right end of the row says which batch is open and when the latest run was.
 
 `/` puts the cursor in the field.
-`↑` and `↓` move through the rows, in the field or out of it, and `Enter` opens the marked one.
-`Esc` in the field clears it.
+With the menu closed, `↑` and `↓` move through the rows, in the field or out of it, and `Enter` opens the marked one.
+`Esc` in the field closes the menu, then clears what you have typed and not applied.
 
 The columns keep their widths as the filter changes the rows.
 In a narrow window the table scrolls sideways, and the bar stays pinned to the top.

@@ -1,7 +1,7 @@
 // Journeys UI. Plain DOM, no dependencies.
 // mount(rootEl, { data, baseUrl }) renders a journeys document into rootEl.
 
-import { validate, buildModel, screenUsers, testState, stepKey, diffSteps, frequencyText } from "./model.js";
+import { validate, buildModel, screenUsers, testState, stepKey, diffSteps, frequencyText, CADENCES } from "./model.js";
 import { compile, duration } from "./beats.js";
 import { applyReview, importComments } from "./comments.js";
 
@@ -52,7 +52,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const hasTests = hasEvidence || (EV.tested && EV.tested.length) || data.journeys.some((j) => j.test);
   const pref = (k, d, ok) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch { return d; } };
   const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
-  const S = { view: "home", id: null, tab: "def", step: 0, q: "", sel: -1, pal: false, palQ: "", palI: 0, version: "after",
+  const S = { view: "home", id: null, tab: "def", step: 0, q: "", typed: "", menu: false, mi: -1, sel: -1, pal: false, palQ: "", palI: 0, version: "after",
     commenting: false, draft: null, selC: null,
     about: (() => { try { return sessionStorage.getItem("journeys-about") !== "0"; } catch { return true; } })(),
     source: hasEvidence ? pref("journeys-source", "mock", (v) => v === "mock" || v === "live") : "mock",
@@ -60,13 +60,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     videoPref: pref("journeys-live-video", null, (v) => v === "0" || v === "1") };
   let walkKey = null, stage = null, ro = null;
 
-  root.innerHTML = `<div class="je" tabindex="-1"><header class="je-header"></header><div class="je-body"></div><div class="je-pal-slot"></div><div class="je-float-slot"></div></div>`;
+  root.innerHTML = `<div class="je" tabindex="-1"><header class="je-header"></header><div class="je-body"></div><div class="je-pal-slot"></div><div class="je-float-slot"></div><div class="je-menu-slot"></div></div>`;
   const app = root.firstElementChild;
-  const $head = app.querySelector(".je-header"), $body = app.querySelector(".je-body"), $pal = app.querySelector(".je-pal-slot"), $float = app.querySelector(".je-float-slot");
+  const $head = app.querySelector(".je-header"), $body = app.querySelector(".je-body"), $pal = app.querySelector(".je-pal-slot"), $float = app.querySelector(".je-float-slot"), $menu = app.querySelector(".je-menu-slot");
 
   // ---------- derived helpers ----------
   // ---------- the list's filter ----------
-  // One string holds every filter: plain words and keywords (is:wanted, has:gaps, group:tasks, -is:batch).
+  // One string, S.q, holds every filter in force: plain words and keywords (is:wanted, has:gaps, group:tasks, -is:batch).
+  // Typing does not change it: S.typed is the text in the field, and Enter (or taking a suggestion) moves it into S.q.
   // The buttons under the field only write keywords into it, so there is no second copy of the filter to keep in step.
   // A row is { j, v }: v is "before" for a journey the batch removes, which only the base still has.
   const slug = (x) => String(x).toLowerCase().trim().replace(/\s+/g, "-");
@@ -80,13 +81,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     batch: ["batch", (r) => !!batchKind(r.j.id)], new: ["batch", (r) => batchKind(r.j.id) === "new"], changed: ["batch", (r) => batchKind(r.j.id) === "changed"], removed: ["batch", (r) => batchKind(r.j.id) === "removed"],
   };
   const qWords = () => S.q.trim().split(/\s+/).filter(Boolean);
-  const tokOf = (w) => { const m = /^(-?)(is|has|group|surface):(.+)$/i.exec(w); return m ? { neg: !!m[1], key: /^(is|has)$/i.test(m[2]) ? "is" : m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
+  const tokOf = (w) => { const m = /^(-?)(is|has|freq|group|surface):(.+)$/i.exec(w); return m ? { neg: !!m[1], key: /^(is|has)$/i.test(m[2]) ? "is" : m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
   const canon = (w) => { const t = tokOf(w); return t ? `${t.neg ? "-" : ""}${t.key}:${t.val}` : null; };
   const parseQ = () => { const words = [], toks = []; for (const w of qWords()) { const t = tokOf(w); if (t) toks.push(t); else words.push(w.toLowerCase()); } return { words, toks }; };
   const groupFor = (val) => allGroups().find((g) => g.id.toLowerCase() === val || slug(g.label) === val);
   const surfLabel = (x) => (D.surfaces[x] || { label: x }).label;
-  const tokKnown = (t) => t.key === "is" ? !!FLAGS[t.val] : t.key === "group" ? !!groupFor(t.val) : Object.keys(D.surfaces).some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
+  const tokKnown = (t) => t.key === "is" ? !!FLAGS[t.val] : t.key === "freq" ? CADENCES.includes(t.val) : t.key === "group" ? !!groupFor(t.val) : Object.keys(D.surfaces).some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
   const tokHit = (t, r) => t.key === "is" ? !!FLAGS[t.val] && FLAGS[t.val][1](r)
+    : t.key === "freq" ? r.j.freq.cadence === t.val
     : t.key === "group" ? r.j.group.toLowerCase() === t.val || slug(r.j.groupLabel) === t.val
     : r.j.surfacesUsed.some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
   const matchQ = (p, r) => {
@@ -94,6 +96,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (!p.words.every((w) => hay.includes(w))) return false;
     const kinds = {};
     for (const t of p.toks) {
+      if (!tokKnown(t)) continue;   // shown as an unknown chip; it filters nothing
       if (t.neg) { if (tokHit(t, r)) return false; continue; }
       const kind = t.key === "is" ? (FLAGS[t.val] || ["unknown"])[0] : t.key;
       kinds[kind] = kinds[kind] || tokHit(t, r);
@@ -271,7 +274,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     render();
   };
   // Back to the list. all: show every journey, clearing the filter.
-  const goHome = (all) => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home", ...(all ? { q: "", sel: -1 } : {}) }); };
+  const goHome = (all) => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home", ...(all ? { q: "", typed: "", sel: -1 } : {}) }); };
   /** Switch Before and After on the open journey, keeping the matching step. */
   const switchVersion = (v) => {
     if (!inVersion(v, S.id) || v === S.version) return;
@@ -309,6 +312,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     else renderWalk();
     renderPal();
     renderFloat();
+    renderMenu();
   }
 
   // Theme: auto (follows the system), light or dark. Stored per browser.
@@ -362,9 +366,62 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     return h + `<div class="je-btngroup je-push" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">${kbd("[", 1)}Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next${kbd("]")}</button></div>`;
   }
   // The list's two lines: the filter field, then one button per keyword with the count of journeys it keeps.
-  const filtersHtml = () => `<label class="je-search">${ICON.search}<input type="search" data-in="q" autocomplete="off" spellcheck="false" placeholder="Filter: words, or keywords such as has:gaps is:wanted${M.groups.length > 1 ? ` group:${esc(M.groups[0].id)}` : ""}" value="${esc(S.q)}" aria-label="Filter journeys"
-      title="Words match id, title, group, trigger and outcome. Keywords: is:exists is:wanted has:gaps is:walkable is:passing is:failing is:stale is:untested has:comments is:batch is:new is:changed is:removed group:&lt;id&gt; surface:&lt;id&gt;. A - in front turns one around.">${kbd("/")}</label>
+  // The field shows the filter in force as chips, then the text being typed, which is not applied until Enter.
+  const chipsHtml = () => qWords().map((w, k) => { const t = tokOf(w), bad = t && !tokKnown(t);
+    return `<span class="je-tok${t ? " kw" : ""}${bad ? " bad" : ""}" title="${bad ? "Not a keyword this list knows. It filters nothing." : t ? "Keyword" : "Word: has to appear in the id, title, group, trigger or outcome"}">${esc(w)}<button data-act="untok" data-i="${k}" tabindex="-1" aria-label="Remove ${esc(w)}">×</button></span>`; }).join("");
+  const filtersHtml = () => `<div class="je-search" data-act="focusQ" data-q="${esc(S.q)}">${ICON.search}<span class="je-toks">${chipsHtml()}</span><input type="text" data-in="q" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${S.q ? "Add a filter" : "Filter: a word or a keyword such as has:gaps, then Enter"}" value="${esc(S.typed)}" aria-label="Filter journeys">${S.q ? `<button class="x" data-act="clearQ" title="Remove every filter" aria-label="Remove every filter">×</button>` : kbd("/")}</div>
     <span class="je-count je-muted" aria-live="polite"></span><span class="je-keyhint je-muted">${kbd("↑")}${kbd("↓")} move ${kbd("Enter")} open</span>`;
+  // Suggestions for the word being typed: the kinds of keyword first, then a kind's values with the count each keeps.
+  let menuItems = [];
+  const curWord = () => /(\S*)$/.exec(S.typed)[1];
+  const keywordValues = () => [
+    ["is:exists", "works today"], ["is:wanted", "not supported yet"], ["has:gaps", "a screen is missing"], ["is:walkable", "every on-screen step has a preview"],
+    ...(hasTests ? [["is:passing", "test passed in the last run"], ["is:failing", "test failed in the last run"], ["is:stale", "steps changed since the last run"], ["is:untested", "no test"]] : []),
+    ["has:comments", "an open review comment"],
+    ...(BA ? [["is:batch", `in batch ${BA.name}`], ["is:new", "new in the batch"], ["is:changed", "changed in the batch"], ["is:removed", "removed in the batch"]] : []),
+    ...CADENCES.map((c) => [`freq:${c}`, cap(c)]),
+    ...allGroups().map((g) => [`group:${g.id}`, g.label]),
+    ...Object.keys(D.surfaces).map((x) => [`surface:${x}`, surfLabel(x)]),
+  ];
+  function suggest() {
+    const word = curWord(), neg = word.startsWith("-") ? "-" : "", w = word.slice(neg.length).toLowerCase();
+    const kinds = [["is:", "status, screens, tests, batch"], ["has:", "gaps, comments"], ["freq:", "how often it happens"], ["group:", "one group"], ["surface:", "a surface it uses"]].map(([tok, text]) => ({ tok: neg + tok, text, kind: true }));
+    if (!w) return kinds;
+    const norm = (x) => x.replace(/^has:/, "is:"), rows = allRows();
+    const vals = keywordValues().filter(([tok, text]) => w.includes(":") ? norm(tok).startsWith(norm(w)) : w.length >= 2 && (tok.split(":")[1].startsWith(w) || text.toLowerCase().startsWith(w)));
+    return [...(w.includes(":") ? [] : kinds.filter((k) => k.tok.slice(neg.length).startsWith(w))),
+      ...vals.map(([tok, text]) => { const t = tokOf(tok), n = rows.filter((r) => tokHit(t, r)).length; return { tok: neg + tok, text, n: neg ? rows.length - n : n }; })];
+  }
+  function renderMenu() {
+    const field = $head.querySelector('[data-in="q"]');
+    menuItems = S.menu && S.view === "home" && field && !S.pal ? suggest() : [];
+    if (field) field.setAttribute("aria-expanded", String(menuItems.length > 0));
+    if (!menuItems.length) { $menu.innerHTML = ""; return; }
+    S.mi = Math.min(S.mi, menuItems.length - 1);
+    // Under the whole bar, not under the field: the filter buttons stay in reach while the menu is open.
+    const r = field.closest(".je-search").getBoundingClientRect();
+    $menu.innerHTML = `<div class="je-menu" role="listbox" aria-label="Filter keywords" style="left:${r.left}px;top:${$head.getBoundingClientRect().bottom + 2}px;width:${Math.min(r.width, 460)}px">${menuItems.map((it, k) => `<button role="option" data-act="sug" data-i="${k}" tabindex="-1" aria-selected="${k === S.mi}"><code>${esc(it.tok)}</code><span>${esc(it.text)}</span>${it.kind ? "" : `<span class="n">${it.n}</span>`}</button>`).join("")}
+      <div class="foot">↑ ↓ to move · Enter or Tab to take · Esc to close</div></div>`;
+    const on = $menu.querySelector('[aria-selected="true"]');
+    if (on) on.scrollIntoView({ block: "nearest" });
+  }
+  /** Take a suggestion: a kind is written into the field to go on from; a value becomes a chip at once. */
+  function pickSug(k) {
+    const it = menuItems[k], field = $head.querySelector('[data-in="q"]');
+    if (!it) return;
+    const base = S.typed.replace(/\S*$/, "");
+    if (it.kind) { S.typed = base + it.tok; S.mi = -1; field.value = S.typed; field.focus(); renderMenu(); return; }
+    S.typed = base.trimEnd(); S.menu = false;
+    if (!hasTok(it.tok)) retok(() => false, it.tok);
+    render();
+  }
+  /** Enter in the field: what was typed joins the filter. */
+  function commitDraft() {
+    const have = qWords().map((w) => canon(w) || w.toLowerCase());
+    const add = S.typed.trim().split(/\s+/).filter((w) => w && !have.includes(canon(w) || w.toLowerCase()));
+    S.q = [...qWords(), ...add].join(" "); S.typed = ""; S.menu = false; S.sel = -1;
+    render();
+  }
   const facetSeg = (label, items) => `<div class="je-seg" role="group" aria-label="${label}">${items.map(([tok, text, n, title]) => `<button data-act="tok" data-tok="${tok}" data-fam="${items.map((x) => x[0]).join(" ")}" aria-pressed="${hasTok(tok)}"${n ? "" : ' class="zero"'} title="${esc(title)} Keyword: ${tok}">${text}<span class="n">${n}</span></button>`).join("")}</div>`;
   function facetsHtml() {
     const rows = allRows(), n = (f) => rows.filter(FLAGS[f][1]).length, lg = listGroup();
@@ -377,14 +434,6 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       + (M.groups.length > 1 ? `<select data-in="group" aria-label="Group" title="Journeys in one group. Keyword: group:&lt;id&gt;"><option value="all">All groups</option>${allGroups().map((g) => `<option value="${esc(g.id)}" ${lg && lg.id === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : "")
       + (prov ? `<span class="je-prov je-push je-muted" title="${esc(prov)}">${esc(prov)}</span>` : "");
   }
-  /** After typing in the field: bring the buttons, the group menu and the breadcrumb in step, leaving the field alone. */
-  function syncFilters() {
-    $head.querySelectorAll("[data-tok]").forEach((b) => b.setAttribute("aria-pressed", String(hasTok(b.dataset.tok))));
-    const sel = $head.querySelector('[data-in="group"]'), lg = listGroup();
-    if (sel) sel.value = lg ? lg.id : "all";
-    $head.querySelector(".je-crumbs").innerHTML = crumbsHtml();
-  }
-
   function crumbsHtml() {
     const j = cur();
     const lg = S.view === "home" ? listGroup() : null;
@@ -393,6 +442,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (S.view === "journey" && j) crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
     return crumbs;
   }
+  let quietFocus = false;   // putting the focus back after a redraw is not the reader arriving in the field
   function renderHeader() {
     const j = cur();
     const crumbs = crumbsHtml();
@@ -409,7 +459,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         : `<div class="je-bar je-bar-local je-filters" role="search">${filtersHtml()}</div><div class="je-bar je-bar-local je-facets" role="group" aria-label="Filters">${facetsHtml()}</div>`}`;
     if (sel) {
       const el = $head.querySelector(sel);
-      if (el && !el.disabled) { el.focus(); if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
+      if (el && !el.disabled) { quietFocus = true; el.focus(); quietFocus = false; if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
     }
   }
 
@@ -427,24 +477,23 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       const j = r.j, id = esc(j.id), ver = r.v ? ` data-version="${r.v}"` : "";
       return `<tr class="je-row" data-act="open" data-id="${id}"${ver} aria-selected="${i === S.sel}">
         <td class="num c-id">${esc(j.id.replace(/^j-/, ""))}</td>
-        <td class="title" title="${esc(j.title)}${j.triggerText ? ` · ${esc(j.triggerText)}` : ""}"><button data-act="open" data-id="${id}"${ver}>${esc(j.title)}</button><span class="trig">${esc(j.triggerText || "")}</span></td>
+        <td class="title" title="${esc(j.title)}${j.triggerText ? ` · ${esc(j.triggerText)}` : ""}"><button data-act="open" data-id="${id}"${ver}>${esc(j.title)}</button></td>
         <td>${j.status === "wanted" ? `<span class="je-chip hl" title="${esc(statusText(j))}">Wanted</span>` : `<span title="${esc(statusText(j))}">${esc(cap(j.status))}</span>`}</td>
-        <td>${esc(j.freq.label)}</td>
+        <td class="c-freq" title="${esc(j.freq.text)}">${esc(cap(j.freq.cadence))}</td>
         <td>${esc(j.surfacesUsed.map(surfLabel).join(", ") || "background")}</td>
         <td>${j.gaps ? `<span class="je-chip gap" title="Missing: ${esc(missing(j).join(", "))}">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview" title="Every on-screen step has a preview">Walkable</span>` : ""}</td>
         ${hasTests ? `<td>${r.v ? "" : stateChip(j)}</td>` : ""}${cm ? `<td>${commentChip(j.id)}</td>` : ""}
-        ${BA ? `<td>${batchChip(j.id)}${batchKind(j.id) === "changed" ? ` <span class="je-muted">${esc(diffSummary(j.id))}</span>` : ""}</td>` : ""}</tr>`;
+        ${BA ? `<td${batchKind(j.id) === "changed" ? ` title="${esc(diffSummary(j.id))}"` : ""}>${batchChip(j.id)}${batchKind(j.id) === "changed" ? ` <span class="je-muted">${esc(diffSummary(j.id))}</span>` : ""}</td>` : ""}</tr>`;
     };
     let i = 0;
     const body = allGroups().filter((g) => rows.some((r) => r.j.group === g.id)).map((g) => {
       const rs = rows.filter((r) => r.j.group === g.id), ng = rs.filter((r) => r.j.gaps).length;
       return `<tr class="je-group-row"><th colspan="${cols.length}" scope="colgroup"><span class="g">${esc(g.label)}</span><span class="je-muted">${rs.length}${ng ? ` · ${ng} with gaps` : ""}</span></th></tr>${rs.map((r) => row(r, i++)).join("")}`;
     }).join("");
-    const bad = parseQ().toks.filter((t) => !tokKnown(t)).map((t) => t.raw);
     const th = (c) => `<th scope="col" class="${c[1]}">${c[0]}</th>`;
     $body.innerHTML = `<div class="je-home"><div class="list">
       <table class="je-table je-journeys"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${body}</tbody></table>
-      ${rows.length ? "" : `<p class="je-none je-muted">No journeys match.${bad.length ? ` Not a keyword this list knows: ${esc(bad.join(", "))}.` : ""}</p>`}
+      ${rows.length ? "" : `<p class="je-none je-muted">No journeys match.</p>`}
       ${M.toBuild.length ? `<table class="je-table je-build"><thead><tr><th scope="col" class="c-title" title="Missing screens, ranked by how often the journeys that need them happen">Screens to build</th><th scope="col" class="c-surf">Surface</th><th scope="col" class="c-need">Needed by</th><th scope="col" class="c-js">Journeys</th></tr></thead><tbody>
         ${M.toBuild.map((t) => `<tr><td class="title"><span class="je-chip gap">Missing</span> ${esc(t.name)}</td><td>${t.surface && D.surfaces[t.surface] ? esc(D.surfaces[t.surface].label) : ""}</td><td>${plural(t.journeys.length, "journey")}, ${plural(t.steps, "step")}</td>
           <td>${t.journeys.map((id) => `<button class="je-linkish" data-act="open" data-id="${esc(id)}">${esc(id.replace(/^j-/, ""))}</button>`).join(" ")}</td></tr>`).join("")}</tbody></table>` : ""}
@@ -1053,7 +1102,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     seek(g.start + g.d * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
     return true;
   };
-  app.addEventListener("pointerdown", (e) => { if (segSeek(e)) e.preventDefault(); });
+  app.addEventListener("pointerdown", (e) => { if (segSeek(e) || e.target.closest(".je-menu")) e.preventDefault(); });   // the menu must not take the focus from the field
+  app.addEventListener("focusin", (e) => { if (!quietFocus && e.target.dataset && e.target.dataset.in === "q") { S.menu = true; S.mi = -1; renderMenu(); } });
+  app.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.in === "q" && S.menu) { S.menu = false; renderMenu(); } });
   app.addEventListener("pointermove", (e) => { if (e.buttons === 1) segSeek(e); });
 
   // ---------- palette ----------
@@ -1086,6 +1137,10 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     switch (a) {
       case "home": goHome(true); break;
       case "group": setGroup(t.dataset.group); goHome(); break;
+      case "sug": pickSug(+t.dataset.i); break;
+      case "untok": { const w = qWords(); w.splice(+t.dataset.i, 1); S.q = w.join(" "); S.sel = -1; render(); break; }
+      case "clearQ": S.q = ""; S.sel = -1; render(); { const f = $head.querySelector('[data-in="q"]'); if (f) { quietFocus = true; f.focus(); quietFocus = false; } } break;
+      case "focusQ": { const f = $head.querySelector('[data-in="q"]'); if (f && document.activeElement !== f) f.focus(); break; }
       case "tok": { const fam = t.dataset.fam.split(" ").map(canon), on = hasTok(t.dataset.tok); retok((c) => fam.includes(c), on ? null : t.dataset.tok); render(); break; }
       case "about": S.about = !S.about; try { sessionStorage.setItem("journeys-about", S.about ? "1" : "0"); } catch { /* private mode */ } render(); break;
       case "open": openJourney(t.dataset.id, undefined, t.dataset.version); break;
@@ -1155,7 +1210,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   app.addEventListener("input", (e) => {
     const k = e.target.dataset && e.target.dataset.in;
     // The field is in the bar, which is not redrawn here, so typing keeps its focus and caret.
-    if (k === "q") { S.q = e.target.value; S.sel = -1; renderHome(); syncFilters(); }
+    // Typing only changes the suggestions. The table waits for Enter.
+    if (k === "q") { S.typed = e.target.value; S.menu = true; S.mi = -1; renderMenu(); }
     else if (k === "palQ") { S.palQ = e.target.value; S.palI = 0; renderPal(); }
   });
   app.addEventListener("change", (e) => {
@@ -1184,9 +1240,17 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       const inQ = !!e.target.dataset && e.target.dataset.in === "q", free = !["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(tag);
       const field = $head.querySelector('[data-in="q"]');
       if (e.key === "/" && !inQ && tag !== "INPUT" && tag !== "TEXTAREA" && field) { e.preventDefault(); field.focus(); field.select(); return; }
+      if (inQ) {
+        // While the menu is open the arrows are its own; Enter or Tab takes the marked suggestion, and Enter alone applies the text.
+        const open = menuItems.length > 0;
+        if (open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); S.mi = Math.max(-1, Math.min(menuItems.length - 1, S.mi + (e.key === "ArrowDown" ? 1 : -1))); renderMenu(); return; }
+        if (open && (e.key === "Enter" || e.key === "Tab") && (S.mi >= 0 || (e.key === "Tab" && curWord()))) { e.preventDefault(); pickSug(Math.max(0, S.mi)); return; }
+        if (e.key === "Enter" && S.typed.trim()) { e.preventDefault(); commitDraft(); return; }
+        if (e.key === "Backspace" && !field.value && S.q) { e.preventDefault(); const w = qWords(); w.pop(); S.q = w.join(" "); S.sel = -1; render(); return; }
+        if (e.key === "Escape") { e.preventDefault(); if (open) { S.menu = false; renderMenu(); } else if (S.typed) { S.typed = ""; field.value = ""; } else field.blur(); return; }
+      }
       if ((inQ || free) && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); moveSel(e.key === "ArrowDown" ? 1 : -1); return; }
       if ((inQ || free) && e.key === "Enter" && homeList[S.sel]) { e.preventDefault(); openJourney(homeList[S.sel].j.id, undefined, homeList[S.sel].v || undefined); return; }
-      if (inQ && e.key === "Escape") { e.preventDefault(); if (S.q) { S.q = ""; S.sel = -1; field.value = ""; renderHome(); syncFilters(); } else field.blur(); return; }
     }
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (S.view !== "journey") return;
