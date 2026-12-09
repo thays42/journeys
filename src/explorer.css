@@ -6,20 +6,26 @@
 .je :focus-visible { outline: 2px solid var(--je-highlight); outline-offset: 1px; }
 .je * { scrollbar-width: thin; scrollbar-color: var(--je-border) transparent; }
 
-.je-btn { height: 34px; padding: 0 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.je-btn { height: 30px; padding: 0 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .je-btn.primary { background: var(--je-primary); border-color: var(--je-primary); color: var(--je-on-primary); }
 .je-btn[aria-pressed="true"] { background: var(--je-primary); color: var(--je-on-primary); }
 .je-seg { display: flex; flex: none; background: var(--je-surface); border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); overflow: hidden; }
-.je-seg button { height: 32px; padding: 0 14px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
+.je-seg button { height: 28px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
 .je-seg button[aria-pressed="true"] { background: var(--je-primary); color: var(--je-on-primary); }
 .je-seg button:disabled { opacity: .4; cursor: default; }
 .je-select:disabled, .je-surface-label.off { opacity: .4; }
+/* A control's own key. On a button it presses the button; after a switch it flips the switch. */
+.je-key { display: inline-block; min-width: 16px; margin: 0 0 0 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; font: 600 10px/14px var(--je-font-mono); text-align: center; text-transform: none; letter-spacing: 0; opacity: .55; vertical-align: 1px; }
+.je-key.lead { margin: 0 6px 0 0; }
+.je-key + .je-key { margin-left: 3px; }
+.je-seg > .je-key { align-self: center; margin: 0 7px; border: 0; padding: 0; min-width: 0; font-size: 11px; color: var(--je-muted); }
+.je-seg.off > .je-key { opacity: .25; }
 .je-btngroup { display: flex; flex: none; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); overflow: hidden; background: var(--je-surface); }
-.je-btngroup button { height: 32px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
+.je-btngroup button { height: 28px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
 .je-btngroup button + button { border-left: 1px solid var(--je-border-strong); }
 .je-btngroup button:hover { background: var(--je-selected); }
-.je-icon { flex: none; width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.je-select { height: 34px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; }
+.je-icon { flex: none; width: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.je-select { height: 30px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font-size: 13px; }
 .je-surface-label { font-size: 13px; color: var(--je-muted); padding: 0 4px; }
 .je-kicker { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--je-muted); margin: 0; }
 .je-muted { color: var(--je-muted); }
@@ -31,8 +37,8 @@
 /* Header */
 /* Two rows of fixed height, so the body starts at the same place on every page. */
 .je-header { flex: none; border-bottom: 1px solid var(--je-border); }
-.je-bar { height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 10px; }
-.je-bar-local { border-top: 1px solid var(--je-border); overflow-x: auto; scrollbar-width: none; }
+.je-bar { height: 40px; padding: 0 20px; display: flex; align-items: center; gap: 10px; }
+.je-bar-local { height: 38px; padding-bottom: 8px; overflow-x: auto; scrollbar-width: none; }
 .je-bar-local > * { flex: none; }
 .je-bar-local .je-push { margin-left: auto; }
 .je-crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; white-space: nowrap; overflow: hidden; }
@@ -48,8 +54,8 @@
 .je-home { flex: 1; min-height: 0; display: flex; }
 .je-home .list { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 16px 24px 32px; }
 .je-home .side { flex: 0 0 360px; overflow: auto; padding: 16px 20px 32px; border-left: 1px solid var(--je-border); display: flex; flex-direction: column; gap: 20px; }
-.je-filters input[type="search"] { flex: 0 1 360px; min-width: 120px; height: 34px; padding: 0 10px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
-.je-filters select { height: 34px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
+.je-filters input[type="search"] { flex: 0 1 360px; min-width: 120px; height: 30px; padding: 0 10px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
+.je-filters select { height: 30px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
 .je-group { padding-bottom: 18px; }
 .je-group-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px; }
 .je-group-head h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--je-accent); }
@@ -85,7 +91,7 @@
 
 /* Journey: walkthrough */
 .je-walk { flex: 1; min-height: 0; display: flex; }
-.je-rail { flex: 0 0 300px; min-height: 0; overflow: auto; padding: 12px 12px 20px 20px; border-right: 1px solid var(--je-border); }
+.je-rail { flex: 0 0 300px; min-height: 0; overflow: auto; padding: 8px 12px 16px 20px; border-right: 1px solid var(--je-border); }
 .je-rail button { width: 100%; display: flex; gap: 8px; padding: 9px 8px; border: 0; border-top: 1px solid var(--je-border); border-radius: 6px; background: transparent; text-align: left; font-size: 13px; line-height: 18px; }
 .je-rail button:hover { background: var(--je-selected); }
 .je-rail button[aria-current="step"] { background: var(--je-selected); }
@@ -104,8 +110,8 @@
 .je-start .k { color: var(--je-muted); }
 .je-start code { font-family: var(--je-font-mono); font-size: .92em; overflow-wrap: anywhere; }
 .je-about .quote { display: block; margin-top: 2px; padding-left: 8px; border-left: 2px solid var(--je-border); color: var(--je-muted); }
-.je-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px; background-color: var(--je-stage); background-image: radial-gradient(circle, var(--je-border) 1px, transparent 1.4px); background-size: 16px 16px; position: relative; }
-.je-caption { flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; gap: 10px; height: 34px; }
+.je-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 16px; background-color: var(--je-stage); background-image: radial-gradient(circle, var(--je-border) 1px, transparent 1.4px); background-size: 16px 16px; position: relative; }
+.je-caption { flex: none; width: 100%; max-width: 640px; display: flex; align-items: center; gap: 10px; height: 30px; }
 .je-caption p { flex: 1; min-width: 0; margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .je-device-slot { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
 /* The caption and the player keep their height whatever is in them, so the device slot between them depends on the window only. */
@@ -136,7 +142,8 @@
 .je-beats .name { flex: 1; min-width: 0; }
 .je-beats .at { flex: none; color: var(--je-muted); }
 .je-ref { display: flex; gap: 6px; padding-top: 6px; }
-.je-ref input { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--je-border-strong); border-radius: 6px; background: var(--je-surface); padding: 0 8px; font-size: 12px; }
+.je-beats .je-ref .je-btn { flex: none; padding: 0; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); align-items: center; justify-content: center; }
+.je-ref input { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--je-border-strong); border-radius: 6px; background: var(--je-surface); padding: 0 8px; font-size: 12px; }
 .je-device { position: relative; flex: none; overflow: hidden; border: 1px solid var(--je-border-strong); background: var(--je-surface); }
 .je-device.round { border-radius: var(--je-radius-device); }
 .je-device.flat { border-radius: var(--je-radius); }
@@ -155,15 +162,14 @@
 .je-device .card .title { font-size: 22px; line-height: 28px; font-weight: 600; }
 .je-hl { position: absolute; border: 2px solid var(--je-highlight); border-radius: 6px; pointer-events: none; box-shadow: 0 0 0 4000px rgba(0,0,0,.12); }
 .je-hl span { position: absolute; left: -2px; bottom: calc(100% + 4px); max-width: 240px; padding: 4px 8px; border-radius: 6px; background: var(--je-highlight); color: var(--je-on-highlight); font-size: 12px; line-height: 16px; font-weight: 500; }
-.je-detail { flex: 0 0 320px; min-height: 0; overflow: auto; padding: 16px 20px 20px; border-left: 1px solid var(--je-border); display: flex; flex-direction: column; gap: 14px; }
+.je-detail { flex: 0 0 320px; min-height: 0; overflow: auto; padding: 12px 16px 16px; border-left: 1px solid var(--je-border); display: flex; flex-direction: column; gap: 14px; }
 .je-detail .action { margin: 0; font-size: 17px; line-height: 24px; }
 .je-detail .note { margin: 0; font-size: 13px; line-height: 18px; color: var(--je-accent); }
 .je-detail .hltext { margin: 0; font-size: 13px; line-height: 18px; color: var(--je-highlight); }
 .je-detail .nav { display: flex; gap: 8px; }
 .je-detail .nav .je-btn { flex: 1; }
-.je-detail section { border-top: 1px solid var(--je-border); padding-top: 14px; }
+.je-detail section { border-top: 1px solid var(--je-border); padding-top: 12px; }
 .je-detail .je-dl { grid-template-columns: 72px minmax(0, 1fr); font-size: 13px; line-height: 18px; gap: 8px 10px; }
-.je-keys { margin-top: auto; font-size: 12px; line-height: 17px; color: var(--je-muted); }
 .je-empty { margin: auto; color: var(--je-muted); }
 
 /* Palette */
@@ -177,7 +183,7 @@
 @media (max-width: 999px) {
   .je { height: auto; min-height: 100vh; }
   .je-bar { padding: 0 12px; }
-  .je-bar-local { height: auto; min-height: 48px; flex-wrap: wrap; padding: 7px 12px; overflow-x: visible; }
+  .je-bar-local { height: auto; min-height: 38px; flex-wrap: wrap; padding: 0 12px 8px; overflow-x: visible; }
   .je-filters input[type="search"] { flex: 1 1 220px; }
   .je-body, .je-home, .je-walk { flex-direction: column; }
   .je-home .side { flex: none; border-left: 0; border-top: 1px solid var(--je-border); }
@@ -225,7 +231,7 @@
 .je-compose { display: flex; flex-direction: column; gap: 6px; }
 .je-compose textarea { width: 100%; resize: vertical; min-height: 56px; padding: 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); font: inherit; color: inherit; }
 .je-compose .row { display: flex; gap: 6px; align-items: center; }
-.je-compose input { width: 110px; height: 34px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
+.je-compose input { width: 110px; height: 30px; padding: 0 8px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); }
 .je-float { position: fixed; z-index: 30; padding: 10px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-bg); box-shadow: 0 8px 28px rgba(0,0,0,.18); }
 .je-device.commenting .overlay { pointer-events: auto; cursor: crosshair; }
 .je-device .pins { position: absolute; inset: 0; }

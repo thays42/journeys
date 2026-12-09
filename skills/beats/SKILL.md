@@ -99,4 +99,4 @@ It needs the `playwright` package in the project (`npm i -D playwright && npx pl
 
 `check` says whether the taps land, not whether the step reads well.
 Play it for feel.
-Run `journeys serve`: Space plays, `,` `.` step one beat, J plays the whole journey. The beat panel has "Copy ref" to cite a moment, such as `j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.
+Run `journeys serve`: Space plays, `,` `.` step one beat, J plays the whole journey. The beat panel has a copy button beside the reference, to cite a moment, such as `j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.

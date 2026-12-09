@@ -115,7 +115,7 @@ The journey file would name the state it starts from, which also documents its p
 
 ## 8. The phone changes size between Mock and Live
 
-**Status: fixed.** The caption and player bar have fixed heights and the slot is observed, so the device's size depends only on the window and the surface. The two-row bar makes it smaller than before: 299 × 647 at 1440 × 900.
+**Status: fixed.** The caption and player bar have fixed heights and the slot is observed, so the device's size depends only on the window and the surface. The two-row bar makes it a little smaller than before: 315 × 681 at 1440 × 900.
 
 Found on j-shelf-04 at 1440 × 900: the phone is drawn at 327 × 708 when the journey opens, and Mock shrinks it to 318 × 688 at beat 3, the screen beat.
 Live keeps 327 × 708, so switching between Mock and Live, or playing past a screen beat, changes the phone's size and everything around it.

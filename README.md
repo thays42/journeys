@@ -249,6 +249,7 @@ The second row belongs to the page.
 On the list it holds the filters.
 On a journey it holds the switches, left to right: **Definition | Walkthrough**, the surface, **Mock | Live**, **Frames | Video**, **Before | After**, with **Previous** and **Next** at the right end.
 A switch does not move when you use one.
+Each control shows its own key: on a button the key presses it (`1`, `2`, `[`, `]`, `←`, `→`, `Space`, `J`, `C`), and after a switch it flips the switch (`S`, `L`, `V`, `B`).
 Every switch the journey has is on the bar in both views, in the same place; one that does not apply at the moment (the surface in Definition, Frames | Video while Mock is on) is greyed out instead of removed, and one the journey does not have at all (no run yet, no batch) is left out.
 
 A journey has two views.
@@ -383,7 +384,7 @@ render. Screens without a preview can list `anchors` in `project.json`.
 
 **Player.** Each step autoplays. Play or pause, seek by clicking or dragging the beat
 bar, jump to a beat in the list, change speed (0.5×, 1×, 2×), or **Play journey** to run
-every step in order. **Copy ref** gives a precise pointer for review comments, such as
+every step in order. The copy button beside the reference under the beat list gives a precise pointer for review comments, such as
 `j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.
 The message to the preview also has `chrome.keyboard` (keyboard height in px) so a
 screen can move its content above the keyboard.

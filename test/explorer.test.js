@@ -412,13 +412,15 @@ test("explorer: Frames | Video is in the bar beside Mock | Live whenever the run
   const page = await openExplorer("vswitch", doc(), videoEvidence(doc()), "#/j-add-01/phone/1");
   // It is the group right after Mock | Live, and not in the right panel. Mock: there, and disabled.
   assert.equal(await page.locator('.je-header [aria-label="Source"] + [aria-label="Live view"] [data-act="liveVideo"]:disabled').count(), 2);
-  assert.doesNotMatch(await page.textContent(".je-keys"), /V frames or video/);
+  // Each switch shows its own key; there is no separate list of keys.
+  assert.equal(await page.locator(".je-keys").count(), 0);
+  assert.equal(await page.textContent('.je-header [aria-label="Source"] > kbd'), "L");
+  assert.equal(await page.textContent('.je-header [aria-label="Live view"] > kbd'), "V");
   await page.keyboard.press("l");
   assert.equal(await liveTag(page), "IMG");                      // an unpaced run opens on Frames
   assert.equal(await page.locator('.je-header [aria-label="Source"] + [aria-label="Live view"] [data-act="liveVideo"]:enabled').count(), 2);
   assert.equal(await page.locator('.je-detail [data-act="liveVideo"]').count(), 0);
   assert.match(await page.textContent(".je-evidence"), /Screenshots from the run.*V shows the video\./s);
-  assert.match(await page.textContent(".je-keys"), /L mock or live · V frames or video/);
   assert.equal(await page.evaluate(() => localStorage.getItem("journeys-live-video")), null);
   await page.keyboard.press("v");
   await page.waitForSelector("video.je-live");
@@ -552,10 +554,10 @@ test("explorer: the bar has a global row (breadcrumb, search, theme) and the pag
   assert.equal(await page.locator(".je-home [data-in], .je-home [data-act='gaps']").count(), 0);   // not in the list any more
   // Search is an icon button the size of the theme button, and opens the same palette as Ctrl + K.
   const box = (sel) => page.evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }, sel);
-  assert.deepEqual(await box('[data-act="pal"]'), [34, 34]);
-  assert.deepEqual(await box('[data-act="theme"]'), [34, 34]);
+  assert.deepEqual(await box('[data-act="pal"]'), [30, 30]);
+  assert.deepEqual(await box('[data-act="theme"]'), [30, 30]);
   assert.equal(await page.locator('[data-act="pal"] svg').count(), 1);
-  assert.equal(await page.getAttribute('[data-act="pal"]', "title"), "Open a journey (Ctrl or Cmd + K)");
+  assert.equal(await page.getAttribute('[data-act="pal"]', "title"), "Open a journey (⌘K or Ctrl+K)");
   assert.ok(await page.getAttribute('[data-act="pal"]', "aria-label"));
   assert.doesNotMatch(await page.textContent(".je-header"), /Open|⌘K/);
   await page.click('[data-act="pal"]');

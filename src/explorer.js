@@ -275,6 +275,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     light: svg('<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>'),
     dark: svg('<path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/>'),
     auto: svg('<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/>'),
+    copy: svg('<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/>'),
+    check: svg('<path d="M3 8.5 6.5 12 13 4.5"/>'),
     search: svg('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),
   };
   const themePref = () => { try { return THEMES.includes(localStorage.getItem("journeys-theme")) ? localStorage.getItem("journeys-theme") : "auto"; } catch { return "auto"; } };
@@ -288,30 +290,33 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   // the filters on the list, the switches on a journey.
   // A journey's switches never move when one is used: they keep one order, every switch the journey has is there
   // in Definition and in Walkthrough, and one that does not apply now is disabled in place, not removed.
-  const segHtml = (label, off, why, buttons) => `<div class="je-seg" role="group" aria-label="${label}"${off ? ` aria-disabled="true" title="${esc(why)}"` : ""}>${buttons.map(([attrs, pressed, title, text, dis]) => `<button ${attrs} aria-pressed="${!!pressed}" ${off || dis ? "disabled" : ""} title="${esc(off ? why : title)}">${esc(text)}</button>`).join("")}</div>`;
+  // Each control shows its own key, so no separate list of keys is needed. A key on a button presses that button;
+  // a key after a switch (the last argument of segHtml) flips it.
+  const kbd = (k, lead) => `<kbd class="je-key${lead ? " lead" : ""}" aria-hidden="true">${k}</kbd>`;
+  const segHtml = (label, off, why, buttons, key) => `<div class="je-seg${off ? " off" : ""}" role="group" aria-label="${label}"${off ? ` aria-disabled="true" title="${esc(why)}"` : ""}>${buttons.map(([attrs, pressed, title, text, dis, k]) => `<button ${attrs} aria-pressed="${!!pressed}" ${off || dis ? "disabled" : ""} title="${esc(off ? why : title)}">${esc(text)}${k ? kbd(k) : ""}</button>`).join("")}${key ? kbd(key) : ""}</div>`;
   function journeySwitches(j) {
     const walk = S.tab !== "def", hasWalk = j.frames.length > 0;
     let h = segHtml("View", false, "", [
-      ['data-act="view" data-v="def"', !walk, "Definition (1)", "Definition"],
-      ['data-act="view" data-v="walk"', walk, hasWalk ? "Walkthrough (2)" : "No on-screen steps", "Walkthrough", !hasWalk]]);
+      ['data-act="view" data-v="def"', !walk, "Definition (1)", "Definition", false, "1"],
+      ['data-act="view" data-v="walk"', walk, hasWalk ? "Walkthrough (2)" : "No on-screen steps", "Walkthrough", !hasWalk, "2"]]);
     if (hasWalk) {
       // Surface: segmented for 2-4 surfaces, a dropdown beyond, the plain label for one. In Definition it shows the surface Walkthrough opens on.
       const frame = walk ? S.tab : j.frames.includes(S.lastFrame) ? S.lastFrame : j.frames[0];
       const why = "Used in Walkthrough";
       if (j.frames.length === 1) h += `<span class="je-surface-label${walk ? "" : " off"}" aria-label="Surface">${esc(D.surfaces[frame].label)}</span>`;
-      else if (j.frames.length <= 4) h += segHtml("Surface", !walk, why, j.frames.map((f) => [`data-act="surface" data-frame="${esc(f)}"`, frame === f, "Surface (S cycles)", D.surfaces[f].label]));
+      else if (j.frames.length <= 4) h += segHtml("Surface", !walk, why, j.frames.map((f) => [`data-act="surface" data-frame="${esc(f)}"`, frame === f, "Surface (S cycles)", D.surfaces[f].label]), "S");
       else h += `<select class="je-select" data-in="surface" aria-label="Surface" title="${walk ? "Surface (S cycles)" : why}" ${walk ? "" : "disabled"}>${j.frames.map((f) => `<option value="${esc(f)}" ${frame === f ? "selected" : ""}>${esc(D.surfaces[f].label)}</option>`).join("")}</select>`;
       if (hasRun(j)) h += segHtml("Source", !walk, why, [
         ['data-act="source" data-v="mock"', S.source === "mock", "Mock screens (L toggles)", "Mock"],
-        ['data-act="source" data-v="live"', S.source === "live", "Captures from the real app (L toggles)", "Live"]]);
+        ['data-act="source" data-v="live"', S.source === "live", "Captures from the real app (L toggles)", "Live"]], "L");
       if (hasVideo(j)) { const v = videoOn(j); h += segHtml("Live view", !walk || S.source !== "live", walk ? "Used while Live is on" : why, [
         ['data-act="liveVideo" data-v="0"', !v, "Screenshots from the run (V toggles)", "Frames"],
-        ['data-act="liveVideo" data-v="1"', v, "The recording of the run (V toggles)", "Video"]]); }
+        ['data-act="liveVideo" data-v="1"', v, "The recording of the run (V toggles)", "Video"]], "V"); }
     }
     if (batchKind(j.id) && V.before) { const inB = inVersion("before", j.id), inA = inVersion("after", j.id); h += segHtml("Version", false, "", [
       ['data-act="version" data-v="before"', S.version === "before", inB ? `As on ${BA.base} (B toggles)` : "New in this batch", "Before", !inB],
-      ['data-act="version" data-v="after"', S.version === "after", inA ? `As proposed in ${BA.name} (B toggles)` : "Removed in this batch", "After", !inA]]); }
-    return h + `<div class="je-btngroup je-push" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">‹ Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next ›</button></div>`;
+      ['data-act="version" data-v="after"', S.version === "after", inA ? `As proposed in ${BA.name} (B toggles)` : "Removed in this batch", "After", !inA]], "B"); }
+    return h + `<div class="je-btngroup je-push" role="group" aria-label="Journey"><button data-act="prevJ" title="Previous journey ( [ )">${kbd("[", 1)}Previous</button><button data-act="nextJ" title="Next journey ( ] )">Next${kbd("]")}</button></div>`;
   }
   const filtersHtml = () => `<input type="search" data-in="q" placeholder="Filter by name, id, trigger or outcome" value="${esc(S.q)}" aria-label="Filter journeys">
     ${M.groups.length > 1 ? `<select data-in="group" aria-label="Group"><option value="all">All ${esc(groupWord())}</option>${M.groups.map((g) => `<option value="${esc(g.id)}" ${S.group === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : ""}
@@ -321,7 +326,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   function renderHeader() {
     const j = cur();
     const listGroup = S.view === "home" && S.group !== "all" ? M.groups.find((g) => g.id === S.group) : null;
-    let crumbs = `<button data-act="home" class="project" title="Every journey">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" title="Every journey" ${S.view === "home" && !listGroup ? 'aria-current="page"' : ""}>Journeys</button>`;
+    let crumbs = `<button data-act="home" class="project" title="Every journey">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" title="Every journey (Esc goes back to the list as you left it)" ${S.view === "home" && !listGroup ? 'aria-current="page"' : ""}>Journeys</button>`;
     if (listGroup) crumbs += `<span class="sep">›</span><button aria-current="page" data-act="noop">${esc(listGroup.label)}</button>`;
     const onJourney = S.view === "journey" && j;
     if (onJourney) crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
@@ -331,7 +336,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const sel = had && ["in", "act", "v", "frame"].filter((k) => had.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(had.dataset[k])}"]`).join("");
     const caret = had && had.tagName === "INPUT" ? [had.selectionStart, had.selectionEnd] : null;
     $head.innerHTML = `<div class="je-bar je-bar-global"><nav class="je-crumbs" aria-label="Breadcrumb">${crumbs}</nav>
-        <button class="je-btn je-icon" data-act="pal" title="Open a journey (Ctrl or Cmd + K)" aria-label="Open a journey">${ICON.search}</button>
+        <button class="je-btn je-icon" data-act="pal" title="Open a journey (⌘K or Ctrl+K)" aria-label="Open a journey">${ICON.search}</button>
         <button class="je-btn je-icon" data-act="theme" title="Theme: ${mode} (click to change)" aria-label="Theme: ${mode}">${ICON[mode]}</button></div>
       <div class="je-bar je-bar-local${onJourney ? "" : " je-filters"}" role="group" aria-label="${onJourney ? "Journey views" : "Filters"}">${onJourney ? journeySwitches(j) : filtersHtml()}</div>`;
     if (sel) {
@@ -515,23 +520,21 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <span>${screenChip(s)}</span>
         ${s.highlight ? `<p class="hltext">Review: ${esc(s.highlight.text)}</p>` : ""}
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
-        <div class="nav"><button class="je-btn" data-act="prevS" title="Previous step (←)">← Step</button><button class="je-btn primary" data-act="nextS" title="Next step (→)">Step →</button></div>
+        <div class="nav"><button class="je-btn" data-act="prevS" title="Previous step (←)">${kbd("←", 1)}Step</button><button class="je-btn primary" data-act="nextS" title="Next step (→)">Step${kbd("→")}</button></div>
       </div>
       ${commentsSection(j, s)}
       ${LS ? evidenceSection(LS) : ""}
-      ${tl.segments.length ? `<section class="je-beats" aria-label="Beats"><h2 class="je-kicker" style="padding-bottom:4px">Beats · click to jump</h2>
+      ${tl.segments.length ? `<section class="je-beats" aria-label="Beats"><h2 class="je-kicker" style="padding-bottom:4px">Beats${kbd(",")}${kbd(".")}</h2>
         ${tl.segments.map((g) => `<button data-act="beat" data-b="${g.i}"><span class="n">${g.i + 1}</span><span class="name">${esc(g.label)}</span><span class="at">${fmt(g.start)}</span></button>`).join("")}
-        <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn primary" data-act="copyRef">Copy ref</button></div>
-        <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
-        <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
-      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasRun(j) ? " · L mock or live" : ""}${canVideo(j) ? " · V frames or video" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · C comment · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+        <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn je-icon" data-act="copyRef" title="Copy this reference. Pause where the problem shows, copy, and paste it into your comment." aria-label="Copy reference">${ICON.copy}</button></div>
+        <p class="je-muted je-copied" role="status" style="font-size:12px;margin:0"></p></section>` : ""}` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     const srcBadge = !LS ? "" : LS.ok
       ? `<span class="je-src live" title="Captured from the real app">Live · ${esc(when(LS.rec.at))}</span>`
       : `<span class="je-src" title="No live capture: ${esc(LS.why)}">Mock · ${esc(LS.why)}</span>`;
-    stage.el.querySelector(".je-caption").innerHTML = s ? `<p title="${esc(s.action)}">${esc(s.action)}</p>${srcBadge}<button class="je-btn" data-act="jplay" title="Play every step in order (J)" aria-pressed="${P.jplay}">${P.jplay ? "Stop journey" : "Play journey"}</button>` : "";
+    stage.el.querySelector(".je-caption").innerHTML = s ? `<p title="${esc(s.action)}">${esc(s.action)}</p>${srcBadge}<button class="je-btn" data-act="jplay" title="Play every step in order (J)" aria-pressed="${P.jplay}"><span class="lbl">${P.jplay ? "Stop journey" : "Play journey"}</span>${kbd("J")}</button>` : "";
     stage.el.querySelector(".je-player").innerHTML = s ? `<div class="bar">
-        <button class="je-btn" data-act="play" style="width:72px" title="Play or pause (Space)"></button>
+        <button class="je-btn" data-act="play" style="width:112px" title="Play or pause (Space)"><span class="lbl"></span>${kbd("Space")}</button>
         ${tl.segments.some((g) => g.d > 0) ? `<div class="segs" role="group" aria-label="Beats: click or drag to seek">${tl.segments.filter((g) => g.d > 0).map((g) => `<span class="seg" data-seg="${g.i}" style="flex:${g.d} 1 0" title="${g.i + 1}. ${esc(g.label)}"><span class="fill"></span></span>`).join("")}</div>` : `<div class="segs"><span class="seg" style="flex:1"><span class="fill"></span></span></div>`}
         <div class="je-seg" role="group" aria-label="Speed">${[0.5, 1, 2].map((v) => `<button data-act="speed" data-v="${v}" aria-pressed="${P.speed === v}">${v}×</button>`).join("")}</div>
       </div><div class="info"><span class="cur"></span><span class="time"></span></div>` : "";
@@ -566,7 +569,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const list = s ? commentsFor(j.id, S.version, s.n) : commentsFor(j.id, S.version).filter((c) => c.step == null);
     const inline = S.draft && S.draft.inline && S.draft.journey === j.id && (s ? S.draft.step === s.n : S.draft.step == null) ? composerHtml(S.draft) : "";
     return `<section class="je-comments" aria-label="Comments"><div class="head"><h2 class="je-kicker">Comments${list.length ? ` · ${list.length}` : ""}</h2>
-        ${s ? `<button class="je-btn ${S.commenting ? "primary" : ""}" data-act="commentMode" aria-pressed="${S.commenting}" title="Click the screen to comment on an element (C)">${S.commenting ? "Click the screen" : "Comment"}</button>`
+        ${s ? `<button class="je-btn ${S.commenting ? "primary" : ""}" data-act="commentMode" aria-pressed="${S.commenting}" title="Click the screen to comment on an element (C)">${S.commenting ? "Click the screen" : "Comment"}${kbd("C")}</button>`
           : `<button class="je-btn" data-act="commentJourney">Comment on journey</button>`}</div>
       ${inline}${list.map((c, k) => commentHtml(c, k + 1)).join("") || (inline ? "" : `<p class="je-muted" style="font-size:12px;margin:0">${s ? "No comments on this step. Comment, then click what you mean on the screen." : "No comments on the journey as a whole."}</p>`)}
       ${!RV.writable && RV.comments.length ? `<div><button class="je-btn" data-act="copyComments">Copy comments for Claude</button></div><p class="je-muted je-copied-c" style="font-size:12px;line-height:16px;margin:0">This page cannot save to the project, so comments stay in this browser. Copy them and paste them to Claude.</p>` : ""}
@@ -907,7 +910,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     // Player bar.
     const atEnd = P.t >= tl.total;
     const pb = stage.el.querySelector('[data-act="play"]');
-    if (pb) pb.textContent = P.playing ? "Pause" : atEnd ? "Replay" : "Play";
+    if (pb) pb.firstElementChild.textContent = P.playing ? "Pause" : atEnd ? "Replay" : "Play";
     const segs = stage.el.querySelectorAll(".je-player .seg");
     if (tl.segments.some((g) => g.d > 0)) segs.forEach((el) => {
       const g = tl.segments[+el.dataset.seg];
@@ -923,7 +926,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const ref = $body.querySelector(".je-ref input");
     if (ref && g) ref.value = `${j.id} · step ${s.n} · beat ${g.i + 1} of ${tl.segments.length} (${g.label}) · ${fmt(P.t)}`;
     const jb = stage.el.querySelector('[data-act="jplay"]');
-    if (jb) { jb.textContent = P.jplay ? "Stop journey" : "Play journey"; jb.setAttribute("aria-pressed", String(P.jplay)); }
+    if (jb) { jb.firstElementChild.textContent = P.jplay ? "Stop journey" : "Play journey"; jb.setAttribute("aria-pressed", String(P.jplay)); }
   }
 
   function tick(now) {
@@ -1068,7 +1071,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       case "speed": P.speed = +t.dataset.v; t.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === t))); break;
       case "beat": { const g = P.tl.segments[+t.dataset.b]; seek(g.start + (g.d ? Math.min(g.d - 1, Math.max(1, g.d * 0.5)) : 0)); break; }
       case "copyRef": { const inp = $body.querySelector(".je-ref input"), note = $body.querySelector(".je-copied");
-        const done = () => { if (note) note.textContent = "Copied. Paste it into a comment."; };
+        const done = () => { t.innerHTML = ICON.check; setTimeout(() => { if (t.isConnected) t.innerHTML = ICON.copy; }, 1500); if (note) note.textContent = "Copied. Paste it into a comment."; };
         (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(done, () => { inp.focus(); inp.select(); });
         break; }
       case "prevS": P.jplay = false; set({ step: Math.max(0, S.step - 1) }); break;
