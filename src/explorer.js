@@ -797,7 +797,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (!s) return;
     const tl = P.tl, f = tl.at(P.t);
     // A screen beat changed the screen: show that screen's preview (or its gap card).
-    if (!stage.live && ((shownScreen(s, f) || {}).name || null) !== (stage.shown || null)) { renderStage(s, S.tab, j); return; }
+    if (!stage.live && ((shownScreen(s, f) || {}).name || null) !== (stage.shown || null)) { renderStage(s, S.tab, j); renderPins(); return; }
     // Live captures: the screen at step start, after each action beat as it completes, and at step end.
     if (stage.imgEl && stage.live) {
       const st = stage.live.st;

@@ -51,7 +51,7 @@ On load and on every step change the page receives:
 
 If the render callback throws, `screen-client.js` logs the error with `console.error` and posts `{ type: "journeys:error", message }` to the explorer, which shows the message over the preview until a later render succeeds.
 A hash that does not parse is logged as `journeys: bad state in hash`; that is a bad URL, not a bug in the page.
-A page that handles the `message` event itself should post the same `journeys:error` message from its own `catch`.
+A page that handles the `message` event itself should post the same `journeys:error` message from its own `catch`, and post `{ type: "journeys:anchors", anchors }` after every render that succeeds (an empty object if it has none): that is what clears the error.
 
 ## Sample data: fixtures and state
 

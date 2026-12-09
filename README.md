@@ -268,7 +268,7 @@ A page should draw nothing before its first message when it is inside the explor
 When the page's render callback throws, `screen-client.js` logs it with `console.error` and posts `{ type: "journeys:error", message }` to the explorer, which shows the message over the preview until a later render succeeds.
 A broken preview looks broken instead of showing a plausible stale screen.
 A `#je=` hash that does not parse is logged as a bad hash, separately.
-A page that does not use `screen-client.js` can post the same message itself.
+A page that does not use `screen-client.js` can post the same message itself; it must then also post `{ type: "journeys:anchors", anchors: {} }` (with its anchors, if any) after each render that succeeds, because that is what clears the error.
 
 `fixtures` is the project's sample data: an optional `fixtures` object in `project.json` (the tasks, books or accounts the journeys are walked on), sent unchanged with every step.
 Screens render from it, and a step's `state` stays a small patch for its moment: which task is ticked, what was just added.

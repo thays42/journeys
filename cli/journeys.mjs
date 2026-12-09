@@ -603,6 +603,7 @@ async function checkCmd() {
   const only = ids(opt("journey"));
   const shotsOpt = opt("shots");
   const timeout = Number(opt("timeout") || 1000);
+  if (!(timeout >= 0)) die("--timeout must be a number of milliseconds.");
   const rootOpt = opt("root");
   const asJson = flag("json");
   const o = await open(args[0]);

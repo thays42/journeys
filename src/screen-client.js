@@ -34,7 +34,8 @@ export function onJourneyStep(cb) {
     last = k;
     try {
       const r = cb(m);
-      if (r && typeof r.then === "function") r.then(null, reportError);
+      // An async render reports anchors when it settles, and none when it rejects, so the error stays on show.
+      if (r && typeof r.then === "function") { r.then(() => requestAnimationFrame(reportAnchors), reportError); return; }
     } catch (e) { reportError(e); return; }
     requestAnimationFrame(reportAnchors);
   };
