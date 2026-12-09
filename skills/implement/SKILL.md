@@ -27,7 +27,7 @@ The project needs a Playwright config with the JSON reporter, so runs can be rec
 ```ts
 // playwright.config.ts
 export default {
-  use: { baseURL: "http://localhost:3000" },
+  use: { baseURL: "http://localhost:3000", actionTimeout: 5000 },   // a missing anchor fails in 5 s, not 30
   reporter: [["list"], ["json", { outputFile: "test-results/journeys.json" }]],
 };
 ```
@@ -46,6 +46,9 @@ $J status                                             # passing / failing k of n
 
 Rules:
 - Fix the app, not the test. Change a spec or a journey's checks only when the journey itself was wrong, and say so.
+- Each test starts with a fresh browser: no stored data. A journey that needs data (a book to open) needs seed data in the app's dev mode or an earlier step that creates it.
+- When you build a screen that was `missing`, set it to `"status": "built"` (and give it a `route`), then re-export that journey with `--force`: its steps were exported as throws. Keep any hand edits.
+- When a wanted journey passes, set its `"status": "exists"`.
 - Run `$J results` after every full run you want the reviewer to see. `status` marks a journey stale when its steps changed since the last run.
 - When all batch journeys pass, run the whole suite once, then `$J results`.
 

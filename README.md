@@ -235,6 +235,8 @@ as evidence too (`--no-capture` to skip).
 
 ## The loop
 
+Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
+
 1. **Interview.** Notes go to `.journeys/notes/<date>-<subject>.md`, then become journeys (`interview`, `author`).
 2. **Mock.** Preview pages render each screen; the explorer walks the journeys (`screens`, `beats`).
 3. **Review the proposal.** Work on a branch. The explorer shows the branch as a batch: new, changed and removed
