@@ -6,6 +6,7 @@ import { resolve, dirname, join, extname, basename, relative, sep } from "node:p
 import { fileURLToPath } from "node:url";
 import { validate, buildModel, testState, diffDocs, diffSteps } from "../src/model.js";
 import { resolveBase, loadAtRef, refUrl, showFile, listFiles } from "../src/git.js";
+import { loadReview, saveReview, applyReview, importComments, reviewFile, STATUSES } from "../src/review.js";
 import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
@@ -28,6 +29,9 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   export   [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link] [--fixme]
   results  [path] [--report FILE] [--keep 10]   Read a Playwright JSON report into runs/
   batch    [path] [--base REF] [--json]  New, changed and removed journeys on this branch
+  comments [path] [--all] [--json] [--batch NAME]        Review comments for this batch (open and addressed)
+  comments reply <id> <text> [--status addressed|open|resolved] [--author NAME] [path]
+  comments import <file> [path]          Add comments copied from a shared page
   drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]
 
 serve   Serves --root (default: the current folder, or the journeys folder's
@@ -55,6 +59,9 @@ results Reads Playwright's JSON report (reporter ["json", { outputFile:
         result per journey. Keeps the newest --keep runs.
 batch   The journeys this branch adds, changes or removes, compared with where it
         left --base (default main, then origin/main, master). Uncommitted changes count.
+comments Review comments live in the journeys folder's review/<batch>.json; the
+        explorer writes them under serve. Reply to each with --status addressed once
+        acted on; the reviewer resolves it in the explorer.
 drift   Walks each journey on the running app (app.url in project.json, or --url) with
         Playwright and reports screens, anchors and checks that no longer match.
         Saves screenshots and video as a run (--no-capture to skip).
@@ -315,12 +322,69 @@ async function batchFor(o, baseName) {
 }
 
 /** Extra data for the explorer: evidence (latest run per journey), which journeys have a test file, the batch. */
-async function extrasFor(o, { batch } = {}) {
+async function extrasFor(o, { batch, review, writable = false } = {}) {
   const evidence = await loadEvidence(o.loc.base);
   evidence.tested = (await testCoverage(o)).with;
   const out = { evidence };
   if (batch) { const { root, ...b } = batch; out.batch = b; }
+  if (review) out.review = { ...review, writable, endpoint: writable ? "/__review__" : null };
   return out;
+}
+
+/** The batch name comments are filed under: the git branch, or "default". */
+async function reviewBatch(o, baseName) {
+  if (baseName === false) return "default";
+  const b = await resolveBase(o.loc.base, baseName || "");
+  return (b && b.branch && b.branch !== "HEAD" && b.branch) || (await gitInfo(o.loc.base)).branch || "default";
+}
+
+const W = (n, s) => String(s).padEnd(n);
+function printComment(c, docs) {
+  const d = docs[c.version] || docs.after;
+  const j = d && d.journeys.find((x) => x.id === c.journey);
+  const st = j && c.step ? j.steps[c.step - 1] : null;
+  const where = [c.journey + (c.version === "before" ? " (before)" : ""), c.step ? `step ${c.step}` : "journey", c.beat != null && st && st.beats && st.beats[c.beat] ? `beat ${c.beat + 1} (${Object.keys(st.beats[c.beat]).filter((k) => k !== "label" && k !== "ms")[0]})` : null, c.source === "live" ? "live" : null].filter(Boolean).join(" · ");
+  console.log(`${W(9, c.id)} ${W(10, c.status)} ${where}`);
+  if (st) console.log(`          step: ${st.actor}: ${st.action}${st.screen ? ` [${st.screen}]` : ""}`);
+  if (c.element && (c.element.anchor || c.element.text || c.element.selector)) console.log(`          element: ${[c.element.anchor && `anchor "${c.element.anchor}"`, c.element.text && `"${c.element.text}"`, !c.element.anchor && c.element.selector].filter(Boolean).join(" ")}`);
+  else if (c.point) console.log(`          point: ${c.point.join(", ")}`);
+  console.log(`          ${c.author}: ${c.text.replace(/\n/g, "\n          ")}`);
+  for (const r of c.replies) console.log(`            ${r.author}${r.status ? ` [${r.status}]` : ""}${r.text ? `: ${r.text.replace(/\n/g, " ")}` : ""}`);
+}
+
+async function commentsCmd() {
+  const sub = args[0] === "reply" || args[0] === "import" ? args.shift() : null;
+  const all = flag("all"), asJson = flag("json");
+  const batchOpt = opt("batch"), statusOpt = opt("status"), author = opt("author") || "Claude";
+  let id, text, file;
+  if (sub === "reply") { id = args.shift(); text = args.shift(); if (!id || !text) die("Usage: journeys comments reply <id> <text> [--status addressed] [--author NAME] [path]"); }
+  if (sub === "import") { file = args.shift(); if (!file) die("Usage: journeys comments import <file> [path]"); }
+  if (statusOpt && !STATUSES.includes(statusOpt)) die(`--status must be ${STATUSES.join(", ")}`);
+  const o = await open(args[0]);
+  if (!report(o, { quiet: true })) process.exit(1);
+  const batch = batchOpt || await reviewBatch(o);
+  let review = await loadReview(o.loc.base, batch);
+  if (sub === "reply") {
+    try { review = applyReview(review, { op: "reply", id, text, author, status: statusOpt }); } catch (e) { die(e.message); }
+    await saveReview(o.loc.base, review);
+    console.log(`Replied to ${id}${statusOpt ? ` and marked it ${statusOpt}` : ""}. ${rel(reviewFile(o.loc.base, batch))}`);
+    return;
+  }
+  if (sub === "import") {
+    let incoming;
+    try { const raw = JSON.parse(await readFile(file === "-" ? 0 : file, "utf8")); incoming = raw.comments || raw; } catch (e) { die(`Cannot read ${file}: ${e.message}`); }
+    const r = importComments(review, incoming);
+    await saveReview(o.loc.base, r.review);
+    console.log(`Imported ${r.added} comment${r.added === 1 ? "" : "s"} and ${r.replies} repl${r.replies === 1 ? "y" : "ies"} into ${rel(reviewFile(o.loc.base, batch))}.`);
+    return;
+  }
+  const list = review.comments.filter((c) => all || c.status !== "resolved");
+  if (asJson) { console.log(JSON.stringify({ batch: review.batch, comments: list }, null, 2)); return; }
+  const n = (s) => review.comments.filter((c) => c.status === s).length;
+  console.log(`Review ${review.batch}: ${n("open")} open, ${n("addressed")} addressed, ${n("resolved")} resolved. ${rel(reviewFile(o.loc.base, batch))}`);
+  const docs = { after: o.doc };
+  if (list.some((c) => c.version === "before")) { const b = await batchFor(o, ""); if (b && b.before) docs.before = b.before; }
+  for (const c of list) { console.log(""); printComment(c, docs); }
 }
 
 async function batchCmd() {
@@ -367,9 +431,33 @@ async function serve() {
   const page = (await readFile(join(ROOT, "index.html"), "utf8")).replace("<!--JE:SCRIPT-->",
     `<script>window.JOURNEYS=${JSON.stringify({ dataUrl, extrasUrl, themeUrl: themePath ? "/_theme.css" : undefined })}</script>`)
     .replace(/href="src\//g, 'href="/src/').replace('from "./src/', 'from "/src/');
+  let reviewQueue = Promise.resolve();
   createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const p = decodeURIComponent(url.pathname);
+    if (p === "/__review__" && req.method === "POST") {
+      // Only this page may write: JSON content type (a cross-site form cannot send it without a preflight we never answer)
+      // and, when the browser sends one, an Origin that matches this server.
+      const origin = req.headers.origin;
+      if (!/^application\/json\b/.test(req.headers["content-type"] || "") || (origin && origin !== `http://${req.headers.host}`)) {
+        res.writeHead(403, { "content-type": "application/json" }); res.end(JSON.stringify({ error: "Comments can only be saved from this page." })); return;
+      }
+      let body = "";
+      req.on("data", (c) => { body += c; if (body.length > 1e6) req.destroy(); });
+      req.on("end", async () => {
+        // One write at a time, so two quick changes cannot overwrite each other.
+        reviewQueue = reviewQueue.then(async () => {
+          try {
+            const action = JSON.parse(body);
+            const batch = await reviewBatch(o, gitBase ? baseOpt : false);
+            const next = applyReview(await loadReview(o.loc.base, batch), action);
+            await saveReview(o.loc.base, next);
+            res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(next));
+          } catch (e) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ error: e.message })); }
+        });
+      });
+      return;
+    }
     if (p === "/" || p === "/index.html") { res.writeHead(200, { "content-type": "text/html" }); res.end(page); }
     else if (p.endsWith("/__journeys__.json")) {
       const { doc, problems } = await load(o.loc);   // re-read on every load
@@ -381,7 +469,8 @@ async function serve() {
       if (!doc || problems.length) { res.writeHead(500).end(); return; }
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
       const cur = { ...o, doc, sources };
-      res.end(JSON.stringify(await extrasFor(cur, { batch: gitBase ? await batchFor(cur, baseOpt) : null })));
+      const review = await loadReview(o.loc.base, await reviewBatch(cur, gitBase ? baseOpt : false));
+      res.end(JSON.stringify(await extrasFor(cur, { batch: gitBase ? await batchFor(cur, baseOpt) : null, review, writable: true })));
     }
     else if (gitBase && p.startsWith(`/git/${gitBase.sha}/`)) {
       // Files as they were at the batch's base, for Before previews.
@@ -470,14 +559,15 @@ async function build() {
   const data = { ...o.doc, screens: baseUrl ? o.doc.screens : rebasePreviews(o.doc.screens, o.loc.base, dirname(out)) };
   const batch = compare ? await batchFor(o, compare.ref) : null;
   if (compare && !batch) die("--compare: not a git repository, or no base branch found. Pass a ref: --compare main");
-  const extras = evMode === "none" ? (batch ? await extrasFor(o, { batch }).then(({ evidence, ...rest }) => rest) : {}) : await extrasFor(o, { batch });
+  const review = await loadReview(o.loc.base, await reviewBatch(o, compare ? compare.ref : undefined));
+  const extras = evMode === "none" ? await extrasFor(o, { batch, review }).then(({ evidence, ...rest }) => rest) : await extrasFor(o, { batch, review });
   if (batch && extras.batch) extras.batch.beforeUrl = await writeBeforePreviews(batch, o, out);
   if (extras.evidence) {
     if (evMode === "embed") extras.evidence = await embedEvidence(extras.evidence, o.loc.base);
     else if (!baseUrl) extras.evidence = { ...rebaseEvidence(extras.evidence, o.loc.base, dirname(out)), tested: extras.evidence.tested };
   }
-  const [tokens, css, beats, model, explorer, html] = await Promise.all(
-    ["src/tokens.css", "src/explorer.css", "src/beats.js", "src/model.js", "src/explorer.js", "index.html"].map((f) => readFile(join(ROOT, f), "utf8")));
+  const [tokens, css, beats, model, comments, explorer, html] = await Promise.all(
+    ["src/tokens.css", "src/explorer.css", "src/beats.js", "src/model.js", "src/comments.js", "src/explorer.js", "index.html"].map((f) => readFile(join(ROOT, f), "utf8")));
   const themeCss = theme ? await readFile(resolve(theme), "utf8") : "";
   // Bundle the modules (in dependency order) into one inline module.
   // Each module gets its own scope; imports become destructuring.
@@ -486,7 +576,7 @@ async function build() {
     const body = src.replace(/^import \{([^}]*)\} from "\.\/(\w+)\.js";$/gm, (_, ids, mod) => `const {${ids}} = __je_${mod};`).replace(/^export /gm, "");
     return `const __je_${name} = (() => {\n${body}\nreturn { ${names.join(", ")} };\n})();`;
   };
-  const js = [wrap("beats", beats), wrap("model", model), wrap("explorer", explorer)].join("\n") + "\nconst { mount } = __je_explorer;";
+  const js = [wrap("beats", beats), wrap("model", model), wrap("comments", comments), wrap("explorer", explorer)].join("\n") + "\nconst { mount } = __je_explorer;";
   const safe = (s) => s.replace(/<\/(script|style)/gi, "<\\/$1");
   const boot = `const data = ${JSON.stringify(data)};
 document.title = (data.project && data.project.name ? data.project.name + " · " : "") + "Journeys";
@@ -512,5 +602,6 @@ switch (cmd) {
   case "drift": await driftCmd(); break;
   case "results": await resultsCmd(); break;
   case "batch": await batchCmd(); break;
+  case "comments": await commentsCmd(); break;
   default: console.log(USAGE); process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 2 : 0);
 }

@@ -106,3 +106,41 @@ test("explorer: batch section, Before and After keep the matching step, diff mar
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test("explorer: comment on an element of the preview, reply and resolve (static page keeps them in the browser)", { skip }, async () => {
+  pages["/today.html"] = `<!doctype html><body style="margin:0"><h1>Today</h1><div data-je-anchor="fab" style="position:absolute;right:20px;bottom:40px;width:56px;height:56px;background:#268bd2">+</div>`;
+  const d = doc();
+  d.screens.Today.preview = "today.html";
+  const page = await openExplorer("comments", d, { review: { batch: "feature", comments: [] } }, "#/j-add-01/phone/1");
+  await page.waitForSelector(".je-device iframe");
+  await page.frameLocator(".je-device iframe").locator('[data-je-anchor="fab"]').waitFor();
+  const fab = await page.frameLocator(".je-device iframe").locator('[data-je-anchor="fab"]').boundingBox();
+  await page.keyboard.press("c");
+  await page.waitForSelector(".je-device.commenting");
+  await page.mouse.click(fab.x + fab.width / 2, fab.y + fab.height / 2);
+  assert.match(await page.textContent(".je-float .el"), /On fab “\+”/);
+  await page.fill('[data-in="draftText"]', "Make it bigger");
+  await page.keyboard.press("Control+Enter");
+  await page.waitForSelector(".je-pin.open");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("journeys-review:Fixture:feature")));
+  const c = saved.comments[0];
+  assert.equal(c.journey, "j-add-01");
+  assert.equal(c.step, 1);
+  assert.equal(c.source, "mock");
+  assert.equal(c.element.anchor, "fab");
+  assert.equal(c.element.text, "+");
+  assert.ok(Number.isInteger(c.beat));
+  // Reply, then resolve.
+  await page.click(`[data-act="replyC"][data-cid="${c.id}"]`);
+  await page.fill('[data-in="replyText"]', "Agreed");
+  await page.click('[data-act="sendReply"]');
+  await page.click(`[data-act="statusC"][data-cid="${c.id}"][data-v="resolved"]`);
+  await page.waitForSelector(".je-pin.resolved");
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem("journeys-review:Fixture:feature")).comments[0]);
+  assert.equal(after.status, "resolved");
+  assert.deepEqual(after.replies.map((r) => r.text), ["Agreed", ""]);
+  // Static page: offers the copy for Claude. Home shows the open count chip only for open comments.
+  assert.equal(await page.locator('[data-act="copyComments"]').count(), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

@@ -3,6 +3,7 @@
 
 import { validate, buildModel, screenUsers, testState, stepKey, diffSteps } from "./model.js";
 import { compile } from "./beats.js";
+import { applyReview, importComments } from "./comments.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -12,6 +13,8 @@ const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 //   evidence: { runs, journeys, tested } from src/runs.js loadEvidence(); its paths resolve against baseUrl.
 //   batch: { name, base, short, journeys: { id: "new" | "changed" | "removed" }, screens, before: doc, beforeUrl }
 //          the journeys at the batch's base, for Before and After; beforeUrl is the base for its previews.
+//   review: { batch, comments, writable, endpoint } review comments (src/review.js). writable: POST changes to
+//          endpoint (journeys serve). Otherwise comments are kept in this browser and copied out for Claude.
 export function mount(root, { data, baseUrl = location.href, extras = {} } = {}) {
   const check = validate(data);
   if (check.errors.length) {
@@ -34,13 +37,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const pref = (k, d, ok) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch { return d; } };
   const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
   const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, batchOnly: false, pal: false, palQ: "", palI: 0, version: "after",
+    commenting: false, draft: null, selC: null,
     source: hasEvidence ? pref("journeys-source", "mock", (v) => v === "mock" || v === "live") : "mock",
     video: pref("journeys-live-video", "0", (v) => v === "0" || v === "1") === "1" };
   let walkKey = null, stage = null, ro = null;
 
-  root.innerHTML = `<div class="je" tabindex="-1"><header class="je-header"></header><div class="je-body"></div><div class="je-pal-slot"></div></div>`;
+  root.innerHTML = `<div class="je" tabindex="-1"><header class="je-header"></header><div class="je-body"></div><div class="je-pal-slot"></div><div class="je-float-slot"></div></div>`;
   const app = root.firstElementChild;
-  const $head = app.querySelector(".je-header"), $body = app.querySelector(".je-body"), $pal = app.querySelector(".je-pal-slot");
+  const $head = app.querySelector(".je-header"), $body = app.querySelector(".je-body"), $pal = app.querySelector(".je-pal-slot"), $float = app.querySelector(".je-float-slot");
 
   // ---------- derived helpers ----------
   const filtered = () => {
@@ -66,6 +70,30 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const groupsText = (j) => j.groupLabel + (j.touches && j.touches.length ? `. Touches ${j.touches.map((t) => (M.groups.find((g) => g.id === t) || { label: t }).label).join(", ")}` : "");
   const jMeta = (j) => [cap(j.status), cap(j.frequency.cadence), j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "background"].join(" · ");
   const gapChip = (j) => j.gaps ? `<span class="je-chip gap">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview">Walkable</span>` : "";
+
+  // ---------- review comments ----------
+  const RX = extras.review || {};
+  const RV = { batch: RX.batch || (BA && BA.name) || "default", writable: !!(RX.writable && RX.endpoint), endpoint: RX.endpoint, comments: RX.comments || [] };
+  const localKey = `journeys-review:${data.project.name}:${RV.batch}`;
+  if (!RV.writable) {
+    // A static page: work on a copy in this browser, starting from the comments the page was built with.
+    try { const saved = JSON.parse(localStorage.getItem(localKey) || "null"); if (saved && Array.isArray(saved.comments)) RV.comments = importComments({ comments: RV.comments }, saved.comments).review.comments; } catch { /* none */ }
+  }
+  const author = () => pref("journeys-author", "Reviewer", (v) => !!v);
+  async function reviewAction(action) {
+    if (RV.writable) {
+      const r = await fetch(RV.endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(action) });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out.error || r.statusText);
+      RV.comments = out.comments;
+    } else {
+      RV.comments = applyReview({ comments: RV.comments }, action).comments;
+      try { localStorage.setItem(localKey, JSON.stringify({ batch: RV.batch, comments: RV.comments })); } catch { /* private mode */ }
+    }
+  }
+  const commentsFor = (id, version, step) => RV.comments.filter((c) => c.journey === id && c.version === version && (step === undefined || c.step === step));
+  const openCount = (id) => RV.comments.filter((c) => c.journey === id && c.status !== "resolved").length;
+  const commentChip = (id) => { const n = openCount(id); return n ? `<span class="je-chip cm" title="Open review comments">${plural(n, "comment")}</span>` : ""; };
 
   // ---------- evidence (captured runs on the real app) ----------
   const evUrl = (p) => (p ? new URL(p, evBase).href : null);
@@ -146,6 +174,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     } else S.view = "home";
   };
   const set = (patch) => {
+    if (("step" in patch && patch.step !== S.step) || ("id" in patch && patch.id !== S.id) || ("tab" in patch && patch.tab !== S.tab)) { S.draft = S.draft && S.draft.inline ? S.draft : null; S.commenting = false; }
     Object.assign(S, patch);
     const h = toHash();
     if (location.hash !== h) history.replaceState(null, "", h);
@@ -201,6 +230,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     else if (S.tab === "def") { walkKey = null; renderDef(); }
     else renderWalk();
     renderPal();
+    renderFloat();
   }
 
   // Theme: auto (follows the system), light or dark. Stored per browser.
@@ -264,14 +294,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
           const row = (id) => {
             const k = BA.journeys[id], v = k === "removed" ? "before" : "after", j = V[v] && V[v].M.byId[id];
             if (!j) return "";
-            return `<button class="je-row" data-act="open" data-id="${esc(id)}" data-version="${v}"><span class="num">${esc(id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc([j.groupLabel, diffSummary(id)].filter(Boolean).join(" · "))}</span></span>${batchChip(id)}</button>`;
+            return `<button class="je-row" data-act="open" data-id="${esc(id)}" data-version="${v}"><span class="num">${esc(id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc([j.groupLabel, diffSummary(id)].filter(Boolean).join(" · "))}</span></span>${commentChip(id)}${batchChip(id)}</button>`;
           };
           return `<section class="je-group je-batch"><div class="je-group-head"><h2>Batch · ${esc(BA.name)}</h2><span class="je-muted" style="font-size:12px">${plural(ids.length, "journey")} · vs ${esc(BA.base)} @ ${esc(BA.short)}</span></div>${ids.map(row).join("")}</section>`;
         })() : ""}
         ${groups.map((g) => {
           const rows = list.filter((j) => j.group === g.id), ng = rows.filter((j) => j.gaps).length;
           return `<section class="je-group"><div class="je-group-head"><h2>${esc(g.label)}</h2><span class="je-muted" style="font-size:12px">${plural(rows.length, "journey")}${ng ? ` · ${ng} with gaps` : ""}</span></div>
-            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${batchChip(j.id)}${stateChip(j)}${gapChip(j)}</button>`).join("")}</section>`;
+            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${commentChip(j.id)}${batchChip(j.id)}${stateChip(j)}${gapChip(j)}</button>`).join("")}</section>`;
         }).join("") || `<p class="je-muted">No journeys match.</p>`}
       </div>
       <aside class="side">
@@ -329,13 +359,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     $body.innerHTML = `<div class="je-def">
       <div class="fields"><p class="je-kicker">${esc(j.id)} ${batchChip(j.id)}</p><h1>${esc(j.title)}</h1>
         ${batchKind(j.id) ? `<p class="je-muted" style="margin:0;font-size:13px">${S.version === "before" ? `Before: as on ${esc(BA.base)} @ ${esc(BA.short)}.` : `After: as proposed in ${esc(BA.name)}.`}${batchKind(j.id) === "changed" ? ` ${esc(diffSummary(j.id))}.` : ""}</p>` : ""}
-        ${fieldsDl(j)}</div>
+        ${fieldsDl(j)}
+        ${commentsSection(j, null)}</div>
       <section class="steps"><h2 class="je-kicker" style="padding-bottom:6px">Steps · ${j.steps.length}</h2>
         ${defRows(j).map(({ s, ghost, diff }) => {
           if (ghost) return `<div class="je-step ghost" title="${S.version === "after" ? "Removed in this batch" : "Added in this batch"}"><span class="n">–</span><span class="body"><span><span class="actor">${esc(ghost.actorLabel || ghost.actor)} · </span>${esc(ghost.action)}</span><span class="chips">${diffChip(S.version === "after" ? "removed" : "added")}</span></span></div>`;
           const f = s.frames[0];
           const inner = `<span class="n">${s.n}${stepMark(j, s)}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${esc(s.action)}</span>
-            <span class="chips">${diffChip(diff)}<span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
+            <span class="chips">${diffChip(diff)}${(() => { const n = commentsFor(j.id, S.version, s.n).filter((c) => c.status !== "resolved").length; return n ? `<span class="je-chip cm">${plural(n, "comment")}</span>` : ""; })()}<span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
             ${s.checks && s.checks.length ? `<span class="je-muted" style="font-size:13px">Checks: ${esc(s.checks.map(checkText).join("; "))}</span>` : ""}
             ${s.note ? `<span class="je-muted" style="font-size:13px">${esc(s.note)}</span>` : ""}</span>`;
           return f ? `<button class="je-step je-row" style="align-items:flex-start" data-act="walk" data-frame="${f}" data-n="${frameSteps(j, f).indexOf(s)}">${inner}</button>` : `<div class="je-step">${inner}</div>`;
@@ -391,6 +422,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
         <div class="nav"><button class="je-btn" data-act="prevS" title="Previous step (←)">← Step</button><button class="je-btn primary" data-act="nextS" title="Next step (→)">Step →</button></div>
       </div>
+      ${commentsSection(j, s)}
       ${LS ? evidenceSection(LS) : ""}
       ${tl.segments.length ? `<section class="je-beats" aria-label="Beats"><h2 class="je-kicker" style="padding-bottom:4px">Beats · click to jump</h2>
         ${tl.segments.map((g) => `<button data-act="beat" data-b="${g.i}"><span class="n">${g.i + 1}</span><span class="name">${esc(g.label)}</span><span class="at">${fmt(g.start)}</span></button>`).join("")}
@@ -398,7 +430,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
         <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
       <section><h2 class="je-kicker" style="padding-bottom:4px">Journey</h2>${fieldsDl(j)}</section>
-      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · C comment · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     const srcBadge = !LS ? "" : LS.ok
       ? `<span class="je-src live" title="Captured from the real app">Live · ${esc(when(LS.rec.at))}</span>`
@@ -410,7 +442,131 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <div class="je-seg" role="group" aria-label="Speed">${[0.5, 1, 2].map((v) => `<button data-act="speed" data-v="${v}" aria-pressed="${P.speed === v}">${v}×</button>`).join("")}</div>
       </div><div class="info"><span class="cur"></span><span class="time"></span></div>` : "";
     renderStage(s, frame, j);
+    renderPins();
     startLoop();
+  }
+
+  // ---------- comments UI ----------
+  const elText = (c) => c.element ? ([c.element.anchor, c.element.text && `“${c.element.text}”`].filter(Boolean).join(" ") || c.element.selector || "an element") : c.point ? "a point on the screen" : "";
+  const statusChip = (st) => `<span class="je-chip st ${st}">${cap(st)}</span>`;
+  function composerHtml(d) {
+    return `<div class="je-compose">${d.desc ? `<p class="el">On ${esc(d.desc)}</p>` : ""}
+      <textarea data-in="draftText" rows="3" placeholder="What should change?" aria-label="Comment">${esc(d.text || "")}</textarea>
+      <div class="row"><input data-in="author" value="${esc(author())}" aria-label="Your name" title="Your name"><span style="flex:1"></span><button class="je-btn" data-act="cancelDraft">Cancel</button><button class="je-btn primary" data-act="saveDraft" title="Ctrl or Cmd + Enter">Comment</button></div>
+      ${d.error ? `<p class="je-err">${esc(d.error)}</p>` : ""}</div>`;
+  }
+  function commentHtml(c, n) {
+    const jump = c.step != null && (c.beat != null || c.t != null);
+    return `<article class="je-comment ${c.status}" data-cid="${esc(c.id)}" ${S.selC === c.id ? 'aria-current="true"' : ""}>
+      <div class="meta"><span class="pin-n">${n}</span>${statusChip(c.status)}${c.source === "live" ? `<span class="je-chip">Live</span>` : ""}
+        ${jump ? `<button class="je-linkish" data-act="jumpC" data-cid="${esc(c.id)}">${c.beat != null ? `beat ${c.beat + 1} · ` : ""}${fmt(c.t || 0)}</button>` : ""}</div>
+      ${elText(c) ? `<p class="el">On ${esc(elText(c))}</p>` : ""}
+      <p class="text"><b>${esc(c.author)}</b> ${esc(c.text)}</p>
+      ${c.replies.map((r) => `<p class="reply"><b>${esc(r.author)}</b>${r.status ? ` ${statusChip(r.status)}` : ""} ${esc(r.text)}</p>`).join("")}
+      ${S.reply === c.id ? `<div class="je-compose"><textarea data-in="replyText" rows="2" placeholder="Reply" aria-label="Reply"></textarea><div class="row"><span style="flex:1"></span><button class="je-btn" data-act="cancelReply">Cancel</button><button class="je-btn primary" data-act="sendReply" data-cid="${esc(c.id)}">Reply</button></div></div>`
+        : `<div class="acts"><button class="je-linkish" data-act="replyC" data-cid="${esc(c.id)}">Reply</button>${c.status === "resolved" ? `<button class="je-linkish" data-act="statusC" data-cid="${esc(c.id)}" data-v="open">Reopen</button>` : `<button class="je-linkish" data-act="statusC" data-cid="${esc(c.id)}" data-v="resolved">Resolve</button>`}</div>`}
+    </article>`;
+  }
+  /** Comments on a step (s) or on the journey as a whole (s null), in the current version. */
+  function commentsSection(j, s) {
+    const list = s ? commentsFor(j.id, S.version, s.n) : commentsFor(j.id, S.version).filter((c) => c.step == null);
+    const inline = S.draft && S.draft.inline && S.draft.journey === j.id && (s ? S.draft.step === s.n : S.draft.step == null) ? composerHtml(S.draft) : "";
+    return `<section class="je-comments" aria-label="Comments"><div class="head"><h2 class="je-kicker">Comments${list.length ? ` · ${list.length}` : ""}</h2>
+        ${s ? `<button class="je-btn ${S.commenting ? "primary" : ""}" data-act="commentMode" aria-pressed="${S.commenting}" title="Click the screen to comment on an element (C)">${S.commenting ? "Click the screen" : "Comment"}</button>`
+          : `<button class="je-btn" data-act="commentJourney">Comment on journey</button>`}</div>
+      ${inline}${list.map((c, k) => commentHtml(c, k + 1)).join("") || (inline ? "" : `<p class="je-muted" style="font-size:12px;margin:0">${s ? "No comments on this step. Comment, then click what you mean on the screen." : "No comments on the journey as a whole."}</p>`)}
+      ${!RV.writable && RV.comments.length ? `<div><button class="je-btn" data-act="copyComments">Copy comments for Claude</button></div><p class="je-muted je-copied-c" style="font-size:12px;line-height:16px;margin:0">This page cannot save to the project, so comments stay in this browser. Copy them and paste them to Claude.</p>` : ""}
+    </section>`;
+  }
+  function renderFloat() {
+    const d = S.draft;
+    if (!d || d.inline || S.view !== "journey") { if ($float.innerHTML) $float.innerHTML = ""; return; }
+    if ($float.querySelector(".je-float")) return;   // keep what is being typed
+    const w = 320, dr = stage && stage.device ? stage.device.getBoundingClientRect() : null;
+    // Beside the device, so the composer does not hide what the comment is about.
+    let x = dr && dr.right + 12 + w <= window.innerWidth - 8 ? dr.right + 12 : dr && dr.left - 12 - w >= 8 ? dr.left - 12 - w : d.cx + 12;
+    x = Math.max(8, Math.min(window.innerWidth - w - 8, x));
+    const y = Math.max(64, Math.min(window.innerHeight - 220, d.cy - 20));
+    $float.innerHTML = `<div class="je-float" role="dialog" aria-label="New comment" style="left:${x}px;top:${y}px;width:${w}px">${composerHtml(d)}</div>`;
+    $float.querySelector("textarea").focus();
+  }
+  /** Pins for this step's comments, and the hover box in comment mode. */
+  function renderPins() {
+    if (!stage || !stage.device) return;
+    const pins = stage.device.querySelector(".pins");
+    if (!pins) return;
+    const j = cur(), s = frameSteps(j, S.tab)[S.step];
+    const list = s ? commentsFor(j.id, S.version, s.n) : [];
+    const shown = stage.live ? "live" : "mock";   // mock and live layouts differ: pin only on the source it was made on
+    pins.innerHTML = list.map((c, k) => {
+      const r = c.element && c.element.rect, pt = c.point || (r ? [r[0] + r[2] / 2, r[1]] : null);
+      if (!pt || (c.source || "mock") !== shown) return "";
+      const box = r && S.selC === c.id ? `<div class="je-pinbox" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></div>` : "";
+      return `${box}<button class="je-pin ${c.status}" data-act="pinC" data-cid="${esc(c.id)}" style="left:${pt[0]}px;top:${pt[1]}px" title="${esc(c.author)}: ${esc(c.text.slice(0, 120))}" ${S.selC === c.id ? 'aria-current="true"' : ""}>${k + 1}</button>`;
+    }).join("") + (S.draft && S.draft.point && s && S.draft.step === s.n && S.draft.source === shown
+      ? (S.draft.element && S.draft.element.rect ? `<div class="je-pinbox" style="left:${S.draft.element.rect[0]}px;top:${S.draft.element.rect[1]}px;width:${S.draft.element.rect[2]}px;height:${S.draft.element.rect[3]}px"></div>` : "")
+        + `<span class="je-pin draft" style="left:${S.draft.point[0]}px;top:${S.draft.point[1]}px">+</span>` : "");
+    stage.device.classList.toggle("commenting", S.commenting);
+  }
+  const cssPath = (el) => {
+    const parts = [];
+    for (let e = el, i = 0; e && e.nodeType === 1 && e.tagName !== "BODY" && i < 4; e = e.parentElement, i++) {
+      if (e.id) { parts.unshift("#" + e.id); break; }
+      const sib = e.parentElement ? [...e.parentElement.children].filter((x) => x.tagName === e.tagName) : [];
+      parts.unshift(e.tagName.toLowerCase() + (e.classList[0] ? "." + e.classList[0] : "") + (sib.length > 1 ? `:nth-of-type(${sib.indexOf(e) + 1})` : ""));
+    }
+    return parts.join(" > ");
+  };
+  /** The element at (x, y) in viewport px: from a same-origin preview, or a tap box from the live run. */
+  function pickAt(x, y) {
+    if (stage.iframe) {
+      try {
+        const doc = stage.iframe.contentDocument;
+        const el = doc && doc.elementFromPoint(x, y);
+        if (el && el !== doc.body && el !== doc.documentElement) {
+          const t = el.closest("[data-je-anchor]") || el, r = t.getBoundingClientRect();
+          return { anchor: t.dataset ? t.dataset.jeAnchor || null : null, selector: cssPath(t), text: (t.innerText || t.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80) || null, rect: [r.left, r.top, r.width, r.height].map(Math.round) };
+        }
+      } catch { /* cross-origin preview: point only */ }
+    }
+    const s = frameSteps(cur(), S.tab)[S.step];
+    if (stage.live && s && s.beats) for (const [i, r] of Object.entries(stage.live.st.boxes || {})) {
+      const b = s.beats[i];
+      if (b && typeof b.tap === "string" && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) return { anchor: b.tap, selector: null, text: null, rect: r.map(Math.round) };
+    }
+    return null;
+  }
+  const devicePoint = (e) => { const r = stage.device.getBoundingClientRect(); return [(e.clientX - r.left) / stage.scale, (e.clientY - r.top) / stage.scale]; };
+  app.addEventListener("pointermove", (e) => {
+    if (!S.commenting || !stage || !stage.device || !e.target.closest(".je-device .overlay")) return;
+    const [x, y] = devicePoint(e), el = pickAt(x, y), box = stage.device.querySelector(".je-pick");
+    if (!box) return;
+    if (el && el.rect) Object.assign(box.style, { display: "block", left: el.rect[0] + "px", top: el.rect[1] + "px", width: el.rect[2] + "px", height: el.rect[3] + "px" });
+    else box.style.display = "none";
+  });
+  function startDraft(e) {
+    const j = cur(), s = frameSteps(j, S.tab)[S.step];
+    if (!s) return;
+    const [x, y] = devicePoint(e), el = pickAt(x, y);
+    const f = P.tl.at(P.t), g = P.tl.segments[f.beat];
+    const live = !!stage.live;
+    P.playing = false; P.jplay = false;
+    S.draft = { journey: j.id, version: S.version, source: live ? "live" : "mock", frame: S.tab, step: s.n,
+      beat: g && !(live && S.video) ? g.i : null, t: Math.round(P.t), point: [Math.round(x), Math.round(y)], element: el,
+      ref: $body.querySelector(".je-ref input") ? $body.querySelector(".je-ref input").value : `${j.id} · step ${s.n}`,
+      desc: el ? [el.anchor, el.text && `“${el.text}”`].filter(Boolean).join(" ") || el.selector : "this point", cx: e.clientX, cy: e.clientY };
+    S.commenting = false;
+    render();
+  }
+  async function saveDraft() {
+    const ta = app.querySelector('[data-in="draftText"]'), au = app.querySelector('[data-in="author"]');
+    const text = ta && ta.value.trim();
+    if (!text) { if (ta) ta.focus(); return; }
+    if (au && au.value.trim()) savePref("journeys-author", au.value.trim());
+    const { desc, cx, cy, inline, error, text: _t, ...c } = S.draft;
+    try { await reviewAction({ op: "add", comment: { ...c, text, author: author() } }); S.draft = null; $float.innerHTML = ""; }
+    catch (err) { S.draft = { ...S.draft, text, error: err.message }; $float.innerHTML = ""; }
+    render();
   }
 
   function evidenceSection(L) {
@@ -461,7 +617,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         const go = () => { if (Math.abs(v.currentTime - seekTo) > 0.05) v.currentTime = seekTo; if (P.playing) v.play().catch(() => {}); };
         if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true });
       }
-      overlay.innerHTML = s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "";
+      overlay.innerHTML = (s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "") + `<div class="pins"></div><div class="je-pick"></div>`;
       stage.hl = s.highlight || null;
       layoutStage();
       return;
@@ -491,7 +647,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         unnamed: `<div class="card"><span class="je-kicker">No screen named</span><span style="font-size:16px;line-height:22px">This step happens on ${esc(surfaceText(s))} but names no screen.</span></div>`,
       }[s.kind] || "";
     }
-    overlay.innerHTML = s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "";
+    overlay.innerHTML = (s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "") + `<div class="pins"></div><div class="je-pick"></div>`;
     stage.hl = s.highlight || null;
     layoutStage();
   }
@@ -671,6 +827,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
 
   // ---------- events ----------
   app.addEventListener("click", (e) => {
+    if (S.commenting && e.target.closest(".je-device .overlay") && !e.target.closest(".je-pin")) { startDraft(e); return; }
     const t = e.target.closest("[data-act]");
     if (!t || !app.contains(t)) return;
     const a = t.dataset.act;
@@ -688,6 +845,40 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         break;
       }
       case "surface": S.lastFrame = t.dataset.frame; set({ tab: t.dataset.frame, step: 0 }); break;
+      case "commentMode": S.commenting = !S.commenting; S.draft = null; if (S.commenting) { P.playing = false; P.jplay = false; } render(); break;
+      case "commentJourney": S.draft = { journey: S.id, version: S.version, source: S.source, step: null, beat: null, t: null, point: null, element: null, inline: true }; render(); { const ta = app.querySelector('[data-in="draftText"]'); if (ta) ta.focus(); } break;
+      case "cancelDraft": S.draft = null; render(); break;
+      case "saveDraft": saveDraft(); break;
+      case "replyC": S.reply = t.dataset.cid; render(); { const ta = app.querySelector('[data-in="replyText"]'); if (ta) ta.focus(); } break;
+      case "cancelReply": S.reply = null; render(); break;
+      case "sendReply": {
+        const ta = app.querySelector('[data-in="replyText"]'), text = ta && ta.value.trim();
+        if (!text) break;
+        reviewAction({ op: "reply", id: t.dataset.cid, text, author: author() }).then(() => { S.reply = null; render(); }, (err) => alert(err.message));
+        break;
+      }
+      case "statusC": reviewAction({ op: "status", id: t.dataset.cid, status: t.dataset.v, author: author() }).then(render, (err) => alert(err.message)); break;
+      case "pinC": case "jumpC": {
+        const c = RV.comments.find((x) => x.id === t.dataset.cid);
+        if (!c) break;
+        S.selC = c.id;
+        if (a === "jumpC" || a === "pinC") {
+          if (c.source !== S.source && (c.source === "mock" || hasEvidence)) { S.source = c.source; P.key = null; }
+          render();
+          if (c.t != null) seek(c.t);
+          renderPins();
+          const el = $body.querySelector(`.je-comment[data-cid="${CSS.escape(c.id)}"]`);
+          if (el) el.scrollIntoView({ block: "nearest" });
+        }
+        break;
+      }
+      case "copyComments": {
+        const text = JSON.stringify({ journeysReview: 1, batch: RV.batch, comments: RV.comments }, null, 2);
+        const note = $body.querySelector(".je-copied-c");
+        const done = () => { if (note) note.textContent = "Copied. Paste it to Claude, who runs: journeys comments import"; };
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done, () => { prompt("Copy these comments:", text); });
+        break;
+      }
       case "source": S.source = t.dataset.v; savePref("journeys-source", S.source); P.key = null; render(); break;
       case "liveVideo": S.video = t.dataset.v === "1"; savePref("journeys-live-video", S.video ? "1" : "0"); P.key = null; render(); break;
       case "theme": { const m = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length]; try { localStorage.setItem("journeys-theme", m); } catch {} applyTheme(); renderHeader(); drawFrame(); break; }
@@ -730,6 +921,11 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       else if (e.key === "Enter" && list[S.palI]) openJourney(list[S.palI].id);
       return;
     }
+    if (e.key === "Escape" && (S.draft || S.commenting || S.reply)) { S.draft = null; S.commenting = false; S.reply = null; render(); return; }
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && e.target.dataset) {
+      if (e.target.dataset.in === "draftText") { e.preventDefault(); saveDraft(); return; }
+      if (e.target.dataset.in === "replyText") { e.preventDefault(); const b = app.querySelector('[data-act="sendReply"]'); if (b) b.click(); return; }
+    }
     const tag = e.target.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
     if (S.view !== "journey") return;
@@ -742,6 +938,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     else if (e.key === "." && walk) stepBeat(1);
     else if (e.key.toLowerCase() === "j" && walk) toggleJourney();
     else if (e.key.toLowerCase() === "b" && batchKind(S.id) && V.before) switchVersion(otherVersion());
+    else if (e.key.toLowerCase() === "c" && walk) { S.commenting = !S.commenting; S.draft = null; if (S.commenting) { P.playing = false; P.jplay = false; } render(); }
     else if (e.key.toLowerCase() === "l" && walk && hasEvidence) { S.source = S.source === "live" ? "mock" : "live"; savePref("journeys-source", S.source); P.key = null; render(); }
     else if (e.key === "]") stepJourney(1);
     else if (e.key === "[") stepJourney(-1);

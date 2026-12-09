@@ -53,7 +53,8 @@ $J export --playwright --journey j-tasks-01 -o tests/e2e
 $J status                              # "Tests: n of m", lists journeys with no test
 ```
 
-- One `test` per journey, one `test.step` per step. Wanted journeys, and journeys with steps on missing screens, export as `test.fixme`.
+- One `test` per journey, one `test.step` per step. Steps on missing screens throw, so the test is red until the screen exists (test-first; see the `implement` skill). `--fixme` exports wanted journeys and journeys with gaps as `test.fixme` instead.
+- Specs record evidence: a screenshot at each step start, after each action and at each step end, tap boxes, and a video. `$J results` reads the Playwright JSON report into `.journeys/runs/`; the explorer shows it under Live, and `status` shows passing, failing or stale per journey.
 - Export sets the journey's `test` path (relative to the journeys folder) unless `--no-link`. A journey with `test` set exports to that path.
 - Existing spec files are kept; `--force` overwrites. After export, specs belong to the app: edit them, then keep the journey's checks in step with real changes.
 - Specs use relative `page.goto` routes: the project's `playwright.config` needs `use.baseURL`.
@@ -68,7 +69,7 @@ $J drift --url http://localhost:3000 --journey j-tasks-01,j-tasks-02
 $J drift --json                # machine-readable
 ```
 
-It walks each journey in Chromium: opens the first screen, clicks and types the beats, checks the URL on screen changes, and runs the checks. It reports, per journey, `ok`, `DRIFT` with the step and reason, and "Anchors not found, by screen". A failed action stops that journey (later steps "not reached"); a failed check is reported and the walk goes on. A missing screen ends the walk without counting as drift. Wanted journeys are skipped unless `--wanted`. Exit code 1 on drift.
+It walks each journey in Chromium and saves the run as evidence (`--no-capture` to skip): opens the first screen, clicks and types the beats, checks the URL on screen changes, and runs the checks. It reports, per journey, `ok`, `DRIFT` with the step and reason, and "Anchors not found, by screen". A failed action stops that journey (later steps "not reached"); a failed check is reported and the walk goes on. A missing screen ends the walk without counting as drift. Wanted journeys are skipped unless `--wanted`. Exit code 1 on drift.
 
 It needs the `playwright` package in the project (`npm i -D playwright && npx playwright install chromium`) or installed globally.
 
