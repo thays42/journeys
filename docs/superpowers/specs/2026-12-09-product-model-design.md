@@ -42,6 +42,7 @@ There are no users other than the owner. No migration is needed: the example is 
 - A "build this screen" action. The implement loop is unchanged this round.
 - The server calling Claude itself (Agent SDK). The queue is designed so this can be added behind it later.
 - Migration of old `journeys/` folders or `journeys.json`.
+- The git batch: New / Changed / Removed markers, the Before | After switch, `journeys batch`, `build --compare`, the `batch:` keyword and column, and `/git/<sha>/` serving. Drafts carry the review loop this round; branch review may come back later.
 
 ## Anti-goals
 
@@ -110,7 +111,7 @@ One word per idea, used everywhere (UI, CLI, schema, skills):
   drafts/<id>/             one folder per draft (see Drafts)
   log.jsonl                accepted and rejected drafts, decisions, one JSON object per line
   notes/                   interview notes and the interview question list
-  review/<branch>.json     review comments, as today
+  review/comments.json     review comments (one file, no longer per branch)
   runs/                    test runs, as today (git-ignored)
   theme.css                optional, as today
 ```
@@ -268,7 +269,7 @@ One list, one row per item, each with a stable key, a kind, a status and the act
 | Goal with no use case | `goal:<goal>` | Propose use cases, Plan an interview |
 | Unreached screen state | `state:<screen>:<state>` | Draft an extension, Remove the state |
 | Uncaused transition | `transition:<object>:<from>:<to>` | Propose use case, Add a rule, Remove the transition |
-| Review comment | as today | Reply, Address |
+| Review comment | `comment:<id>` | Reply, Ask Claude to address, Mark addressed |
 | Drift | as today, main scenario only | See Live, Ask Claude to fix |
 
 An open branch that has a draft or a running request is one item, shown with that state; it is not counted twice.
@@ -355,7 +356,7 @@ The mockups are the reference for layout and copy. Fixed rules:
 - **Use cases.** One list, grouped by Persona › Goal (default), Product area, or None, with the filter field and keywords as today. Columns: use case (title, then id), status, scenarios, branches decided, screens (walkable or missing count). No frequency column. A shared goal is shown under a heading naming its personas, not as a persona.
 - **Use case.** Tabs: Definition `1`, Walkthrough `2`, Map `3`.
   - *Definition*: everything in the file, including extensions and decisions.
-  - *Walkthrough*: as today (step list, stage, player, Mock | Live, Frames | Video, Before | After, surface switch, the "Why this journey" panel), plus a Scenario switch. Drafts appear in it as blue dashed scenarios. Live and Frames | Video apply to the main scenario only this round.
+  - *Walkthrough*: as today (step list, stage, player, Mock | Live, Frames | Video, surface switch, the "Why this journey" panel), plus a Scenario switch. Drafts appear in it as blue dashed scenarios. Live and Frames | Video apply to the main scenario only this round.
   - *Map*: main steps down the left; each extension a lane beside the step where it starts, listing all its steps and how it ends or rejoins; open branches and drafts as lanes at their step. Lanes collapse. Every step and lane can take keyboard focus and has a pencil.
 - **Coverage.** Branch items, open by default, grouped by use case or by candidate (so one rule can close a candidate across use cases). Keywords: `uc:`, `candidate:`, `decision:` (`open`, `handled`, `not-applicable`, `rule`, `draft`), `by:` (`owner`, `claude`), `confirmed:`.
 - **Screens / Screen.** Missing first, ranked as screens to build is today, with a warning when the ranking rests on unconfirmed frequencies. A screen shows its states as tiles, with the scenarios that reach each; unreached states and draft states marked.
@@ -376,7 +377,8 @@ The mockups are the reference for layout and copy. Fixed rules:
 - `validate` and `status` learn the new model: errors for unknown goal, persona, screen, state, object, transition or candidate references, bad `at` or `rejoin`; warnings for stale decisions, unreached states, uncaused transitions, goals with no use case. Existing warnings that still apply carry over (duplicate paths now compare scenarios).
 - `export --playwright`, `drift`, `results`, `check`: on each use case's main scenario.
 - `init` writes the new `project.json` and `use-cases/`.
-- `split` and `join` are removed.
+- `split` and `join` are removed, and so are `batch` and `build --compare`.
+- `comments` stays. A comment anchors to a use case and a step id: `"1"` for a main step, `"2a.1"` for an extension step, or none for the use case as a whole. Comments live in `review/comments.json`, not per branch; the `comments:` keyword and column stay on the Use cases list.
 - New: `journeys queue …` (above), `journeys coverage [uc]` (open items as text).
 - Skills: `author` and `interview` updated for use cases, extensions and decisions; `interview` gains the extension pass ("at each step, what else can happen?") and reads the interview question list from `notes/`; new `work` skill for the queue; `review` handles comments on extensions.
 
@@ -418,6 +420,7 @@ From the UI/UX review of the first mockups:
 - Requests are git-ignored; drafts and the log are not.
 - Accept never commits.
 - `split` and `join` are dropped with the old formats.
+- (Decided by the owner) The git batch is dropped this round; comments stay.
 
 ## Left to the builder
 
