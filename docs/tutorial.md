@@ -161,7 +161,7 @@ Check: `J status` shows `passing` for every journey. `npx playwright test` passe
 Reload the explorer. Open a journey; it opens on **Walkthrough**.
 
 - Press `L` (or the **Live** button). The device now shows screenshots from the test run: one at step start, one after each tap or typing, one at step end. Taps show where the test clicked. The caption says `Live · <date>`.
-- In the right panel, **Live evidence** has **Frames** and **Video**. Pick **Video** and play: the video seeks with the step.
+- Beside **Mock | Live**, **Frames | Video** (`V`) picks screenshots or the recording. Live opens on **Video**: press Space and the step plays at the mock's pace, with each tap marked. **Frames** shows the screenshots instead.
 - Press `L` again to go back to Mock. Compare the two.
 
 Check: Live and Mock tell the same story, and the Live frames are the real app.
@@ -286,10 +286,11 @@ J comments import comments.json
 
 ## Keys
 
-`←` `→` steps · `Space` play · `J` play journey · `1` definition · `2` walkthrough · `L` mock or live · `B` before or after · `C` comment · `Esc` cancel or back · `⌘K` open a journey.
+`←` `→` steps · `Space` play · `J` play journey · `1` definition · `2` walkthrough · `L` mock or live · `V` frames or video · `B` before or after · `C` comment · `Esc` cancel or back · `⌘K` open a journey.
 
 ## Known limits
 
 - On a Live frame, a comment names an element only if the test tapped it; otherwise it records a point.
 - A changed step on a built screen shows that screen's current mock unless the branch updates the mock.
+- On a screen with twice the pixel density, Live video is softer than Frames.
 - Live captures only exist for steps a test reached. A failing step shows the frames up to the failure and the error.

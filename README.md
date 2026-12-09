@@ -182,6 +182,28 @@ If it starts the journey, it is the trigger.
 If it happens part-way, it leads the next step's action ("Back from the bookstore, open the app.") or goes in that step's `note`.
 `"surface": null` means a background step by the system, with nothing on screen.
 
+### Where a journey starts
+
+A journey can say what the real app must look like before its first step, in `start`:
+
+```json
+"start": {
+  "params": { "id": "burning" },
+  "seed": "reading-02",
+  "storage": { "books": [{ "id": "burning", "title": "Burning Chrome", "read": false }] }
+}
+```
+
+- `params` gives the values for the first screen's route, so a journey can start on `/books/:id`: its test opens `/books/burning`.
+- `seed` names a data set the app's dev mode knows.
+  The test opens the first screen with `?seed=reading-02`; the app reads the name and loads that data.
+  `app.seedParam` in `project.json` renames the query parameter.
+- `storage` is written to the browser's `localStorage` before the app loads, one entry per key; a value that is not a string is stored as JSON.
+
+All three are optional, and they only concern the real app: the mock screens still take each step's `state`.
+With a seed or storage of its own, a journey no longer depends on data another journey also needs.
+The explorer shows a journey's start in the "Why this journey" panel and in the Definition, as **Starts from**, so a reviewer sees its preconditions.
+
 ### Derived
 
 Everything else is derived:
@@ -207,6 +229,9 @@ Warnings point at journeys that load but could be better:
 - a `system` step right after a user's step, on the screen that step ended on: it is probably that step's `response`.
 - a step whose beats are only holds: it waits and shows nothing happening.
 - `"surface": null` on a step whose actor is not `system`: something done away from the product is not a step.
+- a journey whose first screen has a route with a parameter (`/books/:id`) and no value for it in `start.params`: its test cannot open the screen.
+  A value in `start.params` for a parameter the route does not have is also a warning.
+- a `type` beat into a different field from the last `type` beat, with no `tap` between them: the mock fills the second field, but a test types into whatever has focus, so tap the field first.
 - a journey-level `frequency` when every trigger has its own (it is not used), a surface that is not stated, a tap on an anchor a screen without a preview does not list, and a screen no step uses.
 
 ## The explorer's views
@@ -225,6 +250,12 @@ It is where a journey opens as soon as one of its steps is on a built screen, on
 Above the step list, a panel gives the reason for the journey: its trigger or triggers, outcome, frequency and the quoted evidence.
 Collapse it with its heading; it stays collapsed or open for the rest of the browser session.
 Each step in the list shows the user's action and, on its own line, the app's response.
+
+Once tests have run, the stage has two switches above the screen.
+**Mock | Live** (`L`) changes between the mock screens and what a run on the real app recorded.
+**Frames | Video** (`V`), beside it while Live is on, changes between the run's screenshots and its video.
+Both draw the same tap marker where the test tapped.
+Live opens on Video when the run was recorded at the mock's pace, and on Frames when it was not (an unpaced run plays too fast to follow); once you pick one, the explorer keeps your choice.
 
 **Definition** is the spec on one page, for the author and for whoever signs off the wording.
 It has everything the journey file says: status and its note, where the journey came from, group, every trigger with its own frequency and quote, outcome, surfaces, the Tests row, and every step on every surface with its checks, notes and gaps.
@@ -392,29 +423,32 @@ A journey is most of an end-to-end test. Three additions make it one:
 ]
 ```
 
-`journeys export --playwright [-o DIR]` writes one spec per journey (default
-`e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as
-`page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, `screen` beats as
-URL checks (when the screen has a `route`), checks as assertions, notes as TODOs. Each
-step's `response` is a comment above its code. Steps on missing screens throw, so a journey is red until
-its screens exist; `--fixme` exports wanted journeys and journeys with gaps as
-`test.fixme` instead. Export sets each journey's `test` field to its spec and never
-overwrites a spec without `--force`.
+`journeys export --playwright [-o DIR]` writes one spec per journey (default `e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as `page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, `screen` beats as URL checks (when the screen has a `route`), checks as assertions, notes as TODOs.
+The first `page.goto` uses the journey's `start`: its `params` fill the route, its `seed` is added to the query, and its `storage` is written before the app loads.
+Each step's `response` is a comment above its code.
+Steps on missing screens throw, so a journey is red until its screens exist; `--fixme` exports wanted journeys and journeys with gaps as `test.fixme` instead.
+Export sets each journey's `test` field to its spec and never overwrites a spec without `--force`.
 
-Specs record evidence as they run: a screenshot at each step start, after each action
-and at each step end, where each tap landed, and a video. With Playwright's JSON
-reporter (`["json", { outputFile: "test-results/journeys.json" }]`),
-`journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per
-journey). `journeys status` then shows each journey as no test, not run, passing,
-failing k/n, or stale (its steps changed since the run).
+Specs run at the mock's pace.
+Export works out from each step's beats when each tap and each typed character happens and how long the step lasts, and the spec waits for those times, so the recording of a step lasts as long as the step does in the walkthrough.
+The times are written into the spec: after changing a journey's beats, export it again.
+Set `JOURNEYS_PACE=0` to run without the waits (`JOURNEYS_PACE=0 npx playwright test`), for quick runs while building; record the runs meant for review at the mock's pace.
 
-`journeys drift` walks each journey on the running app with Playwright and reports
-what no longer matches: anchors not found, the wrong screen after a step, failed
-checks. A missing anchor is reported on the screen current at that point of the step,
-which a `screen` beat may have changed. A failed action stops that journey; a failed check does not. It exits 1 on
-drift. It needs the `playwright` package in the project or installed globally; the
-`test` skill also covers walking a journey with Playwright MCP. Drift runs are saved
-as evidence too (`--no-capture` to skip).
+Specs record evidence as they run: a screenshot at each step start, after each action and at each step end, where and when each tap landed, and a video.
+Screenshots are taken with CSS animations at their end state, so a sheet that is still sliding in is captured fully open, and the end of one step matches the start of the next.
+The video is recorded at the size of the surface's viewport, not shrunk to Playwright's 800 px default.
+With Playwright's JSON reporter (`["json", { outputFile: "test-results/journeys.json" }]`), `journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per journey).
+`journeys status` then shows each journey as no test, not run, passing, failing k/n, or stale (its steps changed since the run).
+
+`journeys drift` walks each journey on the running app with Playwright and reports what no longer matches: anchors not found, the wrong screen after a step, failed checks.
+A missing anchor is reported on the screen current at that point of the step, which a `screen` beat may have changed.
+A failed action stops that journey; a failed check does not.
+It exits 1 on drift.
+It needs the `playwright` package in the project or installed globally; the `test` skill also covers walking a journey with Playwright MCP.
+Drift starts each journey from its `start`, as a spec does.
+Drift runs are saved as evidence too, recorded at the mock's pace like a spec's; `--no-pace` (or `JOURNEYS_PACE=0`) walks at full speed, and `--no-capture` saves nothing and is never paced.
+
+On a screen with twice the pixel density, Live video is softer than Frames: Playwright records video at one device pixel per CSS pixel.
 
 ## The loop
 
@@ -430,9 +464,9 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
    Claude reads them with `journeys comments` and replies with `journeys comments reply <id> <text> --status addressed`
    (`review`). Repeat until the proposal is right.
 5. **Build test-first.** Export red specs, build until they pass, `journeys results` after runs (`implement`).
-6. **Review the real app.** **Live** shows what the tests saw for each step: screenshots per beat with the taps
-   marked, or the video in step. Steps that changed since the last run, or never ran, show the mock, labeled.
-   `L` switches Mock and Live. Comment on live captures the same way. Approve, then merge.
+6. **Review the real app.** **Live** shows what the tests saw for each step: the video of the step, or screenshots per beat, with the taps marked on both.
+   Steps that changed since the last run, or never ran, show the mock, labeled.
+   `L` switches Mock and Live, `V` Frames and Video. Comment on live captures the same way. Approve, then merge.
 
 `journeys batch` prints the batch. `journeys build --compare` writes a shareable page with Before and After;
 `--evidence embed` puts screenshots and video in it. A shared page keeps comments in the reader's browser:
@@ -449,7 +483,7 @@ By convention a project keeps its theme at `.journeys/theme.css`.
 
 ## Keys
 
-`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1` definition · `2` walkthrough · `S` next surface · `L` mock or live · `B` before or after · `C` comment · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
+`←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1` definition · `2` walkthrough · `S` next surface · `L` mock or live · `V` frames or video · `B` before or after · `C` comment · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
 Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the phone; `#/j-tasks-01@before/phone/2` opens its Before version.
 `#/j-tasks-01` opens the journey on its default view, and `#/j-tasks-01/def` opens its Definition.
 

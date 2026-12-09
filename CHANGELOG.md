@@ -17,6 +17,9 @@
 - `validate` warns on `"surface": null` for a step whose actor is not `system`: something the user does away from the product is not a step.
 - The todo example follows the new step model: 8 journeys in 16 steps instead of 23, with a trigger list, rates, `response`, `screen` beats and `fixtures`, and no step ends on a hold.
 - Fixed: `npm run example` and `npm run validate` pointed at a file that no longer exists.
+- A journey can carry `start`, the state of the real app before its first step: `params` (values for the first screen's route, so a journey can start on `/books/:id`), `seed` (a named data set the app's dev mode loads, passed as `?seed=<name>`; `app.seedParam` renames the parameter) and `storage` (`localStorage` entries written before the app loads). Each journey can now have its own test data instead of sharing one seed.
+- `validate` warns when a journey's first screen has a route parameter with no value in `start.params`, and when `start.params` names a parameter the route does not have.
+- `validate` warns on a `type` beat into a different field from the last `type` beat with no `tap` between them: the mock fills the field, but a test types into whatever has focus.
 
 ### Skills
 
@@ -34,6 +37,8 @@
 - `beats`: the Check section says to run `journeys check` after every change to beats or previews and before review, in place of "check taps by playing them"; playing stays, for feel.
 - `screens`: the Check section says to run `journeys check` after building or changing a preview, and that previews do not run over `file://`.
 - `validate` also runs `journeys check` when the project has previews and Playwright, and reports its failures; `test` points from `drift` (the real app) to `check` (the mocks).
+- `test` has a new section on giving each journey its own data through `start`, says to use `start.params` instead of rewriting a journey to begin on another screen, and says not to hand-edit waits, tap markers, screenshot options or video size into specs.
+- `implement` says to run with `JOURNEYS_PACE=0` while building and at the mock's pace for the run recorded for review.
 
 ### Explorer
 
@@ -52,6 +57,10 @@
 - Walkthrough has a collapsible panel above the step list with the journey's triggers (each with its frequency and quote), outcome, frequency and evidence; it replaces the field list at the bottom of the step detail, and stays collapsed or open for the browser session.
 - In the walkthrough step list a step's `response` is on its own line under the action.
 - Fixed: a step's review callout (`highlight`) stayed over every screen of a step that changes screen; it now shows only on the step's own screen.
+- Live video shows the taps: the same marker as Frames and the mock, drawn over the video where and when the test tapped. Runs recorded before this have no tap times and play without markers.
+- The Frames | Video switch is on the stage beside Mock | Live (it was in the right panel under Comments), and `V` toggles it.
+- Live opens on Video when the run was recorded at the mock's pace, and on Frames otherwise; a choice you make is kept.
+- A journey's `start` shows as **Starts from** in the "Why this journey" panel and the Definition.
 
 ### CLI
 
@@ -67,3 +76,9 @@
 - `serve` no longer prints `batch: main vs main` on the base branch: it names a batch only on a branch, and on the base branch with nothing changed the explorer is given no batch.
 - Fixed: `drift` reported an anchor missed after a `screen` beat as "not found on" the screen the step started on; it now names the screen current at that beat, in the message and in "Anchors not found, by screen".
 - `drift` and `check` find the `playwright` package in the project being checked as well as in the current folder, so they work when run from elsewhere with a path.
+- Exported specs run at the mock's pace: each tap, each typed character and each step's end waits for its time in the step's beats, so the recording of a step lasts as long as the step in the walkthrough (in reading-list, steps recorded at 0.3 s to 0.7 s against 2.4 s in the mock). `JOURNEYS_PACE=0` runs without the waits. The times are written at export, so re-export after changing beats.
+- `drift` records at the mock's pace too when it saves a run; `--no-pace` or `JOURNEYS_PACE=0` walks at full speed, and `--no-capture` is never paced.
+- Fixed: Live Frames jumped at step boundaries when a screenshot caught a CSS animation partway (a sheet half up at the end of one step, fully up at the start of the next). Specs and `drift` take screenshots with animations at their end state. A transient highlight that fades is gone from the screenshot; the video still shows it.
+- Fixed: Live video was softer than Frames, because Playwright shrinks a recording to 800 px on its longest side. Specs record video at the surface's viewport size (`drift` already did). Still soft on a screen with twice the pixel density, where Playwright cannot record sharper.
+- Specs and `drift` record when each tap happened, and `results` keeps it in the run (`taps` per step, ms from the start of the video) with whether the run was paced.
+- `export --playwright` and `drift` open the first screen from the journey's `start`: route parameters filled, `seed` in the query, `storage` written before the app loads.
