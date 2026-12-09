@@ -51,6 +51,67 @@
       "label": "Reminders"
     }
   ],
+  "fixtures": {
+    "tasks": [
+      {
+        "t": "Reply to Jo about Saturday",
+        "list": "Personal"
+      },
+      {
+        "t": "Send the invoice",
+        "list": "Work",
+        "due": "Today 5 pm"
+      },
+      {
+        "t": "Water the plants",
+        "list": "Home",
+        "due": "Today 6 pm"
+      },
+      {
+        "t": "Buy oat milk",
+        "list": "Groceries"
+      }
+    ],
+    "week": [
+      {
+        "day": "Mon",
+        "tasks": [
+          "Send the invoice",
+          "Quarterly report",
+          "Call the bank",
+          "Team review",
+          "Book the dentist",
+          "Fix the bike"
+        ]
+      },
+      {
+        "day": "Tue",
+        "tasks": [
+          "Water the plants",
+          "Reply to Jo"
+        ]
+      },
+      {
+        "day": "Wed",
+        "tasks": [
+          "Buy oat milk",
+          "Gym"
+        ]
+      },
+      {
+        "day": "Thu",
+        "tasks": [
+          "Draft newsletter"
+        ]
+      },
+      {
+        "day": "Fri",
+        "tasks": [
+          "Plan weekend"
+        ]
+      }
+    ]
+  },
   "screens": {
     "Today": {
       "status": "built",

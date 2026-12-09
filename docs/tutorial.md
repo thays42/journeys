@@ -68,6 +68,11 @@ Claude should:
 - write your answers as markdown in `.journeys/notes/<date>-<subject>.md`,
 - then, after a second pass with you, write one or two journey files in `.journeys/journeys/`.
 
+A journey is one path through the app, so two reasons to do the same thing (a friend's tip, a review you read) become one journey with two triggers, not two journeys.
+Each journey should have few steps: one per thing you do, with the app's reply as that step's `response`.
+Adding a book is about two steps: type it and see it is new, then save and see it on the list.
+If Claude asks for sample data (a few books), it goes in `fixtures` in `project.json`.
+
 Check:
 
 ```bash
@@ -90,9 +95,17 @@ J serve
 
 Go to http://localhost:4321/. Open a journey, then **Walkthrough**, then **Play journey**.
 
-Check: each step renders its mock screen; taps show a ring on the right element; typing fills the field. The **Tests** row on the definition says `No test`.
+Check: each step renders its mock screen; taps show a ring on the right element; typing fills the field. A step that changes screen (tap Add, the Add screen opens) does so without leaving the step. The **Tests** row on the definition says `No test`.
 
-Commit the proposal:
+```bash
+J validate
+```
+
+It should print no warnings about steps that could merge or journeys that walk the same path.
+If it does, ask Claude to merge them.
+
+Commit the proposal.
+These first journeys go straight to `main`; branches start with the next batch.
 
 ```bash
 git add -A && git commit -m "Reading list: journeys and mocks"
@@ -115,7 +128,7 @@ Check:
 J status
 ```
 
-Each journey shows `failing 0/3` (or similar). In the explorer, the definition's **Tests** row says `Failing`, with the error.
+Each journey shows `failing 0/2` (or similar). In the explorer, the definition's **Tests** row says `Failing`, with the error.
 
 ### 1.4 Build to green
 

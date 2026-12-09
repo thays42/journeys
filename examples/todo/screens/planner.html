@@ -27,16 +27,10 @@
 <div id="root"></div>
 <script type="module">
 import { onJourneyStep } from "../../../src/screen-client.js";
-const DAYS = [
-  ["Mon", ["Send the invoice", "Quarterly report", "Call the bank", "Team review", "Book the dentist", "Fix the bike"]],
-  ["Tue", ["Water the plants", "Reply to Jo"]],
-  ["Wed", ["Buy oat milk", "Gym"]],
-  ["Thu", ["Draft newsletter"]],
-  ["Fri", ["Plan weekend"]],
-];
+// The week is the project's sample data: "fixtures.week" in .journeys/project.json, sent with every step.
 // state.moves: [{ task, to }] applied in order. state.lift: task being dragged.
-const draw = (st = {}) => {
-  const days = DAYS.map(([d, ts]) => [d, ts.slice()]);
+const draw = (st = {}, week = []) => {
+  const days = week.map((d) => [d.day, d.tasks.slice()]);
   for (const m of st.moves || []) {
     for (const day of days) { const k = day[1].indexOf(m.task); if (k >= 0) day[1].splice(k, 1); }
     const to = days.find((day) => day[0] === m.to); if (to) to[1].push(m.task);
@@ -45,7 +39,7 @@ const draw = (st = {}) => {
   <div class="week">${days.map(([d, ts]) => `<div class="day ${ts.length > 4 ? "over" : ""}" data-je-anchor="day:${d}"><h2>${d}<span>${ts.length} tasks</span></h2>${ts.map((t) => `<div class="card" data-je-anchor="card:${t}" ${st.lift === t ? 'data-lift style="box-shadow:0 6px 16px rgba(0,0,0,.18); transform: rotate(-2deg)"' : ""}>${t}</div>`).join("")}</div>`).join("")}</div>`;
 };
 draw();
-onJourneyStep((m) => { document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state); });
+onJourneyStep((m) => { document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state, (m.fixtures || {}).week); });
 </script>
 </body>
 </html>

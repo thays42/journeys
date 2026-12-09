@@ -50,12 +50,9 @@
 import { onJourneyStep } from "../../../src/screen-client.js";
 
 // A screen is a pure function of state. The explorer animates by sending new state.
-const TASKS = [
-  { t: "Reply to Jo about Saturday", list: "Personal" },
-  { t: "Send the invoice", list: "Work", due: "Today 5 pm" },
-  { t: "Water the plants", list: "Home", due: "Today 6 pm" },
-  { t: "Buy oat milk", list: "Groceries" },
-];
+// The tasks are the project's sample data: "fixtures.tasks" in .journeys/project.json, sent with every step.
+// A step's state only patches them for its moment (which are done, what was just added).
+let TASKS = [];
 const screen = new URLSearchParams(location.search).get("screen") || "today";
 const root = document.getElementById("root");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -79,7 +76,7 @@ function add(st, chrome) {
       <div class="save" data-je-anchor="save">Add task</div></div>`;
 }
 function detail(st) {
-  const t = TASKS[st.task ?? 0];
+  const t = TASKS[st.task ?? 0] || { t: "", list: "" };
   return `<div class="bar"></div><div class="detail"><small style="color:#3B6CF6" data-je-anchor="back">‹ Today</small><h2>${esc(t.t)}</h2>
     <div class="field" data-je-anchor="list"><span>List</span><span>${esc(t.list)}</span></div>
     <div class="field" data-je-anchor="due"><span>Due</span><span>${esc(st.due || t.due || "None")}</span></div>
@@ -93,7 +90,7 @@ function done(st) {
 const VIEWS = { today, add, detail, done };
 const draw = (st, chrome) => { root.innerHTML = (VIEWS[screen] || today)(st || {}, chrome || {}); };
 draw({});
-onJourneyStep((m) => { document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state, m.chrome); });
+onJourneyStep((m) => { TASKS = (m.fixtures || {}).tasks || []; document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state, m.chrome); });
 </script>
 </body>
 </html>

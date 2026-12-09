@@ -29,22 +29,47 @@ In `.journeys/project.json`:
 On load and on every step change the page receives:
 
 ```js
-{ type: "journeys:step", journey, step, screen, state, ext, chrome: { keyboard, theme } }
+{ type: "journeys:step", journey, step, screen, state, fixtures, ext, chrome: { keyboard, theme } }
 ```
 
+- `screen`: the name of the screen to show now.
+  It is the step's `screen` until a `screen` beat changes it, so it can change within a step.
 - `state`: the step's `state`, plus any changes from beats at this moment.
+- `fixtures`: the `fixtures` object from `project.json`, unchanged, on every message.
+  Left out when the project has none.
 - `chrome.keyboard`: height in px of the on-screen keyboard now (0 when down). Lift bottom content by it.
 - `chrome.theme`: `"light"` or `"dark"`. Follow it if the screen has a dark style.
-- On first load the same object is in the URL hash `#je=<json>`.
+- On first load the same object is in the URL hash `#je=<json>`, fixtures included.
+
+## Sample data: fixtures and state
+
+Shared sample data lives once, in `project.json`:
+
+```json
+"fixtures": {
+  "tasks": [
+    { "t": "Reply to Jo about Saturday", "list": "Personal" },
+    { "t": "Send the invoice", "list": "Work", "due": "Today 5 pm" }
+  ]
+}
+```
+
+- Render lists and details from `fixtures`.
+  Do not hard-code the same data in the page.
+- Keep each step's `state` a small patch over the fixtures for its moment: which task is ticked (`"done": [0]`), what was just added (`"added": "Book the dentist"`), which item is open (`"task": 1`).
+  Refer to fixture items by index or id; do not copy them into `state`.
+- A journey that needs the data to differ ("before he bought the copy he has now") says so in `state` (`"owned": false`), and the page applies it on top of the fixture.
+- `fixtures` can be missing: before the first message, and in projects without any.
+  Default to an empty list.
 
 ## The page
 
 ```html
 <script type="module">
   import { onJourneyStep } from "/src/screen-client.js";
-  onJourneyStep(({ screen, state, chrome }) => {
+  onJourneyStep(({ screen, state, fixtures, chrome }) => {
     document.body.classList.toggle("dark", chrome?.theme === "dark");
-    render(screen, state);              // pure: same input, same DOM
+    render(screen, state, fixtures);    // pure: same input, same DOM
     document.querySelector(".sheet").style.bottom = (chrome?.keyboard || 0) + "px";
   });
 </script>
@@ -54,7 +79,7 @@ On load and on every step change the page receives:
 - Render only from the message. No timers or animation of your own: the explorer owns the clock (see the `beats` skill). CSS transitions on state changes are fine.
 - Every state key needs a default, because a step may send only some keys.
 - Size to the viewport (`100vw`/`100vh`). Do not draw device chrome; the explorer draws the frame and the keyboard.
-- Use fake but real-looking data. Show the step's moment, not a generic screen.
+- Use fake but real-looking data, from `fixtures`. Show the step's moment, not a generic screen.
 
 ## Tap anchors
 

@@ -42,14 +42,29 @@ test("plan: goto first screen, URL check on screen change, beats and checks beco
   d.screens["Quick add"].route = "/add";
   const j = d.journeys.find((x) => x.id === "j-tasks-01");
   j.steps[0].checks = [];
-  j.steps[1].checks = [];
-  j.steps[2].checks = [{ visible: "Book the dentist" }, { note: "It is at the top." }];
+  j.steps[1].checks = [{ visible: "Book the dentist" }, { note: "It is at the top." }];
   const p = planJourney(d, "j-tasks-01");
   assert.deepEqual(p.viewport, { width: 390, height: 844, frame: "phone" });
-  assert.deepEqual(p.steps[0].ops.map((o) => o.op), ["goto", "click"]);
+  // A screen beat is a URL check at that point in the step.
+  assert.deepEqual(p.steps[0].ops.map((o) => o.op), ["goto", "click", "url", "type"]);
   assert.equal(p.steps[0].ops[0].route, "/today");
-  assert.deepEqual(p.steps[1].ops.map((o) => o.op), ["url", "type", "click"]);
-  assert.deepEqual(p.steps[2].ops.map((o) => o.op), ["url", "check", "check"]);
+  assert.deepEqual([p.steps[0].ops[2].screen, p.steps[0].ops[2].route], ["Quick add", "/add"]);
+  assert.deepEqual(p.steps[0].screens, ["Today", "Quick add"]);
+  // Step 2 starts where step 1 ended, so no URL check until its own screen beat.
+  assert.deepEqual(p.steps[1].ops.map((o) => o.op), ["click", "url", "check", "check"]);
+  assert.equal(p.steps[1].ops[1].screen, "Today");
+  assert.match(p.steps[0].response, /add sheet slides up/);
+  assert.equal(p.triggers.length, 2);
+  assert.match(p.trigger, /away from the desk\. \/ Someone asks/);
+});
+
+test("plan: a screen beat to a missing screen is a gap at that point", () => {
+  const d = todo();
+  const j = d.journeys.find((x) => x.id === "j-tasks-03");
+  j.steps[0].beats.push({ screen: "Date picker" });
+  const p = planJourney(d, "j-tasks-03");
+  assert.deepEqual(p.steps[0].ops.map((o) => o.op), ["goto", "click", "gap"]);
+  assert.equal(p.gaps, 2);
 });
 
 test("plan: gaps and frame changes", () => {
@@ -63,10 +78,14 @@ test("spec: one test.step per step, fixme for wanted or gap journeys, anchorAttr
   const spec = toPlaywrightSpec(planJourney(d, "j-tasks-01"));
   assert.match(spec, /import \{ test as base, expect, type Page, type Locator \} from "@playwright\/test";/);
   assert.match(spec, /const test = base.extend/);
-  assert.equal((spec.match(/await step\(page, \d, /g) || []).length, 3);
+  assert.equal((spec.match(/await step\(page, \d, /g) || []).length, 2);
+  assert.match(spec, /\/\/ Triggers:\n  \/\/   - A thought while away from the desk\.\n  \/\/   - Someone asks/);
+  assert.match(spec, /\/\/ App: The sheet closes and the task lands at the top of Today\./);
+  assert.match(spec, /\/\/ screen Today, then Quick add, on phone/);
+  assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-02")), /\/\/ Trigger: Working through the day\./);
   assert.match(spec, /await tap\(page, "s1\.b1", anchor\(page, "fab"\)\);/);
   assert.match(spec, /await snap\(page, "s1\.start"\);/);
-  assert.match(spec, /await snap\(page, "s2\.b3"\);/);
+  assert.match(spec, /await snap\(page, "s1\.b6"\);/);
   assert.match(spec, /video: "on"/);
   assert.match(spec, /\ntest\("j-tasks-01: /);
   assert.match(spec, /\[data-je-anchor=/);

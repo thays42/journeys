@@ -18,31 +18,20 @@
     {
       "actor": "user",
       "action": "See it on the watch and tap Snooze.",
+      "response": "The reminder goes away until the snooze time.",
       "surface": "watch",
       "screen": "Notification"
     },
     {
       "actor": "user",
-      "action": "Later, open it on the phone.",
+      "action": "Later, open the task on the phone.",
+      "response": "It shows the reminder snoozed to 7 pm.",
       "surface": "phone",
       "screen": "Task detail",
       "state": {
-        "task": 2
-      },
-      "beats": [
-        {
-          "hold": 500
-        },
-        {
-          "state": {
-            "snoozed": "7 pm"
-          },
-          "label": "show snoozed time"
-        },
-        {
-          "hold": 800
-        }
-      ]
+        "task": 2,
+        "snoozed": "7 pm"
+      }
     }
   ]
 }

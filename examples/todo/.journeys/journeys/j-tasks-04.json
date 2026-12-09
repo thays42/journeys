@@ -12,13 +12,14 @@
   "evidence": "\"Monday always has twelve things on it.\"",
   "steps": [
     {
-      "actor": "agent",
-      "action": "Suggest a spread of the week's tasks by effort.",
+      "actor": "system",
+      "action": "Draft a spread of the week's tasks by effort, ready when the planner opens.",
       "surface": null
     },
     {
       "actor": "user",
-      "action": "Open the planner and drag tasks between days.",
+      "action": "Open the planner, drag tasks off Monday and confirm the plan.",
+      "response": "Each day's count follows the cards as they land, and the button turns to Plan confirmed.",
       "surface": "desk",
       "screen": "Week planner",
       "highlight": {
@@ -91,29 +92,6 @@
         },
         {
           "hold": 600
-        }
-      ]
-    },
-    {
-      "actor": "user",
-      "action": "Confirm the plan.",
-      "surface": "desk",
-      "screen": "Week planner",
-      "state": {
-        "moves": [
-          {
-            "task": "Book the dentist",
-            "to": "Thu"
-          },
-          {
-            "task": "Fix the bike",
-            "to": "Fri"
-          }
-        ]
-      },
-      "beats": [
-        {
-          "hold": 400
         },
         {
           "tap": "confirm"
@@ -121,33 +99,20 @@
         {
           "state": {
             "confirmed": true
-          }
-        },
-        {
-          "hold": 800
+          },
+          "label": "plan confirmed"
         }
       ]
     },
     {
       "actor": "user",
-      "action": "Monday morning: Today shows only Monday's share of the plan.",
+      "action": "Monday morning, open Today on the phone.",
+      "response": "It shows only Monday's share of the plan.",
       "surface": "phone",
       "screen": "Today",
       "state": {
         "done": []
-      },
-      "beats": [
-        {
-          "hold": 500
-        },
-        {
-          "tap": "row:1",
-          "label": "tap Send the invoice"
-        },
-        {
-          "hold": 600
-        }
-      ]
+      }
     }
   ]
 }

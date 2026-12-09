@@ -7,6 +7,7 @@
 // Mapping from a step:
 //   first on-screen step   goto the screen's route
 //   later step, new screen the URL must match the screen's route (when it has one)
+//   screen beat            the same URL check, at that point in the step; a missing screen stops the step
 //   frame change           set the viewport
 //   beats                  tap -> click the anchor, type -> keyboard.type; other beats are visual only
 //   checks                 visible, hidden, anchor, url -> assertions; note -> TODO
@@ -27,7 +28,8 @@ export function routeRegex(route) {
 
 /**
  * Plan one journey. doc must pass validate(). Returns
- * { id, title, trigger, outcome, status, gaps, viewport, steps: [{ n, title, actor, action, screen, surface, kind, ops }] }.
+ * { id, title, trigger, triggers, outcome, status, gaps, viewport, steps: [{ n, title, actor, action, response, screen, screens, surface, kind, ops }] }.
+ * trigger is every trigger's text on one line; screen is the screen the step starts on, screens every screen it shows.
  */
 export function planJourney(doc, journeyOrId) {
   const model = buildModel(doc);
@@ -52,15 +54,21 @@ export function planJourney(doc, journeyOrId) {
     }
     if (scr) lastScreen = scr.name;
     (s.beats || []).forEach((b, beat) => {
-      if (typeof b.tap === "string") ops.push({ op: "click", anchor: b.tap, label: b.label, beat });
+      if (typeof b.screen === "string") {
+        const to = doc.screens[b.screen] || {};
+        if (to.status === "missing") ops.push({ op: "gap", screen: b.screen });
+        else if (b.screen !== lastScreen && to.route) ops.push({ op: "url", screen: b.screen, route: to.route });
+        lastScreen = b.screen;
+      }
+      else if (typeof b.tap === "string") ops.push({ op: "click", anchor: b.tap, label: b.label, beat });
       else if (b.tap && typeof b.tap === "object") ops.push({ op: "clickAt", x: b.tap.x, y: b.tap.y, label: b.label, beat });
       else if (typeof b.type === "string") ops.push({ op: "type", text: b.type, into: b.into || "draft", label: b.label, beat });
     });
     for (const c of s.checks || []) ops.push({ op: "check", check: c });
-    return { n: s.n, title: `${s.n}. ${s.actorLabel}: ${s.action}`, actor: s.actor, action: s.action,
-      screen: scr ? scr.name : null, surface: s.surfaces.join(", ") || null, kind: s.kind, key: stepKey(s), ops };
+    return { n: s.n, title: `${s.n}. ${s.actorLabel}: ${s.action}`, actor: s.actor, action: s.action, response: s.response || null,
+      screen: scr ? scr.name : null, screens: s.screens.map((x) => x.name), surface: s.surfaces.join(", ") || null, kind: s.kind, key: stepKey(s), ops };
   });
-  return { id: j.id, title: j.title, trigger: j.trigger, outcome: j.outcome, status: j.status, gaps: j.gaps, viewport, steps };
+  return { id: j.id, title: j.title, trigger: j.triggerText, triggers: j.triggers, outcome: j.outcome, status: j.status, gaps: j.gaps, viewport, steps };
 }
 
 const q = (v) => JSON.stringify(v);
@@ -126,12 +134,16 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
     : plan.gaps ? `${plan.gaps} step${plan.gaps > 1 ? "s" : ""} on missing screens` : null;
   if (why) line(`// fixme: ${why}. Change test.fixme to test when the app supports it.`);
   line(`${why ? "test.fixme" : "test"}(${q(`${plan.id}: ${plan.title}`)}, async ({ page }) => {`);
-  line(`// Trigger: ${plan.trigger}`, 1);
+  const triggers = plan.triggers && plan.triggers.length ? plan.triggers.map((t) => t.text) : [plan.trigger];
+  if (triggers.length > 1) { line("// Triggers:", 1); for (const t of triggers) line(`//   - ${t}`, 1); }
+  else line(`// Trigger: ${triggers[0]}`, 1);
   line(`// Outcome: ${plan.outcome}`, 1);
   for (const s of plan.steps) {
     line();
     line(`await step(page, ${s.n}, ${q(s.title)}, async () => {`, 1);
-    const where = [s.screen && `screen ${s.screen}`, s.surface && `on ${s.surface}`, s.kind === "background" && "background step"].filter(Boolean);
+    if (s.response) line(`// App: ${s.response}`, 2);
+    const later = (s.screens || []).filter((x) => x !== s.screen);
+    const where = [s.screen && `screen ${s.screen}${later.length ? `, then ${later.join(", then ")}` : ""}`, s.surface && `on ${s.surface}`, s.kind === "background" && "background step"].filter(Boolean);
     if (where.length) line(`// ${where.join(", ")}`, 2);
     // A screenshot once the step has arrived on its screen, before its actions.
     const arrive = (o) => o.op === "viewport" || o.op === "goto" || o.op === "url";

@@ -10,25 +10,26 @@
   "trigger": "Someone else is going to the shop.",
   "outcome": "They see the list and ticks sync both ways.",
   "frequency": {
-    "cadence": "weekly"
+    "rate": {
+      "per": "week",
+      "times": 0.5
+    },
+    "note": "before the big shop"
   },
   "steps": [
     {
       "actor": "user",
       "action": "Open the list and tap Share.",
+      "response": "The share sheet opens.",
       "surface": "phone",
       "screen": "Today"
     },
     {
       "actor": "user",
       "action": "Pick the person.",
+      "response": "They get the list, and ticks from either phone show on both.",
       "surface": "phone",
       "screen": "Share sheet"
-    },
-    {
-      "actor": "system",
-      "action": "Sync ticks from either phone.",
-      "surface": null
     }
   ]
 }

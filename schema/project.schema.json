@@ -116,6 +116,10 @@
         }
       }
     },
+    "fixtures": {
+      "type": "object",
+      "description": "Sample data shared by every screen: the books, tasks or accounts the journeys are walked on. Sent to previews as 'fixtures' with every step. A step's 'state' then only patches it for its moment."
+    },
     "screens": {
       "type": "object",
       "description": "Every screen a step names. Keys are screen names. A missing screen is a gap in every step that names it.",

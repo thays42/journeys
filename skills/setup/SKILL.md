@@ -14,7 +14,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below
 
 ```
 .journeys/
-  project.json            project, actors, surfaces, groups, screens
+  project.json            project, actors, surfaces, groups, fixtures, screens
   journeys/
     j-tasks-01.json       one journey per file; file name = id + ".json"
   theme.css               optional, maps your design system to --je-* variables
@@ -48,6 +48,9 @@ With no path, commands look in the current folder for `.journeys/`, then `journe
    - `actors`: who acts in steps. Keys are ids, each `{ "label": "..." }`.
    - `surfaces`: where steps happen. A surface with `viewport {width, height}` is a frame and gets its own walkthrough view. A surface without a screen of its own (voice, watch, notification) sets `"frame": "<other surface id>"` to render inside it.
    - `groups`: ordered list `{ "id", "label" }`. Journey ids follow `j-<group>-<nn>`.
+   - `fixtures` (optional): sample data every screen shows, such as the tasks or books the journeys are walked on.
+     Any object.
+     It is sent to preview pages with every step; see the `screens` skill.
    - `screens`: keys are screen names used by steps. Each has `status` `built` or `missing`, `surface`, optional `preview` URL and `description`. Start empty or with known screens. See the `screens` skill.
 4. Theme (optional). The explorer reads only `--je-*` CSS variables. Write `.journeys/theme.css` that maps the host design system onto them:
    ```css

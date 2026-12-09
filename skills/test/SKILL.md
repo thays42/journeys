@@ -43,7 +43,7 @@ Rules:
 - Check the step's outcome, not its setup. One to three checks per step.
 - Prefer `visible ... in` an anchor over bare text when the text could appear twice.
 - State the user can't see (a database row, an email sent) is a `note`.
-- Beats map to actions: `tap` (anchor) clicks, `tap` (x, y) clicks a point, `type` types into the focused field. Other beats are visual only. If typing needs a field focused first, add a `tap` on its anchor before the `type` beat.
+- Beats map to actions: `tap` (anchor) clicks, `tap` (x, y) clicks a point, `type` types into the focused field, `screen` checks the URL against that screen's `route` (a missing screen stops the step there). Other beats are visual only. If typing needs a field focused first, add a `tap` on its anchor before the `type` beat.
 
 ## 3. Export specs
 

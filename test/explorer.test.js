@@ -144,3 +144,42 @@ test("explorer: comment on an element of the preview, reply and resolve (static 
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test("explorer: a screen beat changes the screen within a step; the message carries screen and fixtures; response and trigger list show", { skip }, async () => {
+  pages["/scr.html"] = `<!doctype html><body><script>
+    const show = (m) => { document.body.textContent = [m.screen, JSON.stringify(m.state), m.fixtures ? m.fixtures.books.join(",") : "none"].join("|"); };
+    const h = /je=([^&]*)/.exec(location.hash); if (h) show(JSON.parse(decodeURIComponent(h[1])));
+    addEventListener("message", (e) => { if (e.data && e.data.type === "journeys:step") show(e.data); });
+  </script>`;
+  const d = doc();
+  d.fixtures = { books: ["Dune", "Piranesi"] };
+  d.screens.Today.preview = "scr.html?s=today";
+  d.screens.Add.preview = "scr.html?s=add";
+  const j = d.journeys[0];
+  j.trigger = [{ text: "Saw it in a shop.", frequency: { rate: { per: "month", times: 0.5 } }, evidence: "\"I take a photo and forget.\"" }, { text: "Heard it on a podcast.", frequency: { cadence: "monthly" } }];
+  delete j.frequency;
+  j.steps = [{ actor: "user", action: "Tap add.", response: "The add sheet opens.", surface: "phone", screen: "Today", state: { n: 1 },
+    beats: [{ hold: 300 }, { screen: "Add", state: { draft: "" } }, { hold: 400 }] }];
+  const page = await openExplorer("screenbeat", d, {}, "#/j-add-01/phone/1");
+  const body = page.frameLocator(".je-device iframe").locator("body");
+  // Autoplay reaches the screen beat: the preview is now Add, started from the beat's state.
+  await body.filter({ hasText: 'Add|{"draft":""}|Dune,Piranesi' }).waitFor();
+  assert.match(await page.getAttribute(".je-device iframe", "src"), /scr\.html\?s=add#je=/);
+  // Back to the first beat: the step's own screen and state.
+  await page.click('.je-beats [data-b="0"]');
+  await body.filter({ hasText: 'Today|{"n":1}|Dune,Piranesi' }).waitFor();
+  assert.match(await page.textContent(".je-detail"), /Tap add\.\s*→ The add sheet opens\./);
+  assert.match(await page.textContent(".je-rail"), /→ The add sheet opens\..*→ Add/s);
+  assert.match(await page.textContent(".je-beats"), /go to Add/);
+  // Definition: every trigger with its own frequency and quote, and the total.
+  await page.keyboard.press("1");
+  const def = await page.textContent(".je-def");
+  assert.match(def, /Triggers.*Saw it in a shop\..*Every other month.*I take a photo and forget.*Heard it on a podcast\..*Monthly/s);
+  assert.match(def, /Frequency\s*About 1\.5 × a month, across 2 triggers/);
+  await page.keyboard.press("Escape");
+  assert.match(await page.textContent(".je-home"), /Exists · About 1\.5 × a month · Phone/);
+  await page.fill('[data-in="q"]', "podcast");
+  assert.equal(await page.locator('.je-row[data-id="j-add-01"]').count(), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

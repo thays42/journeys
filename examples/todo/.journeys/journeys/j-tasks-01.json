@@ -4,47 +4,49 @@
   "title": "Capture a task before I forget it",
   "group": "tasks",
   "status": "exists",
-  "trigger": "A thought while away from the desk.",
+  "trigger": [
+    {
+      "text": "A thought while away from the desk.",
+      "frequency": {
+        "cadence": "daily",
+        "note": "several times"
+      },
+      "evidence": "\"If it takes more than two taps I just don't bother.\""
+    },
+    {
+      "text": "Someone asks for something in a meeting.",
+      "frequency": {
+        "rate": {
+          "per": "week",
+          "times": 3
+        }
+      },
+      "evidence": "\"I say yes, and by the time I'm back at my desk it's gone.\""
+    }
+  ],
   "outcome": "The task is on today's list.",
-  "frequency": {
-    "cadence": "daily",
-    "note": "several times"
-  },
-  "evidence": "\"If it takes more than two taps I just don't bother.\"",
   "steps": [
     {
       "actor": "user",
-      "action": "Open the app on Today.",
+      "action": "Tap + and type the task.",
+      "response": "The add sheet slides up over Today with the keyboard, and shows the task as it is typed.",
       "surface": "phone",
       "screen": "Today",
       "beats": [
         {
-          "hold": 600
+          "hold": 500
         },
         {
           "tap": "fab",
           "label": "tap +"
         },
         {
-          "hold": 200
-        }
-      ],
-      "checks": [
-        {
-          "anchor": "input"
-        }
-      ]
-    },
-    {
-      "actor": "user",
-      "action": "Tap + and type the task.",
-      "surface": "phone",
-      "screen": "Quick add",
-      "state": {
-        "sheet": 0,
-        "draft": ""
-      },
-      "beats": [
+          "screen": "Quick add",
+          "state": {
+            "sheet": 0,
+            "draft": ""
+          }
+        },
         {
           "tween": "sheet",
           "from": 0,
@@ -62,27 +64,27 @@
           "type": "Book the dentist"
         },
         {
-          "hold": 400
+          "hold": 300
         },
         {
           "keyboard": false
-        },
+        }
+      ],
+      "checks": [
         {
-          "tap": "save"
-        },
-        {
-          "hold": 200
+          "anchor": "input"
         }
       ]
     },
     {
       "actor": "user",
-      "action": "Save. The task lands at the top of Today.",
+      "action": "Save.",
+      "response": "The sheet closes and the task lands at the top of Today.",
       "surface": "phone",
-      "screen": "Today",
+      "screen": "Quick add",
       "state": {
-        "added": "Book the dentist",
-        "flash": 1
+        "sheet": 1,
+        "draft": "Book the dentist"
       },
       "highlight": {
         "x": 16,
@@ -96,14 +98,21 @@
           "hold": 300
         },
         {
+          "tap": "save"
+        },
+        {
+          "screen": "Today",
+          "state": {
+            "added": "Book the dentist",
+            "flash": 1
+          }
+        },
+        {
           "tween": "flash",
           "from": 1,
           "to": 0,
           "ms": 1400,
           "label": "new task glows"
-        },
-        {
-          "hold": 300
         }
       ],
       "checks": [

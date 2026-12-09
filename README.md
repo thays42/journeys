@@ -71,7 +71,7 @@ Journeys live in a `.journeys/` folder at the project root:
 
 ```
 .journeys/
-  project.json          project, actors, surfaces, groups, screens
+  project.json          project, actors, surfaces, groups, fixtures (sample data), screens
   journeys/
     j-tasks-01.json     one journey per file; file name = id
   notes/                interview notes (markdown), before they become journeys
@@ -120,16 +120,83 @@ Steps are the spine. A journey has an id, title, group, status (`exists` or
 `wanted`), trigger, outcome, frequency, optional evidence, and ordered steps. Each
 step has an actor, an action, a surface, and optionally a screen.
 
+### One journey is one path
+
+A journey is a distinct path through the product, not a distinct motive.
+"Spotted a book in a shop" and "heard about one on a podcast" lead to the same taps, so they are one journey with two triggers.
+`trigger` is a string, or a list when there are several reasons to start the same path:
+
+```json
+"trigger": [
+  { "text": "A thought while away from the desk.", "frequency": { "cadence": "daily", "note": "several times" },
+    "evidence": "\"If it takes more than two taps I just don't bother.\"" },
+  { "text": "Someone asks for something in a meeting.", "frequency": { "rate": { "per": "week", "times": 3 } } }
+]
+```
+
+Each trigger can carry its own `frequency` and `evidence` (a quote).
+When every trigger has a frequency, the journey's frequency is their total and the journey needs no `frequency` of its own.
+
+### Frequency
+
+A `frequency` has a `cadence` (`daily`, `weekly`, `monthly`, `rarely`, `unknown`), a `rate`, or both, plus an optional `note` and `estimated: true` for a guess.
+Use a rate when the subject gives a number that fits no cadence: "every other month" is `{ "rate": { "per": "month", "times": 0.5 } }` (`per` is `day`, `week`, `month` or `year`).
+The explorer and `journeys status` show a rate in words ("Every other month", "3 × a week"), and screens to build are ranked by the rate when there is one.
+
+### Steps
+
+A step takes one of two forms:
+
+- **The user acts and the app responds.**
+  `action` is the one thing the user does; `response` is the app's reply, in one sentence.
+  The beats play both.
+- **The app gives feedback the user did not trigger**, such as the result of a background sync.
+  Its actor is `system`.
+
+Write the fewest steps that tell the story, so that every step is worth stopping on.
+The test for a step: could it merge into its neighbour without losing anything worth reviewing?
+Saving a book is two steps, not six:
+
+```json
+{ "actor": "user", "action": "Tap Add and type the title and author.", "response": "The app shows that nothing on the list matches.",
+  "surface": "phone", "screen": "Want to read" },
+{ "actor": "user", "action": "Save.", "response": "The sheet closes and the book is on the list.",
+  "surface": "phone", "screen": "Add book" }
+```
+
+A step starts on its `screen` and may end on another: a `screen` beat changes the screen within the step (see Beats).
+
+Something the user does away from every surface is not a step.
+If it starts the journey, it is the trigger.
+If it happens part-way, it leads the next step's action ("Back from the bookstore, open the app.") or goes in that step's `note`.
+`"surface": null` means a background step by the system, with nothing on screen.
+
+### Derived
+
 Everything else is derived:
 
-- **Gaps**: a step whose screen has `"status": "missing"`.
+- **Gaps**: a step that shows a screen with `"status": "missing"`, either as its own `screen` or through a `screen` beat.
 - **Surfaces** of a journey: the union of its steps' surfaces.
 - **Walkthrough tabs**: one per frame (a surface with a viewport) the journey's steps use.
   Surfaces with `"frame": "phone"` (voice, watch) render inside that frame.
 - **Walkable**: every on-screen step has a preview.
-- **Screens to build**: missing screens, ranked by how often the journeys that need them happen.
+- **Screens to build**: missing screens, ranked by how often the journeys that need them happen (times per month, from each journey's rate or cadence).
 
 See `schema/journey.schema.json` and `schema/project.schema.json` for every field.
+
+### What validate warns about
+
+Errors stop a journey from loading.
+Warnings point at journeys that load but could be better:
+
+- two journeys that walk the same path: the same screens, taps, typed fields and screen changes in the same order, whatever the sample text.
+  They probably differ only in their trigger, so make them one journey with a trigger list.
+  Journeys with no screen, or with no tap, type or screen beat yet, are not compared.
+- two steps in a row by the same actor on the same screen: the second could probably merge into the first.
+- a `system` step right after a user's step, on the screen that step ended on: it is probably that step's `response`.
+- a step whose beats are only holds: it waits and shows nothing happening.
+- `"surface": null` on a step whose actor is not `system`: something done away from the product is not a step.
+- a journey-level `frequency` when every trigger has its own (it is not used), a surface that is not stated, a tap on an anchor a screen without a preview does not list, and a screen no step uses.
 
 ## Screen previews
 
@@ -142,8 +209,14 @@ load, and by `postMessage` on each step change. `src/screen-client.js` handles b
 
 ```js
 import { onJourneyStep } from "/src/screen-client.js";   // served by `serve`
-onJourneyStep(({ journey, step, screen, state, ext }) => render(state));
+onJourneyStep(({ journey, step, screen, state, fixtures, ext }) => render(screen, state, fixtures));
 ```
+
+`screen` is the screen on show at this moment: the step's own, or the one a `screen` beat has changed to.
+A page that draws several screens should pick the one to draw from it.
+
+`fixtures` is the project's sample data: an optional `fixtures` object in `project.json` (the tasks, books or accounts the journeys are walked on), sent unchanged with every step.
+Screens render from it, and a step's `state` stays a small patch for its moment: which task is ticked, what was just added.
 
 `ext` carries host-specific step data untouched (for example animation scripts).
 
@@ -158,14 +231,13 @@ pure function of state and needs no animation code of its own.
 
 ```json
 "beats": [
+  { "hold": 500 },
   { "tap": "fab", "label": "tap +" },
+  { "screen": "Quick add", "state": { "sheet": 0, "draft": "" } },
   { "tween": "sheet", "from": 0, "to": 1, "ms": 300 },
   { "keyboard": true },
   { "type": "Book the dentist", "into": "draft" },
-  { "keyboard": false },
-  { "tap": "save" },
-  { "state": { "added": "Book the dentist" } },
-  { "hold": 600 }
+  { "keyboard": false }
 ]
 ```
 
@@ -178,8 +250,15 @@ pure function of state and needs no animation code of its own.
 | `state` | merge into the state | instant |
 | `tween` | animate a number in the state (`from`, `to`) | 320 ms |
 | `stream` | reveal `text` into a state key | 14 ms per character |
+| `screen` | change to another screen, so one step can span a screen change | instant |
 
 Any beat can set `ms` and a `label` for the beat list.
+
+A `screen` beat names a screen from `project.json`.
+The preview changes to it, and taps after it are looked up on it.
+With a `state` object beside it (`{ "screen": "Today", "state": { "added": "Book the dentist" } }`) the new screen starts from that state, as a new step would; without one, the state so far carries over.
+
+Start a step with a short hold and do not end with one: **Play journey** adds the pause between steps.
 
 **Anchors.** `tap` targets are named. Mark elements in a preview page with
 `data-je-anchor="save"`; `screen-client.js` reports their rectangles after every
@@ -188,7 +267,7 @@ render. Screens without a preview can list `anchors` in `project.json`.
 **Player.** Each step autoplays. Play or pause, seek by clicking or dragging the beat
 bar, jump to a beat in the list, change speed (0.5×, 1×, 2×), or **Play journey** to run
 every step in order. **Copy ref** gives a precise pointer for review comments, such as
-`j-tasks-01 · step 2 · beat 4 of 8 (type “Book the dentist”) · 1.1 s`.
+`j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.
 The message to the preview also has `chrome.keyboard` (keyboard height in px) so a
 screen can move its content above the keyboard.
 
@@ -213,8 +292,9 @@ A journey is most of an end-to-end test. Three additions make it one:
 
 `journeys export --playwright [-o DIR]` writes one spec per journey (default
 `e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as
-`page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, checks as
-assertions, notes as TODOs. Steps on missing screens throw, so a journey is red until
+`page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, `screen` beats as
+URL checks (when the screen has a `route`), checks as assertions, notes as TODOs. Each
+step's `response` is a comment above its code. Steps on missing screens throw, so a journey is red until
 its screens exist; `--fixme` exports wanted journeys and journeys with gaps as
 `test.fixme` instead. Export sets each journey's `test` field to its spec and never
 overwrites a spec without `--force`.

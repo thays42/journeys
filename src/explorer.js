@@ -1,7 +1,7 @@
 // Journeys UI. Plain DOM, no dependencies.
 // mount(rootEl, { data, baseUrl }) renders a journeys document into rootEl.
 
-import { validate, buildModel, screenUsers, testState, stepKey, diffSteps } from "./model.js";
+import { validate, buildModel, screenUsers, testState, stepKey, diffSteps, frequencyText } from "./model.js";
 import { compile } from "./beats.js";
 import { applyReview, importComments } from "./comments.js";
 
@@ -50,12 +50,17 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const filtered = () => {
     const q = S.q.trim().toLowerCase();
     return M.journeys.filter((j) => (S.group === "all" || j.group === S.group) && (!S.gapsOnly || j.gaps > 0) && (!S.batchOnly || (BA && BA.journeys[j.id]))
-      && (!q || `${j.id} ${j.title} ${j.groupLabel} ${j.trigger} ${j.outcome}`.toLowerCase().includes(q)));
+      && (!q || `${j.id} ${j.title} ${j.groupLabel} ${j.triggerText} ${j.outcome}`.toLowerCase().includes(q)));
   };
   const cur = () => M.byId[S.id];
   const frameSteps = (j, frame) => j.steps.filter((s) => s.frames.includes(frame));
   const surfaceText = (s) => s.surface === null ? "background" : s.surface === undefined ? "surface not stated" : s.surfaces.map((x) => D.surfaces[x].label).join(" + ");
-  const screenChip = (s) => {
+  // Screens a step's beats change to, after the one it starts on.
+  const laterChips = (s) => s.screens.filter((x) => !s.screen || x.name !== s.screen.name).map((x) => `<span class="je-chip ${x.status === "missing" ? "gap" : x.preview ? "preview" : ""}">→ ${x.status === "missing" ? "Missing: " : ""}${esc(x.name)}</span>`).join("");
+  const screenChip = (s) => startChip(s) + laterChips(s);
+  // A step's action, then the app's response to it.
+  const actionHtml = (s) => `${esc(s.action)}${s.response ? ` <span class="je-muted">→ ${esc(s.response)}</span>` : ""}`;
+  const startChip = (s) => {
     switch (s.kind) {
       case "gap": return `<span class="je-chip gap">Missing: ${esc(s.screen.name)}</span>`;
       case "preview": return `<span class="je-chip preview">${esc(s.screen.name)}</span>`;
@@ -65,10 +70,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       default: return `<span class="je-chip">Surface not stated</span>`;
     }
   };
-  const freqText = (f) => cap(f.cadence) + (f.note ? `, ${f.note}` : "") + (f.estimated ? " (estimate)" : "");
   const statusText = (j) => cap(j.status) + (j.statusNote ? `, ${j.statusNote}` : "") + (j.origin === "proposal" ? ". From a confirmed proposal" : j.origin === "added" ? ". Added after the interview" : "");
   const groupsText = (j) => j.groupLabel + (j.touches && j.touches.length ? `. Touches ${j.touches.map((t) => (M.groups.find((g) => g.id === t) || { label: t }).label).join(", ")}` : "");
-  const jMeta = (j) => [cap(j.status), cap(j.frequency.cadence), j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "background"].join(" · ");
+  const jMeta = (j) => [cap(j.status), j.freq.label, j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "background"].join(" · ");
   const gapChip = (j) => j.gaps ? `<span class="je-chip gap">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview">Walkable</span>` : "";
 
   // ---------- review comments ----------
@@ -337,11 +341,13 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     return `<dl class="je-dl">
       <dt>Status</dt><dd>${esc(statusText(j))}</dd>
       <dt>${M.groups.length > 1 ? "Group" : "Id"}</dt><dd>${M.groups.length > 1 ? esc(groupsText(j)) : esc(j.id)}</dd>
-      <dt>Trigger</dt><dd>${esc(j.trigger)}</dd>
+      <dt>${j.triggers.length > 1 ? "Triggers" : "Trigger"}</dt><dd>${j.triggers.length > 1
+        ? `<ul style="margin:0;padding-left:18px">${j.triggers.map((t) => `<li>${esc(t.text)}${t.frequency ? `<span class="je-muted"> · ${esc(frequencyText(t.frequency).text)}</span>` : ""}${t.evidence ? `<br><span class="je-muted">${esc(t.evidence)}</span>` : ""}</li>`).join("")}</ul>`
+        : esc(j.triggerText)}</dd>
       <dt>Outcome</dt><dd>${esc(j.outcome)}</dd>
-      <dt>Frequency</dt><dd>${esc(freqText(j.frequency))}</dd>
+      <dt>Frequency</dt><dd>${esc(j.freq.text)}</dd>
       <dt>Surfaces</dt><dd>${esc(j.surfacesUsed.map((x) => D.surfaces[x].label).join(", ") || "Background only")}</dd>
-      ${j.evidence ? `<dt>Evidence</dt><dd class="je-muted">${esc(j.evidence)}</dd>` : ""}
+      ${(() => { const qs = j.triggers.length > 1 ? (j.evidence ? [j.evidence] : []) : j.quotes; return qs.length ? `<dt>Evidence</dt><dd class="je-muted">${qs.map(esc).join("<br>")}</dd>` : ""; })()}
       ${hasTests ? (() => { const t = tstate(j); return `<dt>Tests</dt><dd>${esc(cap(t.label))}${t.at ? `<span class="je-muted"> · ${esc(t.source)} run, ${esc(when(t.at))}</span>` : ""}${j.test ? `<br><span class="je-muted" style="font-size:13px">${esc(j.test)}</span>` : ""}</dd>`; })() : ""}
     </dl>`;
   }
@@ -363,9 +369,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         ${commentsSection(j, null)}</div>
       <section class="steps"><h2 class="je-kicker" style="padding-bottom:6px">Steps · ${j.steps.length}</h2>
         ${defRows(j).map(({ s, ghost, diff }) => {
-          if (ghost) return `<div class="je-step ghost" title="${S.version === "after" ? "Removed in this batch" : "Added in this batch"}"><span class="n">–</span><span class="body"><span><span class="actor">${esc(ghost.actorLabel || ghost.actor)} · </span>${esc(ghost.action)}</span><span class="chips">${diffChip(S.version === "after" ? "removed" : "added")}</span></span></div>`;
+          if (ghost) return `<div class="je-step ghost" title="${S.version === "after" ? "Removed in this batch" : "Added in this batch"}"><span class="n">–</span><span class="body"><span><span class="actor">${esc(ghost.actorLabel || ghost.actor)} · </span>${actionHtml(ghost)}</span><span class="chips">${diffChip(S.version === "after" ? "removed" : "added")}</span></span></div>`;
           const f = s.frames[0];
-          const inner = `<span class="n">${s.n}${stepMark(j, s)}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${esc(s.action)}</span>
+          const inner = `<span class="n">${s.n}${stepMark(j, s)}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${actionHtml(s)}</span>
             <span class="chips">${diffChip(diff)}${(() => { const n = commentsFor(j.id, S.version, s.n).filter((c) => c.status !== "resolved").length; return n ? `<span class="je-chip cm">${plural(n, "comment")}</span>` : ""; })()}<span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
             ${s.checks && s.checks.length ? `<span class="je-muted" style="font-size:13px">Checks: ${esc(s.checks.map(checkText).join("; "))}</span>` : ""}
             ${s.note ? `<span class="je-muted" style="font-size:13px">${esc(s.note)}</span>` : ""}</span>`;
@@ -398,7 +404,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     }
     const s = steps[S.step];
     $body.querySelector(".je-rail").innerHTML = `<h2 class="je-kicker" style="padding-bottom:6px">${esc(D.surfaces[frame].label)} steps · ${steps.length}</h2>` +
-      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${esc(x.action)}</span><span>${diffChip(stepDiff(j.id, x.n - 1))}${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
+      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${actionHtml(x)}</span><span>${diffChip(stepDiff(j.id, x.n - 1))}${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
     const cur_ = $body.querySelector('.je-rail [aria-current="step"]');
     if (cur_) cur_.scrollIntoView({ block: "nearest" });
 
@@ -408,7 +414,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const vspan = LV && LV.ok && LV.rec.video && LV.st.start != null && LV.st.end != null ? Math.max(200, LV.st.end - LV.st.start) : 0;
     const pkey = key + "|" + S.step + "|" + (s ? s.n : "") + "|" + S.source + "|" + (vspan ? "v" : "");
     if (P.key !== pkey) {
-      P.key = pkey; P.tl = vspan ? compile([{ hold: vspan, label: "Live video" }], {}) : compile(s && s.beats, (s && s.state) || {}); P.t = 0; P.endAt = 0; P.sent = null; P.copied = false;
+      P.key = pkey; P.tl = vspan ? compile([{ hold: vspan, label: "Live video" }], {}) : compile(s && s.beats, (s && s.state) || {}, (s && s.screen && s.screen.name) || null); P.t = 0; P.endAt = 0; P.sent = null; P.copied = false;
       P.playing = !!s;
     }
     const tl = P.tl;
@@ -417,6 +423,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       <div style="display:flex;flex-direction:column;gap:6px">
         <span class="je-muted" style="font-size:12px">Step ${s.n} of ${j.steps.length} · ${esc(s.actorLabel)} · ${esc(surfaceText(s))}</span>
         <p class="action">${esc(s.action)}</p>
+        ${s.response ? `<p class="response je-muted" style="margin:0">→ ${esc(s.response)}</p>` : ""}
         <span>${screenChip(s)}</span>
         ${s.highlight ? `<p class="hltext">Review: ${esc(s.highlight.text)}</p>` : ""}
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
@@ -623,13 +630,16 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       return;
     }
     stage.videoEl = null; stage.imgEl = null;
-    if (s.kind === "preview") {
-      const url = new URL(s.screen.preview, baseUrl);
+    // The screen on show is the one the beats have reached, which may not be the one the step starts on.
+    const f0 = P.tl.at(P.t), scr = shownScreen(s, f0), kind = shownKind(s, scr);
+    stage.shown = scr ? scr.name : null;
+    if (kind === "preview") {
+      const url = new URL(scr.preview, baseUrl);
       const bare = url.href.split("#")[0];
-      const msg = frameMsg(j, s, P.tl.at(P.t));
+      const msg = frameMsg(j, s, f0);
       url.hash = "je=" + encodeURIComponent(JSON.stringify(msg));
       if (stage.src !== bare || !stage.iframe || !layer.querySelector("iframe")) {
-        layer.innerHTML = `<iframe title="${esc(s.screen.name)} preview" width="${vp.width}" height="${vp.height}"></iframe>`;
+        layer.innerHTML = `<iframe title="${esc(scr.name)} preview" width="${vp.width}" height="${vp.height}"></iframe>`;
         stage.iframe = layer.firstElementChild;
         stage.anchors = {};
         stage.iframe.addEventListener("load", () => { P.sent = null; drawFrame(); });
@@ -639,21 +649,30 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       P.sent = null;
     } else {
       stage.src = null; stage.iframe = null; stage.anchors = {};
-      const users = s.screen ? screenUsers(M, s.screen.name).length : 0;
+      const users = scr ? screenUsers(M, scr.name).length : 0;
       layer.innerHTML = {
-        gap: `<div class="card gap"><span class="je-kicker">Missing screen</span><span class="title">${esc(s.screen && s.screen.name)}</span><span class="je-muted">${users > 1 ? `Needed by ${users} journeys.` : "Needed by this journey only."}</span></div>`,
-        built: `<div class="card"><span class="je-kicker">Built screen, no preview linked</span><span class="title">${esc(s.screen && s.screen.name)}</span><span class="je-muted">Add a preview URL to this screen in the journeys file to render it here.</span></div>`,
+        gap: `<div class="card gap"><span class="je-kicker">Missing screen</span><span class="title">${esc(scr && scr.name)}</span><span class="je-muted">${users > 1 ? `Needed by ${users} journeys.` : "Needed by this journey only."}</span></div>`,
+        built: `<div class="card"><span class="je-kicker">Built screen, no preview linked</span><span class="title">${esc(scr && scr.name)}</span><span class="je-muted">Add a preview URL to this screen in the journeys file to render it here.</span></div>`,
         background: `<div class="card"><span class="je-kicker">No screen needed</span><span style="font-size:16px;line-height:22px">Runs in the background. ${esc(D.project.subject || "The user")} sees only the result.</span></div>`,
         unnamed: `<div class="card"><span class="je-kicker">No screen named</span><span style="font-size:16px;line-height:22px">This step happens on ${esc(surfaceText(s))} but names no screen.</span></div>`,
-      }[s.kind] || "";
+      }[kind] || "";
     }
     overlay.innerHTML = (s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "") + `<div class="pins"></div><div class="je-pick"></div>`;
     stage.hl = s.highlight || null;
     layoutStage();
   }
 
-  const frameMsg = (j, s, f) => ({ type: "journeys:step", journey: j.id, step: s.n, screen: s.screen && s.screen.name,
-    state: f.state, ext: s.ext || {}, chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0, theme: effectiveTheme() } });
+  /** The screen at frame f of step s: the one its beats have changed to, or the step's own. { name, ...screen } or null. */
+  const shownScreen = (s, f) => {
+    const name = (f && f.screen) || (s.screen && s.screen.name);
+    return name && D.screens[name] ? { name, ...D.screens[name] } : null;
+  };
+  const shownKind = (s, scr) => (!scr || (s.screen && scr.name === s.screen.name) ? s.kind : scr.status === "missing" ? "gap" : scr.preview ? "preview" : "built");
+  // The message a preview receives. screen is the screen current at this moment (a screen beat changes it
+  // within a step); fixtures is project.json's sample data, the same on every step.
+  const frameMsg = (j, s, f) => ({ type: "journeys:step", journey: j.id, step: s.n, screen: (shownScreen(s, f) || {}).name,
+    state: f.state, ext: s.ext || {}, ...(D.fixtures ? { fixtures: D.fixtures } : {}),
+    chrome: { keyboard: stage && stage.kbOn ? Math.round(KB_H * f.keyboard) : 0, theme: effectiveTheme() } });
 
   function layoutStage() {
     if (!stage || !stage.device) return;
@@ -680,7 +699,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const anchorRect = (s, target, beat) => {
     if (target && typeof target === "object") return [target.x - 22, target.y - 22, 44, 44];
     if (stage.live && stage.live.st.boxes && stage.live.st.boxes[beat]) return stage.live.st.boxes[beat];
-    const r = (stage.anchors && stage.anchors[target]) || (s.screen && s.screen.anchors && s.screen.anchors[target]);
+    const scr = D.screens[stage.shown] || s.screen;
+    const r = (stage.anchors && stage.anchors[target]) || (scr && scr.anchors && scr.anchors[target]);
     if (r) return r;
     const vp = D.surfaces[S.tab].viewport;
     return [vp.width / 2 - 50, vp.height / 2 - 22, 100, 44];
@@ -691,6 +711,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const j = cur(), s = frameSteps(j, S.tab)[S.step];
     if (!s) return;
     const tl = P.tl, f = tl.at(P.t);
+    // A screen beat changed the screen: show that screen's preview (or its gap card).
+    if (!stage.live && ((shownScreen(s, f) || {}).name || null) !== (stage.shown || null)) { renderStage(s, S.tab, j); return; }
     // Live captures: the screen at step start, after each action beat as it completes, and at step end.
     if (stage.imgEl && stage.live) {
       const st = stage.live.st;

@@ -133,11 +133,12 @@ async function status() {
   const states = Object.fromEntries(o.doc.journeys.map((j) => [j.id, testState(j, ev.journeys[j.id], { tested: t.with.includes(j.id) })]));
   const w = Math.max(4, ...m.journeys.map((j) => j.id.length));
   const tw = Math.max(7, ...Object.values(states).map((x) => x.label.length));
+  const fw = Math.max(8, ...m.journeys.map((j) => j.freq.label.length));
   for (const g of m.groups) {
     const js = m.journeys.filter((j) => j.group === g.id);
     if (!js.length) continue;
     console.log(g.label);
-    for (const j of js) console.log(`  ${j.id.padEnd(w)}  ${j.status.padEnd(7)} ${j.frequency.cadence.padEnd(8)} ${(j.gaps ? j.gaps + " gap" + (j.gaps > 1 ? "s" : "") : j.walkable ? "walkable" : "").padEnd(9)} ${states[j.id].label.padEnd(tw)}  ${j.title}`);
+    for (const j of js) console.log(`  ${j.id.padEnd(w)}  ${j.status.padEnd(7)} ${j.freq.label.toLowerCase().padEnd(fw)} ${(j.gaps ? j.gaps + " gap" + (j.gaps > 1 ? "s" : "") : j.walkable ? "walkable" : "").padEnd(9)} ${states[j.id].label.padEnd(tw)}  ${j.title}`);
   }
   const by = (r) => Object.values(states).filter((x) => x.tested && x.result === r).length;
   console.log(`\nTests: ${t.with.length} of ${m.journeys.length} journeys have a Playwright spec. ${by("passing")} passing, ${by("failing")} failing, ${by("stale")} stale (journey changed since the run), ${by("not run")} not run.`);
@@ -345,7 +346,7 @@ function printComment(c, docs) {
   const st = j && c.step ? j.steps[c.step - 1] : null;
   const where = [c.journey + (c.version === "before" ? " (before)" : ""), c.step ? `step ${c.step}` : "journey", c.beat != null && st && st.beats && st.beats[c.beat] ? `beat ${c.beat + 1} (${Object.keys(st.beats[c.beat]).filter((k) => k !== "label" && k !== "ms")[0]})` : null, c.source === "live" ? "live" : null].filter(Boolean).join(" · ");
   console.log(`${W(9, c.id)} ${W(10, c.status)} ${where}`);
-  if (st) console.log(`          step: ${st.actor}: ${st.action}${st.screen ? ` [${st.screen}]` : ""}`);
+  if (st) console.log(`          step: ${st.actor}: ${st.action}${st.response ? ` -> ${st.response}` : ""}${st.screen ? ` [${st.screen}]` : ""}`);
   if (c.element && (c.element.anchor || c.element.text || c.element.selector)) console.log(`          element: ${[c.element.anchor && `anchor "${c.element.anchor}"`, c.element.text && `"${c.element.text}"`, !c.element.anchor && c.element.selector].filter(Boolean).join(" ")}`);
   else if (c.point) console.log(`          point: ${c.point.join(", ")}`);
   console.log(`          ${c.author}: ${c.text.replace(/\n/g, "\n          ")}`);
