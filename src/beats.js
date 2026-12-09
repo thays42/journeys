@@ -14,8 +14,13 @@
 //   { "state": { "tab": "done" } }           merge into the state, instantly (nested objects merge)
 //   { "tween": "progress", "from": 0, "to": 1, "ms": 400 }   animate a number in the state
 //   { "stream": "answer", "text": "..." }    reveal text into a state key, ms per character (default 14)
+//   { "screen": "Today" }                    change to another screen, instantly; the state carries over
+//   { "screen": "Today", "state": { ... } }  change screen and start it from this state (replaces the state)
+//
+// A step starts on its own "screen". A screen beat lets one step span a screen change, so "tap Save,
+// the sheet closes, the list shows the book" is one step. at(t).screen is the screen current at t.
 
-export const VERBS = ["hold", "tap", "keyboard", "type", "state", "tween", "stream"];
+export const VERBS = ["hold", "tap", "keyboard", "type", "state", "tween", "stream", "screen"];
 const DUR = { tap: 360, keyboard: 280 };
 
 const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
@@ -23,7 +28,23 @@ const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 export function verbOf(b) {
   const vs = VERBS.filter((v) => v in b);
+  // A screen beat may carry "state": the state the new screen starts from.
+  if (vs.includes("screen")) return vs.every((v) => v === "screen" || v === "state") ? "screen" : null;
   return vs.length === 1 ? vs[0] : null;
+}
+
+/** Screen names a step's beats change to, in order (repeats kept). */
+export function beatScreens(beats) {
+  return (Array.isArray(beats) ? beats : []).filter((b) => isObj(b) && verbOf(b) === "screen" && typeof b.screen === "string").map((b) => b.screen);
+}
+
+/** The screen current at each beat: a list as long as beats. startScreen is the step's own screen (or null). */
+export function screenAtBeats(beats, startScreen = null) {
+  let cur = startScreen;
+  return (Array.isArray(beats) ? beats : []).map((b) => {
+    if (isObj(b) && verbOf(b) === "screen" && typeof b.screen === "string") cur = b.screen;
+    return cur;
+  });
 }
 
 export function duration(b) {
@@ -49,6 +70,7 @@ export function labelOf(b) {
     case "state": return `show ${Object.keys(b.state).join(", ")}`;
     case "tween": return `animate ${b.tween}`;
     case "stream": return `stream ${b.stream}`;
+    case "screen": return `go to ${b.screen}`;
     default: return "unknown beat";
   }
 }
@@ -65,7 +87,8 @@ export function checkBeats(beats) {
     if (v === "tap" && !(typeof b.tap === "string" || (isObj(b.tap) && typeof b.tap.x === "number" && typeof b.tap.y === "number"))) errs.push(`[${i}].tap must be an anchor name or {x, y}`);
     if (v === "keyboard" && typeof b.keyboard !== "boolean") errs.push(`[${i}].keyboard must be true or false`);
     if (v === "type" && typeof b.type !== "string") errs.push(`[${i}].type must be text`);
-    if (v === "state" && !isObj(b.state)) errs.push(`[${i}].state must be an object`);
+    if ((v === "state" || (v === "screen" && b.state !== undefined)) && !isObj(b.state)) errs.push(`[${i}].state must be an object`);
+    if (v === "screen" && !(typeof b.screen === "string" && b.screen.length)) errs.push(`[${i}].screen must be a screen name`);
     if (v === "tween" && (typeof b.tween !== "string" || typeof b.to !== "number")) errs.push(`[${i}].tween needs a key and a numeric "to"`);
     if (v === "stream" && (typeof b.stream !== "string" || typeof b.text !== "string")) errs.push(`[${i}].stream needs a key and "text"`);
     if (b.ms !== undefined && !(b.ms >= 0)) errs.push(`[${i}].ms must be >= 0`);
@@ -87,8 +110,11 @@ function merge(into, src) {
   }
 }
 
-/** Compile a step's beats into a timeline. */
-export function compile(beats, baseState = {}) {
+/**
+ * Compile a step's beats into a timeline. baseScreen is the step's own screen name (or null):
+ * at(t).screen is that until a screen beat changes it.
+ */
+export function compile(beats, baseState = {}, baseScreen = null) {
   const list = Array.isArray(beats) ? beats : [];
   let t = 0;
   const segments = list.map((b, i) => {
@@ -99,10 +125,10 @@ export function compile(beats, baseState = {}) {
   });
   const total = t;
 
-  /** Frame at time ms: { state, tap, keyboard (0..1), key (pressed key or ""), beat (index) }. */
+  /** Frame at time ms: { state, screen (name or null), tap, keyboard (0..1), key (pressed key or ""), beat (index) }. */
   function at(ms) {
     const time = Math.max(0, Math.min(ms, total));
-    const state = clone(baseState) || {};
+    let state = clone(baseState) || {}, screen = baseScreen || null;
     let tap = null, keyboard = 0, key = "", beat = segments.length ? 0 : -1;
     for (const s of segments) {
       if (time < s.start) break;
@@ -119,6 +145,7 @@ export function compile(beats, baseState = {}) {
           break;
         }
         case "state": merge(state, b.state); break;
+        case "screen": screen = b.screen; if (isObj(b.state)) state = clone(b.state); break;
         case "tween": {
           const from = b.from ?? (typeof getPath(state, b.tween) === "number" ? getPath(state, b.tween) : 0);
           setPath(state, b.tween, from + (b.to - from) * p);
@@ -131,8 +158,10 @@ export function compile(beats, baseState = {}) {
         }
       }
     }
-    return { state, tap, keyboard, key, beat };
+    return { state, screen, tap, keyboard, key, beat };
   }
 
-  return { segments, total, at };
+  /** Every screen the timeline shows, in order of first appearance. */
+  const screens = [...new Set([baseScreen, ...beatScreens(list)].filter(Boolean))];
+  return { segments, total, at, screens };
 }

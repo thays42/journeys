@@ -90,6 +90,13 @@
               }
             }
           },
+          "colorScheme": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "description": "The color scheme the surface's screens are shown in (previews) and tested in. Default light."
+          },
           "frame": {
             "type": "string",
             "description": "Id of the surface whose viewport this surface uses."
@@ -116,6 +123,10 @@
           }
         }
       }
+    },
+    "fixtures": {
+      "type": "object",
+      "description": "Sample data shared by every screen: the books, tasks or accounts the journeys are walked on. Sent to previews as 'fixtures' with every step. A step's 'state' then only patches it for its moment."
     },
     "screens": {
       "type": "object",
@@ -155,6 +166,10 @@
               "minItems": 4,
               "maxItems": 4
             }
+          },
+          "route": {
+            "type": "string",
+            "description": "Path of this screen in the real app, e.g. '/today' or '/tasks/:id'. Used by 'journeys export' (page.goto) and 'journeys drift' (URL check)."
           }
         }
       }
@@ -163,6 +178,27 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/journey"
+      }
+    },
+    "app": {
+      "type": "object",
+      "description": "The real app, for 'journeys export' and 'journeys drift'.",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Base URL of the running app, e.g. http://localhost:3000."
+        },
+        "anchorAttr": {
+          "type": "string",
+          "default": "data-je-anchor",
+          "description": "Attribute that names elements in the app. Anchor names in beats and checks are looked up by it. Use data-testid to match Playwright's getByTestId."
+        },
+        "seedParam": {
+          "type": "string",
+          "default": "seed",
+          "description": "Query parameter that carries a journey's start.seed to the app. Default seed, as in ?seed=reading-02."
+        }
       }
     }
   },
@@ -175,7 +211,6 @@
         "status",
         "trigger",
         "outcome",
-        "frequency",
         "steps"
       ],
       "additionalProperties": false,
@@ -187,7 +222,7 @@
         },
         "title": {
           "type": "string",
-          "description": "What the subject gets done, in their words."
+          "description": "What the subject gets done, in their words. A journey is one distinct path through the product, not one motive."
         },
         "group": {
           "type": "string",
@@ -220,50 +255,111 @@
           "description": "interview: the subject described it. proposal: proposed by the interviewer and confirmed. added: added after the interview."
         },
         "trigger": {
-          "type": "string",
-          "description": "What starts it: a time, a place, an alert, a thought."
+          "description": "What starts it: a time, a place, an alert, a thought, or something the user does away from the product. A string, or a list when one path through the product has several reasons to start it. Journeys that differ only in their trigger are one journey.",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "What starts it."
+                  },
+                  "frequency": {
+                    "$ref": "#/$defs/frequency",
+                    "description": "How often this trigger starts the journey."
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "description": "A quote or pain point from the subject, for this trigger."
+                  }
+                }
+              }
+            }
+          ]
         },
         "outcome": {
           "type": "string",
           "description": "What is true at the end."
         },
         "frequency": {
-          "type": "object",
-          "required": [
-            "cadence"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "cadence": {
-              "enum": [
-                "daily",
-                "weekly",
-                "monthly",
-                "rarely",
-                "unknown"
-              ]
-            },
-            "note": {
-              "type": "string"
-            },
-            "estimated": {
-              "type": "boolean",
-              "description": "True when the interviewer estimated it and the subject has not confirmed."
-            }
-          }
+          "$ref": "#/$defs/frequency",
+          "description": "How often the journey happens. Optional when 'trigger' is a list and every trigger has its own frequency: the journey's frequency is then their total."
         },
         "evidence": {
           "type": "string",
-          "description": "A quote or pain point from the subject."
+          "description": "A quote or pain point from the subject. With a trigger list, quotes about one trigger go on that trigger."
         },
         "steps": {
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/step"
+          },
+          "description": "The fewest steps that tell the story; every step is worth stopping on."
+        },
+        "test": {
+          "type": "string",
+          "description": "Path to this journey's Playwright spec, relative to the journeys folder. 'journeys export --playwright' writes it; 'journeys status' lists journeys without one."
+        },
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The state of the real app before the first step. It only concerns tests and drift: the mock screens take each step's state.",
+          "properties": {
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "description": "Values for the ':name' parameters in the first screen's route, so a journey can start on /books/:id."
+            },
+            "seed": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A named data set the app's dev mode loads. The test opens the first screen with ?seed=<name>; app.seedParam in project.json renames the parameter."
+            },
+            "storage": {
+              "type": "object",
+              "description": "localStorage entries written before the app loads, one per key. A value that is not a string is stored as JSON."
+            }
           }
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "frequency"
+          ]
+        },
+        {
+          "properties": {
+            "trigger": {
+              "type": "array",
+              "items": {
+                "required": [
+                  "frequency"
+                ]
+              }
+            }
+          },
+          "required": [
+            "trigger"
+          ]
+        }
+      ]
     },
     "step": {
       "type": "object",
@@ -275,14 +371,18 @@
       "properties": {
         "actor": {
           "type": "string",
-          "description": "Actor id."
+          "description": "Actor id. 'system' is for feedback the user did not trigger, such as a background sync result."
         },
         "action": {
           "type": "string",
-          "description": "What happens, one sentence."
+          "description": "What the actor does, one sentence. What the user did away from the product just before can lead it: 'Back from the bookstore, open the app.'"
+        },
+        "response": {
+          "type": "string",
+          "description": "The app's reply to the user's action, one sentence. Use it instead of a separate system step."
         },
         "surface": {
-          "description": "Surface id, a list of surface ids, or null for a background step. Leave out when not stated.",
+          "description": "Surface id, a list of surface ids, or null for a background step by the system (nothing is on screen). Leave out when not stated. A step the user does away from every surface is not written as null: it is not a step.",
           "oneOf": [
             {
               "type": "string"
@@ -301,7 +401,7 @@
         },
         "screen": {
           "type": "string",
-          "description": "Screen name from 'screens'. Leave out when the step needs no screen."
+          "description": "Screen name from 'screens': the screen the step starts on. A 'screen' beat changes it within the step. Leave out when the step needs no screen."
         },
         "state": {
           "type": "object",
@@ -349,12 +449,20 @@
           "items": {
             "$ref": "#/$defs/beat"
           }
+        },
+        "checks": {
+          "type": "array",
+          "description": "What must be true after this step, in the real app. 'journeys export' turns each check into an assertion; 'journeys drift' runs them.",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
         }
-      }
+      },
+      "description": "One of two forms. (a) The user acts and the app responds: one user action in 'action', the app's reply in 'response' and in the beats. (b) The app gives feedback the user did not trigger: actor 'system'. Something the user does away from every surface is not a step: it belongs in the trigger, or leads the next step's action."
     },
     "beat": {
       "type": "object",
-      "description": "One action. Exactly one verb: hold, tap, keyboard, type, state, tween, stream.",
+      "description": "One action. Exactly one verb: hold, tap, keyboard, type, state, tween, stream, screen. A screen beat may also carry state.",
       "properties": {
         "label": {
           "type": "string",
@@ -406,7 +514,7 @@
         },
         "state": {
           "type": "object",
-          "description": "Merged into the state."
+          "description": "Merged into the state. On a screen beat: the state the new screen starts from, replacing the state so far."
         },
         "tween": {
           "type": "string",
@@ -424,6 +532,10 @@
         },
         "text": {
           "type": "string"
+        },
+        "screen": {
+          "type": "string",
+          "description": "Change to this screen (a name from 'screens'), instantly, so one step can span a screen change. Without 'state' the state carries over."
         }
       },
       "additionalProperties": false,
@@ -431,39 +543,232 @@
         {
           "required": [
             "hold"
-          ]
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
         },
         {
           "required": [
             "tap"
-          ]
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
         },
         {
           "required": [
             "keyboard"
-          ]
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
         },
         {
           "required": [
             "type"
-          ]
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
         },
         {
           "required": [
             "state"
-          ]
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
         },
         {
           "required": [
             "tween"
-          ]
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
         },
         {
           "required": [
             "stream"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "screen"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "hold"
+                ]
+              },
+              {
+                "required": [
+                  "tap"
+                ]
+              },
+              {
+                "required": [
+                  "keyboard"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "required": [
+                  "tween"
+                ]
+              },
+              {
+                "required": [
+                  "stream"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "description": "One check. Exactly one of: visible, hidden, anchor, url, note.",
+      "additionalProperties": false,
+      "properties": {
+        "visible": {
+          "type": "string",
+          "description": "This text is visible."
+        },
+        "hidden": {
+          "type": "string",
+          "description": "This text is not visible."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "The element with this anchor name is visible."
+        },
+        "url": {
+          "type": "string",
+          "description": "The page path matches this route (':name' matches one segment, '*' anything)."
+        },
+        "note": {
+          "type": "string",
+          "description": "A check to write by hand. Exported as a TODO."
+        },
+        "in": {
+          "type": "string",
+          "description": "For visible and hidden: look only inside this anchor."
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "visible"
+          ]
+        },
+        {
+          "required": [
+            "hidden"
+          ]
+        },
+        {
+          "required": [
+            "anchor"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "note"
           ]
         }
       ]
+    },
+    "frequency": {
+      "type": "object",
+      "description": "How often it happens. Give a cadence, or a rate when the subject gives a number that fits no cadence (every other month is { \"per\": \"month\", \"times\": 0.5 }). When both are set, ranking and display use the rate.",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "cadence"
+          ]
+        },
+        {
+          "required": [
+            "rate"
+          ]
+        }
+      ],
+      "properties": {
+        "cadence": {
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "rarely",
+            "unknown"
+          ]
+        },
+        "rate": {
+          "type": "object",
+          "description": "A number of times per period.",
+          "required": [
+            "per",
+            "times"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "per": {
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            },
+            "times": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "estimated": {
+          "type": "boolean",
+          "description": "True when the interviewer estimated it and the subject has not confirmed."
+        }
+      }
     }
   }
 }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Broken preview (check fixture)</title></head>
+<body>
+<div id="root"></div>
+<script type="module">
+// A preview that fails on purpose, for test/check.test.js. One page draws both screens and picks from message.screen.
+import { onJourneyStep } from "/src/screen-client.js";
+const root = document.getElementById("root");
+const SCREENS = {
+  List: () => `<h1>List</h1><button data-je-anchor="open">Open</button>
+    <span data-je-anchor="dup">one</span><span data-je-anchor="dup">two</span><span data-je-anchor="hidden" style="display:none">x</span>`,
+  Detail: () => `<h1>Detail</h1><button data-je-anchor="back">Back</button>`,
+};
+onJourneyStep((m) => {
+  const st = m.state || {};
+  if (st.crash) throw new Error("boom: cannot draw this state");
+  if (st.warn) console.warn("deprecated thing used");
+  root.innerHTML = SCREENS[m.screen](st);
+});
+</script>
+</body>
+</html>

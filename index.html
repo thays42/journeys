@@ -29,7 +29,9 @@ try {
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   const data = await res.json();
   document.title = `${data.project && data.project.name ? data.project.name + " · " : ""}Journeys`;
-  mount(root, { data, baseUrl: dataUrl });
+  // Extras (evidence from runs) come from `journeys serve`; standalone pages go without.
+  const extras = cfg.extrasUrl ? await fetch(cfg.extrasUrl).then((r) => (r.ok ? r.json() : {}), () => ({})) : {};
+  mount(root, { data, baseUrl: dataUrl, extras });
 } catch (e) {
   root.innerHTML = `<p style="font-family:system-ui;padding:24px">Could not load journeys from <code>${dataUrl}</code>: ${e.message}</p>`;
 }

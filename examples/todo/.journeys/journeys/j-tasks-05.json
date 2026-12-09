@@ -8,18 +8,17 @@
   "trigger": "Overdue tasks pile up.",
   "outcome": "Each overdue task is done, rescheduled or dropped.",
   "frequency": {
-    "cadence": "weekly"
+    "rate": {
+      "per": "month",
+      "times": 2
+    },
+    "estimated": true
   },
   "steps": [
     {
       "actor": "user",
-      "action": "Open the overdue review.",
-      "surface": "desk",
-      "screen": "Overdue review"
-    },
-    {
-      "actor": "user",
-      "action": "Decide each one: do, move or drop.",
+      "action": "Open the overdue review and decide each task: do, move or drop.",
+      "response": "Each task leaves the review as it is decided.",
       "surface": "desk",
       "screen": "Overdue review"
     }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture todo app</title></head>
+<body>
+<div id="root"></div>
+<footer data-je-anchor="scheme"></footer>
+<script>
+// A tiny real app for the export and drift tests: /today lists tasks, /add adds one, /tasks/:n shows one.
+// The footer says which color scheme the browser reports, and follows a change.
+// The test server can rename the fab anchor (?fab=) to simulate drift.
+// Its data: what is in localStorage ("tasks", which it saves on every add), else the data set named by
+// ?seed= (or ?data=), else one task. "Reload" loads the page again, as a real navigation would.
+const SEEDS = { two: ["Water the plants", "Call the bank"] };
+const query = new URLSearchParams(location.search);
+const stored = localStorage.getItem("tasks");
+const tasks = stored ? JSON.parse(stored) : SEEDS[query.get("seed") || query.get("data")] || ["Send the invoice"];
+const FAB = window.FAB_ANCHOR || "fab";
+const root = document.getElementById("root");
+function go(path) { history.pushState(null, "", path); draw(); }
+function draw() {
+  if (location.pathname === "/add") {
+    root.innerHTML = `<h1>New task</h1><input data-je-anchor="input" autofocus><button data-je-anchor="save">Add task</button>`;
+    const input = root.querySelector("input");
+    input.focus();
+    root.querySelector("button").onclick = () => { if (input.value) { tasks.unshift(input.value); localStorage.setItem("tasks", JSON.stringify(tasks)); } go("/today"); };
+  } else if (location.pathname.startsWith("/tasks/")) {
+    const name = decodeURIComponent(location.pathname.slice(7));
+    root.innerHTML = `<h1>Task</h1><p data-je-anchor="title">${tasks[name] || `No task ${name}`}</p>`;
+  } else {
+    root.innerHTML = `<h1>Today</h1><ul>${tasks.map((t, i) => `<li data-je-anchor="row:${i}">${t} <em>Inbox</em></li>`).join("")}</ul>
+      <button data-je-anchor="${FAB}">+</button><button data-je-anchor="reload">Reload</button>`;
+    root.querySelector("button").onclick = () => go("/add");
+    root.querySelector('[data-je-anchor="reload"]').onclick = () => location.reload();
+  }
+}
+addEventListener("popstate", draw);
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const scheme = () => { document.querySelector("footer").textContent = `Scheme: ${dark.matches ? "dark" : "light"}`; };
+dark.addEventListener("change", scheme);
+scheme();
+draw();
+</script>
+</body>
+</html>

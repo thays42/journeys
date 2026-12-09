@@ -18,29 +18,31 @@
     {
       "actor": "user",
       "action": "See it on the watch and tap Snooze.",
+      "response": "The reminder goes away until the snooze time.",
       "surface": "watch",
       "screen": "Notification"
     },
     {
       "actor": "user",
-      "action": "Later, open it on the phone.",
+      "action": "Later, open the task from Today on the phone.",
+      "response": "It shows the reminder snoozed to 7 pm.",
       "surface": "phone",
-      "screen": "Task detail",
-      "state": {
-        "task": 2
-      },
+      "screen": "Today",
+      "state": {},
       "beats": [
         {
           "hold": 500
         },
         {
-          "state": {
-            "snoozed": "7 pm"
-          },
-          "label": "show snoozed time"
+          "tap": "row:2",
+          "label": "open Water the plants"
         },
         {
-          "hold": 800
+          "screen": "Task detail",
+          "state": {
+            "task": 2,
+            "snoozed": "7 pm"
+          }
         }
       ]
     }

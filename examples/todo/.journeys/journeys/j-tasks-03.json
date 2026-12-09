@@ -9,10 +9,16 @@
   "frequency": {
     "cadence": "weekly"
   },
+  "start": {
+    "params": {
+      "id": "1"
+    }
+  },
   "steps": [
     {
       "actor": "user",
-      "action": "Open the task.",
+      "action": "Open the task and tap Due.",
+      "response": "The date picker opens.",
       "surface": "phone",
       "screen": "Task detail",
       "state": {
@@ -25,22 +31,15 @@
         {
           "tap": "due",
           "label": "tap Due"
-        },
-        {
-          "hold": 200
         }
       ]
     },
     {
       "actor": "user",
       "action": "Pick a date.",
+      "response": "The task moves to that day.",
       "surface": "phone",
       "screen": "Date picker"
-    },
-    {
-      "actor": "system",
-      "action": "Move the task to that day.",
-      "surface": null
     }
   ]
 }

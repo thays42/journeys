@@ -1,0 +1,125 @@
+# Changelog
+
+## Unreleased
+
+### Schema and validation
+
+- A journey's `trigger` can be a list of `{ "text", "frequency", "evidence" }` items, so one path through the product with several reasons to start it is one journey; a plain string still works.
+- With a trigger list where every trigger has a frequency, the journey's frequency is the total of its triggers and a journey-level `frequency` is no longer required (one that is still given is ignored, with a warning).
+- `frequency` accepts a numeric `rate`, `{ "per": "day" | "week" | "month" | "year", "times": n }`, beside or instead of `cadence`, so "every other month" no longer has to be filed under `rarely`; screens to build are ranked by the rate when there is one.
+- A step can carry `response`: the app's reply to the user's action, in one sentence, in place of a separate `system` step.
+- New beat `{ "screen": "<Screen name>" }` changes the screen inside a step, so "tap Save, the sheet closes, the list shows the book" is one step; add `"state": { ... }` to the beat to start the new screen from that state, or leave it out to keep the state so far.
+- Screens reached through a `screen` beat count everywhere a step's own screen does: gaps, walkable, "screens to build", "not used by any step", and tap anchors are checked against the screen current at that beat.
+- `project.json` accepts an optional `fixtures` object for sample data shared by every screen; previews receive it with every step.
+- `validate` warns when two journeys walk the same path (same screens, tap targets, typed fields and screen changes, whatever the sample text); journeys with no screen or no tap, type or screen beat are not compared.
+- `validate` warns on a step that could probably merge into the one before: a `system` step answering a user's step on the screen it ended on, or two steps in a row by the same actor on the same screen.
+- `validate` warns on a step whose beats are only holds.
+- `validate` warns on `"surface": null` for a step whose actor is not `system`: something the user does away from the product is not a step.
+- The todo example follows the new step model: 8 journeys in 16 steps instead of 23, with a trigger list, rates, `response`, `screen` beats and `fixtures`, and no step ends on a hold.
+- Fixed: `npm run example` and `npm run validate` pointed at a file that no longer exists.
+- A journey can carry `start`, the state of the real app before its first step: `params` (values for the first screen's route, so a journey can start on `/books/:id`), `seed` (a named data set the app's dev mode loads, passed as `?seed=<name>`; `app.seedParam` renames the parameter) and `storage` (`localStorage` entries written before the app loads). Each journey can now have its own test data instead of sharing one seed.
+- `validate` warns when a journey's first screen has a route parameter with no value in `start.params`, and when `start.params` names a parameter the route does not have.
+- `validate` warns on a `type` beat into a different field from the last `type` beat with no `tap` between them: the mock fills the field, but a test types into whatever has focus.
+- A surface with a viewport can set `"colorScheme": "light" | "dark"` (default light): the scheme its screens are shown in and tested in. `validate` rejects any other value.
+
+### Skills
+
+- `author` and `interview` define a journey as a distinct path through the product, not a distinct motive; journeys that differ only in their trigger are written as one journey with a trigger list.
+- `author` has a new step rule: a step is either "the user acts and the app responds" or "the app gives feedback the user did not trigger"; write the fewest steps that tell the story, and merge any step that could join its neighbour without losing anything worth reviewing (worked example: saving a book goes from six steps to two).
+- `author`: something the user does away from every surface is not a step; it goes in the trigger, or leads the next step's action ("Back from the bookstore, open the app…"), or in a note.
+- `author`: the initial journeys are committed to the default branch; branches start with the second batch.
+- `author` and `interview`: when the subject gives a number that fits no cadence, record it as a `rate`.
+- `interview` pass 2 merges journeys whose steps match except for sample data, keeping every trigger and quote; the notes still keep them apart.
+- `interview`: one question per message stays the rule while interviewing, but confirming proposals can be a single multi-select question.
+- `interview`, `setup` and `screens`: sample data goes in `fixtures` in `project.json`; `screens` has a new section on rendering from fixtures and keeping each step's `state` a small patch over them.
+- `beats`: "hold, act, hold" is replaced by "start with a short hold, do not end with one"; journey play adds the pause between steps.
+- `beats` documents the `screen` beat and when to use it instead of starting a new step.
+- `screens` recommends one page per surface registered under a single `preview` URL and switching on `message.screen`, instead of `?screen=` per screen, which reloads the page on every screen change; it also says to draw nothing before the first message and to let render errors throw.
+- `beats`: the Check section says to run `journeys check` after every change to beats or previews and before review, in place of "check taps by playing them"; playing stays, for feel.
+- `screens`: the Check section says to run `journeys check` after building or changing a preview, and that previews do not run over `file://`.
+- `validate` also runs `journeys check` when the project has previews and Playwright, and reports its failures; `test` points from `drift` (the real app) to `check` (the mocks).
+- `test` has a new section on giving each journey its own data through `start`, says to use `start.params` instead of rewriting a journey to begin on another screen, and says not to hand-edit waits, tap markers, screenshot options or video size into specs.
+- `implement` says to run with `JOURNEYS_PACE=0` while building and at the mock's pace for the run recorded for review.
+- `screens` has a new first section, "Build the mock from the app's code", and makes it the default: screens written as functions that render from data, sample data kept in the app as its dev seed and shared by previews and tests, `state` written as facts about the data with motion-only keys as the preview's own layer, and the app's modules imported through `/data/`. A hand-built HTML mock stays an option for early exploration, named as throwaway, with its cost stated.
+- `setup` has a new step: decide how screens will be mocked before the first one is made; it also documents a surface's `colorScheme`.
+- `beats`: to change screen and keep the data, follow a `screen` beat that has no `state` with a `state` beat, instead of repeating the data in the `screen` beat's `state`.
+- `screens` documents `start` in the step message, and `chrome.theme` as the surface's color scheme rather than the explorer's theme.
+
+### Explorer
+
+- Definition shows every trigger of a trigger list with its own frequency and quote, and the journey's total frequency; the journey list and filter use the same.
+- A rate shows in words wherever frequency appears ("Every other month", "3 × a week", "About 1.4 × a day" for a total).
+- A step's `response` shows after its action in the step list, the Definition view and the step detail.
+- Playback follows `screen` beats: the preview changes to the new screen mid-step (or shows its gap card), and steps list the screens they move on to.
+- The `journeys:step` message and the `#je=` hash carry `fixtures`, and `screen` is the screen current at that moment rather than always the step's own.
+- Fixed: "Journeys" in the breadcrumb kept the group filter, so the list it opened was still filtered. It and the project name now show every journey: they clear the group, the search text, Gaps only and Batch only. `Esc` still returns to the list as you left it.
+- The list's breadcrumb shows the selected group as a crumb (Todo › Journeys › Tasks).
+- Fixed: Play journey left a dead pause at every step boundary. The pause between steps is now 300 ms, once (it was 700 ms on top of the holds around it), and is skipped when the step already ends on a hold; steps without beats stay up 1.5 s (2 s for a missing-screen card) instead of 1.6 s and 2.6 s.
+- Fixed: a screen change no longer blanks or flashes the preview. Screens that share one `preview` URL keep one document for the whole journey, across step boundaries and `screen` beats; when the next screen is a different page, the old one stays on show until the new one has rendered, and playback waits for it.
+- The todo example's phone screens are one page under one `preview` URL that switches on `message.screen`, instead of `?screen=` per screen.
+- Fixed: a preview whose render code threw looked like a plausible but stale screen, and was logged as "bad state in hash". `screen-client.js` now reports render errors as render errors (`console.error` and a `{ type: "journeys:error", message }` message), on first load and on every later step, and the explorer shows the error over the preview until a render succeeds.
+- A journey opens on Walkthrough as soon as one of its steps is on a built screen, and on Definition before that; choosing a view, or a link that names one, still wins. `#/<id>` now opens the default view and `#/<id>/def` the Definition.
+- Walkthrough has a collapsible panel above the step list with the journey's triggers (each with its frequency and quote), outcome, frequency and evidence; it replaces the field list at the bottom of the step detail, and stays collapsed or open for the browser session.
+- In the walkthrough step list a step's `response` is on its own line under the action.
+- Fixed: a step's review callout (`highlight`) stayed over every screen of a step that changes screen; it now shows only on the step's own screen.
+- Live video shows the taps: the same marker as Frames and the mock, drawn over the video where and when the test tapped. Runs recorded before this have no tap times and play without markers.
+- The Frames | Video switch is in the top bar beside Mock | Live (it was in the right panel under Comments), and `V` toggles it. It shows whenever the journey's run has a video; a step with no place in the video stays on Frames. Below 1200 px wide, Previous and Next leave the bar while the switch is there (`[` and `]` still work).
+- Live opens on Video when the run was recorded at the mock's pace, and on Frames otherwise; a choice you make is kept.
+- A journey's `start` shows as **Starts from** in the "Why this journey" panel and the Definition.
+- The bar has two rows. The top row is global: the breadcrumb on the left, a search button and the theme button on the right. The second row is the page's own: the filters on the list, the switches on a journey.
+- The **Open ⌘K** button is now a magnifying-glass button the size of the theme button; `⌘K` / `Ctrl+K` still opens the same search.
+- A journey's switches no longer move when one is used. They sit left to right in a fixed order (Definition | Walkthrough, surface, Mock | Live, Frames | Video, Before | After), with Previous and Next at the right end; a switch that does not apply at the moment is greyed out in place instead of removed. Previous and Next no longer leave the bar below 1200 px.
+- The list's filters moved from the top of the list into the bar's second row.
+- The line between the bar's two rows is gone, and the bar, buttons and panel padding are tighter: the bar is 79 px tall (it was 97), so at 1440 × 900 a 390 × 844 phone is drawn at 315 × 681.
+- Each control shows its own key, and the list of keys at the bottom of the right panel is gone: `1` and `2` on Definition and Walkthrough, `S`, `L`, `V` and `B` after their switches, `[` and `]` on Previous and Next, `←` and `→` on the step buttons, `Space` on Play, `J` on Play journey, `C` on Comment, `,` and `.` on the Beats heading. `⌘K` and `Esc` are in the tooltips of the search button and the Journeys crumb.
+- **Copy ref** is a copy icon beside the reference; it shows a tick when the reference has been copied, and its tooltip carries the hint that sat under it.
+- Mock | Live shows only on a journey that has a run, where it used to show on every journey once any had one; `L` follows.
+- Definition remembers the surface the walkthrough was on, and shows it in the greyed surface switch.
+- The second row costs the stage 22 px of height: at 1440 × 900 a 390 × 844 phone is drawn at 315 × 681, where it was 318 × 688.
+- Between 1000 px wide and the point where a journey's switches fit, the second row scrolls sideways instead of wrapping; below 1000 px it wraps.
+- Fixed: the device on the stage changed size between Mock and Live and at a screen beat (327 × 708 against 318 × 688 at 1440 × 900), because it was measured before the player bar below it had its height. The caption and the player bar now keep a fixed height, and the device's size depends only on the window and the surface.
+- Changed: the mock no longer follows the explorer's theme. Previews are shown in their surface's `colorScheme`, the one the tests record in, so the same step is not dark in Mock and light in Live; the theme button changes the explorer around the device only.
+- `screen-client.js` applies the color scheme to the preview page before each render (`color-scheme`, and the page's own `prefers-color-scheme` rules), so a mock that uses the app's stylesheet needs no theme code.
+- The `journeys:step` message and the `#je=` hash carry the journey's `start`, so a mock can begin from the same named data as the test.
+- The list is one table: a row per journey under a heading per group, with columns for id, title, status, frequency, surfaces, screens, tests, comments and batch. Rows are 32 px tall (they were 53), so about 22 journeys fit at 1440 × 900 where 14 did.
+- The side panel is gone. Its numbers are the counts on the filter buttons (Exists, Wanted, Gaps, Walkable, Passing, Failing, No test); "journeys" is the count beside the filter field, and "gap steps" is in the tooltip of **Gaps**.
+- **Screens to build** is a second table under the journeys instead of a list in the side panel.
+- The batch no longer has its own section that repeats its journeys: each is an ordinary row marked New, Changed or Removed in the table's last column, and the tooltip of Changed says what changed. A removed journey is listed in the group it had.
+- The filter field takes keywords beside plain words: `status:exists`, `status:wanted`, `screens:gaps`, `screens:walkable`, `test:passing`, `test:failing`, `test:stale`, `test:none`, `comments:open`, `batch:any`, `batch:new`, `batch:changed`, `batch:removed`, `freq:<daily|weekly|monthly|rarely|unknown>`, `group:<id>`, `surface:<id>`; a `-` in front turns one around.
+- The filter buttons sit in a row under the field, each with its count, and each adds its keyword to the field as a chip. **Gaps only** and **Batch only** are now **Gaps** and **Batch**; Stale, Comments and the status and test filters are new.
+- Plain words in the filter now each have to match, in any order; before, the whole text had to appear as typed.
+- The filter field and buttons stay in place while the table scrolls, at every width; below 1000 px the bar used to scroll away with the page.
+- The filter applies on `Enter`, not as you type: each word and keyword becomes a chip in the field, with an × to remove it; `Backspace` in the empty field removes the last chip.
+- Every filter keyword is a kind and a value, and the kind names what the value describes (`status:`, `screens:`, `test:`, `comments:`, `batch:`, `freq:`, `group:`, `surface:`).
+- A menu under the filter field suggests keywords as you type: the kinds first, then a kind's values with their counts. `Enter` or `Tab` takes a suggestion.
+- A keyword the list does not know becomes a chip marked as unknown and filters nothing; it no longer empties the table.
+- The list's Frequency column shows one of five values (Daily, Weekly, Monthly, Rarely, Unknown) instead of each journey's own wording, and the Journey column shows the title alone; the rate and the trigger are in tooltips and in Definition.
+- On the list, `/` puts the cursor in the filter field, `↑` and `↓` move through the rows (or the menu, while it is open), `Enter` opens the marked row and `Esc` closes the menu, then clears unapplied text.
+- The todo example has a small real app (`examples/todo/app/`: views, data and one stylesheet, served by `serve.mjs`), and its two previews draw that app's views instead of a hand-built copy. Its sample data moved from `fixtures` in `project.json` to the app.
+- The todo example uses what this release adds: the desk surface is dark (`colorScheme`), screens have routes, "Give a task a due date" starts from `start.params`, and "Clear today's list" from `start.seed`. `journeys drift` passes on the app for every journey that exists today.
+- In the todo example, "Get reminded when a task is due" opens the task with a tap on Today instead of starting on the task's screen.
+- The README's three recordings are re-recorded on the current interface, and `tools/record-gifs.cjs` drives it.
+
+### CLI
+
+- `status` shows a rate or a trigger total in words in the frequency column.
+- `export --playwright` writes each step's `response` and every trigger as comments; it and `drift` treat a `screen` beat as a URL check (or a missing-screen stop) at that point in the step.
+- `comments` prints a step's `response` beside its action.
+- New command `journeys check [path]`: loads every step's mock preview in a headless browser, the way the explorer does (state in the hash on load, then the state at each beat by `postMessage`, folded by the same code), on every frame the step applies to, and exits 1 when a preview does not load, a page throws or logs a console error or warning, or a tap's anchor is not on the screen current at that beat exactly once; each failure names the journey, step, beat and screen, and a last line gives the totals.
+- `check --shots DIR` writes a screenshot of each step's end state, named `<journey>-s<step>-<frame>.png` so they sort in journey and step order; `--journey ID,...` limits the run; `--json` prints the results; `--timeout` is how long to wait for a tap's anchor (default 1000 ms).
+- `check` starts and stops its own server on a free local port (previews do not run over `file://`), and needs the `playwright` package, like `drift`; without it, it says how to install it.
+- Changed: `serve` listens on `127.0.0.1` only, where it used to listen on every network interface, so the explorer is no longer reachable from other machines by default; `--host 0.0.0.0` restores the old behaviour, and `--host` takes any address.
+- `serve` prints the URL it answers on (`http://127.0.0.1:4321/`), with the real port when `--port 0` picks a free one, and says so plainly when the port is taken.
+- Every command answers `--help` and `-h` with its own usage and options, and so does `journeys help <command>`; `journeys serve --help` used to print `Not found: --help`.
+- `serve` no longer prints `batch: main vs main` on the base branch: it names a batch only on a branch, and on the base branch with nothing changed the explorer is given no batch.
+- Fixed: `drift` reported an anchor missed after a `screen` beat as "not found on" the screen the step started on; it now names the screen current at that beat, in the message and in "Anchors not found, by screen".
+- `drift` and `check` find the `playwright` package in the project being checked as well as in the current folder, so they work when run from elsewhere with a path.
+- Exported specs run at the mock's pace: each tap, each typed character and each step's end waits for its time in the step's beats, so the recording of a step lasts as long as the step in the walkthrough (in reading-list, steps recorded at 0.3 s to 0.7 s against 2.4 s in the mock). `JOURNEYS_PACE=0` runs without the waits. The times are written at export, so re-export after changing beats.
+- `drift` records at the mock's pace too when it saves a run; `--no-pace` or `JOURNEYS_PACE=0` walks at full speed, and `--no-capture` is never paced.
+- Fixed: Live Frames jumped at step boundaries when a screenshot caught a CSS animation partway (a sheet half up at the end of one step, fully up at the start of the next). Specs and `drift` take screenshots with animations at their end state. A transient highlight that fades is gone from the screenshot; the video still shows it.
+- Fixed: Live video was softer than Frames, because Playwright shrinks a recording to 800 px on its longest side. Specs record video at the surface's viewport size (`drift` already did). Still soft on a screen with twice the pixel density, where Playwright cannot record sharper.
+- A step's recorded time in a run now starts when the step has arrived on its screen, not before the page load or URL check, so the first step's video no longer opens on a blank page.
+- A tap on a point (`{ "x", "y" }`) is marked in Live like a tap on an anchor.
+- Specs and `drift` record when each tap happened, and `results` keeps it in the run (`taps` per step, ms from the start of the video) with whether the run was paced.
+- `export --playwright` and `drift` open the first screen from the journey's `start`: route parameters filled, `seed` in the query, `storage` written before the app loads.
+- Specs and `drift` run in the surface's `colorScheme` (export writes it into `test.use`), and `check` loads each preview in it; re-export after changing it.

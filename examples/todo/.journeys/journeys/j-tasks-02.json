@@ -9,10 +9,14 @@
   "frequency": {
     "cadence": "daily"
   },
+  "start": {
+    "seed": "today"
+  },
   "steps": [
     {
       "actor": "user",
-      "action": "Tick off a finished task.",
+      "action": "Tick off each task as it gets done.",
+      "response": "Each one is struck through; when the last one goes, Today gives way to the all-done screen.",
       "surface": "phone",
       "screen": "Today",
       "state": {},
@@ -33,22 +37,6 @@
         },
         {
           "hold": 700
-        }
-      ]
-    },
-    {
-      "actor": "user",
-      "action": "Tick off the rest.",
-      "surface": "phone",
-      "screen": "Today",
-      "state": {
-        "done": [
-          0
-        ]
-      },
-      "beats": [
-        {
-          "hold": 300
         },
         {
           "tap": "check:1"
@@ -93,28 +81,20 @@
           }
         },
         {
-          "hold": 600
-        }
-      ]
-    },
-    {
-      "actor": "user",
-      "action": "See the all-done state.",
-      "surface": "phone",
-      "screen": "All done",
-      "state": {
-        "reveal": 0
-      },
-      "beats": [
+          "hold": 500
+        },
+        {
+          "screen": "All done",
+          "state": {
+            "reveal": 0
+          }
+        },
         {
           "tween": "reveal",
           "from": 0,
           "to": 1,
           "ms": 450,
           "label": "all-done fades in"
-        },
-        {
-          "hold": 900
         }
       ]
     }

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Preview that throws</title></head>
+<body style="margin:0">
+<div id="root"></div>
+<script type="module">
+// A preview whose render throws when state.boom is set, to show how a broken preview looks in the explorer.
+import { onJourneyStep } from "/src/screen-client.js";
+onJourneyStep(({ screen, state }) => {
+  if (state && state.boom) throw new Error("items is not iterable");
+  document.getElementById("root").innerHTML = `<h1 data-je-anchor="title">${screen}</h1>`;
+});
+</script>
+</body>
+</html>

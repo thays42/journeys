@@ -4,7 +4,10 @@
   "project": {
     "name": "Todo",
     "subject": "Sam",
-    "description": "Sample project: a todo list app with a phone app and a desk planner."
+    "description": "Sample project: a todo list app with a phone app and a desk planner. The app is in ../app/; the previews in ../screens/ draw its own views."
+  },
+  "app": {
+    "url": "http://localhost:4040"
   },
   "actors": {
     "user": {
@@ -34,7 +37,8 @@
       "viewport": {
         "width": 1280,
         "height": 800
-      }
+      },
+      "colorScheme": "dark"
     }
   },
   "groups": [
@@ -55,24 +59,27 @@
     "Today": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=today",
-      "description": "Today's tasks, grouped by list."
+      "preview": "../screens/app.html",
+      "description": "Today's tasks, grouped by list.",
+      "route": "/"
     },
     "Quick add": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=add",
+      "preview": "../screens/app.html",
       "description": "Bottom sheet for adding a task in one line."
     },
     "Task detail": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=detail"
+      "preview": "../screens/app.html",
+      "route": "/tasks/:id",
+      "description": "One task: its list, due time and reminder."
     },
     "All done": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=done",
+      "preview": "../screens/app.html",
       "description": "Empty state when today is cleared."
     },
     "Notification": {
@@ -91,7 +98,9 @@
     "Week planner": {
       "status": "built",
       "surface": "desk",
-      "preview": "../screens/planner.html"
+      "preview": "../screens/planner.html",
+      "route": "/planner",
+      "description": "The week's tasks by day, on the desk. Shown in the dark scheme."
     },
     "Overdue review": {
       "status": "missing",
