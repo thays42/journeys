@@ -23,7 +23,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below
 - `.journeys/` is hidden. Many tools (ripgrep, some globs) skip dot folders. Always use explicit paths such as `.journeys/journeys/*.json`, or `rg --hidden`.
 - A visible `journeys/` folder with the same layout also works. One `journeys.json` file with everything also works (older format).
 - Schemas: `${CLAUDE_PLUGIN_ROOT}/schema/project.schema.json`, `journey.schema.json`, and `journeys.schema.json` (single file).
-- Full example: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/` with screens in `examples/todo/screens/`.
+- Full example: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/`, with the app in `examples/todo/app/` and the previews that draw its views in `examples/todo/screens/`.
 
 ## Commands
 

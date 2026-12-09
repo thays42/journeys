@@ -24,14 +24,27 @@
     },
     {
       "actor": "user",
-      "action": "Later, open the task on the phone.",
+      "action": "Later, open the task from Today on the phone.",
       "response": "It shows the reminder snoozed to 7 pm.",
       "surface": "phone",
-      "screen": "Task detail",
-      "state": {
-        "task": 2,
-        "snoozed": "7 pm"
-      }
+      "screen": "Today",
+      "state": {},
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "row:2",
+          "label": "open Water the plants"
+        },
+        {
+          "screen": "Task detail",
+          "state": {
+            "task": 2,
+            "snoozed": "7 pm"
+          }
+        }
+      ]
     }
   ]
 }

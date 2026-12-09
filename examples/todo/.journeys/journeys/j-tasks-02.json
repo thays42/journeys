@@ -9,6 +9,9 @@
   "frequency": {
     "cadence": "daily"
   },
+  "start": {
+    "seed": "today"
+  },
   "steps": [
     {
       "actor": "user",

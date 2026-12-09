@@ -90,7 +90,10 @@ test("spec: one test.step per step, fixme for wanted or gap journeys, anchorAttr
   assert.match(spec, /Edit freely/);
   assert.match(spec, /\ntest\("j-tasks-01: /);
   assert.match(spec, /\[data-je-anchor=/);
-  assert.match(spec, /TODO: set screens\["Today"\]\.route/);
+  assert.match(spec, /await page\.goto\("\/"\);/);
+  // A first screen with no route cannot be opened: the spec says what to set.
+  const noRoute = todo(); delete noRoute.screens.Today.route;
+  assert.match(toPlaywrightSpec(planJourney(noRoute, "j-tasks-01")), /TODO: set screens\["Today"\]\.route/);
   assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01")), /\ntest\("j-lists-01/);       // red by default
   assert.match(toPlaywrightSpec(planJourney(d, "j-lists-01"), { fixme: true }), /\ntest\.fixme\(/);
   assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-05")), /throw new Error\("Screen \\"Overdue review\\" is missing/);
@@ -195,6 +198,7 @@ test("start: params fill the route, the seed goes in the query, storage is writt
 
 test("color scheme: the first frame's goes into test.use, light when unset; a frame change switches it only when it differs", () => {
   const d = todo();
+  delete d.surfaces.desk.colorScheme;   // the example's desk is dark; start from a project that sets none
   // Unset is light, and the spec says so: the run does not depend on the machine's setting.
   const light = planJourney(d, "j-tasks-01");
   assert.equal(light.colorScheme, "light");

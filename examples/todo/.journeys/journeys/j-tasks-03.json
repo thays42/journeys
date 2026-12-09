@@ -9,6 +9,11 @@
   "frequency": {
     "cadence": "weekly"
   },
+  "start": {
+    "params": {
+      "id": "1"
+    }
+  },
   "steps": [
     {
       "actor": "user",

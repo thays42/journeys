@@ -40,14 +40,17 @@ test("plan: one entry per step and frame, with a moment at the start, at each be
 });
 
 test("plan: the message is the explorer's, folded by src/beats.js", () => {
-  const [s1, s2] = planCheck(todo, { ids: ["j-tasks-01"] });
+  // The example keeps its data in its app, so give this copy some fixtures to carry.
+  const withData = { ...todo, fixtures: { lists: ["Inbox", "Work"] } };
+  const [s1, s2] = planCheck(withData, { ids: ["j-tasks-01"] });
   const end = s1.moments.at(-1).message;
+  assert.ok(!("fixtures" in planCheck(todo, { ids: ["j-tasks-01"] })[0].moments[0].message));
   assert.deepEqual(Object.keys(end), ["type", "journey", "step", "screen", "state", "ext", "fixtures", "chrome"]);
   assert.equal(end.type, "journeys:step");
   assert.equal(end.screen, "Quick add");
   assert.equal(end.state.draft, "Book the dentist");
   assert.equal(end.state.sheet, 1);
-  assert.deepEqual(end.fixtures, todo.fixtures);
+  assert.deepEqual(end.fixtures, withData.fixtures);
   assert.deepEqual(end.chrome, { keyboard: 0, theme: "light" });
   // The keyboard is up, in px, on a narrow frame while typing.
   assert.equal(s1.moments[5].message.chrome.keyboard, KB_H);
@@ -162,6 +165,7 @@ test("check: a broken project fails, naming step, beat and screen for each failu
 
 test("plan: each frame's message carries its surface's color scheme as chrome.theme, light by default", () => {
   const d = structuredClone(todo);
+  delete d.surfaces.desk.colorScheme;   // the example's desk is dark; start from a project that sets none
   const themes = (plan, frame) => [...new Set(plan.filter((p) => p.frame === frame).flatMap((p) => [p.colorScheme, ...p.moments.map((m) => m.message.chrome.theme)]))];
   assert.deepEqual(themes(planCheck(d), "phone"), ["light"]);
   assert.deepEqual(themes(planCheck(d), "desk"), ["light"]);
@@ -177,7 +181,9 @@ test("plan: each frame's message carries its surface's color scheme as chrome.th
 test("plan: the message carries the journey's start, unchanged, and leaves it out when there is none", () => {
   const d = structuredClone(todo);
   const start = { params: { id: 7 }, seed: "two", storage: { tasks: ["From storage"] } };
+  d.fixtures = { lists: ["Inbox"] };
   d.journeys.find((j) => j.id === "j-tasks-01").start = start;
+  delete d.journeys.find((j) => j.id === "j-tasks-02").start;
   const plan = planCheck(d, { ids: ["j-tasks-01", "j-tasks-02"] });
   const mine = plan.filter((p) => p.journey === "j-tasks-01").flatMap((p) => p.moments.map((m) => m.message));
   for (const msg of mine) assert.deepEqual(msg.start, start);

@@ -153,7 +153,7 @@ Recording both schemes doubles test time, so it belongs behind an option.
 
 ## 10. Build the mock from the app's own code
 
-**Status: skills and message done; no `merge` form.** `screens` and `setup` make the app-code mock the default, the step message carries `start`, and `screen-client.js` makes the app's `prefers-color-scheme` styles follow the surface. For screen beats, `beats` now says to follow a `screen` beat with a `state` beat to keep the data; motion keys then have to be reset by hand, which a `merge` form would not fix either. The todo example is still a hand-built page.
+**Status: skills and message done; no `merge` form.** `screens` and `setup` make the app-code mock the default, the step message carries `start`, and `screen-client.js` makes the app's `prefers-color-scheme` styles follow the surface. For screen beats, `beats` now says to follow a `screen` beat with a `state` beat to keep the data; motion keys then have to be reset by hand, which a `merge` form would not fix either. The todo example now has a small app (`examples/todo/app/`) and its previews draw that app's views.
 
 reading-list's mock was a hand-built page, and the app was written afterwards to match it by eye.
 By the first Live review they differed in spacing (a 54 px status bar in the mock only), theme, sample data (the mock's own copy of the books, with an interest the app's data lacked) and sorting rules.

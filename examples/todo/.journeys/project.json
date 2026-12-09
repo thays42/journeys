@@ -4,7 +4,10 @@
   "project": {
     "name": "Todo",
     "subject": "Sam",
-    "description": "Sample project: a todo list app with a phone app and a desk planner."
+    "description": "Sample project: a todo list app with a phone app and a desk planner. The app is in ../app/; the previews in ../screens/ draw its own views."
+  },
+  "app": {
+    "url": "http://localhost:4040"
   },
   "actors": {
     "user": {
@@ -34,7 +37,8 @@
       "viewport": {
         "width": 1280,
         "height": 800
-      }
+      },
+      "colorScheme": "dark"
     }
   },
   "groups": [
@@ -51,73 +55,13 @@
       "label": "Reminders"
     }
   ],
-  "fixtures": {
-    "tasks": [
-      {
-        "t": "Reply to Jo about Saturday",
-        "list": "Personal"
-      },
-      {
-        "t": "Send the invoice",
-        "list": "Work",
-        "due": "Today 5 pm"
-      },
-      {
-        "t": "Water the plants",
-        "list": "Home",
-        "due": "Today 6 pm"
-      },
-      {
-        "t": "Buy oat milk",
-        "list": "Groceries"
-      }
-    ],
-    "week": [
-      {
-        "day": "Mon",
-        "tasks": [
-          "Send the invoice",
-          "Quarterly report",
-          "Call the bank",
-          "Team review",
-          "Book the dentist",
-          "Fix the bike"
-        ]
-      },
-      {
-        "day": "Tue",
-        "tasks": [
-          "Water the plants",
-          "Reply to Jo"
-        ]
-      },
-      {
-        "day": "Wed",
-        "tasks": [
-          "Buy oat milk",
-          "Gym"
-        ]
-      },
-      {
-        "day": "Thu",
-        "tasks": [
-          "Draft newsletter"
-        ]
-      },
-      {
-        "day": "Fri",
-        "tasks": [
-          "Plan weekend"
-        ]
-      }
-    ]
-  },
   "screens": {
     "Today": {
       "status": "built",
       "surface": "phone",
       "preview": "../screens/app.html",
-      "description": "Today's tasks, grouped by list."
+      "description": "Today's tasks, grouped by list.",
+      "route": "/"
     },
     "Quick add": {
       "status": "built",
@@ -128,7 +72,9 @@
     "Task detail": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html"
+      "preview": "../screens/app.html",
+      "route": "/tasks/:id",
+      "description": "One task: its list, due time and reminder."
     },
     "All done": {
       "status": "built",
@@ -152,7 +98,9 @@
     "Week planner": {
       "status": "built",
       "surface": "desk",
-      "preview": "../screens/planner.html"
+      "preview": "../screens/planner.html",
+      "route": "/planner",
+      "description": "The week's tasks by day, on the desk. Shown in the dark scheme."
     },
     "Overdue review": {
       "status": "missing",

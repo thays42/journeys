@@ -3,97 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=390">
-<title>Todo screen</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; width: 390px; height: 844px; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #16181D; position: relative; }
-  .bar { height: 54px; }
-  header { padding: 8px 20px 12px; }
-  header small { color: #6A707C; font-size: 13px; }
-  header h1 { margin: 2px 0 0; font-size: 30px; }
-  ul { list-style: none; margin: 0; padding: 0 16px; }
-  li { display: flex; align-items: center; gap: 12px; height: 56px; border-bottom: 1px solid #ECEEF2; font-size: 16px; }
-  li .box { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9AA0AB; flex: none; }
-  li.done .box { background: #3B6CF6; border-color: #3B6CF6; }
-  li.done span { color: #9AA0AB; text-decoration: line-through; }
-  li.new { background: #EEF3FF; border-radius: 10px; padding: 0 8px; }
-  li em { margin-left: auto; font-style: normal; font-size: 12px; color: #6A707C; }
-  .fab { position: absolute; right: 20px; bottom: 96px; width: 56px; height: 56px; border-radius: 50%; background: #3B6CF6; color: #FFF; font-size: 30px; display: flex; align-items: center; justify-content: center; }
-  nav { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; border-top: 1px solid #ECEEF2; display: flex; justify-content: space-around; padding-top: 12px; font-size: 12px; color: #6A707C; }
-  nav b { color: #3B6CF6; }
-  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); }
-  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #FFF; border-radius: 16px 16px 0 0; padding: 20px; }
-  .sheet .input { height: 48px; border: 2px solid #3B6CF6; border-radius: 10px; padding: 12px; font-size: 17px; }
-  .sheet .row { display: flex; gap: 8px; margin-top: 12px; }
-  .sheet .pill { padding: 6px 12px; border-radius: 16px; background: #F1F3F6; font-size: 13px; }
-  .sheet .save { margin-top: 16px; height: 44px; border-radius: 10px; background: #3B6CF6; color: #FFF; display: flex; align-items: center; justify-content: center; font-weight: 600; }
-  .detail { padding: 8px 20px; }
-  .detail h2 { font-size: 24px; margin: 8px 0 20px; }
-  .field { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #ECEEF2; font-size: 16px; }
-  .field span:last-child { color: #6A707C; }
-  .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-  .empty .tick { width: 88px; height: 88px; border-radius: 50%; background: #E8F7EE; color: #1F8A4C; font-size: 44px; display: flex; align-items: center; justify-content: center; }
-  .empty h2 { margin: 8px 0 0; font-size: 24px; }
-  .empty p { margin: 0; color: #6A707C; }
- body.dark { background: #15171B; color: #E9EBEF; }
-  body.dark li { border-color: #2A2E35; }
-  body.dark .sheet { background: #1E2126; }
-  body.dark .sheet .pill { background: #2A2E35; }
-  body.dark nav, body.dark .field { border-color: #2A2E35; }
-  body.dark li.done span, body.dark li .box { border-color: #6A707C; }
-  body.dark .empty .tick { background: #1C3326; color: #6FD39A; }
-</style>
+<title>Todo: phone screens</title>
+<link rel="stylesheet" href="../app/app.css">
 </head>
 <body>
-<div id="root"></div>
+<div id="root" class="phone"></div>
 <script type="module">
-import { onJourneyStep } from "../../../src/screen-client.js";
-
-// One page draws every phone screen. Each screen in project.json has this page as its preview, and the
-// message's "screen" (the screen's name) says which one to draw, so the explorer keeps this document
+// The phone preview. It draws the app's own screens: the views, the stylesheet and the data all come from ../app/.
+// Nothing about how a screen looks or what the data is lives in this file.
+// One page draws every phone screen; the message's "screen" says which, so the explorer keeps this document
 // alive across screen changes instead of reloading it.
-// A screen is a pure function of state. The explorer animates by sending new state.
-// The tasks are the project's sample data: "fixtures.tasks" in .journeys/project.json, sent with every step.
-// A step's state only patches them for its moment (which are done, what was just added).
-let TASKS = [];
-const root = document.getElementById("root");
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const nav = `<nav><b data-je-anchor="navToday">Today</b><span data-je-anchor="navLists">Lists</span><span data-je-anchor="navSearch">Search</span></nav>`;
+import { onJourneyStep } from "../../../src/screen-client.js";
+import { seed, addTask, tick, snooze } from "../app/data.js";
+import * as views from "../app/views.js";
 
-function today(st) {
-  const done = new Set(st.done || []);
-  const rows = (st.added ? [{ t: st.added, list: st.addedList || "Inbox", isNew: true }] : []).concat(TASKS.map((r, i) => ({ ...r, i })));
-  const flash = st.flash ?? (st.added ? 1 : 0);
-  return `<div class="bar"></div><header><small>Tuesday 8 December</small><h1>Today</h1></header>
-    <ul>${rows.map((r) => `<li data-je-anchor="${r.isNew ? "row:new" : "row:" + r.i}" class="${done.has(r.i) ? "done" : ""}" ${r.isNew ? `style="background: rgba(59,108,246,${(0.12 * flash).toFixed(3)}); border-radius: 10px; padding: 0 8px"` : ""}>
-      <span class="box" data-je-anchor="${r.isNew ? "check:new" : "check:" + r.i}"></span><span>${esc(r.t)}</span><em>${esc(r.due || r.list)}</em></li>`).join("")}</ul>
-    <div class="fab" data-je-anchor="fab">+</div>${nav}`;
+// A step's state is facts about the data, applied with the app's own functions:
+//   added: a task just added (addedList: its list)   done: ids of ticked tasks   snoozed: the open task's reminder is put off until then
+// The data starts from the journey's start.seed, as the app does with ?seed=.
+function dataFor(st, start) {
+  let d = seed(start && start.seed);
+  if (st.added) d = addTask(d, st.added, st.addedList);
+  if (st.done) d = tick(d, st.done);
+  if (st.snoozed) d = snooze(d, st.task ?? 0, st.snoozed);
+  return d;
 }
-function add(st, chrome) {
-  const sheet = st.sheet ?? 1, kb = chrome.keyboard || 0;
-  return today({}) + `<div class="scrim" style="opacity:${sheet}"></div>
-    <div class="sheet" style="height:auto; padding-bottom:${kb + 24}px; transform: translateY(${Math.round((1 - sheet) * 100)}%)">
-      <div class="input" data-je-anchor="input">${esc(st.draft || "")}<span style="color:#3B6CF6">|</span></div>
-      <div class="row"><span class="pill" data-je-anchor="pillToday">Today</span><span class="pill" data-je-anchor="pillList">${esc(st.list || "Inbox")}</span><span class="pill">No reminder</span></div>
-      <div class="save" data-je-anchor="save">Add task</div></div>`;
-}
-function detail(st) {
-  const t = TASKS[st.task ?? 0] || { t: "", list: "" };
-  return `<div class="bar"></div><div class="detail"><small style="color:#3B6CF6" data-je-anchor="back">‹ Today</small><h2>${esc(t.t)}</h2>
-    <div class="field" data-je-anchor="list"><span>List</span><span>${esc(t.list)}</span></div>
-    <div class="field" data-je-anchor="due"><span>Due</span><span>${esc(st.due || t.due || "None")}</span></div>
-    <div class="field" data-je-anchor="reminder"><span>Reminder</span><span>${st.snoozed ? "Snoozed to " + esc(st.snoozed) : t.due ? "At due time" : "None"}</span></div>
-    <div class="field"><span>Notes</span><span>Add</span></div></div>${nav}`;
-}
-function done(st) {
-  const p = st.reveal ?? 1;
-  return `<div class="empty" style="opacity:${p}; transform: scale(${(0.9 + 0.1 * p).toFixed(3)})"><div class="tick">✓</div><h2>All done for today</h2><p>Tomorrow has 3 tasks.</p></div>${nav}`;
-}
-const VIEWS = { "Today": today, "Quick add": add, "Task detail": detail, "All done": done };
-const draw = (screen, st, chrome) => { root.innerHTML = (VIEWS[screen] || today)(st || {}, chrome || {}); };
-onJourneyStep((m) => { TASKS = (m.fixtures || {}).tasks || []; document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.screen, m.state, m.chrome); });
+// What is left of the state only moves things: sheet, flash, reveal (0 to 1), draft (text being typed), and the keyboard.
+const VIEWS = {
+  "Today": (d, st) => views.today(d, { flash: st.flash ?? (st.added ? 1 : 0) }),
+  "Quick add": (d, st, chrome) => views.quickAdd(d, { sheet: st.sheet, draft: st.draft, list: st.list, keyboard: chrome.keyboard }),
+  "Task detail": (d, st) => views.taskDetail(d, st.task ?? 0),
+  "All done": (d, st) => views.allDone(d, { reveal: st.reveal }),
+};
+const root = document.getElementById("root");
+const draw = (m) => { const st = m.state || {}; root.innerHTML = (VIEWS[m.screen] || VIEWS["Today"])(dataFor(st, m.start), st, m.chrome || {}); };
+onJourneyStep(draw);
 // Opened on its own, outside the explorer: show Today. Inside it, draw nothing until the first message.
-if (window.parent === window && !root.innerHTML) draw("Today", {});
+if (window.parent === window && !root.innerHTML) draw({ screen: "Today" });
 </script>
 </body>
 </html>

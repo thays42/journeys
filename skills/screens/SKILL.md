@@ -10,6 +10,7 @@ A preview is any web page. The explorer loads it in an iframe sized to the surfa
 Write one page per surface that draws every screen of that surface, not a page per screen.
 
 Reference pages: `${CLAUDE_PLUGIN_ROOT}/examples/todo/screens/app.html` (phone) and `planner.html` (desk).
+Both draw the app's own screens from `examples/todo/app/` (`views.js`, `data.js`, `app.css`), as the next section describes.
 
 ## Build the mock from the app's code
 

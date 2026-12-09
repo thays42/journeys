@@ -205,7 +205,7 @@ test("response and fixtures are validated", () => {
   d.journeys[0].steps[0].response = 5;
   d.fixtures = [];
   assert.equal(validate(d).errors.length, 2, validate(d).errors.join("\n"));
-  assert.deepEqual(Object.keys(todo().fixtures), ["tasks", "week"]);
+  assert.equal(todo().fixtures, undefined);   // the example keeps its data in its app (examples/todo/app/data.js)
 });
 
 test("the single-file schema matches the journey and project schemas", async () => {

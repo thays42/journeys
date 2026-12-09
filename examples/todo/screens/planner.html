@@ -2,45 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Week planner</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; width: 1280px; height: 800px; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #F7F8FA; color: #16181D; }
-  header { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #FFF; border-bottom: 1px solid #E4E7EC; }
-  header h1 { font-size: 22px; margin: 0; }
-  .btn { padding: 10px 16px; border-radius: 8px; background: #3B6CF6; color: #FFF; font-weight: 600; }
-  .btn.ok { background: #1F8A4C; }
-  .week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 48px 24px 24px; }
-  .day { background: #FFF; border: 1px solid #E4E7EC; border-radius: 10px; min-height: 600px; padding: 12px; }
-  .day h2 { font-size: 14px; margin: 0 0 10px; display: flex; justify-content: space-between; }
-  .day h2 span { color: #6A707C; font-weight: 400; }
-  .day.over h2 span { color: #C2410C; font-weight: 600; }
-  .card { padding: 10px; border-radius: 8px; background: #F1F3F6; margin-bottom: 8px; font-size: 14px; }
-  body.dark { background: #111317; color: #E9EBEF; }
-  body.dark header, body.dark .day { background: #1B1E23; border-color: #2A2E35; }
-  body.dark .card { background: #262A31; }
-  .card[data-lift] { background: #E4EBFF; }
-  body.dark .card[data-lift] { background: #2F4A8A; }
-</style>
+<title>Todo: desk screens</title>
+<link rel="stylesheet" href="../app/app.css">
 </head>
 <body>
-<div id="root"></div>
+<div id="root" class="desk"></div>
 <script type="module">
+// The desk preview. Like app.html, it draws the app's own planner from ../app/ and holds no layout or data of its own.
 import { onJourneyStep } from "../../../src/screen-client.js";
-// The week is the project's sample data: "fixtures.week" in .journeys/project.json, sent with every step.
-// state.moves: [{ task, to }] applied in order. state.lift: task being dragged.
-const draw = (st = {}, week = []) => {
-  const days = week.map((d) => [d.day, d.tasks.slice()]);
-  for (const m of st.moves || []) {
-    for (const day of days) { const k = day[1].indexOf(m.task); if (k >= 0) day[1].splice(k, 1); }
-    const to = days.find((day) => day[0] === m.to); if (to) to[1].push(m.task);
-  }
-  document.getElementById("root").innerHTML = `<header><h1>Week of 7 December</h1><span data-je-anchor="confirm" class="btn ${st.confirmed ? "ok" : ""}">${st.confirmed ? "Plan confirmed ✓" : "Confirm plan"}</span></header>
-  <div class="week">${days.map(([d, ts]) => `<div class="day ${ts.length > 4 ? "over" : ""}" data-je-anchor="day:${d}"><h2>${d}<span>${ts.length} tasks</span></h2>${ts.map((t) => `<div class="card" data-je-anchor="card:${t}" ${st.lift === t ? 'data-lift style="box-shadow:0 6px 16px rgba(0,0,0,.18); transform: rotate(-2deg)"' : ""}>${t}</div>`).join("")}</div>`).join("")}</div>`;
+import { seed, moveTask, confirmPlan } from "../app/data.js";
+import { planner } from "../app/views.js";
+
+// State as facts about the data: moves: [{ task, to }] applied in order, confirmed: the plan is confirmed.
+// lift (the task being dragged) only moves things.
+const root = document.getElementById("root");
+const draw = (m) => {
+  const st = m.state || {};
+  let d = seed(m.start && m.start.seed);
+  for (const mv of st.moves || []) d = moveTask(d, mv.task, mv.to);
+  if (st.confirmed) d = confirmPlan(d);
+  root.innerHTML = planner(d, { lift: st.lift });
 };
-onJourneyStep((m) => { document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state, (m.fixtures || {}).week); });
-// Opened on its own, outside the explorer: an empty week. Inside it, draw nothing until the first message.
-if (window.parent === window && !document.getElementById("root").innerHTML) draw();
+onJourneyStep(draw);
+// Opened on its own, outside the explorer: the week as seeded. Inside it, draw nothing until the first message.
+if (window.parent === window && !root.innerHTML) draw({});
 </script>
 </body>
 </html>

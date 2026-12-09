@@ -13,11 +13,11 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 
 ![Desk walkthrough: drag tasks between days, then confirm](docs/desk.gif)
 
-*The same player on the desk surface, in dark mode, with a review callout.*
+*The same player on the desk surface, with a review callout. The desk surface sets `"colorScheme": "dark"`, so its screens are dark in either theme.*
 
-![Tour: journey list, gaps filter, ⌘K, definition, walkthrough, surface switch, theme toggle](docs/tour.gif)
+![Tour: journey list, a filter button, a filter keyword from the menu, ⌘K, definition, walkthrough, surface switch, theme toggle](docs/tour.gif)
 
-*The list, the gaps filter, ⌘K, a definition, then Walkthrough with the surface switch and the theme toggle.*
+*The list, the Gaps button, a keyword picked from the filter menu, ⌘K, a definition, then Walkthrough with the surface switch and the theme toggle.*
 
 ## Install as a Claude Code plugin
 
@@ -64,6 +64,13 @@ node cli/journeys.mjs serve examples/todo
 ```
 
 The sample is a todo app: 8 journeys, 3 groups, phone and desk surfaces, 5 previewable screens.
+Its previews draw the app's own screens: `examples/todo/app/` holds the app (views, data, stylesheet), and the two pages in `examples/todo/screens/` import them.
+The app runs on its own, and `drift` walks the journeys on it:
+
+```bash
+node examples/todo/app/serve.mjs                # the app, on http://127.0.0.1:4040/
+node cli/journeys.mjs drift examples/todo       # the journeys that exist today, on the running app
+```
 
 ## Use it in another project
 
@@ -367,6 +374,7 @@ A page that does not use `screen-client.js` can post the same message itself; it
 
 `fixtures` is the project's sample data: an optional `fixtures` object in `project.json` (the tasks, books or accounts the journeys are walked on), sent unchanged with every step.
 Screens render from it, and a step's `state` stays a small patch for its moment: which task is ticked, what was just added.
+A project whose previews import the app's own sample data, as the todo example does, needs no `fixtures`.
 
 `ext` carries host-specific step data untouched (for example animation scripts).
 
@@ -588,7 +596,7 @@ src/explorer.css           layout, uses tokens only
 src/screen-client.js       helper for preview pages
 tools/record-gifs.cjs      re-records the README GIFs
 schema/                    JSON Schemas: project, journey, single file
-examples/todo/             sample project (.journeys/ + screens/)
+examples/todo/             sample project: .journeys/, app/ (a small real app) and screens/ (previews that draw the app's views)
 skills/                    plugin skills: setup, interview, author, screens, beats, test, implement, review, validate, view, build
 .claude-plugin/            plugin and marketplace manifests
 themes/                    example themes

@@ -95,6 +95,10 @@
 - A keyword the list does not know becomes a chip marked as unknown and filters nothing; it no longer empties the table.
 - The list's Frequency column shows one of five values (Daily, Weekly, Monthly, Rarely, Unknown) instead of each journey's own wording, and the Journey column shows the title alone; the rate and the trigger are in tooltips and in Definition.
 - On the list, `/` puts the cursor in the filter field, `↑` and `↓` move through the rows (or the menu, while it is open), `Enter` opens the marked row and `Esc` closes the menu, then clears unapplied text.
+- The todo example has a small real app (`examples/todo/app/`: views, data and one stylesheet, served by `serve.mjs`), and its two previews draw that app's views instead of a hand-built copy. Its sample data moved from `fixtures` in `project.json` to the app.
+- The todo example uses what this release adds: the desk surface is dark (`colorScheme`), screens have routes, "Give a task a due date" starts from `start.params`, and "Clear today's list" from `start.seed`. `journeys drift` passes on the app for every journey that exists today.
+- In the todo example, "Get reminded when a task is due" opens the task with a tap on Today instead of starting on the task's screen.
+- The README's three recordings are re-recorded on the current interface, and `tools/record-gifs.cjs` drives it.
 
 ### CLI
 
