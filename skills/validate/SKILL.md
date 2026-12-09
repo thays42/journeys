@@ -12,4 +12,9 @@ Validate journeys with the Journeys CLI. Node 18 or later is required. If `node`
    node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate [path]
    node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" status [path]
    ```
-3. Report in a few lines: ok or the error count, then each error with its file and the fix you suggest. Group warnings. Add the status summary (journeys, gaps, screens to build). Do not edit files unless the user asks; the `author` skill covers edits.
+3. If any screen has a `preview` and the project has the `playwright` package, also run the headless check of the previews:
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" check [path]
+   ```
+   `validate` reads files only; `check` loads every step's preview and fails on a page that throws, a console error or warning, a preview that does not load, and a tap whose anchor is not on the screen. Without Playwright it says so and exits 1: report that the previews were not checked, and do not install anything unasked.
+4. Report in a few lines: ok or the error count, then each error with its file and the fix you suggest. Group warnings. Add the status summary (journeys, gaps, screens to build) and, if it ran, each `check` failure with its journey, step, beat and screen. Do not edit files unless the user asks; the `author` skill covers edits.

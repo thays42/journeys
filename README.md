@@ -60,7 +60,7 @@ Requires Node 18 or later on the machine that runs Claude Code.
 
 ```bash
 node cli/journeys.mjs serve examples/todo
-# open http://localhost:4321/
+# open http://127.0.0.1:4321/
 ```
 
 The sample is a todo app: 8 journeys, 3 groups, phone and desk surfaces, 5 previewable screens.
@@ -91,7 +91,8 @@ J="node path/to/journeys/cli/journeys.mjs"
 $J init --name "My app"            # .journeys/project.json + journeys/
 $J status                          # journeys, gaps, screens to build
 $J validate                        # errors name the file to fix
-$J serve [--theme theme.css]       # http://localhost:4321/
+$J serve [--theme theme.css]       # http://127.0.0.1:4321/
+$J check [--shots DIR]             # load every step's preview headlessly: errors, missing tap anchors
 $J build -o journeys.html          # one self-contained HTML file
 $J split journeys.json             # old single file -> .journeys/
 $J join -o journeys.json           # folder -> one file
@@ -106,6 +107,16 @@ With no path, commands look in the current folder for `.journeys/`, then
 `journeys/`, then `journeys.json`. Schemas: `schema/project.schema.json` and
 `schema/journey.schema.json` (point `$schema` at them for editor checks);
 `schema/journeys.schema.json` for the single file.
+
+`journeys <command> --help` (or `-h`, or `journeys help <command>`) prints that command's usage and what each option does.
+
+`serve` listens on `127.0.0.1` only, so the explorer is reachable from this machine and nowhere else, and prints the URL it answers on.
+It used to listen on every network interface.
+To get that back, for example to open the explorer from a phone on the same network, pass `--host 0.0.0.0`.
+`--host` takes any address of the machine.
+
+On a branch, `serve` names the batch it compares (`batch: proposal vs main @ 94efd9c`).
+On the base branch itself there is nothing proposed, so it names none and the explorer shows none.
 
 Or embed it:
 
@@ -271,6 +282,49 @@ every step in order. **Copy ref** gives a precise pointer for review comments, s
 The message to the preview also has `chrome.keyboard` (keyboard height in px) so a
 screen can move its content above the keyboard.
 
+## Check the previews
+
+`journeys validate` reads files.
+It cannot see whether a preview page renders, or whether an anchor that a page reports at runtime is really there.
+`journeys check` can: it opens every step's preview in a headless browser, the way the explorer does, and fails on what a reviewer would otherwise find by playing every journey.
+
+```bash
+journeys check                          # every journey
+journeys check --journey j-tasks-01,j-tasks-02
+journeys check --shots shots/           # and a screenshot of each step's end state
+```
+
+For every step on a screen with a preview, on every frame (phone, desk) the step applies to, it loads the preview with the step's state in the URL hash, then sends the state at each beat by `postMessage`, folded by the same code the explorer plays.
+It fails when:
+
+- a preview does not load (an HTTP error),
+- the page throws, reports a render error (`journeys:error`), or logs a console error or warning,
+- a `tap` names an anchor that is not on the screen current at that beat exactly once.
+  The anchor may be reported by the page (`data-je-anchor`) or fixed in `screens.<name>.anchors`.
+  An anchor on two elements fails, and so does one on a hidden element.
+  A tap on a point (`{x, y}`) needs no anchor.
+
+Each failure names the journey, the step, the beat and the screen, and the last line is a summary:
+
+```
+j-tasks-01  phone  ok       2 steps, 2 taps                    Capture a task before I forget it
+j-tasks-02  phone  FAILED   1 step, 4 taps                     Clear today's list
+              step 1, beat 4, Today: anchor "check:2" not found
+
+2 journeys, 3 steps checked: 2 ok, 1 failed (1 failure).
+```
+
+It exits 1 on any failure, so it can gate a commit.
+Steps on screens with no preview (missing, or built without one) are counted as skipped.
+`--shots DIR` writes `<journey>-s<step>-<frame>.png` for each step, so the files sort in journey and step order and an author can look at every end state without clicking through.
+`--timeout` is how long to wait for a tap's anchor to appear (default 1000 ms), for pages that render late.
+
+`check` starts its own server on a free local port, as `serve` does, and stops it when done: previews import modules, and browsers block those over `file://`.
+A preview with an absolute URL is loaded from where it is.
+It needs the `playwright` package, in the project or installed globally (`npm i -D playwright && npx playwright install chromium`).
+
+`check` looks at the mocks; `journeys drift` (below) walks the real app.
+
 ## Tests and drift
 
 A journey is most of an end-to-end test. Three additions make it one:
@@ -308,7 +362,8 @@ failing k/n, or stale (its steps changed since the run).
 
 `journeys drift` walks each journey on the running app with Playwright and reports
 what no longer matches: anchors not found, the wrong screen after a step, failed
-checks. A failed action stops that journey; a failed check does not. It exits 1 on
+checks. A missing anchor is reported on the screen current at that point of the step,
+which a `screen` beat may have changed. A failed action stops that journey; a failed check does not. It exits 1 on
 drift. It needs the `playwright` package in the project or installed globally; the
 `test` skill also covers walking a journey with Playwright MCP. Drift runs are saved
 as evidence too (`--no-capture` to skip).
@@ -319,6 +374,7 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
 
 1. **Interview.** Notes go to `.journeys/notes/<date>-<subject>.md`, then become journeys (`interview`, `author`).
 2. **Mock.** Preview pages render each screen; the explorer walks the journeys (`screens`, `beats`).
+   `journeys check` then loads every step headlessly and fails on a page that throws or a tap with no anchor, before anyone reviews.
 3. **Review the proposal.** Work on a branch. The explorer shows the branch as a batch: new, changed and removed
    journeys, with a step diff and **Before** (the branch point, from git) and **After** (the working tree).
 4. **Comment.** Press `C`, click the element the comment is about. A comment records the journey, version, step,
@@ -351,12 +407,13 @@ Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the pho
 ## Layout
 
 ```
-cli/journeys.mjs           CLI: init, status, validate, serve, build, split, join, export, results, drift, batch, comments
+cli/journeys.mjs           CLI: init, status, validate, serve, check, build, split, join, export, results, drift, batch, comments
 src/store.js               load and write the folder or single-file format (Node)
 src/model.js               validation and derived fields (no DOM)
 src/beats.js               beat timeline (no DOM)
 src/e2e.js                 journey -> test plan and Playwright spec (no DOM)
 src/drift.js               walk journeys on the running app with Playwright (Node)
+src/check.js               load every step's mock preview with Playwright: errors, tap anchors, screenshots (Node)
 src/runs.js                test runs and evidence in runs/: Playwright report ingest (Node)
 src/git.js                 batch base and files at a git ref (Node)
 src/comments.js            review comment changes (no DOM)
@@ -378,6 +435,8 @@ themes/                    example themes
 ```bash
 npm test
 ```
+
+The tests that drive a browser (explorer, drift, check) skip when the `playwright` package is not installed.
 
 ## License
 

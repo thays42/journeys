@@ -50,7 +50,7 @@ No other verb combines with another.
 - Agent replies: `stream` into the key the screen shows.
 - Keep a step under about 5 seconds.
   Shorten a longer one before splitting it: a step is split where there is something new to review, not where the clock runs out.
-- Every `tap` name must exist as a `data-je-anchor` on the screen or in `screens.<name>.anchors`.
+- Every `tap` name must exist as a `data-je-anchor` on the screen or in `screens.<name>.anchors`, on exactly one visible element; `journeys check` fails otherwise.
 
 ## Example
 
@@ -78,4 +78,24 @@ The next step ("Save.") starts on Quick add with `"state": { "sheet": 1, "draft"
 
 ## Check
 
-`journeys validate` checks verbs, the screens that `screen` beats name, and fixed anchors (each tap against the screen current at that beat). It warns on a step whose beats are only holds. It cannot see anchors a page reports, so check taps by playing them. Run `journeys serve`: Space plays, `,` `.` step one beat, J plays the whole journey. The beat panel has "Copy ref" to cite a moment, such as `j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.
+CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (below: `journeys`).
+
+`journeys validate` checks verbs, the screens that `screen` beats name, and fixed anchors (each tap against the screen current at that beat). It warns on a step whose beats are only holds. It cannot see anchors a page reports.
+
+`journeys check` can.
+Run it after every change to beats or previews, and before asking for review:
+
+```bash
+journeys check                          # every journey
+journeys check --journey j-tasks-01 --shots /tmp/shots
+```
+
+It loads each step's preview in a headless browser with the state at every beat, folded as the explorer folds it.
+It fails, naming the journey, step, beat and screen, when a tap's anchor is not on the screen current at that beat exactly once, when the page throws or logs a console error or warning, and when a preview does not load.
+`--shots` writes a screenshot of each step's end state; read a few to see that the screen shows what the step says.
+Fix every failure: a missing anchor is a wrong name in the beat, a missing `data-je-anchor` in the page, or a tap placed before the `screen` beat that brings its screen up.
+It needs the `playwright` package in the project (`npm i -D playwright && npx playwright install chromium`); if it is absent, say so and offer to install it rather than skipping the check.
+
+`check` says whether the taps land, not whether the step reads well.
+Play it for feel.
+Run `journeys serve`: Space plays, `,` `.` step one beat, J plays the whole journey. The beat panel has "Copy ref" to cite a moment, such as `j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.
