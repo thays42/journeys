@@ -5,7 +5,9 @@ description: Interview a person about how they use (or want to use) a product an
 
 # Journey interview
 
-Collect the subject's journeys and write them as files in `.journeys/journeys/`.
+Collect the subject's journeys in two passes: first as markdown notes in
+`.journeys/notes/`, then as journey files in `.journeys/journeys/`. The notes are the
+record of what the subject said; the journey files are derived from them.
 The person you interview is the **subject**. If the project has no `.journeys/`
 folder, follow the setup skill first. For the file format, follow the author skill:
 this skill covers how to get the content.
@@ -29,15 +31,40 @@ this skill covers how to get the content.
 - Probe known gaps: capture, review, notifications, offline, the desk.
 - Record their words: the title and evidence should sound like them.
 
-## Writing it down
+## Pass 1: notes (during the interview)
 
-- Write each journey as soon as the subject confirms it, one file per journey
-  (`.journeys/journeys/<id>.json`), using the author skill's rules. Do not batch to the end.
-- Titles, triggers and evidence use the subject's words.
+Write notes as you go to `.journeys/notes/<yyyy-mm-dd>-<subject>.md` (create the folder if
+needed). Plain markdown, no schema. One section per journey the subject describes:
+
+```markdown
+# Interview: Sam, 2026-12-09
+
+## Capture a task before I forget it
+- Trigger: a thought while away from the desk. Several times a day.
+- Last time: "On the train. Opened the app, hit plus, typed it, saved."
+- Steps: open app on Today -> tap + -> type -> save -> sees it at top.
+- Pain: "If it takes more than two taps I just don't bother."
+- Screens: Today, Quick add. Missing: none.
+- Open questions: which list does it go to?
+```
+
+- Use the subject's words. Quote them where you can.
+- Save after each journey. Do not batch to the end.
+- Mark proposals you made as "Proposal, confirmed" or "Proposal, rejected".
+- Mark frequencies you guessed as "estimate".
+- Do not stop the interview for screens, beats or ids.
+
+## Pass 2: journeys (after the interview, or after each group)
+
+Convert the notes to journey files with the author skill's rules:
+
+- One file per journey (`.journeys/journeys/<id>.json`). Titles, triggers and evidence come from the notes.
+- Proposals the subject confirmed get `"origin": "proposal"`. Rejected ones stay in the notes only.
+- Guessed frequencies get `"estimated": true`.
 - When a step needs a screen that does not exist, add it to `project.json` as missing.
-- Mark frequencies you guessed with `"estimated": true`.
-- Beats and previews come later (beats and screens skills). Do not stop the interview for them.
+- Beats and previews come later (beats and screens skills).
 - Run `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" validate` after each group.
+- Keep the notes. When a journey is questioned later, the notes show what the subject said.
 
 ## After the interview
 

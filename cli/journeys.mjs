@@ -16,7 +16,7 @@ path is a journeys folder (.journeys/, or any folder with project.json), a
 journeys.json file, or a project folder that contains one. Default: the current
 folder, looking for .journeys/, then journeys/, then journeys.json.
 
-  init     [dir] [--name NAME]           Create .journeys/project.json and journeys/
+  init     [dir] [--name NAME]           Create .journeys/project.json, journeys/ and notes/
   status   [path]                        Summary: journeys, gaps, screens to build, tests
   validate [path]                        Check everything; errors name the file to fix
   serve    [path] [--port 4321] [--theme theme.css] [--root DIR]
@@ -91,7 +91,8 @@ async function init() {
   if (await stat(join(dir, "project.json")).then(() => true, () => false)) die(`${rel(dir)}/project.json already exists.`);
   const name = nameOpt || basename(resolve(args[0] || "."));
   await writeFolder(starterProject(name), dir);
-  console.log(`Created ${rel(join(dir, "project.json"))} and ${rel(join(dir, "journeys"))}/.
+  await mkdir(join(dir, "notes"), { recursive: true });
+  console.log(`Created ${rel(join(dir, "project.json"))}, ${rel(join(dir, "journeys"))}/ and ${rel(join(dir, "notes"))}/ (interview notes).
 Next: set surfaces, actors and groups in project.json, then add journeys/<id>.json files.`);
 }
 

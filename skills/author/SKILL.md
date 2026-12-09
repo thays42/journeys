@@ -1,6 +1,6 @@
 ---
 name: author
-description: Write or edit journey files in .journeys/journeys/ - add a journey, change steps, rename screens, mark gaps. Use when creating journeys from docs, code, tickets or a description, or when changing existing journeys. For journeys from a live conversation with a person, use the interview skill.
+description: Write or edit journey files in .journeys/journeys/ - add a journey, change steps, rename screens, mark gaps. Use when creating journeys from docs, code, tickets or a description, or when changing existing journeys. For journeys from a live conversation with a person, use the interview skill; to turn interview notes (.journeys/notes/*.md) into journeys, use this skill.
 argument-hint: "[what to add or change]"
 ---
 
