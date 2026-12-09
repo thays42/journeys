@@ -220,7 +220,58 @@ export function testState(j, rec, { tested = !!j.test } = {}) {
   if (!rec) return { result: "not run", tested, total, passed: 0, label: tested ? "not run" : "no test" };
   const passed = (rec.steps || []).filter((s) => s.status === "passed").length;
   const base = { tested, total, passed, source: rec.source, at: rec.at };
-  if (rec.hash !== journeyHash(j)) return { ...base, result: "stale", label: `stale (${rec.status === "passed" ? "passed" : `${passed}/${total}`} before)` };
+  if (rec.hash !== journeyHash(j)) return { ...base, result: "stale", label: `stale (${rec.status === "passed" ? "passed" : `${passed}/${(rec.steps || []).length}`} before)` };
   if (rec.status === "passed") return { ...base, result: "passing", label: tested ? "passing" : `no test, ${rec.source} ok` };
   return { ...base, result: "failing", label: `${tested ? "failing" : `no test, ${rec.source}`} ${passed}/${total}` };
+}
+
+// ---------- batches: compare two versions ----------
+
+/**
+ * Compare journeys documents. Returns { journeys: { id: "new" | "changed" | "removed" }, screens: { name: ... } }.
+ * Unchanged journeys and screens are left out.
+ */
+export function diffDocs(before, after) {
+  const out = { journeys: {}, screens: {} };
+  const bj = Object.fromEntries((before ? before.journeys : []).map((j) => [j.id, j]));
+  const aj = Object.fromEntries(after.journeys.map((j) => [j.id, j]));
+  for (const id of Object.keys(aj)) {
+    if (!bj[id]) out.journeys[id] = "new";
+    else if (journeyHash(bj[id]) !== journeyHash(aj[id]) || stableJson(textOf(bj[id])) !== stableJson(textOf(aj[id]))) out.journeys[id] = "changed";
+  }
+  for (const id of Object.keys(bj)) if (!aj[id]) out.journeys[id] = "removed";
+  const bs = (before && before.screens) || {}, as = after.screens || {};
+  for (const k of Object.keys(as)) if (!bs[k]) out.screens[k] = "new"; else if (stableJson(bs[k]) !== stableJson(as[k])) out.screens[k] = "changed";
+  for (const k of Object.keys(bs)) if (!as[k]) out.screens[k] = "removed";
+  return out;
+}
+// Notes and callouts do not change step keys, but a reviewer still wants to see them as changes.
+const textOf = (j) => (j.steps || []).map((s) => [s.note || "", s.highlight || null]);
+
+/**
+ * Align the steps of two versions of a journey by step key (longest common subsequence).
+ * Unmatched steps between two matches pair up as "changed"; the rest are "added" or "removed".
+ * Returns rows in order: [{ kind: "same" | "changed" | "added" | "removed", a: index in before | null, b: index in after | null }].
+ */
+export function diffSteps(before, after) {
+  const A = ((before && before.steps) || []).map(stepKey), B = ((after && after.steps) || []).map(stepKey);
+  const n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let k = m - 1; k >= 0; k--) L[i][k] = A[i] === B[k] ? L[i + 1][k + 1] + 1 : Math.max(L[i + 1][k], L[i][k + 1]);
+  const rows = [];
+  let i = 0, k = 0, gapA = [], gapB = [];
+  const flush = () => {
+    const c = Math.min(gapA.length, gapB.length);
+    for (let x = 0; x < c; x++) rows.push({ kind: "changed", a: gapA[x], b: gapB[x] });
+    for (const a of gapA.slice(c)) rows.push({ kind: "removed", a, b: null });
+    for (const b of gapB.slice(c)) rows.push({ kind: "added", a: null, b });
+    gapA = []; gapB = [];
+  };
+  while (i < n || k < m) {
+    if (i < n && k < m && A[i] === B[k]) { flush(); rows.push({ kind: "same", a: i, b: k }); i++; k++; }
+    else if (k < m && (i >= n || L[i][k + 1] >= L[i + 1][k])) gapB.push(k++);
+    else gapA.push(i++);
+  }
+  flush();
+  return rows;
 }

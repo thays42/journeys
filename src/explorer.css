@@ -170,3 +170,12 @@
 .je-device .je-live { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; background: var(--je-surface); object-fit: fill; }
 .je-evidence { display: flex; flex-direction: column; }
 .je-err { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--je-gap-bg); color: var(--je-gap); font-family: var(--je-font-mono); font-size: 12px; line-height: 16px; word-break: break-word; }
+
+/* Batch: before and after */
+.je-chip.batch.new { background: var(--je-ok-bg); color: var(--je-ok); border-color: transparent; }
+.je-chip.batch.changed { color: var(--je-highlight); border-color: var(--je-highlight); }
+.je-chip.batch.removed { background: var(--je-gap-bg); color: var(--je-gap); border-color: transparent; }
+.je-batch { border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); padding: 8px 10px 4px; margin-bottom: 18px; background: var(--je-surface); }
+.je-batch .je-group-head h2 { color: var(--je-highlight); }
+.je-step.ghost { opacity: .6; }
+.je-step.ghost .body > span:first-child { text-decoration: line-through; }

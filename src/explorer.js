@@ -1,15 +1,17 @@
 // Journeys UI. Plain DOM, no dependencies.
 // mount(rootEl, { data, baseUrl }) renders a journeys document into rootEl.
 
-import { validate, buildModel, screenUsers, testState, stepKey } from "./model.js";
+import { validate, buildModel, screenUsers, testState, stepKey, diffSteps } from "./model.js";
 import { compile } from "./beats.js";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
-// extras (all optional): { evidence } where evidence is { runs, journeys, tested } from src/runs.js loadEvidence();
-// its paths resolve against baseUrl.
+// extras (all optional):
+//   evidence: { runs, journeys, tested } from src/runs.js loadEvidence(); its paths resolve against baseUrl.
+//   batch: { name, base, short, journeys: { id: "new" | "changed" | "removed" }, screens, before: doc, beforeUrl }
+//          the journeys at the batch's base, for Before and After; beforeUrl is the base for its previews.
 export function mount(root, { data, baseUrl = location.href, extras = {} } = {}) {
   const check = validate(data);
   if (check.errors.length) {
@@ -19,14 +21,19 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   }
   if (check.warnings.length) console.info("[journeys] warnings:\n" + check.warnings.join("\n"));
 
-  const M = buildModel(data);
-  const D = data;
+  // Versions: "after" is the data as given; "before" is the batch's base, when there is a batch.
+  const BA = extras.batch && Object.keys(extras.batch.journeys || {}).length ? extras.batch : null;
+  const V = { after: { D: data, M: buildModel(data), base: baseUrl } };
+  if (BA && BA.before && !validate(BA.before).errors.length) V.before = { D: BA.before, M: buildModel(BA.before), base: new URL(BA.beforeUrl, location.href).href };
+  let { D, M } = V.after;
+  const evBase = baseUrl;
+  const setVersion = (v) => { if (!V[v]) v = "after"; S.version = v; ({ D, M } = V[v]); baseUrl = V[v].base; };
   const EV = extras.evidence || { runs: [], journeys: {}, tested: [] };
   const hasEvidence = Object.keys(EV.journeys).length > 0;
   const hasTests = hasEvidence || (EV.tested && EV.tested.length) || data.journeys.some((j) => j.test);
   const pref = (k, d, ok) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch { return d; } };
   const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
-  const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, pal: false, palQ: "", palI: 0,
+  const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, batchOnly: false, pal: false, palQ: "", palI: 0, version: "after",
     source: hasEvidence ? pref("journeys-source", "mock", (v) => v === "mock" || v === "live") : "mock",
     video: pref("journeys-live-video", "0", (v) => v === "0" || v === "1") === "1" };
   let walkKey = null, stage = null, ro = null;
@@ -38,7 +45,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   // ---------- derived helpers ----------
   const filtered = () => {
     const q = S.q.trim().toLowerCase();
-    return M.journeys.filter((j) => (S.group === "all" || j.group === S.group) && (!S.gapsOnly || j.gaps > 0)
+    return M.journeys.filter((j) => (S.group === "all" || j.group === S.group) && (!S.gapsOnly || j.gaps > 0) && (!S.batchOnly || (BA && BA.journeys[j.id]))
       && (!q || `${j.id} ${j.title} ${j.groupLabel} ${j.trigger} ${j.outcome}`.toLowerCase().includes(q)));
   };
   const cur = () => M.byId[S.id];
@@ -61,7 +68,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const gapChip = (j) => j.gaps ? `<span class="je-chip gap">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview">Walkable</span>` : "";
 
   // ---------- evidence (captured runs on the real app) ----------
-  const evUrl = (p) => (p ? new URL(p, baseUrl).href : null);
+  const evUrl = (p) => (p ? new URL(p, evBase).href : null);
   const rawJourney = (j) => D.journeys[j.index];
   const tstate = (j) => testState(rawJourney(j), EV.journeys[j.id], { tested: EV.tested ? EV.tested.includes(j.id) || !!j.test : !!j.test });
   /** Live capture for a step: { ok, rec, st } or { ok: false, why }. A step matches when its key is unchanged since the run. */
@@ -87,16 +94,47 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     return { passed: `<span class="je-mark ok" title="Passed in the last run">✓</span>`, failed: `<span class="je-mark bad" title="Failed in the last run: ${esc(L.st.error || "")}">✗</span>` }[L.st.status] || `<span class="je-mark" title="Not reached in the last run">○</span>`;
   };
 
+  // ---------- batch: before and after ----------
+  const batchKind = (id) => (BA && BA.journeys[id]) || null;
+  const otherVersion = () => (S.version === "after" ? "before" : "after");
+  const inVersion = (v, id) => !!(V[v] && V[v].M.byId[id]);
+  const rawIn = (v, id) => V[v] && V[v].D.journeys.find((x) => x.id === id);
+  /** Step rows of a changed journey: diffSteps(before, after). */
+  const stepRows = (id) => diffSteps(rawIn("before", id), rawIn("after", id));
+  const batchChip = (id) => {
+    const k = batchKind(id);
+    return k ? `<span class="je-chip batch ${k}" title="In batch ${esc(BA.name)}">${{ new: "New", changed: "Changed", removed: "Removed" }[k]}</span>` : "";
+  };
+  const diffSummary = (id) => {
+    const k = batchKind(id);
+    if (k !== "changed") return "";
+    const rows = stepRows(id), c = (x) => rows.filter((r) => r.kind === x).length;
+    return [c("added") && `+${c("added")} steps`, c("changed") && `${c("changed")} changed`, c("removed") && `-${c("removed")} steps`].filter(Boolean).join(", ") || "wording changed";
+  };
+  /** Diff mark for step index k (0-based) of journey id in the current version. */
+  const stepDiff = (id, k) => {
+    if (batchKind(id) !== "changed") return null;
+    const r = stepRows(id).find((x) => (S.version === "after" ? x.b : x.a) === k);
+    return r && r.kind !== "same" ? (r.kind === "changed" ? "changed" : S.version === "after" ? "added" : "removed") : null;
+  };
+  const diffChip = (d) => d ? `<span class="je-chip batch ${d === "added" ? "new" : d}">${{ added: "New step", changed: "Changed", removed: "Removed in this batch" }[d]}</span>` : "";
+
   // ---------- routing ----------
   // Hash: #/ (home), #/<journey id> (definition), #/<journey id>/<frame>/<step number in the journey>
   const toHash = () => {
     if (S.view === "home") return "#/";
-    if (S.tab === "def") return `#/${S.id}`;
+    const id = S.id + (S.version === "before" ? "@before" : "");
+    if (S.tab === "def") return `#/${id}`;
     const fs = frameSteps(cur(), S.tab);
-    return `#/${S.id}/${S.tab}/${fs.length ? fs[Math.min(S.step, fs.length - 1)].n : 1}`;
+    return `#/${id}/${S.tab}/${fs.length ? fs[Math.min(S.step, fs.length - 1)].n : 1}`;
   };
   const fromHash = () => {
     const parts = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/").filter(Boolean);
+    if (parts[0]) {
+      const [id, ver] = parts[0].split("@");
+      parts[0] = id;
+      setVersion(ver === "before" && inVersion("before", id) ? "before" : inVersion("after", id) ? "after" : inVersion("before", id) ? "before" : "after");
+    }
     if (parts[0] && M.byId[parts[0]]) {
       const j = M.byId[parts[0]];
       S.view = "journey"; S.id = j.id;
@@ -113,7 +151,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (location.hash !== h) history.replaceState(null, "", h);
     render();
   };
-  const openJourney = (id, tab) => {
+  const openJourney = (id, tab, version) => {
+    if (version && inVersion(version, id)) setVersion(version);
+    else if (!M.byId[id]) setVersion(inVersion("after", id) ? "after" : "before");
     const j = M.byId[id];
     P.jplay = false;
     const inWalk = S.view === "journey" && S.tab !== "def";
@@ -124,7 +164,29 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     history.pushState(null, "", toHash());
     render();
   };
-  const goHome = () => { history.pushState(null, "", "#/"); set({ view: "home" }); };
+  const goHome = () => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home" }); };
+  /** Switch Before and After on the open journey, keeping the matching step. */
+  const switchVersion = (v) => {
+    if (!inVersion(v, S.id) || v === S.version) return;
+    const j = cur(), walk = S.tab !== "def";
+    const curStep = walk ? frameSteps(j, S.tab)[S.step] : null;
+    let k = curStep ? curStep.n - 1 : -1;
+    if (curStep && batchKind(S.id) === "changed") {
+      const rows = stepRows(S.id), from = S.version === "after" ? "b" : "a", to = v === "after" ? "b" : "a";
+      const at = rows.findIndex((r) => r[from] === k);
+      const hit = rows.slice(at).find((r) => r[to] !== null) || rows.slice(0, at).reverse().find((r) => r[to] !== null);
+      k = hit ? hit[to] : 0;
+    }
+    setVersion(v);
+    const nj = cur();
+    let tab = S.tab, step = 0;
+    if (walk) {
+      tab = nj.frames.includes(S.tab) ? S.tab : nj.frames[0] || "def";
+      if (tab !== "def") { const fs = frameSteps(nj, tab); const i = fs.findIndex((x) => x.n - 1 >= k); step = i < 0 ? Math.max(0, fs.length - 1) : i; }
+    }
+    P.key = null;
+    set({ tab, step });
+  };
   const stepJourney = (d) => {
     const list = filtered().length ? filtered() : M.journeys;
     let k = list.findIndex((j) => j.id === S.id);
@@ -171,7 +233,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
           : `<select class="je-select" data-in="surface" aria-label="Surface" title="Surface (S cycles)">${j.frames.map((f) => `<option value="${f}" ${S.tab === f ? "selected" : ""}>${esc(D.surfaces[f].label)}</option>`).join("")}</select>`;
       } else if (walk) surf = `<span class="je-surface-label">${esc(D.surfaces[S.tab].label)}</span>`;
       if (walk && hasEvidence) surf += `<div class="je-seg" role="group" aria-label="Source"><button data-act="source" data-v="mock" aria-pressed="${S.source === "mock"}" title="Mock screens (L toggles)">Mock</button><button data-act="source" data-v="live" aria-pressed="${S.source === "live"}" title="Captures from the real app (L toggles)">Live</button></div>`;
-      right = `<div class="je-seg" role="group" aria-label="View">
+      const bk = batchKind(j.id);
+      const ver = bk && V.before ? `<div class="je-seg" role="group" aria-label="Version"><button data-act="version" data-v="before" aria-pressed="${S.version === "before"}" ${inVersion("before", j.id) ? "" : "disabled"} title="${inVersion("before", j.id) ? `As on ${esc(BA.base)} (B toggles)` : "New in this batch"}">Before</button><button data-act="version" data-v="after" aria-pressed="${S.version === "after"}" ${inVersion("after", j.id) ? "" : "disabled"} title="${inVersion("after", j.id) ? `As proposed in ${esc(BA.name)} (B toggles)` : "Removed in this batch"}">After</button></div>` : "";
+      right = ver + `<div class="je-seg" role="group" aria-label="View">
           <button data-act="view" data-v="def" aria-pressed="${!walk}" title="Definition (1)">Definition</button>
           <button data-act="view" data-v="walk" aria-pressed="${walk}" ${hasWalk ? "" : "disabled"} title="${hasWalk ? "Walkthrough (2)" : "No on-screen steps"}">Walkthrough</button>
         </div>${surf}
@@ -193,11 +257,21 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
           <input type="search" data-in="q" placeholder="Filter by name, id, trigger or outcome" value="${esc(S.q)}" aria-label="Filter journeys">
           ${showGroupSelect ? `<select data-in="group" aria-label="Group"><option value="all">All ${esc(groupWord())}</option>${M.groups.map((g) => `<option value="${esc(g.id)}" ${S.group === g.id ? "selected" : ""}>${esc(g.label)}</option>`).join("")}</select>` : ""}
           <button class="je-btn" data-act="gaps" aria-pressed="${S.gapsOnly}">Gaps only</button>
+          ${BA ? `<button class="je-btn" data-act="batchOnly" aria-pressed="${S.batchOnly}">Batch only</button>` : ""}
         </div>
+        ${BA ? (() => {
+          const ids = Object.keys(BA.journeys);
+          const row = (id) => {
+            const k = BA.journeys[id], v = k === "removed" ? "before" : "after", j = V[v] && V[v].M.byId[id];
+            if (!j) return "";
+            return `<button class="je-row" data-act="open" data-id="${esc(id)}" data-version="${v}"><span class="num">${esc(id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc([j.groupLabel, diffSummary(id)].filter(Boolean).join(" · "))}</span></span>${batchChip(id)}</button>`;
+          };
+          return `<section class="je-group je-batch"><div class="je-group-head"><h2>Batch · ${esc(BA.name)}</h2><span class="je-muted" style="font-size:12px">${plural(ids.length, "journey")} · vs ${esc(BA.base)} @ ${esc(BA.short)}</span></div>${ids.map(row).join("")}</section>`;
+        })() : ""}
         ${groups.map((g) => {
           const rows = list.filter((j) => j.group === g.id), ng = rows.filter((j) => j.gaps).length;
           return `<section class="je-group"><div class="je-group-head"><h2>${esc(g.label)}</h2><span class="je-muted" style="font-size:12px">${plural(rows.length, "journey")}${ng ? ` · ${ng} with gaps` : ""}</span></div>
-            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${stateChip(j)}${gapChip(j)}</button>`).join("")}</section>`;
+            ${rows.map((j) => `<button class="je-row" data-act="open" data-id="${esc(j.id)}"><span class="num">${esc(j.id.replace(/^j-/, ""))}</span><span class="main"><span>${esc(j.title)}</span><span class="meta">${esc(jMeta(j))}</span></span>${batchChip(j.id)}${stateChip(j)}${gapChip(j)}</button>`).join("")}</section>`;
         }).join("") || `<p class="je-muted">No journeys match.</p>`}
       </div>
       <aside class="side">
@@ -242,15 +316,26 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     </dl>`;
   }
 
+  /** Definition rows: the version's steps, plus ghost rows for steps only the other version has. */
+  function defRows(j) {
+    if (batchKind(j.id) !== "changed" || !V.before) return j.steps.map((s, k) => ({ s, diff: null }));
+    const me = S.version === "after" ? "b" : "a", other = me === "b" ? "a" : "b";
+    const otherJ = V[otherVersion()].M.byId[j.id];
+    return stepRows(j.id).map((r) => r[me] !== null ? { s: j.steps[r[me]], diff: stepDiff(j.id, r[me]) } : { ghost: otherJ.steps[r[other]] });
+  }
+
   function renderDef() {
     const j = cur();
     $body.innerHTML = `<div class="je-def">
-      <div class="fields"><p class="je-kicker">${esc(j.id)}</p><h1>${esc(j.title)}</h1>${fieldsDl(j)}</div>
+      <div class="fields"><p class="je-kicker">${esc(j.id)} ${batchChip(j.id)}</p><h1>${esc(j.title)}</h1>
+        ${batchKind(j.id) ? `<p class="je-muted" style="margin:0;font-size:13px">${S.version === "before" ? `Before: as on ${esc(BA.base)} @ ${esc(BA.short)}.` : `After: as proposed in ${esc(BA.name)}.`}${batchKind(j.id) === "changed" ? ` ${esc(diffSummary(j.id))}.` : ""}</p>` : ""}
+        ${fieldsDl(j)}</div>
       <section class="steps"><h2 class="je-kicker" style="padding-bottom:6px">Steps · ${j.steps.length}</h2>
-        ${j.steps.map((s) => {
+        ${defRows(j).map(({ s, ghost, diff }) => {
+          if (ghost) return `<div class="je-step ghost" title="${S.version === "after" ? "Removed in this batch" : "Added in this batch"}"><span class="n">–</span><span class="body"><span><span class="actor">${esc(ghost.actorLabel || ghost.actor)} · </span>${esc(ghost.action)}</span><span class="chips">${diffChip(S.version === "after" ? "removed" : "added")}</span></span></div>`;
           const f = s.frames[0];
           const inner = `<span class="n">${s.n}${stepMark(j, s)}</span><span class="body"><span><span class="actor">${esc(s.actorLabel)} · </span>${esc(s.action)}</span>
-            <span class="chips"><span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
+            <span class="chips">${diffChip(diff)}<span class="je-chip">${esc(surfaceText(s))}</span>${screenChip(s)}${s.highlight ? `<span class="je-chip hl">Review callout</span>` : ""}</span>
             ${s.checks && s.checks.length ? `<span class="je-muted" style="font-size:13px">Checks: ${esc(s.checks.map(checkText).join("; "))}</span>` : ""}
             ${s.note ? `<span class="je-muted" style="font-size:13px">${esc(s.note)}</span>` : ""}</span>`;
           return f ? `<button class="je-step je-row" style="align-items:flex-start" data-act="walk" data-frame="${f}" data-n="${frameSteps(j, f).indexOf(s)}">${inner}</button>` : `<div class="je-step">${inner}</div>`;
@@ -282,7 +367,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     }
     const s = steps[S.step];
     $body.querySelector(".je-rail").innerHTML = `<h2 class="je-kicker" style="padding-bottom:6px">${esc(D.surfaces[frame].label)} steps · ${steps.length}</h2>` +
-      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${esc(x.action)}</span><span>${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
+      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${esc(x.action)}</span><span>${diffChip(stepDiff(j.id, x.n - 1))}${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
     const cur_ = $body.querySelector('.je-rail [aria-current="step"]');
     if (cur_) cur_.scrollIntoView({ block: "nearest" });
 
@@ -313,7 +398,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
         <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
       <section><h2 class="je-kicker" style="padding-bottom:4px">Journey</h2>${fieldsDl(j)}</section>
-      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""} · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
+      <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     const srcBadge = !LS ? "" : LS.ok
       ? `<span class="je-src live" title="Captured from the real app">Live · ${esc(when(LS.rec.at))}</span>`
@@ -593,7 +678,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     switch (a) {
       case "home": goHome(); break;
       case "group": goHome(); set({ group: t.dataset.group }); break;
-      case "open": openJourney(t.dataset.id); break;
+      case "open": openJourney(t.dataset.id, undefined, t.dataset.version); break;
+      case "version": switchVersion(t.dataset.v); break;
+      case "batchOnly": set({ batchOnly: !S.batchOnly }); break;
       case "view": {
         const j = cur();
         if (t.dataset.v === "def") set({ tab: "def", step: 0 });
@@ -654,6 +741,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     else if (e.key === "," && walk) stepBeat(-1);
     else if (e.key === "." && walk) stepBeat(1);
     else if (e.key.toLowerCase() === "j" && walk) toggleJourney();
+    else if (e.key.toLowerCase() === "b" && batchKind(S.id) && V.before) switchVersion(otherVersion());
     else if (e.key.toLowerCase() === "l" && walk && hasEvidence) { S.source = S.source === "live" ? "mock" : "live"; savePref("journeys-source", S.source); P.key = null; render(); }
     else if (e.key === "]") stepJourney(1);
     else if (e.key === "[") stepJourney(-1);

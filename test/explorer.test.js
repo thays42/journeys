@@ -80,3 +80,29 @@ test("explorer: live mode shows captures for unchanged steps and the mock, label
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test("explorer: batch section, Before and After keep the matching step, diff marks", { skip }, async () => {
+  const after = doc();
+  const before = doc();
+  before.journeys[0].steps.push({ actor: "user", action: "Old last step.", surface: "phone", screen: "Today" });
+  after.journeys[0].steps[1].action = "Type, pick a date and save.";
+  after.journeys.push({ ...structuredClone(after.journeys[0]), id: "j-add-02", title: "Snooze" });
+  const extras = { batch: { name: "feature", base: "main", short: "abc1234", journeys: { "j-add-01": "changed", "j-add-02": "new" }, screens: {}, before, beforeUrl: url + "/before/" } };
+  const page = await openExplorer("batch", after, extras, "#/");
+  assert.match(await page.textContent(".je-batch"), /Batch · feature.*2 journeys · vs main @ abc1234/s);
+  assert.match(await page.textContent(".je-batch"), /1 changed, -1 steps/);
+  await page.click('.je-batch [data-id="j-add-01"]');
+  assert.match(await page.textContent(".je-def"), /Removed in this batch/);
+  // Walkthrough on step 2 (changed), then Before: still step 2.
+  await page.evaluate(() => { location.hash = "#/j-add-01/phone/2"; });
+  await page.waitForSelector('.je-rail [aria-current="step"]');
+  await page.keyboard.press("b");
+  await page.waitForFunction(() => location.hash === "#/j-add-01@before/phone/2");
+  assert.match(await page.textContent(".je-detail .action"), /Type and save/);
+  assert.equal(await page.locator('[data-act="version"][data-v="before"][aria-pressed="true"]').count(), 1);
+  // A new journey has no Before.
+  await page.evaluate(() => { location.hash = "#/j-add-02"; });
+  await page.waitForSelector('[data-act="version"][data-v="before"][disabled]');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

@@ -4,7 +4,8 @@ import { createServer } from "node:http";
 import { readFile, writeFile, stat, mkdir } from "node:fs/promises";
 import { resolve, dirname, join, extname, basename, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validate, buildModel, testState } from "../src/model.js";
+import { validate, buildModel, testState, diffDocs, diffSteps } from "../src/model.js";
+import { resolveBase, loadAtRef, refUrl, showFile, listFiles } from "../src/git.js";
 import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
@@ -20,22 +21,27 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   init     [dir] [--name NAME]           Create .journeys/project.json, journeys/ and notes/
   status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
-  serve    [path] [--port 4321] [--theme theme.css] [--root DIR]
-  build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none]
+  serve    [path] [--port 4321] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
+  build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none] [--compare [REF]]
   split    <journeys.json> [--out DIR]   Convert one file to a folder (default .journeys/ beside it)
   join     [path] [-o journeys.json]     Convert a folder to one file
   export   [path] --playwright [-o DIR] [--journey ID,...] [--force] [--no-link] [--fixme]
   results  [path] [--report FILE] [--keep 10]   Read a Playwright JSON report into runs/
+  batch    [path] [--base REF] [--json]  New, changed and removed journeys on this branch
   drift    [path] [--url URL] [--journey ID,...] [--timeout 3000] [--headed] [--wanted] [--json] [--no-capture]
 
 serve   Serves --root (default: the current folder, or the journeys folder's
         parent if it is outside it) at /data/, so relative preview URLs work.
         The explorer's files are at /src/ (previews can import /src/screen-client.js).
-        Journey files are re-read on every page load.
+        Journey files are re-read on every page load. On a git branch, the explorer
+        compares with the branch point from --base (default main): a batch of new,
+        changed and removed journeys, each with Before and After versions.
 build   Writes one self-contained HTML file. Relative preview URLs are rewritten
         to work from the output file's folder, or pass --base-url where they are hosted.
         Live evidence (runs/) is linked by default; --evidence embed puts screenshots
-        and video in the file (large), none leaves it out.
+        and video in the file (large), none leaves it out. --compare adds the batch
+        (Before and After, vs REF or main); Before previews are copied from git into
+        <out>.before/ beside the file.
 export  Writes one Playwright spec per journey: one test.step per step, beats as clicks
         and typing, checks as assertions. A journey's "test" path is used when set;
         otherwise DIR/<id>.spec.ts (default: e2e/journeys/ in the project) and, in the
@@ -47,6 +53,8 @@ results Reads Playwright's JSON report (reporter ["json", { outputFile:
         "test-results/journeys.json" }]) and saves results, screenshots and video as a
         run in the journeys folder's runs/. status and the explorer show the latest
         result per journey. Keeps the newest --keep runs.
+batch   The journeys this branch adds, changes or removes, compared with where it
+        left --base (default main, then origin/main, master). Uncommitted changes count.
 drift   Walks each journey on the running app (app.url in project.json, or --url) with
         Playwright and reports screens, anchors and checks that no longer match.
         Saves screenshots and video as a run (--no-capture to skip).
@@ -291,19 +299,64 @@ async function sendFile(res, base, rel, req) {
   } catch { res.writeHead(404).end("Not found"); }
 }
 
-/** Extra data for the explorer: evidence (latest run per journey) and which journeys have a test file. */
-async function extrasFor(o) {
+/**
+ * The batch: journeys at the base (before) and what changed. Returns null outside git.
+ * beforeUrl is where serve shows the journeys folder at the base, so relative previews resolve there.
+ */
+async function batchFor(o, baseName) {
+  const base = await resolveBase(o.loc.base, baseName);
+  if (!base) return null;
+  const at = await loadAtRef(o.loc, base);
+  const before = at ? at.doc : null;
+  const d = diffDocs(before, o.doc);
+  const anchor = o.loc.kind === "folder" ? join(o.loc.dir, "__journeys__.json") : o.loc.file;
+  return { name: base.branch, base: base.name, sha: base.sha, short: base.short, root: base.root,
+    journeys: d.journeys, screens: d.screens, before, beforeUrl: refUrl(base.sha, base.root, anchor) };
+}
+
+/** Extra data for the explorer: evidence (latest run per journey), which journeys have a test file, the batch. */
+async function extrasFor(o, { batch } = {}) {
   const evidence = await loadEvidence(o.loc.base);
   evidence.tested = (await testCoverage(o)).with;
-  return { evidence };
+  const out = { evidence };
+  if (batch) { const { root, ...b } = batch; out.batch = b; }
+  return out;
+}
+
+async function batchCmd() {
+  const baseOpt = opt("base");
+  const asJson = flag("json");
+  const o = await open(args[0]);
+  if (!report(o, { quiet: true })) process.exit(1);
+  const b = await batchFor(o, baseOpt);
+  if (!b) die(`Not a git repository, or no base branch found${baseOpt ? ` (${baseOpt})` : " (tried main, origin/main, master, origin/master)"}. Pass --base REF.`);
+  const ids = Object.keys(b.journeys);
+  if (asJson) { console.log(JSON.stringify({ name: b.name, base: b.base, sha: b.sha, journeys: b.journeys, screens: b.screens }, null, 2)); return; }
+  console.log(`Batch ${b.name} vs ${b.base} (branch point ${b.short}): ${ids.length ? ids.length + " journey" + (ids.length > 1 ? "s" : "") : "no journey changes"}.`);
+  const byId = (doc, id) => doc && doc.journeys.find((j) => j.id === id);
+  const w = Math.max(4, ...ids.map((x) => x.length));
+  for (const id of ids) {
+    const kind = b.journeys[id], aj = byId(o.doc, id), bj = byId(b.before, id);
+    let detail = "";
+    if (kind === "changed") {
+      const rows = diffSteps(bj, aj), c = (k) => rows.filter((r) => r.kind === k).length;
+      detail = `steps: ${[c("added") && `+${c("added")}`, c("changed") && `~${c("changed")}`, c("removed") && `-${c("removed")}`].filter(Boolean).join(" ") || "same (text or notes changed)"}`;
+    } else detail = `${(aj || bj).steps.length} steps`;
+    console.log(`  ${kind.padEnd(8)} ${id.padEnd(w)}  ${(aj || bj).title}  (${detail})`);
+  }
+  const sc = Object.entries(b.screens);
+  if (sc.length) console.log(`Screens: ${sc.map(([k, v]) => `${k} (${v})`).join(", ")}`);
 }
 
 async function serve() {
   const port = Number(opt("port", "p") || 4321);
   const theme = opt("theme");
   const rootOpt = opt("root");
+  const baseOpt = opt("base");
+  const noCompare = flag("no-compare");
   const o = await open(args[0]);
   report(o);
+  const gitBase = noCompare ? null : await resolveBase(o.loc.base, baseOpt);
   const base = o.loc.base;
   const cwd = process.cwd();
   const root = resolve(rootOpt || ((base + sep).startsWith(cwd + sep) ? cwd : dirname(base)));
@@ -327,13 +380,50 @@ async function serve() {
       const { doc, sources, problems } = await load(o.loc);
       if (!doc || problems.length) { res.writeHead(500).end(); return; }
       res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-      res.end(JSON.stringify(await extrasFor({ ...o, doc, sources })));
+      const cur = { ...o, doc, sources };
+      res.end(JSON.stringify(await extrasFor(cur, { batch: gitBase ? await batchFor(cur, baseOpt) : null })));
+    }
+    else if (gitBase && p.startsWith(`/git/${gitBase.sha}/`)) {
+      // Files as they were at the batch's base, for Before previews.
+      const path = p.slice(`/git/${gitBase.sha}/`.length);
+      const body = path && !path.split("/").includes("..") ? await showFile(gitBase.root, gitBase.sha, path, { buffer: true }) : null;
+      if (!body) { res.writeHead(404).end("Not found"); return; }
+      res.writeHead(200, { "content-type": MIME[extname(path).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
+      res.end(body);
     }
     else if (p === "/_theme.css" && themePath) { res.writeHead(200, { "content-type": "text/css", "cache-control": "no-store" }); res.end(await readFile(themePath)); }
     else if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5), req);
     else if (p.startsWith("/data/")) await sendFile(res, root, p.slice(6), req);
     else { res.writeHead(404).end("Not found"); }
-  }).listen(port, () => console.log(`Journeys: http://localhost:${port}/  (data: ${rel(o.loc.kind === "folder" ? o.loc.dir : o.loc.file)}, root: ${rel(root)})`));
+  }).listen(port, () => console.log(`Journeys: http://localhost:${port}/  (data: ${rel(o.loc.kind === "folder" ? o.loc.dir : o.loc.file)}, root: ${rel(root)}${gitBase ? `, batch: ${gitBase.branch} vs ${gitBase.name} @ ${gitBase.short}` : ""})`));
+}
+
+/**
+ * Copy the folders of Before previews, as they were at the batch's base, to <out>.before/ (repo layout).
+ * Returns the URL (relative to the output file) the Before version's previews resolve against.
+ */
+async function writeBeforePreviews(batch, o, out) {
+  const folder = basename(out).replace(/\.html?$/i, "") + ".before";
+  const dest = join(dirname(out), folder);
+  const anchor = o.loc.kind === "folder" ? join(o.loc.dir, "__journeys__.json") : o.loc.file;
+  const anchorRel = relative(batch.root, anchor).split(sep).join("/");
+  const dirs = new Set();
+  for (const sc of Object.values((batch.before && batch.before.screens) || {})) {
+    if (!sc.preview || /^[a-z][a-z0-9+.-]*:|^\/|^#/i.test(sc.preview)) continue;
+    const abs = resolve(dirname(anchor), sc.preview.split(/[?#]/)[0]);
+    const r = relative(batch.root, abs);
+    if (!r.startsWith("..")) dirs.add(dirname(r).split(sep).join("/"));
+  }
+  let n = 0;
+  for (const d of dirs) for (const f of await listFiles(batch.root, batch.sha, d)) {
+    const body = await showFile(batch.root, batch.sha, f, { buffer: true });
+    if (!body) continue;
+    await mkdir(dirname(join(dest, f)), { recursive: true });
+    await writeFile(join(dest, f), body);
+    n++;
+  }
+  if (n) console.log(`Wrote ${n} Before preview file${n > 1 ? "s" : ""} to ${rel(dest)}/`);
+  return `./${folder}/${anchorRel}`;
 }
 
 /** Replace evidence file paths with data: URLs. */
@@ -365,11 +455,23 @@ async function build() {
   const theme = opt("theme");
   const baseUrl = opt("base-url");
   const evMode = opt("evidence") || "link";
+  // --compare takes an optional ref. A following argument that is an existing path is the journeys path instead.
+  const ci = args.indexOf("--compare");
+  let compare = null;
+  if (ci >= 0) {
+    const v = args[ci + 1];
+    const ref = v && !v.startsWith("-") && !(await exists(v)) ? v : "";
+    args.splice(ci, ref ? 2 : 1);
+    compare = { ref };
+  }
   if (!["link", "embed", "none"].includes(evMode)) die("--evidence must be link, embed or none");
   const o = await open(args[0]);
   if (!report(o)) process.exit(1);
   const data = { ...o.doc, screens: baseUrl ? o.doc.screens : rebasePreviews(o.doc.screens, o.loc.base, dirname(out)) };
-  const extras = evMode === "none" ? {} : await extrasFor(o);
+  const batch = compare ? await batchFor(o, compare.ref) : null;
+  if (compare && !batch) die("--compare: not a git repository, or no base branch found. Pass a ref: --compare main");
+  const extras = evMode === "none" ? (batch ? await extrasFor(o, { batch }).then(({ evidence, ...rest }) => rest) : {}) : await extrasFor(o, { batch });
+  if (batch && extras.batch) extras.batch.beforeUrl = await writeBeforePreviews(batch, o, out);
   if (extras.evidence) {
     if (evMode === "embed") extras.evidence = await embedEvidence(extras.evidence, o.loc.base);
     else if (!baseUrl) extras.evidence = { ...rebaseEvidence(extras.evidence, o.loc.base, dirname(out)), tested: extras.evidence.tested };
@@ -409,5 +511,6 @@ switch (cmd) {
   case "export": await exportCmd(); break;
   case "drift": await driftCmd(); break;
   case "results": await resultsCmd(); break;
+  case "batch": await batchCmd(); break;
   default: console.log(USAGE); process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 2 : 0);
 }
