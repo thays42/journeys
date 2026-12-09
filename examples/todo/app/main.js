@@ -26,7 +26,7 @@ root.addEventListener("click", (e) => {
   const el = e.target.closest("[data-je-anchor]");
   if (!el) return;
   const [name, arg] = el.dataset.jeAnchor.split(/:(.*)/);
-  const id = (x) => (x === "new" ? x : +x);
+  const id = (x) => (/^\d+$/.test(x) ? +x : x);   // seeded tasks have numbers, added ones names
   if (name === "fab") { ui.sheet = 1; ui.draft = ""; }
   else if (name === "save") { if (ui.draft.trim()) data = addTask(data, ui.draft.trim()); ui.sheet = null; }
   else if (name === "check") data = tick(data, [id(arg)]);

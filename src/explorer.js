@@ -82,16 +82,21 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   };
   const flagOf = (t) => FLAGS[`${t.key}:${t.val}`];
   const qWords = () => S.q.trim().split(/\s+/).filter(Boolean);
-  const tokOf = (w) => { const m = /^(-?)(status|screens|test|comments|batch|freq|group|surface):(.+)$/i.exec(w); return m ? { neg: !!m[1], key: m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
+  // Anything shaped kind:value is a keyword. One with a kind or a value the list does not know is shown as unknown and filters nothing.
+  const tokOf = (w) => { const m = /^(-?)([a-z]+):(.*)$/i.exec(w); return m ? { neg: !!m[1], key: m[2].toLowerCase(), val: m[3].toLowerCase(), raw: w } : null; };
   const canon = (w) => { const t = tokOf(w); return t ? `${t.neg ? "-" : ""}${t.key}:${t.val}` : null; };
   const parseQ = () => { const words = [], toks = []; for (const w of qWords()) { const t = tokOf(w); if (t) toks.push(t); else words.push(w.toLowerCase()); } return { words, toks }; };
-  const groupFor = (val) => allGroups().find((g) => g.id.toLowerCase() === val || slug(g.label) === val);
-  const surfLabel = (x) => (D.surfaces[x] || { label: x }).label;
-  const tokKnown = (t) => t.key === "freq" ? CADENCES.includes(t.val) : t.key === "group" ? !!groupFor(t.val) : t.key !== "surface" ? !!flagOf(t) : Object.keys(D.surfaces).some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
+  // Ids are compared, and written into the filter, lowercased with - for spaces: an id may be any string, a keyword is one word.
+  const groupFor = (val) => allGroups().find((g) => slug(g.id) === val || slug(g.label) === val);
+  // Surfaces as they are now, and the ones only the batch's base has (a removed journey may use one).
+  const allSurfaces = () => ({ ...(V.before ? V.before.D.surfaces : {}), ...V.after.D.surfaces });
+  const surfLabel = (x) => (allSurfaces()[x] || { label: x }).label;
+  const surfIs = (x, val) => slug(x) === val || slug(surfLabel(x)) === val;
+  const tokKnown = (t) => t.key === "freq" ? CADENCES.includes(t.val) : t.key === "group" ? !!groupFor(t.val) : t.key !== "surface" ? !!flagOf(t) : Object.keys(allSurfaces()).some((x) => surfIs(x, t.val));
   const tokHit = (t, r) => t.key === "freq" ? r.j.freq.cadence === t.val
-    : t.key === "group" ? r.j.group.toLowerCase() === t.val || slug(r.j.groupLabel) === t.val
+    : t.key === "group" ? slug(r.j.group) === t.val || slug(r.j.groupLabel) === t.val
     : t.key !== "surface" ? !!flagOf(t) && flagOf(t)(r)
-    : r.j.surfacesUsed.some((x) => x.toLowerCase() === t.val || slug(surfLabel(x)) === t.val);
+    : r.j.surfacesUsed.some((x) => surfIs(x, t.val));
   const matchQ = (p, r) => {
     const j = r.j, hay = `${j.id} ${j.title} ${j.groupLabel} ${j.triggerText} ${j.outcome}`.toLowerCase();
     if (!p.words.every((w) => hay.includes(w))) return false;
@@ -106,7 +111,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const hasTok = (tok) => qWords().some((w) => canon(w) === canon(tok));
   /** Rewrite the filter: drop the keywords drop() picks, then add one. */
   const retok = (drop, add) => { S.q = [...qWords().filter((w) => { const c = canon(w); return !(c && drop(c)); }), ...(add ? [add] : [])].join(" "); S.sel = -1; };
-  const setGroup = (id) => retok((c) => c.startsWith("group:"), id && id !== "all" ? `group:${id}` : null);
+  const setGroup = (id) => retok((c) => c.startsWith("group:"), id && id !== "all" ? `group:${slug(id)}` : null);
   /** The one group the list is filtered to, when it is exactly one. */
   const listGroup = () => { const g = parseQ().toks.filter((t) => t.key === "group" && !t.neg); return g.length === 1 ? groupFor(g[0].val) || null : null; };
   const allGroups = () => [...V.after.M.groups, ...(V.before ? V.before.M.groups.filter((g) => !V.after.M.groups.some((x) => x.id === g.id)) : [])];
@@ -380,8 +385,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     ["comments:open", "an open review comment"],
     ...(BA ? [["batch:any", `in batch ${BA.name}`], ["batch:new", "new in the batch"], ["batch:changed", "changed in the batch"], ["batch:removed", "removed in the batch"]] : []),
     ...CADENCES.map((c) => [`freq:${c}`, cap(c)]),
-    ...allGroups().map((g) => [`group:${g.id}`, g.label]),
-    ...Object.keys(D.surfaces).map((x) => [`surface:${x}`, surfLabel(x)]),
+    ...allGroups().map((g) => [`group:${slug(g.id)}`, g.label]),
+    ...Object.keys(allSurfaces()).map((x) => [`surface:${slug(x)}`, surfLabel(x)]),
   ];
   function suggest() {
     const word = curWord(), neg = word.startsWith("-") ? "-" : "", w = word.slice(neg.length).toLowerCase();
@@ -1249,7 +1254,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         if (e.key === "Backspace" && !field.value && S.q) { e.preventDefault(); const w = qWords(); w.pop(); S.q = w.join(" "); S.sel = -1; render(); return; }
         if (e.key === "Escape") { e.preventDefault(); if (open) { S.menu = false; renderMenu(); } else if (S.typed) { S.typed = ""; field.value = ""; } else field.blur(); return; }
       }
-      if ((inQ || free) && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); moveSel(e.key === "ArrowDown" ? 1 : -1); return; }
+      // From a button (a filter just clicked, a chip's ×) the arrows move through the rows too; the focus leaves the button so Enter opens the row.
+      if ((inQ || free || tag === "BUTTON") && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); if (tag === "BUTTON") app.focus(); moveSel(e.key === "ArrowDown" ? 1 : -1); return; }
       if ((inQ || free) && e.key === "Enter" && homeList[S.sel]) { e.preventDefault(); openJourney(homeList[S.sel].j.id, undefined, homeList[S.sel].v || undefined); return; }
     }
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;

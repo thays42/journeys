@@ -264,7 +264,8 @@ In the empty field it lists the kinds (`status:`, `screens:`, `test:`, `comments
 After a kind it lists that kind's values with the count of journeys each would keep; a few letters of a value (`wan`) are enough to find it (`status:wanted`).
 `↓` and `↑` move through the menu, and `Enter` or `Tab` takes the marked suggestion: a kind is written into the field for you to go on, a value becomes a chip at once.
 `Esc` closes the menu.
-A keyword the list does not know becomes a chip marked as unknown, and filters nothing.
+Anything shaped `kind:value` is a keyword.
+One the list does not know (an unknown kind, an unknown value, or no value) becomes a chip marked as unknown, and filters nothing.
 
 | Keyword | Journeys it keeps |
 |---|---|
@@ -274,7 +275,7 @@ A keyword the list does not know becomes a chip marked as unknown, and filters n
 | `comments:open` | with an open review comment |
 | `batch:any` `batch:new` `batch:changed` `batch:removed` | in the open batch; by what the batch does to them |
 | `freq:daily` `freq:weekly` `freq:monthly` `freq:rarely` `freq:unknown` | by frequency |
-| `group:<id>` `surface:<id>` | in a group; using a surface (the id, or the label with `-` for spaces) |
+| `group:<id>` `surface:<id>` | in a group; using a surface (the id or the label, in lowercase with `-` for spaces) |
 
 Every keyword is a kind and a value, and the kind names what the value describes.
 A `-` in front turns a keyword around (`-screens:gaps`).

@@ -10,8 +10,10 @@ const dir = fileURLToPath(new URL(".", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
 const port = +process.argv[2] || 4040;
 createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
-  const file = TYPES[extname(path)] ? join(dir, path) : join(dir, "index.html");
-  try { res.writeHead(200, { "content-type": TYPES[extname(file)] }); res.end(await readFile(file)); }
-  catch { res.writeHead(404); res.end("Not found"); }
+  try {
+    const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+    const file = TYPES[extname(path)] ? join(dir, path) : join(dir, "index.html");
+    const body = await readFile(file);   // read first: a missing file must not have a 200 already sent
+    res.writeHead(200, { "content-type": TYPES[extname(file)] }); res.end(body);
+  } catch { res.writeHead(404); res.end("Not found"); }   // a missing file, or a path that does not decode
 }).listen(port, "127.0.0.1", () => console.log(`Todo: http://127.0.0.1:${port}/`));

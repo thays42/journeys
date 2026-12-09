@@ -651,9 +651,12 @@ test("explorer: the list is one table; keywords and their buttons filter it, a r
   assert.deepEqual(await type("test:passing"), []);
   assert.deepEqual(await type("freq:rarely"), ["j-save-02"]);
   assert.deepEqual(await type("-freq:rarely group:b"), ["j-save-01", "j-save-09"]);
-  // A keyword the list does not know is a chip marked unknown, and filters nothing.
-  assert.equal((await type("status:nonsense lend")).length, 1);
-  assert.deepEqual(await page.locator(".je-tok.bad").evaluateAll((t) => t.map((x) => x.firstChild.textContent)), ["status:nonsense"]);
+  // A keyword the list does not know (its value, its kind, or no value at all) is a chip marked unknown, and filters nothing.
+  assert.equal((await type("status:nonsense gaps:only status: lend")).length, 1);
+  assert.deepEqual(await page.locator(".je-tok.bad").evaluateAll((t) => t.map((x) => x.firstChild.textContent)), ["status:nonsense", "gaps:only", "status:"]);
+  assert.equal((await type("10:30")).length, 0);   // not shaped like a keyword: a plain word, which nothing matches
+  assert.equal(await page.locator(".je-tok.bad").count(), 0);
+  await type("lend");
   // The Journey column is the title alone, and Frequency one of five values.
   assert.equal(await page.textContent('tr[data-id="j-save-02"] td.title'), "Lend a book");
   assert.equal(await page.textContent('tr[data-id="j-save-02"] td.c-freq'), "Rarely");
@@ -665,6 +668,13 @@ test("explorer: the list is one table; keywords and their buttons filter it, a r
   assert.equal(await filterText(page), "save status:wanted");
   await page.click('[data-tok="status:wanted"]');
   assert.equal(await filterText(page), "save");
+  // With the focus left on a filter button, the arrows still move through the rows and Enter does not press the button again.
+  await setFilter(page, "");
+  await page.click('[data-tok="status:exists"]');
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual(await page.locator('.list tr.je-row[aria-selected="true"]').evaluateAll((t) => t.map((x) => x.dataset.id)), ["j-add-01"]);
+  assert.notEqual(await page.evaluate(() => document.activeElement.tagName), "BUTTON");
+  assert.equal(await filterText(page), "status:exists");
   // Chips: the × removes one, Backspace in the empty field the last one.
   await setFilter(page, "save status:exists book");
   await page.click('.je-tok:nth-child(2) [data-act="untok"]');
@@ -715,6 +725,39 @@ test("explorer: the list is one table; keywords and their buttons filter it, a r
   await page.keyboard.press("Enter");
   await page.waitForSelector('.je-header [aria-label="View"]');
   assert.match(await page.evaluate(() => location.hash), /^#\/j-save-09@before\//);   // the removed journey, as the base has it
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: a group or surface id with capitals or spaces filters as one keyword; a surface only the base has is known", { skip }, async () => {
+  const after = twoGroups(), before = twoGroups();
+  for (const d of [after, before]) { d.groups[1].id = "My Lists"; d.journeys.forEach((j) => { if (j.group === "b") j.group = "My Lists"; }); }
+  before.surfaces.Old = { label: "Old Watch", viewport: { width: 200, height: 200 } };
+  before.screens.Face = { status: "built", surface: "Old" };
+  before.journeys.push({ id: "j-old-01", title: "Glance", group: "My Lists", status: "exists", trigger: "t", outcome: "o", frequency: { cadence: "daily" }, steps: [{ actor: "user", action: "Look.", surface: "Old", screen: "Face" }] });
+  const extras = { batch: { name: "feature", base: "main", short: "abc1234", journeys: { "j-old-01": "removed" }, screens: {}, before, beforeUrl: url + "/before/" } };
+  const page = await openExplorer("ids", after, extras, "#/");
+  const ids = () => page.locator(".list tr.je-row").evaluateAll((trs) => trs.map((t) => t.dataset.id));
+  // The group menu writes one word, the crumb and the menu follow it, and another pick replaces it.
+  await page.selectOption('[data-in="group"]', "My Lists");
+  assert.equal(await filterText(page), "group:my-lists");
+  assert.deepEqual(await ids(), ["j-save-01", "j-save-02", "j-old-01"]);
+  assert.equal(await crumbs(page), "Fixture › Journeys › Saving books");
+  assert.equal(await page.inputValue('[data-in="group"]'), "My Lists");
+  assert.equal(await page.locator(".je-tok.bad").count(), 0);
+  await page.selectOption('[data-in="group"]', "a");
+  assert.equal(await filterText(page), "group:a");
+  // The suggestion menu finds it from lowercase letters.
+  await setFilter(page, "");
+  await page.keyboard.type("group:m");
+  assert.deepEqual(await page.locator(".je-menu code").allTextContents(), ["group:my-lists"]);
+  await page.keyboard.press("Tab");
+  assert.equal((await ids()).length, 3);
+  // The removed journey's surface is one only the base has: it shows its label and its keyword works.
+  await setFilter(page, "surface:old");
+  assert.deepEqual(await ids(), ["j-old-01"]);
+  assert.equal(await page.locator(".je-tok.bad").count(), 0);
+  assert.equal(await page.textContent('tr[data-id="j-old-01"] td:nth-child(5)'), "Old Watch");
   assert.deepEqual(page.errors, []);
   await page.close();
 });

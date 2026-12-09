@@ -26,8 +26,9 @@ const SEEDS = {
 
 export const seed = (name) => structuredClone(SEEDS[name] || SEEDS.today);
 
-/** A new task goes to the top of today, in Inbox unless a list is given. */
-export const addTask = (d, title, list = "Inbox") => ({ ...d, tasks: [{ id: "new", t: title, list, isNew: true }, ...d.tasks] });
+/** A new task goes to the top of today, in Inbox unless a list is given. The newest has the id "new"; the one before it gives that id up. */
+export const addTask = (d, title, list = "Inbox") => ({ ...d, tasks: [{ id: "new", t: title, list, isNew: true },
+  ...d.tasks.map((x) => (x.id === "new" ? { ...x, id: `added-${d.tasks.length}`, isNew: false } : x))] });
 /** Mark tasks done, by id. */
 export const tick = (d, ids) => ({ ...d, tasks: d.tasks.map((x) => (ids.includes(x.id) ? { ...x, done: true } : x)) });
 export const allDone = (d) => d.tasks.length > 0 && d.tasks.every((x) => x.done);
