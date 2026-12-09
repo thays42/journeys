@@ -70,6 +70,10 @@
 - The **Open ⌘K** button is now a magnifying-glass button the size of the theme button; `⌘K` / `Ctrl+K` still opens the same search.
 - A journey's switches no longer move when one is used. They sit left to right in a fixed order (Definition | Walkthrough, surface, Mock | Live, Frames | Video, Before | After), with Previous and Next at the right end; a switch that does not apply at the moment is greyed out in place instead of removed. Previous and Next no longer leave the bar below 1200 px.
 - The list's filters moved from the top of the list into the bar's second row.
+- Mock | Live shows only on a journey that has a run, where it used to show on every journey once any had one; `L` follows.
+- Definition remembers the surface the walkthrough was on, and shows it in the greyed surface switch.
+- The second row costs the stage 40 px of height: at 1440 × 900 a 390 × 844 phone is drawn at 299 × 647, where it was 318 × 688.
+- Between 1000 px wide and the point where a journey's switches fit, the second row scrolls sideways instead of wrapping; below 1000 px it wraps.
 - Fixed: the device on the stage changed size between Mock and Live and at a screen beat (327 × 708 against 318 × 688 at 1440 × 900), because it was measured before the player bar below it had its height. The caption and the player bar now keep a fixed height, and the device's size depends only on the window and the surface.
 - Changed: the mock no longer follows the explorer's theme. Previews are shown in their surface's `colorScheme`, the one the tests record in, so the same step is not dark in Mock and light in Live; the theme button changes the explorer around the device only.
 - `screen-client.js` applies the color scheme to the preview page before each render (`color-scheme`, and the page's own `prefers-color-scheme` rules), so a mock that uses the app's stylesheet needs no theme code.

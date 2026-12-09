@@ -115,6 +115,8 @@ The journey file would name the state it starts from, which also documents its p
 
 ## 8. The phone changes size between Mock and Live
 
+**Status: fixed.** The caption and player bar have fixed heights and the slot is observed, so the device's size depends only on the window and the surface. The two-row bar makes it smaller than before: 299 × 647 at 1440 × 900.
+
 Found on j-shelf-04 at 1440 × 900: the phone is drawn at 327 × 708 when the journey opens, and Mock shrinks it to 318 × 688 at beat 3, the screen beat.
 Live keeps 327 × 708, so switching between Mock and Live, or playing past a screen beat, changes the phone's size and everything around it.
 
@@ -126,6 +128,8 @@ The `ResizeObserver` watches `.je-stage`, whose size does not change when the sl
 A stronger rule is to size the phone from the stage's own box with the caption and player bar given fixed heights, so the phone's size depends only on the window and the surface, never on Mock or Live, Before or After, Frames or Video, or the step.
 
 ## 9. Mock and Live show different themes
+
+**Status: fixed.** A surface has a `colorScheme` (light by default); previews are shown in it, and specs, `drift` and `check` run in it. The explorer's theme no longer reaches the device. No device-theme switch: it needs a run in each scheme.
 
 The explorer sends its own theme to previews (`chrome.theme`), so with the explorer dark the mock is dark.
 Live evidence is recorded in the browser's default, light, so the same step is dark in Mock and light in Live.
@@ -148,6 +152,8 @@ Recording both schemes doubles test time, so it belongs behind an option.
   Moving the four workarounds above into export removes most of the edits reading-list needed.
 
 ## 10. Build the mock from the app's own code
+
+**Status: skills and message done; no `merge` form.** `screens` and `setup` make the app-code mock the default, the step message carries `start`, and `screen-client.js` makes the app's `prefers-color-scheme` styles follow the surface. For screen beats, `beats` now says to follow a `screen` beat with a `state` beat to keep the data; motion keys then have to be reset by hand, which a `merge` form would not fix either. The todo example is still a hand-built page.
 
 reading-list's mock was a hand-built page, and the app was written afterwards to match it by eye.
 By the first Live review they differed in spacing (a 54 px status bar in the mock only), theme, sample data (the mock's own copy of the books, with an interest the app's data lacked) and sorting rules.
