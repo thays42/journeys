@@ -38,8 +38,9 @@ const draw = (st = {}, week = []) => {
   document.getElementById("root").innerHTML = `<header><h1>Week of 7 December</h1><span data-je-anchor="confirm" class="btn ${st.confirmed ? "ok" : ""}">${st.confirmed ? "Plan confirmed ✓" : "Confirm plan"}</span></header>
   <div class="week">${days.map(([d, ts]) => `<div class="day ${ts.length > 4 ? "over" : ""}" data-je-anchor="day:${d}"><h2>${d}<span>${ts.length} tasks</span></h2>${ts.map((t) => `<div class="card" data-je-anchor="card:${t}" ${st.lift === t ? 'data-lift style="box-shadow:0 6px 16px rgba(0,0,0,.18); transform: rotate(-2deg)"' : ""}>${t}</div>`).join("")}</div>`).join("")}</div>`;
 };
-draw();
 onJourneyStep((m) => { document.body.classList.toggle("dark", (m.chrome || {}).theme === "dark"); draw(m.state, (m.fixtures || {}).week); });
+// Opened on its own, outside the explorer: an empty week. Inside it, draw nothing until the first message.
+if (window.parent === window && !document.getElementById("root").innerHTML) draw();
 </script>
 </body>
 </html>

@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { join, extname } from "node:path";
 import { loadPlaywright } from "../src/drift.js";
 import { stepKey, journeyHash } from "../src/model.js";
+import { locate, load } from "../src/store.js";
+import { dwellFor, DWELL } from "../src/explorer.js";
 
 const playwright = loadPlaywright();
 const skip = playwright ? false : "playwright is not installed";
@@ -19,10 +21,10 @@ before(async () => {
   if (skip) return;
   server = createServer(async (req, res) => {
     const p = new URL(req.url, "http://x").pathname;
-    if (pages[p]) { res.writeHead(200, { "content-type": "text/html" }); res.end(pages[p]); return; }
+    if (pages[p]) { const send = () => { res.writeHead(200, { "content-type": "text/html" }); res.end(pages[p]); }; if (p.startsWith("/slow")) setTimeout(send, 500); else send(); return; }
     try {
       const body = await readFile(join(ROOT, p));
-      res.writeHead(200, { "content-type": { ".js": "text/javascript", ".css": "text/css" }[extname(p)] || "text/plain" });
+      res.writeHead(200, { "content-type": { ".js": "text/javascript", ".css": "text/css", ".html": "text/html" }[extname(p)] || "text/plain" });
       res.end(body);
     } catch { res.writeHead(404).end(); }
   });
@@ -45,9 +47,9 @@ export const doc = () => ({
 });
 
 /** Open a page that mounts the explorer with data and extras. Returns the Playwright page. */
-export async function openExplorer(name, data, extras, hash, init) {
+export async function openExplorer(name, data, extras, hash, init, base = "/") {
   pages[`/${name}.html`] = `<!doctype html><link rel="stylesheet" href="/src/tokens.css"><link rel="stylesheet" href="/src/explorer.css"><div id="app"></div>
-<script type="module">import { mount } from "/src/explorer.js"; window.__je = mount(document.getElementById("app"), ${JSON.stringify({ data, extras, baseUrl: url + "/" })});</script>`;
+<script type="module">import { mount } from "/src/explorer.js"; window.__je = mount(document.getElementById("app"), ${JSON.stringify({ data, extras, baseUrl: url + base })});</script>`;
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
@@ -92,6 +94,7 @@ test("explorer: batch section, Before and After keep the matching step, diff mar
   assert.match(await page.textContent(".je-batch"), /Batch · feature.*2 journeys · vs main @ abc1234/s);
   assert.match(await page.textContent(".je-batch"), /1 changed, -1 steps/);
   await page.click('.je-batch [data-id="j-add-01"]');
+  await page.keyboard.press("1");
   assert.match(await page.textContent(".je-def"), /Removed in this batch/);
   // Walkthrough on step 2 (changed), then Before: still step 2.
   await page.evaluate(() => { location.hash = "#/j-add-01/phone/2"; });
@@ -161,10 +164,10 @@ test("explorer: a screen beat changes the screen within a step; the message carr
   j.steps = [{ actor: "user", action: "Tap add.", response: "The add sheet opens.", surface: "phone", screen: "Today", state: { n: 1 },
     beats: [{ hold: 300 }, { screen: "Add", state: { draft: "" } }, { hold: 400 }] }];
   const page = await openExplorer("screenbeat", d, {}, "#/j-add-01/phone/1");
-  const body = page.frameLocator(".je-device iframe").locator("body");
+  const body = page.frameLocator(".je-device iframe:not(.pending)").locator("body");
   // Autoplay reaches the screen beat: the preview is now Add, started from the beat's state.
   await body.filter({ hasText: 'Add|{"draft":""}|Dune,Piranesi' }).waitFor();
-  assert.match(await page.getAttribute(".je-device iframe", "src"), /scr\.html\?s=add#je=/);
+  assert.match(await page.getAttribute(".je-device iframe:not(.pending)", "src"), /scr\.html\?s=add#je=/);
   // Back to the first beat: the step's own screen and state.
   await page.click('.je-beats [data-b="0"]');
   await body.filter({ hasText: 'Today|{"n":1}|Dune,Piranesi' }).waitFor();
@@ -180,6 +183,194 @@ test("explorer: a screen beat changes the screen within a step; the message carr
   assert.match(await page.textContent(".je-home"), /Exists · About 1\.5 × a month · Phone/);
   await page.fill('[data-in="q"]', "podcast");
   assert.equal(await page.locator('.je-row[data-id="j-add-01"]').count(), 1);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("dwellFor: one short pause per step boundary, none after a step that ends on a hold", () => {
+  assert.equal(dwellFor({ beats: [{ hold: 400 }, { tap: "save" }] }), DWELL.beats);
+  assert.equal(dwellFor({ beats: [{ hold: 400 }, { tap: "save" }, { hold: 300 }] }), 0);
+  assert.equal(dwellFor({ beats: [{ hold: 400 }, { tap: "save" }, { hold: 0, label: "x" }] }), 0);
+  assert.equal(dwellFor({ kind: "preview" }), DWELL.still);
+  assert.equal(dwellFor({ kind: "preview", beats: [] }), DWELL.still);
+  assert.equal(dwellFor({ kind: "gap" }), DWELL.gap);
+  assert.ok(DWELL.beats <= 400 && DWELL.beats > 0);
+});
+
+const twoGroups = () => {
+  const d = doc();
+  d.groups = [{ id: "a", label: "Adding" }, { id: "b", label: "Saving books" }];
+  d.screens.Later = { status: "missing", surface: "phone" };
+  d.journeys[0].group = "a";
+  d.journeys.push({ ...structuredClone(d.journeys[0]), id: "j-save-01", title: "Save a book", group: "b" });
+  d.journeys.push({ id: "j-save-02", title: "Lend a book", group: "b", status: "wanted", trigger: "t", outcome: "o", frequency: { cadence: "rarely" },
+    steps: [{ actor: "user", action: "Open Later.", surface: "phone", screen: "Later" }] });
+  return d;
+};
+const crumbs = async (page) => (await page.locator(".je-crumbs button").allTextContents()).join(" › ");
+
+test("explorer: the list shows its group as a crumb, and Journeys clears every filter", { skip }, async () => {
+  const page = await openExplorer("crumbs", twoGroups(), {}, "#/");
+  assert.equal(await crumbs(page), "Fixture › Journeys");
+  await page.selectOption('[data-in="group"]', "b");
+  assert.equal(await crumbs(page), "Fixture › Journeys › Saving books");
+  assert.equal(await page.locator('.je-crumbs [aria-current="page"]').textContent(), "Saving books");
+  assert.equal(await page.locator(".list .je-row").count(), 2);
+  // Open a journey and come back with Journeys: every journey, not the group.
+  await page.click('.je-row[data-id="j-save-01"]');
+  assert.equal(await crumbs(page), "Fixture › Journeys › Saving books › Save a book");
+  await page.click('.je-crumbs [data-act="home"]:not(.project)');
+  assert.equal(await crumbs(page), "Fixture › Journeys");
+  assert.equal(await page.locator(".list .je-row").count(), 3);
+  assert.equal(await page.inputValue('[data-in="group"]'), "all");
+  // The other filters go too: search text and gaps only. The project crumb does the same.
+  await page.selectOption('[data-in="group"]', "b");
+  await page.fill('[data-in="q"]', "lend");
+  await page.click('[data-act="gaps"]');
+  assert.equal(await page.locator(".list .je-row").count(), 1);
+  await page.click(".je-crumbs .project");
+  assert.equal(await page.locator(".list .je-row").count(), 3);
+  assert.equal(await page.inputValue('[data-in="q"]'), "");
+  assert.equal(await page.getAttribute('[data-act="gaps"]', "aria-pressed"), "false");
+  // The group crumb of an open journey goes to the filtered list; Esc goes back to the list as it was.
+  await page.click('.je-row[data-id="j-save-01"]');
+  await page.click('.je-crumbs [data-act="group"]');
+  assert.equal(await crumbs(page), "Fixture › Journeys › Saving books");
+  assert.equal(await page.locator(".list .je-row").count(), 2);
+  await page.click('.je-row[data-id="j-save-02"]');
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".list .je-row").count(), 2);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: a journey opens on Walkthrough once a screen is built, on Definition before; an explicit view wins", { skip }, async () => {
+  const page = await openExplorer("defaulttab", twoGroups(), {}, "#/");
+  await page.click('.je-row[data-id="j-save-01"]');
+  await page.waitForSelector(".je-walk");
+  assert.equal(await page.evaluate(() => location.hash), "#/j-save-01/phone/1");
+  await page.keyboard.press("Escape");
+  await page.click('.je-row[data-id="j-save-02"]');    // only a missing screen
+  await page.waitForSelector(".je-def");
+  assert.equal(await page.evaluate(() => location.hash), "#/j-save-02/def");
+  // A link without a view opens the default one; a link that names Definition opens it.
+  await page.evaluate(() => { location.hash = "#/j-save-01"; });
+  await page.waitForSelector(".je-walk");
+  await page.evaluate(() => { location.hash = "#/j-save-01/def"; });
+  await page.waitForSelector(".je-def");
+  await page.reload();
+  await page.waitForSelector(".je-def");
+  // Chosen Definition: the next journey stays on it.
+  await page.keyboard.press("]");
+  await page.waitForFunction(() => location.hash === "#/j-save-02/def");
+  await page.keyboard.press("[");
+  await page.waitForFunction(() => location.hash === "#/j-save-01/def");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: the walkthrough shows triggers, outcome, frequency and evidence above the steps, collapsible for the session", { skip }, async () => {
+  const d = twoGroups();
+  const j = d.journeys[0];
+  j.trigger = [{ text: "Saw it in a shop.", frequency: { rate: { per: "month", times: 0.5 } }, evidence: "\"I take a photo and forget.\"" }, { text: "Heard it on a podcast.", frequency: { cadence: "monthly" } }];
+  delete j.frequency;
+  j.outcome = "The book is on the list.";
+  j.steps[0].response = "The add sheet opens.";
+  d.journeys[1].evidence = "\"I always lose the note.\"";
+  const page = await openExplorer("about", d, {}, "#/j-add-01");
+  await page.waitForSelector(".je-rail .je-about dl");
+  const about = await page.textContent(".je-about");
+  assert.match(about, /Triggers.*Saw it in a shop\..*Every other month.*I take a photo and forget.*Heard it on a podcast\..*Monthly/s);
+  assert.match(about, /Outcome\s*The book is on the list\./);
+  assert.match(about, /Frequency\s*About 1\.5 × a month, across 2 triggers/);
+  assert.equal(await page.textContent(".je-rail .resp"), "→ The add sheet opens.");
+  assert.equal(await page.locator(".je-detail .je-dl").count(), 0);
+  // Collapse: the heading only. It stays collapsed on the next journey and after a reload.
+  await page.click('[data-act="about"]');
+  assert.equal(await page.locator(".je-about dl").count(), 0);
+  assert.equal((await page.textContent(".je-about")).replace(/[▸\s]+/g, " ").trim(), "Why this journey");
+  await page.keyboard.press("]");
+  await page.waitForFunction(() => location.hash.startsWith("#/j-save-01/"));
+  assert.equal(await page.locator(".je-about dl").count(), 0);
+  await page.reload();
+  await page.waitForSelector(".je-about");
+  assert.equal(await page.getAttribute('[data-act="about"]', "aria-expanded"), "false");
+  await page.click('[data-act="about"]');
+  assert.match(await page.textContent(".je-about"), /Trigger\s*t\s*Outcome.*Evidence\s*"I always lose the note\."/s);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: the todo example keeps one preview document across steps and screen beats; the callout shows on the step's own screen only", { skip }, async () => {
+  const { doc: d } = await load(await locate(join(ROOT, "examples/todo")));
+  const page = await openExplorer("todo", d, {}, "#/j-tasks-01/phone/1", null, "/examples/todo/.journeys/");
+  const frame = page.frameLocator(".je-device iframe");
+  await frame.locator("header h1").waitFor();                       // Today
+  assert.equal(await page.locator(".je-device iframe").count(), 1);
+  await page.evaluate(() => { const f = document.querySelector(".je-device iframe"); f.dataset.mark = "1"; f.contentWindow.__mark = 1; window.__loads = 0; f.addEventListener("load", () => window.__loads++); });
+  const same = () => page.evaluate(() => { const fs = document.querySelectorAll(".je-device iframe"); return fs.length === 1 && fs[0].dataset.mark === "1" && fs[0].contentWindow.__mark === 1 && window.__loads === 0; });
+  // The screen beat inside step 1: Quick add is drawn by the same document.
+  await frame.locator(".sheet").waitFor();
+  assert.equal(await page.getAttribute(".je-device iframe", "title"), "Quick add preview");
+  assert.ok(await same(), "a screen beat must not reload the preview");
+  // Step 2 starts on Quick add (another screen than step 1 started on) and goes back to Today.
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector(".je-device [data-hl]");
+  await frame.locator(".sheet").waitFor();
+  assert.ok(await same(), "a step boundary must not reload the preview");
+  await page.locator(".je-beats > button").last().click();
+  await frame.locator('[data-je-anchor="row:new"]').waitFor();
+  await page.waitForFunction(() => !document.querySelector(".je-device [data-hl]"));
+  assert.equal(await frame.locator(".sheet").count(), 0);
+  assert.ok(await same());
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: a different preview page loads behind the one on show, then swaps", { skip }, async () => {
+  const pg = (name) => `<!doctype html><body style="margin:0"><h1>${name}</h1><script type="module">import { onJourneyStep } from "/src/screen-client.js"; onJourneyStep(() => {});</script>`;
+  pages["/fast.html"] = pg("Fast page");
+  pages["/slow.html"] = pg("Slow page");
+  const d = doc();
+  d.screens.Today.preview = "fast.html";
+  d.screens.Add.preview = "slow.html";
+  const page = await openExplorer("swap", d, {}, "#/j-add-01/phone/1");
+  await page.frameLocator(".je-device iframe").locator("h1").waitFor();
+  await page.keyboard.press("ArrowRight");
+  // While the slow page loads, the old one is still on show and the new one is hidden.
+  await page.waitForSelector(".je-device iframe.pending", { state: "attached" });
+  assert.equal(await page.frameLocator(".je-device iframe:not(.pending)").locator("h1").textContent(), "Fast page");
+  await page.waitForFunction(() => document.querySelectorAll(".je-device iframe").length === 1 && !document.querySelector(".je-device iframe.pending"));
+  assert.equal(await page.frameLocator(".je-device iframe").locator("h1").textContent(), "Slow page");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("explorer: a preview that throws shows its error over the screen, on load and on a later step, until a render succeeds", { skip }, async () => {
+  const d = doc();
+  d.screens.Today.preview = "test/fixtures/throwing.html";
+  d.screens.Add.preview = "test/fixtures/throwing.html";
+  d.journeys[0].steps = [
+    { actor: "user", action: "Open Today.", surface: "phone", screen: "Today", state: { boom: true } },
+    { actor: "user", action: "Open Add.", surface: "phone", screen: "Add" },
+    { actor: "user", action: "Break it.", surface: "phone", screen: "Add", state: { boom: true } },
+  ];
+  const page = await openExplorer("error", d, {}, "#/j-add-01/phone/1");
+  const logs = [];
+  page.on("console", (m) => { if (m.type() === "error") logs.push(m.text()); });
+  // From the hash, on load.
+  await page.waitForSelector(".je-stage-err:not([hidden])");
+  assert.match(await page.textContent(".je-stage-err"), /Preview error.*Today failed to render.*items is not iterable/s);
+  // A render that succeeds clears it.
+  await page.keyboard.press("ArrowRight");
+  await page.frameLocator(".je-device iframe").locator("h1", { hasText: "Add" }).waitFor();
+  await page.waitForSelector(".je-stage-err", { state: "hidden" });
+  // From a message, on a later step.
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector(".je-stage-err:not([hidden])");
+  assert.match(await page.textContent(".je-stage-err"), /Add failed to render.*items is not iterable/s);
+  assert.ok(logs.some((l) => /journeys: render failed/.test(l)), "the page logs the render error");
+  assert.ok(!logs.some((l) => /bad state in hash/.test(l)));
   assert.deepEqual(page.errors, []);
   await page.close();
 });

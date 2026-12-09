@@ -116,24 +116,24 @@
     "Today": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=today",
+      "preview": "../screens/app.html",
       "description": "Today's tasks, grouped by list."
     },
     "Quick add": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=add",
+      "preview": "../screens/app.html",
       "description": "Bottom sheet for adding a task in one line."
     },
     "Task detail": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=detail"
+      "preview": "../screens/app.html"
     },
     "All done": {
       "status": "built",
       "surface": "phone",
-      "preview": "../screens/app.html?screen=done",
+      "preview": "../screens/app.html",
       "description": "Empty state when today is cleared."
     },
     "Notification": {

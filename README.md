@@ -198,6 +198,28 @@ Warnings point at journeys that load but could be better:
 - `"surface": null` on a step whose actor is not `system`: something done away from the product is not a step.
 - a journey-level `frequency` when every trigger has its own (it is not used), a surface that is not stated, a tap on an anchor a screen without a preview does not list, and a screen no step uses.
 
+## The explorer's views
+
+**The list** groups the journeys.
+Filter it by text, by group, to journeys with gaps, or to the batch.
+The breadcrumb shows where you are: picking a group adds it as a crumb (Todo › Journeys › Tasks).
+**Journeys** in the breadcrumb, or the project name, always goes back to every journey: it clears the group, the search text, Gaps only and Batch only.
+The group crumb of an open journey goes to the list filtered to that group.
+`Esc` goes back to the list as you left it.
+
+A journey has two views.
+
+**Walkthrough** is for reviewing: the step list, the screen for each step, and the player.
+It is where a journey opens as soon as one of its steps is on a built screen, on the surface of the first such step.
+Above the step list, a panel gives the reason for the journey: its trigger or triggers, outcome, frequency and the quoted evidence.
+Collapse it with its heading; it stays collapsed or open for the rest of the browser session.
+Each step in the list shows the user's action and, on its own line, the app's response.
+
+**Definition** is the spec on one page, for the author and for whoever signs off the wording.
+It has everything the journey file says: status and its note, where the journey came from, group, every trigger with its own frequency and quote, outcome, surfaces, the Tests row, and every step on every surface with its checks, notes and gaps.
+It is where a journey opens while none of its screens is built, when a walkthrough would be all gap cards.
+`1` and `2` switch between the two.
+
 ## Screen previews
 
 A built screen can have a `preview` URL (relative to the journeys folder, so
@@ -205,7 +227,8 @@ A built screen can have a `preview` URL (relative to the journeys folder, so
 relative previews work locally; `build` rewrites them for the output file. The
 explorer loads it in an iframe at the surface's viewport size and scales it to fit.
 Each step's `state` reaches the page two ways: in the URL hash (`#je=<json>`) on
-load, and by `postMessage` on each step change. `src/screen-client.js` handles both:
+load, and by `postMessage` on each step change, each beat and each screen change.
+`src/screen-client.js` handles both:
 
 ```js
 import { onJourneyStep } from "/src/screen-client.js";   // served by `serve`
@@ -213,7 +236,28 @@ onJourneyStep(({ journey, step, screen, state, fixtures, ext }) => render(screen
 ```
 
 `screen` is the screen on show at this moment: the step's own, or the one a `screen` beat has changed to.
-A page that draws several screens should pick the one to draw from it.
+
+**One page, many screens.**
+A page that draws several screens should be registered under the same `preview` URL for every one of them, and pick the screen to draw from `screen`:
+
+```json
+"Today":     { "status": "built", "surface": "phone", "preview": "../screens/app.html" },
+"Quick add": { "status": "built", "surface": "phone", "preview": "../screens/app.html" }
+```
+
+The explorer keeps a preview's document alive for as long as the URL before the `#` stays the same, and only posts the new message.
+So with one URL the page loads once for the whole journey, and a screen change, at a step boundary or from a `screen` beat inside a step, is a re-render with no reload and no flash.
+A URL per screen (`app.html?screen=today`, `app.html?screen=add`) still works, but the query is part of the URL, so the page reloads on every screen change.
+
+When the next screen is a different page, the explorer loads it behind the one on show and swaps when the new page reports its first anchors (or shortly after it loads, for a page that reports none).
+Playback waits for the swap.
+A page should draw nothing before its first message when it is inside the explorer, so a default screen never shows for a moment.
+
+**Errors.**
+When the page's render callback throws, `screen-client.js` logs it with `console.error` and posts `{ type: "journeys:error", message }` to the explorer, which shows the message over the preview until a later render succeeds.
+A broken preview looks broken instead of showing a plausible stale screen.
+A `#je=` hash that does not parse is logged as a bad hash, separately.
+A page that does not use `screen-client.js` can post the same message itself.
 
 `fixtures` is the project's sample data: an optional `fixtures` object in `project.json` (the tasks, books or accounts the journeys are walked on), sent unchanged with every step.
 Screens render from it, and a step's `state` stays a small patch for its moment: which task is ticked, what was just added.
@@ -221,6 +265,7 @@ Screens render from it, and a step's `state` stays a small patch for its moment:
 `ext` carries host-specific step data untouched (for example animation scripts).
 
 A step's `highlight` (`{x, y, w, h, text}` in viewport pixels) draws a review callout over the preview.
+It shows while the step's own screen is on show, and hides once a `screen` beat has moved on.
 
 ## Beats: step animations
 
@@ -259,6 +304,9 @@ The preview changes to it, and taps after it are looked up on it.
 With a `state` object beside it (`{ "screen": "Today", "state": { "added": "Book the dentist" } }`) the new screen starts from that state, as a new step would; without one, the state so far carries over.
 
 Start a step with a short hold and do not end with one: **Play journey** adds the pause between steps.
+That pause is 300 ms after a step with beats, once per boundary; a step that does end on a hold (older journeys) gets no extra pause.
+A step without beats has nothing to play, so it stays up long enough to read: 1.5 s, or 2 s for a missing-screen card.
+All of them shorten or lengthen with the playback speed.
 
 **Anchors.** `tap` targets are named. Mark elements in a preview page with
 `data-je-anchor="save"`; `screen-client.js` reports their rectangles after every
@@ -347,6 +395,7 @@ By convention a project keeps its theme at `.journeys/theme.css`.
 
 `←` `→` steps · `Space` play or pause · `,` `.` beats · `J` play journey · `[` `]` previous and next journey · `1` definition · `2` walkthrough · `S` next surface · `L` mock or live · `B` before or after · `C` comment · `⌘K` / `Ctrl+K` open a journey · `Esc` back.
 Links are stable: `#/j-tasks-01/phone/2` opens step 2 of that journey on the phone; `#/j-tasks-01@before/phone/2` opens its Before version.
+`#/j-tasks-01` opens the journey on its default view, and `#/j-tasks-01/def` opens its Definition.
 
 ## Layout
 

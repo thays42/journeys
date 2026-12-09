@@ -9,6 +9,22 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
+// Play journey: how long a step stays up after its beats finish, in ms at 1× speed.
+// The pause belongs to the step boundary, once: the next step starts with its own short hold, so a step that
+// already ends on a hold (journeys written to "hold, act, hold") gets no pause on top of it.
+// A step without beats has nothing to play, so it stays up long enough to read.
+export const DWELL = { beats: 300, still: 1500, gap: 2000 };
+export function dwellFor(s) {
+  const beats = (s && Array.isArray(s.beats) ? s.beats : []);
+  if (!beats.length) return s && s.kind === "gap" ? DWELL.gap : DWELL.still;
+  const last = beats[beats.length - 1];
+  return last && typeof last === "object" && "hold" in last ? 0 : DWELL.beats;
+}
+
+// A preview page that replaces another is shown when it reports its first anchors; one that reports none
+// is shown this long after it loads, and any page this long after it was asked for.
+const SWAP_AFTER_LOAD = 150, SWAP_MAX = 2500;
+
 // extras (all optional):
 //   evidence: { runs, journeys, tested } from src/runs.js loadEvidence(); its paths resolve against baseUrl.
 //   batch: { name, base, short, journeys: { id: "new" | "changed" | "removed" }, screens, before: doc, beforeUrl }
@@ -38,6 +54,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const savePref = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
   const S = { view: "home", id: null, tab: "def", step: 0, q: "", group: "all", gapsOnly: false, batchOnly: false, pal: false, palQ: "", palI: 0, version: "after",
     commenting: false, draft: null, selC: null,
+    about: (() => { try { return sessionStorage.getItem("journeys-about") !== "0"; } catch { return true; } })(),
     source: hasEvidence ? pref("journeys-source", "mock", (v) => v === "mock" || v === "live") : "mock",
     video: pref("journeys-live-video", "0", (v) => v === "0" || v === "1") === "1" };
   let walkKey = null, stage = null, ro = null;
@@ -152,11 +169,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   const diffChip = (d) => d ? `<span class="je-chip batch ${d === "added" ? "new" : d}">${{ added: "New step", changed: "Changed", removed: "Removed in this batch" }[d]}</span>` : "";
 
   // ---------- routing ----------
-  // Hash: #/ (home), #/<journey id> (definition), #/<journey id>/<frame>/<step number in the journey>
+  // Hash: #/ (home), #/<journey id> (its default view), #/<journey id>/def (definition),
+  // #/<journey id>/<frame>/<step number in the journey>
+  // The default view: Walkthrough once a step is on a built screen (on the frame of the first such step), else Definition.
+  const defaultTab = (j) => ((j.steps.find((s) => s.frames.length && s.screens.some((x) => x.status === "built")) || {}).frames || [])[0] || "def";
   const toHash = () => {
     if (S.view === "home") return "#/";
     const id = S.id + (S.version === "before" ? "@before" : "");
-    if (S.tab === "def") return `#/${id}`;
+    if (S.tab === "def") return `#/${id}/def`;
     const fs = frameSteps(cur(), S.tab);
     return `#/${id}/${S.tab}/${fs.length ? fs[Math.min(S.step, fs.length - 1)].n : 1}`;
   };
@@ -170,7 +190,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (parts[0] && M.byId[parts[0]]) {
       const j = M.byId[parts[0]];
       S.view = "journey"; S.id = j.id;
-      S.tab = parts[1] && j.frames.includes(parts[1]) ? parts[1] : "def";
+      S.tab = parts[1] === "def" ? "def" : parts[1] && j.frames.includes(parts[1]) ? parts[1] : defaultTab(j);
       const n = parseInt(parts[2], 10) || 1;
       const fs = S.tab === "def" ? [] : frameSteps(j, S.tab);
       const k = fs.findIndex((x) => x.n >= n);
@@ -191,13 +211,14 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     P.jplay = false;
     const inWalk = S.view === "journey" && S.tab !== "def";
     const pickFrame = () => [S.tab, S.lastFrame].find((f) => j.frames.includes(f)) || j.frames[0];
-    const t = tab && (tab === "def" || j.frames.includes(tab)) ? tab : (inWalk && j.frames.length ? pickFrame() : "def");
+    const t = tab && (tab === "def" || j.frames.includes(tab)) ? tab : (inWalk && j.frames.length ? pickFrame() : defaultTab(j));
     S.pal = false;
     Object.assign(S, { view: "journey", id, tab: t, step: 0 });
     history.pushState(null, "", toHash());
     render();
   };
-  const goHome = () => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home" }); };
+  // Back to the list. all: show every journey, clearing the group, the search text, gaps only and batch only.
+  const goHome = (all) => { setVersion("after"); history.pushState(null, "", "#/"); set({ view: "home", ...(all ? { group: "all", q: "", gapsOnly: false, batchOnly: false } : {}) }); };
   /** Switch Before and After on the open journey, keeping the matching step. */
   const switchVersion = (v) => {
     if (!inVersion(v, S.id) || v === S.version) return;
@@ -253,7 +274,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
 
   function renderHeader() {
     const j = cur();
-    let crumbs = `<button data-act="home" class="project">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" ${S.view === "home" ? 'aria-current="page"' : ""}>Journeys</button>`;
+    const listGroup = S.view === "home" && S.group !== "all" ? M.groups.find((g) => g.id === S.group) : null;
+    let crumbs = `<button data-act="home" class="project" title="Every journey">${esc(D.project.name)}</button><span class="sep">›</span><button data-act="home" title="Every journey" ${S.view === "home" && !listGroup ? 'aria-current="page"' : ""}>Journeys</button>`;
+    if (listGroup) crumbs += `<span class="sep">›</span><button aria-current="page" data-act="noop">${esc(listGroup.label)}</button>`;
     let right = "";
     if (S.view === "journey" && j) {
       crumbs += `<span class="sep je-hide-narrow">›</span><button class="je-hide-narrow" data-act="group" data-group="${esc(j.group)}">${esc(j.groupLabel)}</button><span class="sep">›</span><button aria-current="page" data-act="noop">${esc(j.title)}</button>`;
@@ -352,6 +375,25 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     </dl>`;
   }
 
+  /** Walkthrough: why the journey exists, above the step list. Collapsible; the choice lasts the browser session. */
+  function aboutHtml(j) {
+    const many = j.triggers.length > 1;
+    const quote = (t) => (t ? `<span class="quote">${esc(t)}</span>` : "");
+    // With one trigger its quote is the journey's evidence; with several, each trigger keeps its own.
+    const evidence = many ? (j.evidence ? [j.evidence] : []) : j.quotes;
+    return `<section class="je-about" aria-label="About this journey">
+      <button class="head" data-act="about" aria-expanded="${S.about}" title="${S.about ? "Hide" : "Show"} trigger, outcome, frequency and evidence"><span class="je-kicker">Why this journey</span><span class="tw" aria-hidden="true">${S.about ? "▾" : "▸"}</span></button>
+      ${S.about ? `<dl>
+        <dt>${many ? "Triggers" : "Trigger"}</dt><dd>${many
+          ? `<ul>${j.triggers.map((t) => `<li>${esc(t.text)}${t.frequency ? `<span class="je-muted"> · ${esc(frequencyText(t.frequency).text)}</span>` : ""}${quote(t.evidence)}</li>`).join("")}</ul>`
+          : esc(j.triggerText)}</dd>
+        <dt>Outcome</dt><dd>${esc(j.outcome)}</dd>
+        <dt>Frequency</dt><dd>${esc(j.freq.text)}</dd>
+        ${evidence.length ? `<dt>Evidence</dt><dd>${evidence.map(quote).join("")}</dd>` : ""}
+      </dl>` : ""}
+    </section>`;
+  }
+
   /** Definition rows: the version's steps, plus ghost rows for steps only the other version has. */
   function defRows(j) {
     if (batchKind(j.id) !== "changed" || !V.before) return j.steps.map((s, k) => ({ s, diff: null }));
@@ -384,7 +426,6 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   // P: player for the current step. The explorer owns the clock; screens render state.
   const P = { key: null, tl: null, t: 0, playing: false, speed: 1, jplay: false, endAt: 0, raf: 0, last: 0, sent: null, copied: false };
   const KB_H = 300;
-  const dwellFor = (s) => (s.beats && s.beats.length ? 700 : s.kind === "gap" ? 2600 : 1600);
   const fmt = (ms) => (ms / 1000).toFixed(1) + " s";
 
   function renderWalk() {
@@ -403,8 +444,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       P.key = null;
     }
     const s = steps[S.step];
-    $body.querySelector(".je-rail").innerHTML = `<h2 class="je-kicker" style="padding-bottom:6px">${esc(D.surfaces[frame].label)} steps · ${steps.length}</h2>` +
-      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${actionHtml(x)}</span><span>${diffChip(stepDiff(j.id, x.n - 1))}${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
+    $body.querySelector(".je-rail").innerHTML = aboutHtml(j) + `<h2 class="je-kicker" style="padding-bottom:6px">${esc(D.surfaces[frame].label)} steps · ${steps.length}</h2>` +
+      steps.map((x, k) => `<button data-act="step" data-n="${k}" ${k === S.step ? 'aria-current="step"' : ""}><span class="n">${x.n}</span><span class="body"><span><span class="actor" style="font-weight:600;color:var(--je-muted)">${esc(x.actorLabel)} · </span>${esc(x.action)}</span>${x.response ? `<span class="resp">→ ${esc(x.response)}</span>` : ""}<span>${diffChip(stepDiff(j.id, x.n - 1))}${screenChip(x)}${x.beats && x.beats.length ? ` <span class="je-chip">▶ ${x.beats.length} beats</span>` : ""}</span></span></button>`).join("");
     const cur_ = $body.querySelector('.je-rail [aria-current="step"]');
     if (cur_) cur_.scrollIntoView({ block: "nearest" });
 
@@ -436,7 +477,6 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn primary" data-act="copyRef">Copy ref</button></div>
         <p class="je-muted je-copied" style="font-size:12px;margin:0"></p>
         <p class="je-muted" style="font-size:12px;line-height:16px;margin:0">Pause where the problem shows, copy the ref, and paste it into your comment.</p></section>` : ""}
-      <section><h2 class="je-kicker" style="padding-bottom:4px">Journey</h2>${fieldsDl(j)}</section>
       <p class="je-keys">Keys: ← → steps · Space play or pause · , . beats · J play journey · [ ] journeys · 1 2 views${j.frames.length > 1 ? " · S surface" : ""}${hasEvidence ? " · L mock or live" : ""}${batchKind(j.id) && V.before ? " · B before or after" : ""} · C comment · ⌘K open · Esc back</p>` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     const srcBadge = !LS ? "" : LS.ok
@@ -600,7 +640,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     }
     const layer = stage.device.querySelector(".layer"), overlay = stage.device.querySelector(".overlay");
     stage.kbOn = vp.width < 600;
-    if (!s) { layer.innerHTML = ""; overlay.innerHTML = ""; stage.src = null; stage.iframe = null; stage.live = null; layoutStage(); return; }
+    if (!s) { clearTimeout(stage.swapTimer); layer.innerHTML = ""; overlay.innerHTML = ""; stage.src = null; stage.iframe = null; stage.live = null; stage.pending = null; stage.error = null; layoutStage(); return; }
     const L = S.source === "live" ? liveFor(j, s) : null;
     stage.live = L && L.ok ? L : null;
     stage.liveWhy = L && !L.ok ? L.why : null;
@@ -616,7 +656,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         // Preload this step's captures so stepping through beats does not flicker.
         if (!useVideo) [st.startShot, st.shot, ...Object.values(st.beats || {})].filter(Boolean).forEach((p) => { new Image().src = evUrl(p); });
       }
-      stage.iframe = null; stage.anchors = {};
+      clearTimeout(stage.swapTimer);
+      stage.iframe = null; stage.anchors = {}; stage.pending = null; stage.error = null;
       stage.videoEl = useVideo ? layer.firstElementChild : null;
       stage.imgEl = useVideo ? null : layer.firstElementChild;
       if (stage.videoEl) {
@@ -638,17 +679,41 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       const bare = url.href.split("#")[0];
       const msg = frameMsg(j, s, f0);
       url.hash = "je=" + encodeURIComponent(JSON.stringify(msg));
-      if (stage.src !== bare || !stage.iframe || !layer.querySelector("iframe")) {
-        layer.innerHTML = `<iframe title="${esc(scr.name)} preview" width="${vp.width}" height="${vp.height}"></iframe>`;
-        stage.iframe = layer.firstElementChild;
-        stage.anchors = {};
-        stage.iframe.addEventListener("load", () => { P.sent = null; drawFrame(); });
-        stage.iframe.src = url.href;
+      if (stage.src !== bare || !stage.iframe || !stage.iframe.isConnected) {
+        // A different page. What is on show stays until the new page has rendered, so there is no blank or
+        // default-screen flash: the new iframe loads hidden, and reveal() swaps them.
+        const old = [...layer.children];
+        const fr = document.createElement("iframe");
+        fr.width = vp.width; fr.height = vp.height;
+        if (old.length) fr.className = "pending";
+        layer.append(fr);
+        stage.iframe = fr;
+        stage.anchors = {}; stage.error = null;
+        clearTimeout(stage.swapTimer);
+        stage.pending = old.length ? fr : null;
+        stage.reveal = () => {
+          if (stage.pending !== fr) return;
+          clearTimeout(stage.swapTimer);
+          stage.pending = null;
+          old.forEach((el) => el.remove());
+          fr.classList.remove("pending");
+          P.last = 0;
+        };
+        if (stage.pending) stage.swapTimer = setTimeout(stage.reveal, SWAP_MAX);
+        fr.addEventListener("load", () => {
+          if (stage.iframe !== fr) return;
+          P.sent = null; drawFrame();
+          if (stage.pending === fr) { clearTimeout(stage.swapTimer); stage.swapTimer = setTimeout(stage.reveal, SWAP_AFTER_LOAD); }
+        });
+        fr.src = url.href;
         stage.src = bare;
       }
+      // Same page, another screen or step: the document stays, and drawFrame posts the new message.
+      stage.iframe.title = `${scr.name} preview`;
       P.sent = null;
     } else {
-      stage.src = null; stage.iframe = null; stage.anchors = {};
+      clearTimeout(stage.swapTimer);
+      stage.src = null; stage.iframe = null; stage.anchors = {}; stage.pending = null; stage.error = null;
       const users = scr ? screenUsers(M, scr.name).length : 0;
       layer.innerHTML = {
         gap: `<div class="card gap"><span class="je-kicker">Missing screen</span><span class="title">${esc(scr && scr.name)}</span><span class="je-muted">${users > 1 ? `Needed by ${users} journeys.` : "Needed by this journey only."}</span></div>`,
@@ -657,9 +722,20 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         unnamed: `<div class="card"><span class="je-kicker">No screen named</span><span style="font-size:16px;line-height:22px">This step happens on ${esc(surfaceText(s))} but names no screen.</span></div>`,
       }[kind] || "";
     }
-    overlay.innerHTML = (s.highlight ? `<div class="je-hl" data-hl><span>${esc(s.highlight.text)}</span></div>` : "") + `<div class="pins"></div><div class="je-pick"></div>`;
-    stage.hl = s.highlight || null;
+    // The callout marks a place on the step's own screen: it goes once a screen beat has moved on.
+    const hl = s.highlight && (!s.screen || !scr || scr.name === s.screen.name) ? s.highlight : null;
+    overlay.innerHTML = (hl ? `<div class="je-hl" data-hl><span>${esc(hl.text)}</span></div>` : "") + `<div class="je-stage-err" role="alert" hidden></div><div class="pins"></div><div class="je-pick"></div>`;
+    stage.hl = hl;
+    showError();
     layoutStage();
+  }
+
+  /** A preview that failed to render says so over the screen, until a later render succeeds. */
+  function showError() {
+    const el = stage && stage.device && stage.device.querySelector(".je-stage-err");
+    if (!el) return;
+    el.hidden = !stage.error;
+    el.innerHTML = stage.error ? `<span class="je-kicker">Preview error</span><span class="title">${esc(stage.shown || "This screen")} failed to render</span><code>${esc(stage.error)}</code><span class="hint">The screen behind may be stale. The browser console of the preview page has the stack.</span>` : "";
   }
 
   /** The screen at frame f of step s: the one its beats have changed to, or the step's own. { name, ...screen } or null. */
@@ -684,7 +760,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     stage.device.style.width = Math.round(vp.width * sc) + "px";
     stage.device.style.height = Math.round(vp.height * sc) + "px";
     stage.device.querySelectorAll(".chrome, .overlay").forEach((el) => Object.assign(el.style, { width: vp.width + "px", height: vp.height + "px", transform: `scale(${sc})` }));
-    if (stage.iframe) stage.iframe.style.transform = `scale(${sc})`;
+    stage.device.querySelectorAll(".layer iframe").forEach((el) => { el.style.transform = `scale(${sc})`; });
     stage.device.querySelectorAll(".je-live").forEach((el) => { el.style.transform = `scale(${sc})`; });
     const hl = stage.device.querySelector("[data-hl]");
     if (hl && stage.hl) Object.assign(hl.style, { left: stage.hl.x + "px", top: stage.hl.y + "px", width: stage.hl.w + "px", height: stage.hl.h + "px" });
@@ -694,7 +770,16 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
   // Anchors reported by the preview page (elements with data-je-anchor).
   window.addEventListener("message", (e) => {
     if (!stage || !stage.iframe || e.source !== stage.iframe.contentWindow) return;
-    if (e.data && e.data.type === "journeys:anchors" && e.data.anchors) stage.anchors = e.data.anchors;
+    // Anchors follow every successful render: they clear an error, and show a page that was loading behind another.
+    if (e.data && e.data.type === "journeys:anchors" && e.data.anchors) {
+      stage.anchors = e.data.anchors;
+      if (stage.error) { stage.error = null; showError(); }
+      if (stage.pending) stage.reveal();
+    } else if (e.data && e.data.type === "journeys:error") {
+      stage.error = String(e.data.message || "The page threw while rendering.");
+      showError();
+      if (stage.pending) stage.reveal();
+    }
   });
   const anchorRect = (s, target, beat) => {
     if (target && typeof target === "object") return [target.x - 22, target.y - 22, 44, 44];
@@ -776,7 +861,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     if (S.view !== "journey" || S.tab === "def" || !P.tl) return;
     const dt = P.last ? Math.min(100, now - P.last) : 0;
     P.last = now;
-    if (P.playing) {
+    // The clock waits while the next page loads behind the one on show.
+    if (P.playing && !(stage && stage.pending)) {
       P.t = Math.min(P.tl.total || 260, P.t + dt * P.speed);
       if (P.t >= (P.tl.total || 260)) {
         if (!P.jplay) P.playing = false;
@@ -855,8 +941,9 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const a = t.dataset.act;
     if (a === "palClose" && e.target !== t) return; // clicks inside the dialog
     switch (a) {
-      case "home": goHome(); break;
+      case "home": goHome(true); break;
       case "group": goHome(); set({ group: t.dataset.group }); break;
+      case "about": S.about = !S.about; try { sessionStorage.setItem("journeys-about", S.about ? "1" : "0"); } catch { /* private mode */ } render(); break;
       case "open": openJourney(t.dataset.id, undefined, t.dataset.version); break;
       case "version": switchVersion(t.dataset.v); break;
       case "batchOnly": set({ batchOnly: !S.batchOnly }); break;

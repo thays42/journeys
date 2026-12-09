@@ -18,5 +18,7 @@ Serve the Journeys explorer.
    ```
    Pass through options from `$ARGUMENTS`. If `.journeys/theme.css` exists, pass `--theme .journeys/theme.css`.
 4. Tell the user the URL (default http://localhost:4321/) and the keys: ← → steps, Space play or pause, `,` `.` beats, J play journey, [ ] journeys, 1 2 Definition or Walkthrough, S surface, ⌘K open.
+   A journey opens on Walkthrough once one of its screens is built, and on Definition (the full spec, with the Tests row) before that.
+   "Journeys" in the breadcrumb clears every list filter.
 
 The server serves `--root` (default: the current folder) at `/data/`, so relative `preview` URLs work as long as the screens are under it. Journey files are re-read on each page load, so edits show on refresh. Preview pages can import `/src/screen-client.js`.

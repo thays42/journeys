@@ -85,7 +85,7 @@ You should see your journeys as `wanted`, with gaps (screens marked `missing`) a
 
 > Make preview pages for the screens so I can walk the journeys. Plain HTML, phone size. Add beats so the taps and typing animate.
 
-Claude uses the `screens` and `beats` skills. It should write preview pages (for example `mock/list.html`, `mock/add.html`), set each screen's `preview`, mark the screens `built`, and add `data-je-anchor` names to the tappable elements.
+Claude uses the `screens` and `beats` skills. It should write one preview page that draws every phone screen (for example `mock/app.html`), set each screen's `preview` to it, mark the screens `built`, and add `data-je-anchor` names to the tappable elements.
 
 Open the explorer:
 
@@ -93,9 +93,15 @@ Open the explorer:
 J serve
 ```
 
-Go to http://localhost:4321/. Open a journey, then **Walkthrough**, then **Play journey**.
+Go to http://localhost:4321/. Open a journey.
+It opens on **Walkthrough**, because its screens are built now; before the mocks it opened on **Definition**.
+Press **Play journey**.
 
-Check: each step renders its mock screen; taps show a ring on the right element; typing fills the field. A step that changes screen (tap Add, the Add screen opens) does so without leaving the step. The **Tests** row on the definition says `No test`.
+Check: each step renders its mock screen; taps show a ring on the right element; typing fills the field. A step that changes screen (tap Add, the Add screen opens) does so without leaving the step.
+If the mocks are one page registered under one `preview` URL, the screen changes without a reload.
+A mock that throws shows its error over the screen.
+The panel above the step list gives the journey's trigger, outcome, frequency and evidence.
+The **Tests** row on the **Definition** (press `1`) says `No test`.
 
 ```bash
 J validate
@@ -140,7 +146,7 @@ Check: `J status` shows `passing` for every journey. `npx playwright test` passe
 
 ### 1.5 Review Mock and Live
 
-Reload the explorer. Open a journey's **Walkthrough**.
+Reload the explorer. Open a journey; it opens on **Walkthrough**.
 
 - Press `L` (or the **Live** button). The device now shows screenshots from the test run: one at step start, one after each tap or typing, one at step end. Taps show where the test clicked. The caption says `Live · <date>`.
 - In the right panel, **Live evidence** has **Frames** and **Video**. Pick **Video** and play: the video seeks with the step.
@@ -179,7 +185,7 @@ It lists `changed j-...-01 Add a book (steps: ~1)` and `new j-...-02 Mark a book
 Reload the explorer.
 
 - The home page has a **Batch · feature/mark-read** section. `Batch only` filters to it.
-- Open **Add a book**. Changed steps are marked `Changed`; a removed step shows as a ghost row.
+- Open **Add a book**. Changed steps are marked `Changed`; in **Definition** (`1`) a removed step shows as a ghost row.
 - Press `B` (or **Before** / **After** in the header). Before is the journey as it is on `main`, with `main`'s mock. You stay on the same step.
 - On After, press `L`. Unchanged steps show the live app; the changed step shows the mock, labeled `Mock · this step changed since the last run`.
 
@@ -268,7 +274,7 @@ J comments import comments.json
 
 ## Keys
 
-`←` `→` steps · `Space` play · `J` play journey · `L` mock or live · `B` before or after · `C` comment · `Esc` cancel or back · `⌘K` open a journey.
+`←` `→` steps · `Space` play · `J` play journey · `1` definition · `2` walkthrough · `L` mock or live · `B` before or after · `C` comment · `Esc` cancel or back · `⌘K` open a journey.
 
 ## Known limits
 

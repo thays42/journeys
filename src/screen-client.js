@@ -3,6 +3,9 @@
 // step = { journey, step, screen, state, ext, chrome: { keyboard: px } }. It fires on load (from the URL hash)
 // and on every step change (from postMessage), so one page serves a whole journey.
 //
+// A render callback that throws is logged with console.error and reported to the explorer as
+// { type: "journeys:error", message }, which shows it over the preview. Do not catch render errors yourself.
+//
 // Tap beats find their targets by anchor name. Mark elements with data-je-anchor="name"
 // and this helper reports their rectangles to the explorer after every render.
 export function reportAnchors() {
@@ -15,12 +18,32 @@ export function reportAnchors() {
   window.parent.postMessage({ type: "journeys:anchors", anchors }, "*");
 }
 
+/** Tell the explorer the page failed to render, so the stage shows it. Also logs it. */
+export function reportError(err) {
+  const message = err && err.message ? String(err.message) : String(err);
+  console.error("journeys: render failed", err);
+  if (window.parent !== window) window.parent.postMessage({ type: "journeys:error", message }, "*");
+}
+
 export function onJourneyStep(cb) {
   let last = null;
-  const fire = (m) => { const k = JSON.stringify(m); if (k !== last) { last = k; cb(m); requestAnimationFrame(reportAnchors); } };
+  // The page's render runs outside any parse try: its errors are render errors, reported as such.
+  const fire = (m) => {
+    const k = JSON.stringify(m);
+    if (k === last) return;
+    last = k;
+    try {
+      const r = cb(m);
+      if (r && typeof r.then === "function") r.then(null, reportError);
+    } catch (e) { reportError(e); return; }
+    requestAnimationFrame(reportAnchors);
+  };
   const fromHash = () => {
-    const m = /(?:^|[#&])je=([^&]*)/.exec(location.hash);
-    if (m) { try { fire(JSON.parse(decodeURIComponent(m[1]))); } catch (e) { console.warn("journeys: bad state in hash", e); } }
+    const h = /(?:^|[#&])je=([^&]*)/.exec(location.hash);
+    if (!h) return;
+    let m;
+    try { m = JSON.parse(decodeURIComponent(h[1])); } catch (e) { console.warn("journeys: bad state in hash", e); return; }
+    fire(m);
   };
   window.addEventListener("message", (e) => { if (e.data && e.data.type === "journeys:step") fire(e.data); });
   window.addEventListener("hashchange", fromHash);
