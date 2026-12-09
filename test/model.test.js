@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
-import { validate, buildModel, triggersOf, triggerText, evidenceOf, frequencyOf, frequencyText, monthlyRate, rateText, stepScreens, pathSignature, screenUsers } from "../src/model.js";
+import { validate, buildModel, triggersOf, triggerText, evidenceOf, frequencyOf, frequencyText, monthlyRate, rateText, stepScreens, pathSignature, screenUsers, colorSchemeOf } from "../src/model.js";
 import { locate, load } from "../src/store.js";
 
 const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
@@ -277,4 +277,34 @@ test("a type beat into another field with no tap before it warns; the example do
   assert.deepEqual(typing(d), []);
   s.beats = [{ type: "a", into: "title" }, { hold: 100 }, { type: "b", into: "title" }, { tap: "x" }, { type: "c" }, { type: "d", into: "draft" }];
   assert.deepEqual(typing(d), []);
+});
+
+test("colorScheme: light or dark, on a surface with a viewport", () => {
+  const d = todo();
+  d.surfaces.phone.colorScheme = "dark";
+  d.surfaces.desk.colorScheme = "light";
+  assert.deepEqual(validate(d).errors, []);
+  assert.equal(colorSchemeOf(d, "phone"), "dark");
+  assert.equal(colorSchemeOf(d, "desk"), "light");
+  delete d.surfaces.desk.colorScheme;
+  assert.equal(colorSchemeOf(d, "desk"), "light", "light is the default");
+  for (const bad of ["auto", "Dark", "", null, true]) {
+    d.surfaces.phone.colorScheme = bad;
+    assert.deepEqual(validate(d).errors, ['surfaces.phone.colorScheme: must be "light" or "dark"'], JSON.stringify(bad));
+  }
+  d.surfaces.phone.colorScheme = "dark";
+  // A surface that renders inside another frame is shown in that frame's scheme: it cannot have its own.
+  const inner = Object.keys(d.surfaces).find((id) => d.surfaces[id].frame);
+  d.surfaces[inner].colorScheme = "light";
+  assert.deepEqual(validate(d).errors, [`surfaces.${inner}.colorScheme: set it on "${d.surfaces[inner].frame}", the surface this one renders inside`]);
+  delete d.surfaces[inner].colorScheme;
+  d.surfaces.email = { label: "Email", colorScheme: "dark" };
+  assert.deepEqual(validate(d).errors, ["surfaces.email.colorScheme: needs a viewport"]);
+});
+
+test("colorScheme is in both schemas", async () => {
+  for (const f of ["project", "journeys"]) {
+    const s = JSON.parse(await readFile(new URL(`../schema/${f}.schema.json`, import.meta.url), "utf8"));
+    assert.deepEqual(s.properties.surfaces.additionalProperties.properties.colorScheme.enum, ["light", "dark"], f);
+  }
 });

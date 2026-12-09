@@ -3,8 +3,10 @@
 <head><meta charset="utf-8"><title>Fixture todo app</title></head>
 <body>
 <div id="root"></div>
+<footer data-je-anchor="scheme"></footer>
 <script>
 // A tiny real app for the export and drift tests: /today lists tasks, /add adds one, /tasks/:n shows one.
+// The footer says which color scheme the browser reports, and follows a change.
 // The test server can rename the fab anchor (?fab=) to simulate drift.
 // Its data: what is in localStorage ("tasks", which it saves on every add), else the data set named by
 // ?seed= (or ?data=), else one task. "Reload" loads the page again, as a real navigation would.
@@ -32,6 +34,10 @@ function draw() {
   }
 }
 addEventListener("popstate", draw);
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const scheme = () => { document.querySelector("footer").textContent = `Scheme: ${dark.matches ? "dark" : "light"}`; };
+dark.addEventListener("change", scheme);
+scheme();
 draw();
 </script>
 </body>

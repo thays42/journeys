@@ -136,13 +136,13 @@ test("drift: a capturing walk runs at the mock's pace and records when each tap 
   const spans = rec.steps.map((s) => s.end - s.start);
   spans.slice(0, 2).forEach((span, k) => assert.ok(Math.abs(span - totals[k]) <= 150, `step ${k + 1}: ${span} ms recorded, ${totals[k]} ms in the mock`));
   assert.ok(spans[2] < 500, `step 3 has no beats: ${spans[2]} ms`);
-  // A tap clicks when its marker has played: the beat's start plus its length, on the step's clock.
+  // A tap clicks when its marker has played: the beat's start plus its length, on the step's clock. The two times are rounded apart, so allow a few ms early.
   assert.deepEqual(Object.keys(rec.steps[0].taps), ["1"]);
   assert.deepEqual(Object.keys(rec.steps[1].taps), ["2"]);
   assert.deepEqual(rec.steps[2].taps, {});
   const late = (k, beat, at) => rec.steps[k].taps[beat] - rec.steps[k].start - at;
-  assert.ok(late(0, 1, 300 + 360) >= 0 && late(0, 1, 300 + 360) <= 150, `tap 1 was ${late(0, 1, 660)} ms late`);
-  assert.ok(late(1, 2, 480 + 200 + 250) >= 0 && late(1, 2, 930) <= 150, `tap 2 was ${late(1, 2, 930)} ms late`);
+  assert.ok(late(0, 1, 300 + 360) >= -5 && late(0, 1, 300 + 360) <= 150, `tap 1 was ${late(0, 1, 660)} ms late`);
+  assert.ok(late(1, 2, 480 + 200 + 250) >= -5 && late(1, 2, 930) <= 150, `tap 2 was ${late(1, 2, 930)} ms late`);
   assert.equal(rec.steps[0].boxes["1"].length, 4);
 });
 
@@ -205,4 +205,26 @@ test("drift: a journey's start reaches the app: route parameters, seed, and stor
   // Without the parameter's value the screen cannot open as meant, and validate says so.
   delete d.journeys[0].start;
   assert.match(validate(d).warnings.join("\n"), /j-start-01.*start\.params has no "n"/);
+});
+
+test("drift: the walk runs in the surface's color scheme, light unless it says dark, and a frame change switches it", { skip }, async () => {
+  const d = doc();
+  const scheme = (name) => [{ visible: `Scheme: ${name}`, in: "scheme" }];
+  d.journeys[0].steps = [{ actor: "user", action: "Look.", surface: "phone", screen: "Today", checks: scheme("light") }];
+  const [light] = await drift(d, { playwright, url, timeout: 500 });
+  assert.equal(light.result, "ok", JSON.stringify(light, null, 2));
+  d.surfaces.phone.colorScheme = "dark";
+  const [stale] = await drift(d, { playwright, url, timeout: 500 });
+  assert.equal(stale.result, "drift", "the check for light fails on a dark surface");
+  d.journeys[0].steps[0].checks = scheme("dark");
+  const [dark] = await drift(d, { playwright, url, timeout: 500 });
+  assert.equal(dark.result, "ok", JSON.stringify(dark, null, 2));
+  // A later step on a light frame: the viewport and the scheme both change, then back.
+  d.surfaces.desk = { label: "Desk", viewport: { width: 1200, height: 800 } };
+  d.screens.Wide = { status: "built", surface: "desk", route: "/today" };
+  d.journeys[0].steps.push({ actor: "user", action: "Look on the desk.", surface: "desk", screen: "Wide", checks: scheme("light") },
+    { actor: "user", action: "Back on the phone.", surface: "phone", screen: "Today", checks: scheme("dark") });
+  assert.deepEqual(validate(d).errors, []);
+  const [both] = await drift(d, { playwright, url, timeout: 500 });
+  assert.equal(both.result, "ok", JSON.stringify(both, null, 2));
 });

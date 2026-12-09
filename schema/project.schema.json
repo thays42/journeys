@@ -89,6 +89,13 @@
               }
             }
           },
+          "colorScheme": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "description": "The color scheme the surface's screens are shown in (previews) and tested in. Default light."
+          },
           "frame": {
             "type": "string",
             "description": "Id of the surface whose viewport this surface uses."

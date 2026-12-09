@@ -62,7 +62,8 @@ removed journeys, each with Before and After versions. On the base branch itself
   check: [["check [path] [--journey ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]"],
     `Checks the mock previews in a headless browser, the way the explorer shows them. For every step on a
 screen with a preview, on every frame it applies to, it loads the preview with the step's state, then
-sends the state at each beat. It fails when:
+sends the state at each beat. Each frame is loaded in its surface's colorScheme (light by default).
+It fails when:
   a preview does not load (HTTP error),
   the page throws, reports a render error, or logs a console error or warning,
   a tap's anchor is not on the screen current at that beat exactly once (reported by the page with

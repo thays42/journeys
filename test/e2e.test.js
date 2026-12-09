@@ -149,12 +149,12 @@ test("spec: paced from the beats, with a switch, screenshots at the animations' 
   assert.match(spec, /attach\(`\$\{name\}\.tap`, JSON\.stringify\(when\)/);
   assert.match(spec, /attach\("journeys:paced", \{ body: JSON\.stringify\(PACE\)/);
   assert.match(spec, /page\.screenshot\(\{ animations: "disabled" \}\)/);
-  assert.match(spec, /test\.use\(\{ viewport: \{ width: 390, height: 844 \}, video: \{ mode: "on", size: \{ width: 390, height: 844 \} \} \}\); \/\/ phone/);
+  assert.match(spec, /test\.use\(\{ viewport: \{ width: 390, height: 844 \}, colorScheme: "light", video: \{ mode: "on", size: \{ width: 390, height: 844 \} \} \}\); \/\/ phone/);
   assert.match(spec, /come from export/);
   assert.match(spec, /export again/);
   // No viewport, no size.
   for (const st of j.steps) st.surface = null;
-  assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-01")), /test\.use\(\{ video: "on" \}\);/);
+  assert.match(toPlaywrightSpec(planJourney(d, "j-tasks-01")), /test\.use\(\{ colorScheme: "light", video: "on" \}\);/);
 });
 
 test("start: params fill the route, the seed goes in the query, storage is written before the app loads", () => {
@@ -191,4 +191,33 @@ test("start: params fill the route, the seed goes in the query, storage is writt
   const plain = toPlaywrightSpec(planJourney(d, "j-tasks-01"));
   assert.match(plain, /await page\.goto\("\/today"\);/);
   assert.ok(!plain.includes("addInitScript"));
+});
+
+test("color scheme: the first frame's goes into test.use, light when unset; a frame change switches it only when it differs", () => {
+  const d = todo();
+  // Unset is light, and the spec says so: the run does not depend on the machine's setting.
+  const light = planJourney(d, "j-tasks-01");
+  assert.equal(light.colorScheme, "light");
+  assert.deepEqual(light.viewport, { width: 390, height: 844, frame: "phone" });
+  assert.match(toPlaywrightSpec(light), /test\.use\(\{ viewport: \{ width: 390, height: 844 \}, colorScheme: "light", video: /);
+  assert.doesNotMatch(toPlaywrightSpec(light), /emulateMedia/);
+  d.surfaces.phone.colorScheme = "dark";
+  const dark = planJourney(d, "j-tasks-01");
+  assert.equal(dark.colorScheme, "dark");
+  assert.match(toPlaywrightSpec(dark), /test\.use\(\{ viewport: \{ width: 390, height: 844 \}, colorScheme: "dark", video: \{ mode: "on", size: \{ width: 390, height: 844 \} \} \}\); \/\/ phone/);
+  // A journey that moves from the dark phone to the light desk and back switches scheme with the viewport.
+  const j = d.journeys.find((x) => x.id === "j-tasks-01");
+  const deskScreen = Object.keys(d.screens).find((n) => d.screens[n].surface === "desk");
+  j.steps.push({ ...structuredClone(j.steps[1]), surface: "desk", screen: deskScreen, beats: [], checks: [] }, { ...structuredClone(j.steps[1]), beats: [], checks: [] });
+  const p = planJourney(d, "j-tasks-01");
+  const vops = p.steps.flatMap((s) => s.ops.filter((o) => o.op === "viewport"));
+  assert.deepEqual(vops.map((o) => [o.frame, o.colorScheme]), [["desk", "light"], ["phone", "dark"]]);
+  const spec = toPlaywrightSpec(p);
+  assert.match(spec, /await page\.setViewportSize\(\{ width: \d+, height: \d+ \}\); \/\/ desk\n +await page\.emulateMedia\(\{ colorScheme: "light" \}\); \/\/ desk/);
+  assert.match(spec, /await page\.emulateMedia\(\{ colorScheme: "dark" \}\); \/\/ phone/);
+  // Two frames in the same scheme: the viewport changes and the scheme is left alone.
+  d.surfaces.desk.colorScheme = "dark";
+  const same = planJourney(d, "j-tasks-01");
+  assert.ok(same.steps.flatMap((s) => s.ops.filter((o) => o.op === "viewport")).every((o) => !("colorScheme" in o)));
+  assert.doesNotMatch(toPlaywrightSpec(same), /emulateMedia/);
 });

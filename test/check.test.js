@@ -159,3 +159,76 @@ test("check: a broken project fails, naming step, beat and screen for each failu
   assert.doesNotMatch(r.out, /step 6,/, "a tap on a point and a tap on a present anchor pass");
   line(/1 journey, 6 steps checked: 1 ok, 5 failed \(7 failures\)\./);
 });
+
+test("plan: each frame's message carries its surface's color scheme as chrome.theme, light by default", () => {
+  const d = structuredClone(todo);
+  const themes = (plan, frame) => [...new Set(plan.filter((p) => p.frame === frame).flatMap((p) => [p.colorScheme, ...p.moments.map((m) => m.message.chrome.theme)]))];
+  assert.deepEqual(themes(planCheck(d), "phone"), ["light"]);
+  assert.deepEqual(themes(planCheck(d), "desk"), ["light"]);
+  d.surfaces.desk.colorScheme = "dark";
+  const plan = planCheck(d);
+  assert.deepEqual(themes(plan, "phone"), ["light"]);
+  assert.deepEqual(themes(plan, "desk"), ["dark"]);
+  // A journey on both frames gets each frame's own scheme, and there is no option that overrides it.
+  assert.deepEqual([...new Set(plan.filter((p) => p.journey === "j-tasks-04").map((p) => `${p.frame} ${p.colorScheme}`))], ["phone light", "desk dark"]);
+  assert.deepEqual(themes(planCheck(d, { theme: "light" }), "desk"), ["dark"]);
+});
+
+test("plan: the message carries the journey's start, unchanged, and leaves it out when there is none", () => {
+  const d = structuredClone(todo);
+  const start = { params: { id: 7 }, seed: "two", storage: { tasks: ["From storage"] } };
+  d.journeys.find((j) => j.id === "j-tasks-01").start = start;
+  const plan = planCheck(d, { ids: ["j-tasks-01", "j-tasks-02"] });
+  const mine = plan.filter((p) => p.journey === "j-tasks-01").flatMap((p) => p.moments.map((m) => m.message));
+  for (const msg of mine) assert.deepEqual(msg.start, start);
+  assert.deepEqual(Object.keys(mine[0]), ["type", "journey", "step", "screen", "state", "ext", "fixtures", "start", "chrome"]);
+  for (const p of plan.filter((x) => x.journey === "j-tasks-02")) for (const m of p.moments) assert.ok(!("start" in m.message));
+});
+
+test("check: a preview is loaded in its surface's color scheme, and gets it and the journey's start in the message", { skip }, async () => {
+  const { check } = await import("../src/check.js");
+  const { createServer } = await import("node:http");
+  // A preview that fails, by a console warning, unless the scheme and the start are the ones expected in its URL.
+  const page = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><button data-je-anchor="go">Go</button><script>
+    const want = new URLSearchParams(location.search);
+    const got = (msg) => {
+      const media = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (media !== want.get("scheme")) console.warn("media is " + media);
+      if (msg.chrome.theme !== want.get("scheme")) console.warn("chrome.theme is " + msg.chrome.theme);
+      if (JSON.stringify(msg.start) !== (want.get("start") || undefined)) console.warn("start is " + JSON.stringify(msg.start));
+      const r = document.querySelector("button").getBoundingClientRect();
+      parent.postMessage({ type: "journeys:anchors", anchors: { go: [r.x, r.y, r.width, r.height] } }, "*");
+    };
+    addEventListener("message", (e) => { if (e.data && e.data.type === "journeys:step") got(e.data); });
+    if (location.hash.startsWith("#je=")) got(JSON.parse(decodeURIComponent(location.hash.slice(4))));
+  </script>`;
+  const server = createServer((req, res) => { res.writeHead(200, { "content-type": "text/html" }); res.end(page); });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const baseUrl = `http://127.0.0.1:${server.address().port}/`;
+  const start = { seed: "two" };
+  const step = (surface, screen) => ({ actor: "user", action: "Tap.", surface, screen, beats: [{ tap: "go" }] });
+  const d = {
+    version: 1, project: { name: "Schemes" }, actors: { user: { label: "User" } },
+    surfaces: { phone: { label: "Phone", viewport: { width: 390, height: 844 } }, desk: { label: "Desk", viewport: { width: 1200, height: 800 }, colorScheme: "dark" } },
+    screens: {
+      Light: { status: "built", surface: "phone", preview: "p.html?scheme=light" },
+      Dark: { status: "built", surface: "desk", preview: "p.html?scheme=dark" },
+      Started: { status: "built", surface: "desk", preview: `p.html?scheme=dark&start=${encodeURIComponent(JSON.stringify(start))}` },
+    },
+    journeys: [
+      { id: "j-a-01", title: "Both", status: "exists", trigger: "t", outcome: "o", frequency: { cadence: "daily" }, steps: [step("phone", "Light"), step("desk", "Dark")] },
+      { id: "j-a-02", title: "Started", status: "exists", trigger: "t", outcome: "o", frequency: { cadence: "daily" }, start, steps: [step("desk", "Started")] },
+    ],
+  };
+  try {
+    const { validate } = await import("../src/model.js");
+    assert.deepEqual(validate(d).errors, []);
+    const res = await check(d, { playwright: loadPlaywright(), baseUrl, timeout: 500 });
+    assert.deepEqual(res.map((r) => [r.journey, r.frame, r.status, r.failures.map((f) => f.message)]),
+      [["j-a-01", "phone", "ok", []], ["j-a-01", "desk", "ok", []], ["j-a-02", "desk", "ok", []]]);
+    // The same previews fail when the surfaces say otherwise, so the test above can fail.
+    delete d.surfaces.desk.colorScheme;
+    const wrong = await check(d, { playwright: loadPlaywright(), baseUrl, ids: ["j-a-01"], timeout: 500 });
+    assert.deepEqual(wrong[1].failures.map((f) => f.message), ["console warning: media is light", "console warning: chrome.theme is light"]);
+  } finally { server.close(); }
+});

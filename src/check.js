@@ -9,7 +9,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { compile, screenAtBeats } from "./beats.js";
-import { buildModel } from "./model.js";
+import { buildModel, colorSchemeOf } from "./model.js";
 
 /** Height of the explorer's on-screen keyboard in px. Keep in step with KB_H in src/explorer.js. */
 export const KB_H = 300;
@@ -31,20 +31,22 @@ addEventListener("message", (e) => {
 /**
  * What to check, with no browser involved. doc must pass validate().
  * One entry per step per frame (a surface with a viewport) the step applies to, in journey, frame, step order:
- * { journey, title, step, frame, viewport, screen (the step's own), moments }.
+ * { journey, title, step, frame, viewport, colorScheme (the frame's surface colorScheme, light by default), screen (the step's own), moments }.
  * A moment is a point in the step's timeline where the state can change: the start, the start of every beat
  * (which is the end of the one before) and the end. Moments at the same time are one moment.
  * { t, beat (1-based: the first beat that starts at t, or the last beat at the end; 0 when the step has no beats), end, screen, preview (URL as written, or null when the
  *   screen at this moment has none), message (what the explorer sends), taps: [{ beat, anchor, screen }] }.
+ * The message has the journey's start when it has one, and the frame's color scheme as chrome.theme.
  * taps are the named taps that start at this moment; screen is the screen current at that beat.
  */
-export function planCheck(doc, { ids = [], theme = "light" } = {}) {
+export function planCheck(doc, { ids = [] } = {}) {
   const model = buildModel(doc);
   const out = [];
   for (const j of model.journeys) {
     if (ids.length && !ids.includes(j.id)) continue;
     for (const frame of j.frames) {
       const vp = doc.surfaces[frame].viewport;
+      const theme = colorSchemeOf(doc, frame);
       for (const s of j.steps) {
         if (!s.frames.includes(frame)) continue;
         const start = s.screen ? s.screen.name : null;
@@ -59,13 +61,13 @@ export function planCheck(doc, { ids = [], theme = "light" } = {}) {
             t, beat: (tl.segments.find((g) => g.start === t) || { i: f.beat }).i + 1, end: t === tl.total, screen,
             preview: scr && scr.status !== "missing" && scr.preview ? scr.preview : null,
             message: { type: "journeys:step", journey: j.id, step: s.n, screen: screen || undefined, state: f.state, ext: s.ext || {},
-              ...(doc.fixtures ? { fixtures: doc.fixtures } : {}),
+              ...(doc.fixtures ? { fixtures: doc.fixtures } : {}), ...(j.start ? { start: j.start } : {}),
               chrome: { keyboard: vp.width < 600 ? Math.round(KB_H * f.keyboard) : 0, theme } },
             taps: tl.segments.filter((g) => g.verb === "tap" && g.start === t && typeof g.beat.tap === "string")
               .map((g) => ({ beat: g.i + 1, anchor: g.beat.tap, screen: current[g.i] })),
           };
         });
-        out.push({ journey: j.id, title: j.title, step: s.n, frame, viewport: { width: vp.width, height: vp.height }, screen: start, moments });
+        out.push({ journey: j.id, title: j.title, step: s.n, frame, viewport: { width: vp.width, height: vp.height }, colorScheme: theme, screen: start, moments });
       }
     }
   }
@@ -93,7 +95,8 @@ const pad = (n) => String(n).padStart(2, "0");
 export const shotName = (st) => `${st.journey}-s${pad(st.step)}-${st.frame}.png`;
 
 /**
- * Run the check. opts: { playwright, baseUrl, ids, shots, timeout, theme }.
+ * Run the check. opts: { playwright, baseUrl, ids, shots, timeout }.
+ * Each frame has its own page, in its surface's color scheme: the one the explorer shows the mock in.
  * baseUrl is what relative preview URLs resolve against: the URL of the journeys data on a running
  * `journeys serve` (previews import modules, so they do not run over file://).
  * shots: a folder for a screenshot of each step's end state. timeout: ms to wait for a tap's anchor.
@@ -103,7 +106,7 @@ export const shotName = (st) => `${st.journey}-s${pad(st.step)}-${st.frame}.png`
  */
 export async function check(doc, opts) {
   const { playwright, baseUrl, shots = null, timeout = 1000 } = opts;
-  const plan = planCheck(doc, { ids: opts.ids || [], theme: opts.theme || "light" });
+  const plan = planCheck(doc, { ids: opts.ids || [] });
   const hostUrl = new URL(HOST_PATH, baseUrl).href;
   if (shots) await mkdir(shots, { recursive: true });
   const browser = await playwright.chromium.launch();
@@ -117,7 +120,7 @@ export async function check(doc, opts) {
       if (!st.moments.some((m) => m.preview)) { res.status = "skipped"; continue; }
       let page = pages[st.frame];
       if (!page) {
-        const context = await browser.newContext({ viewport: st.viewport });
+        const context = await browser.newContext({ viewport: st.viewport, colorScheme: st.colorScheme });
         page = pages[st.frame] = await context.newPage();
         page.on("pageerror", (e) => sink.push(`page error: ${String(e && e.message || e).split("\n")[0]}`));
         page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") sink.push(`console ${m.type()}: ${m.text().split("\n")[0]}`); });

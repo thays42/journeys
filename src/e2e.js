@@ -9,7 +9,8 @@
 //                          the seed goes in the query, storage is written before the app loads
 //   later step, new screen the URL must match the screen's route (when it has one)
 //   screen beat            the same URL check, at that point in the step; a missing screen stops the step
-//   frame change           set the viewport
+//   frame change           set the viewport, and the color scheme when the new frame's differs
+//   color scheme           the first frame's surface colorScheme (light by default), for the whole run
 //   beats                  tap -> click the anchor, type -> keyboard.type; other beats are visual only
 //   checks                 visible, hidden, anchor, url -> assertions; note -> TODO
 //
@@ -17,7 +18,7 @@
 // type op carries its beat's time on that clock (at, ms) from compile(), and the step its total, so a spec
 // or a drift walk can run at the mock's pace: the tap marker shows over [at, at + ms], then the click.
 
-import { buildModel, stepKey } from "./model.js";
+import { buildModel, stepKey, colorSchemeOf } from "./model.js";
 import { compile } from "./beats.js";
 
 export const DEFAULT_ANCHOR_ATTR = "data-je-anchor";
@@ -54,25 +55,29 @@ export function startStorage(start) {
 
 /**
  * Plan one journey. doc must pass validate(). Returns
- * { id, title, trigger, triggers, outcome, status, gaps, viewport, start, steps: [{ n, title, actor, action, response, screen, screens, surface, kind, total, ops }] }.
+ * { id, title, trigger, triggers, outcome, status, gaps, viewport, colorScheme, start, steps: [{ n, title, actor, action, response, screen, screens, surface, kind, total, ops }] }.
  * trigger is every trigger's text on one line; screen is the screen the step starts on, screens every screen it shows.
  * total is the step's length in the mock (ms). A click, clickAt or type op has at (its beat's start on the step's
  * clock), ms (the beat's length) and until (the next action's start, or the total); a type op also has delay (ms per character).
+ * colorScheme is the scheme of the journey's first frame ("light" when it has none); a viewport op (a later step on
+ * another frame) has colorScheme when the new frame's differs from the one in use.
  * The goto op has path (the route with start.params and start.seed applied) and storage (localStorage entries, or null).
  */
 export function planJourney(doc, journeyOrId) {
   const model = buildModel(doc);
   const j = typeof journeyOrId === "string" ? model.byId[journeyOrId] : model.byId[journeyOrId.id];
   if (!j) throw new Error(`Unknown journey ${typeof journeyOrId === "string" ? journeyOrId : journeyOrId.id}`);
-  let started = false, lastScreen = null, frame = null, viewport = null;
+  let started = false, lastScreen = null, frame = null, viewport = null, scheme = "light";
   const steps = j.steps.map((s) => {
     const ops = [];
     const scr = s.screen;
     const f = s.frames[0] || null;
     if (f && f !== frame) {
       const vp = doc.surfaces[f].viewport;
-      if (!viewport) viewport = { ...vp, frame: f };
-      else ops.push({ op: "viewport", frame: f, width: vp.width, height: vp.height });
+      const cs = colorSchemeOf(doc, f);
+      if (!viewport) viewport = { width: vp.width, height: vp.height, frame: f };
+      else ops.push({ op: "viewport", frame: f, width: vp.width, height: vp.height, ...(cs !== scheme ? { colorScheme: cs } : {}) });
+      scheme = cs;
       frame = f;
     }
     if (s.kind === "gap") ops.push({ op: "gap", screen: scr.name });
@@ -102,7 +107,7 @@ export function planJourney(doc, journeyOrId) {
     return { n: s.n, title: `${s.n}. ${s.actorLabel}: ${s.action}`, actor: s.actor, action: s.action, response: s.response || null,
       screen: scr ? scr.name : null, screens: s.screens.map((x) => x.name), surface: s.surfaces.join(", ") || null, kind: s.kind, key: stepKey(s), total: tl.total, ops };
   });
-  return { id: j.id, title: j.title, trigger: j.triggerText, triggers: j.triggers, outcome: j.outcome, status: j.status, gaps: j.gaps, viewport, start: j.start || null, steps };
+  return { id: j.id, title: j.title, trigger: j.triggerText, triggers: j.triggers, outcome: j.outcome, status: j.status, gaps: j.gaps, viewport, colorScheme: viewport ? colorSchemeOf(doc, viewport.frame) : "light", start: j.start || null, steps };
 }
 
 const q = (v) => JSON.stringify(v);
@@ -125,6 +130,7 @@ export function checkCode(c) {
  * With fixme, wanted journeys and journeys with gaps are test.fixme (skipped).
  * The spec captures evidence for `journeys results`: a screenshot after each action and each step
  * (animations at their end state), step and tap times, whether it ran paced, and video at the viewport's size.
+ * It always sets the color scheme (the plan's, light by default), so a run does not depend on the machine's.
  * It runs at the mock's pace from the times in the plan, unless JOURNEYS_PACE=0.
  */
 export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, source, fixme = false } = {}) {
@@ -143,7 +149,7 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
   line("// Evidence for `journeys results`: screenshots at the start and end of each step and after each");
   line("// action, the box and time of each tap, and step times. Keep these helpers when you edit.");
   line("// The pacing (the numbers passed to step, arrived, tap and type are ms from the journey's beats), the tap");
-  line("// times, the screenshot options and the video size come from export: do not set them by hand.");
+  line("// times, the screenshot options, the color scheme and the video size come from export: do not set them by hand.");
   line("// After changing the journey's beats, export again (--force) so the times match the walkthrough.");
   line("// JOURNEYS_PACE=0 runs without the waits.");
   line('const PACE = process.env.JOURNEYS_PACE !== "0";');
@@ -214,7 +220,8 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
   line("};");
   line();
   const vp = plan.viewport && `{ width: ${plan.viewport.width}, height: ${plan.viewport.height} }`;
-  line(vp ? `test.use({ viewport: ${vp}, video: { mode: "on", size: ${vp} } }); // ${plan.viewport.frame}` : 'test.use({ video: "on" });');
+  const cs = `colorScheme: ${q(plan.colorScheme === "dark" ? "dark" : "light")}`;
+  line(vp ? `test.use({ viewport: ${vp}, ${cs}, video: { mode: "on", size: ${vp} } }); // ${plan.viewport.frame}` : `test.use({ ${cs}, video: "on" });`);
   line();
   const why = !fixme ? null : plan.status === "wanted" ? "journey is wanted, not built yet"
     : plan.gaps ? `${plan.gaps} step${plan.gaps > 1 ? "s" : ""} on missing screens` : null;
@@ -239,7 +246,10 @@ export function toPlaywrightSpec(plan, { anchorAttr = DEFAULT_ANCHOR_ATTR, sourc
     const arrived = () => { if (s.kind !== "gap") line(`await arrived(page, ${s.n}, ${first ? first.at : s.total || 0}${shootStart ? "" : ", false"});`, 2); };
     s.ops.forEach((o, k) => {
       if (k === startAt) arrived();
-      if (o.op === "viewport") line(`await page.setViewportSize({ width: ${o.width}, height: ${o.height} }); // ${o.frame}`, 2);
+      if (o.op === "viewport") {
+        line(`await page.setViewportSize({ width: ${o.width}, height: ${o.height} }); // ${o.frame}`, 2);
+        if (o.colorScheme) line(`await page.emulateMedia({ colorScheme: ${q(o.colorScheme)} }); // ${o.frame}`, 2);
+      }
       else if (o.op === "gap") line(fixme ? `// TODO: screen ${q(o.screen)} is missing. Write this step when it is built.`
         : `throw new Error(${q(`Screen "${o.screen}" is missing. Build it, then write this step.`)});`, 2);
       else if (o.op === "goto") {

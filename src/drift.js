@@ -99,7 +99,8 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap, pace, journe
   const jdir = cap ? join(cap.dir, plan.id) : null;
   if (jdir) await mkdir(jdir, { recursive: true });
   const vp = plan.viewport ? { width: plan.viewport.width, height: plan.viewport.height } : null;
-  const context = await browser.newContext({ ...(vp ? { viewport: vp } : {}), ...(jdir ? { recordVideo: { dir: jdir, ...(vp ? { size: vp } : {}) } } : {}) });
+  // The surface's color scheme, stated even when light, so the walk does not depend on the machine's.
+  const context = await browser.newContext({ ...(vp ? { viewport: vp } : {}), colorScheme: plan.colorScheme === "dark" ? "dark" : "light", ...(jdir ? { recordVideo: { dir: jdir, ...(vp ? { size: vp } : {}) } } : {}) });
   const page = await context.newPage();
   const t0 = Date.now();   // the video starts with the page
   const shoot = async (name) => {
@@ -137,7 +138,7 @@ async function walk(browser, plan, { url, anchorAttr, timeout, cap, pace, journe
       for (const o of s.ops) {
         if (!(o.op === "viewport" || o.op === "goto" || o.op === "url")) await arrived();
         try {
-          if (o.op === "viewport") await page.setViewportSize({ width: o.width, height: o.height });
+          if (o.op === "viewport") { await page.setViewportSize({ width: o.width, height: o.height }); if (o.colorScheme) await page.emulateMedia({ colorScheme: o.colorScheme }); }
           else if (o.op === "gap") { hitGap = true; stopped = `screen "${o.screen}" is missing`; fail("gap", `screen "${o.screen}" is not built; walk stops here`); break; }
           else if (o.op === "goto") {
             if (o.storage) await page.addInitScript(writeStorage, o.storage);

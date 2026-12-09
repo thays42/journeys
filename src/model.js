@@ -146,6 +146,11 @@ export function validate(doc) {
       else if (!f.viewport) err(`surfaces.${id}.frame`, `"${s.frame}" has no viewport`);
     }
     if (s.viewport && s.frame) err(`surfaces.${id}`, "use viewport or frame, not both");
+    // The scheme belongs to the frame: a surface that renders inside another frame is shown and tested in that frame's.
+    if (s.colorScheme !== undefined) {
+      if (!COLOR_SCHEMES.includes(s.colorScheme)) err(`surfaces.${id}.colorScheme`, 'must be "light" or "dark"');
+      else if (!s.viewport) err(`surfaces.${id}.colorScheme`, s.frame ? `set it on "${s.frame}", the surface this one renders inside` : "needs a viewport");
+    }
   }
   if (doc.fixtures !== undefined && !isObj(doc.fixtures)) err("fixtures", "must be an object");
   if (doc.app !== undefined) {
@@ -305,6 +310,14 @@ export function checkCheck(c) {
   if (c.in !== undefined && !(isStr(c.in) && (verbs[0] === "visible" || verbs[0] === "hidden"))) out.push('"in" names an anchor, and only goes with visible or hidden');
   for (const k of Object.keys(c)) if (!CHECK_VERBS.includes(k) && k !== "in" && k !== "label") out.push(`unknown key "${k}"`);
   return out;
+}
+
+export const COLOR_SCHEMES = ["light", "dark"];
+
+/** The color scheme a frame's screens are shown and tested in: the surface's colorScheme, light by default. */
+export function colorSchemeOf(doc, frameId) {
+  const s = doc.surfaces && doc.surfaces[frameId];
+  return s && s.colorScheme === "dark" ? "dark" : "light";
 }
 
 /** Frame id (a surface with a viewport) for a surface id, or null. */
