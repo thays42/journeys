@@ -114,7 +114,8 @@ test("explorer: batch journeys are rows marked in the Batch column, Before and A
   // No section of its own: each journey is listed once, with its mark and what changed in the last column.
   assert.equal(await page.locator(".je-batch").count(), 0);
   assert.equal(await page.locator('.list tr.je-row[data-id="j-add-01"]').count(), 1);
-  assert.match(await page.textContent('.list tr[data-id="j-add-01"] td:last-child'), /Changed\s*1 changed, -1 steps/);
+  assert.equal((await page.textContent('.list tr[data-id="j-add-01"] td:last-child')).trim(), "Changed");   // the chip alone; what changed is its tooltip
+  assert.match(await page.getAttribute('.list tr[data-id="j-add-01"] td:last-child .je-chip', "title"), /Changed in batch feature: 1 changed, -1 steps/);
   assert.match(await page.textContent('.list tr[data-id="j-add-02"] td:last-child'), /New/);
   assert.match(await page.textContent(".je-facets .je-prov"), /Batch feature · vs main @ abc1234/);
   assert.match(await page.textContent('[data-tok="batch:any"]'), /Batch\s*2/);

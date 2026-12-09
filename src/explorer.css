@@ -92,7 +92,7 @@
 .je-table tr.je-row { display: table-row; cursor: pointer; }
 .je-table .num { font-family: var(--je-font-mono); font-size: 12px; color: var(--je-muted); }
 .je-table .c-id { width: 118px; } .je-table .c-status { width: 82px; } .je-table .c-freq { width: 96px; } .je-table .c-surf { width: 120px; } .je-table .c-screens { width: 90px; }
-.je-table .c-tests { width: 124px; } .je-table .c-cm { width: 104px; } .je-table .c-batch { width: 190px; } .je-table .c-need { width: 150px; } .je-table .c-js { width: 220px; }
+.je-table .c-tests { width: 124px; } .je-table .c-cm { width: 104px; } .je-table .c-batch { width: 96px; } .je-table .c-need { width: 150px; } .je-table .c-js { width: 220px; }
 .je-build td { white-space: normal; }
 .je-table .title button { border: 0; background: none; padding: 0; font-size: 14px; font-weight: 500; }
 .je-group-row th { height: 34px; padding-top: 8px; vertical-align: middle; }

@@ -241,7 +241,8 @@ Its columns are the id, the title, status, frequency, surfaces, screens (the gap
 The tests, comments and batch columns are there only when the project has them.
 Frequency is always one of five values: Daily, Weekly, Monthly, Rarely or Unknown; a journey with a rate ("every other month") shows the value its rate falls in, and Definition gives the rate itself.
 The trigger is in the tooltip of the title.
-A journey in the open batch is an ordinary row marked **New**, **Changed** (with what changed) or **Removed**; the batch has no section of its own.
+A journey in the open batch is an ordinary row marked **New**, **Changed** or **Removed**; the batch has no section of its own.
+The tooltip of **Changed** says what changed ("1 changed, -1 steps").
 
 Above the table are a filter field and, under it, a row of filter buttons.
 Both stay in place while the table scrolls.

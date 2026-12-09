@@ -474,7 +474,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const cols = [["ID", "c-id"], ["Journey", "c-title"], ["Status", "c-status"], ["Frequency", "c-freq"], ["Surfaces", "c-surf"], ["Screens", "c-screens"], ...(hasTests ? [["Tests", "c-tests"]] : []), ...(cm ? [["Comments", "c-cm"]] : []), ...(BA ? [["Batch", "c-batch"]] : [])];
     const missing = (j) => [...new Set(j.steps.flatMap((s) => s.screens.filter((x) => x.status === "missing").map((x) => x.name)))];
     const row = (r, i) => {
-      const j = r.j, id = esc(j.id), ver = r.v ? ` data-version="${r.v}"` : "";
+      const j = r.j, id = esc(j.id), ver = r.v ? ` data-version="${r.v}"` : "", bk = batchKind(j.id);
       return `<tr class="je-row" data-act="open" data-id="${id}"${ver} aria-selected="${i === S.sel}">
         <td class="num c-id">${esc(j.id.replace(/^j-/, ""))}</td>
         <td class="title" title="${esc(j.title)}${j.triggerText ? ` · ${esc(j.triggerText)}` : ""}"><button data-act="open" data-id="${id}"${ver}>${esc(j.title)}</button></td>
@@ -483,7 +483,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
         <td>${esc(j.surfacesUsed.map(surfLabel).join(", ") || "background")}</td>
         <td>${j.gaps ? `<span class="je-chip gap" title="Missing: ${esc(missing(j).join(", "))}">${plural(j.gaps, "gap")}</span>` : j.walkable ? `<span class="je-chip preview" title="Every on-screen step has a preview">Walkable</span>` : ""}</td>
         ${hasTests ? `<td>${r.v ? "" : stateChip(j)}</td>` : ""}${cm ? `<td>${commentChip(j.id)}</td>` : ""}
-        ${BA ? `<td${batchKind(j.id) === "changed" ? ` title="${esc(diffSummary(j.id))}"` : ""}>${batchChip(j.id)}${batchKind(j.id) === "changed" ? ` <span class="je-muted">${esc(diffSummary(j.id))}</span>` : ""}</td>` : ""}</tr>`;
+        ${BA ? `<td>${bk ? `<span class="je-chip batch ${bk}" title="${esc(bk === "changed" ? `Changed in batch ${BA.name}: ${diffSummary(j.id)}` : `${cap(bk)} in batch ${BA.name}`)}">${cap(bk)}</span>` : ""}</td>` : ""}</tr>`;
     };
     let i = 0;
     const body = allGroups().filter((g) => rows.some((r) => r.j.group === g.id)).map((g) => {
