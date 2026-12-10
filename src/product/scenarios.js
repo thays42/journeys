@@ -35,14 +35,25 @@ function prefix(uc, ext, depth = 0) {
   return [...prefix(uc, loc.container, depth + 1), ...extSteps(loc.container).slice(0, cut)];
 }
 
-/** [{ id, steps }]: "main" first, then one per extension. A { _set } marker step carries an extension's start.objects. */
-export function scenarios(uc) {
+function pathOf(uc, e) {
+  const set = (e.start || {}).objects;
+  return [...prefix(uc, e), ...(set ? [{ _set: set }] : []), ...extSteps(e), ...followEnd(uc, e)];
+}
+
+/**
+ * [{ id, steps }]: "main" first, then one per extension ("<ext>@<step>" for each member of a list `at`),
+ * then one per product-wide extension passed in ("*<id>", leaving at the first step).
+ * The caller passes only the product-wide extensions that apply to this use case.
+ * A { _set } marker step carries an extension's start.objects.
+ */
+export function scenarios(uc, { productExtensions = [] } = {}) {
   const out = [{ id: "main", steps: mainSteps(uc) }];
   for (const e of uc.extensions || []) {
     if (!isObj(e)) continue;
-    const set = (e.start || {}).objects;
-    out.push({ id: e.id, steps: [...prefix(uc, e), ...(set ? [{ _set: set }] : []), ...extSteps(e), ...followEnd(uc, e)] });
+    if (Array.isArray(e.at)) for (const member of e.at) out.push({ id: `${e.id}@${member}`, steps: pathOf(uc, { ...e, at: member }) });
+    else out.push({ id: e.id, steps: pathOf(uc, e) });
   }
+  for (const e of productExtensions) out.push({ id: `*${e.id}`, steps: pathOf(uc, { ...e, at: "*" }) });
   return out;
 }
 

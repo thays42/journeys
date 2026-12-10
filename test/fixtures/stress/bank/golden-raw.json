@@ -246,6 +246,22 @@
       "creds",
       "code"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "creds",
+      "code"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "creds",
+      "code"
+     ]
     ]
    ],
    "screenOnly": [
@@ -441,6 +457,24 @@
       "trusted",
       "remove-old.1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "approve",
+      "bio",
+      "trusted"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "approve",
+      "bio",
+      "trusted"
+     ]
     ]
    ],
    "screenOnly": [
@@ -531,6 +565,22 @@
      "not-right",
      [
       "not-right.1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "prove",
+      "pass"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "prove",
+      "pass"
      ]
     ]
    ],
@@ -660,6 +710,22 @@
       "open",
       "detail"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "open",
+      "detail"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "open",
+      "detail"
+     ]
     ]
    ],
    "screenOnly": [
@@ -768,6 +834,22 @@
       "start",
       "amount",
       "joint-limit.1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "amount",
+      "confirm"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "amount",
+      "confirm"
      ]
     ]
    ],
@@ -924,6 +1006,22 @@
       "open",
       "freeze",
       "unfreeze-fail.1",
+      "unfreeze"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "freeze",
+      "unfreeze"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "freeze",
       "unfreeze"
      ]
     ]
@@ -1121,6 +1219,24 @@
       "report",
       null,
       "was-frozen.1",
+      "address",
+      "arrive"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "confirm",
+      "address",
+      "arrive"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "confirm",
       "address",
       "arrive"
      ]
@@ -1345,6 +1461,26 @@
       "review",
       "outcome"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "reason",
+      "evidence",
+      "review",
+      "outcome"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "reason",
+      "evidence",
+      "review",
+      "outcome"
+     ]
     ]
    ],
    "screenOnly": [
@@ -1452,11 +1588,23 @@
      ]
     ],
     [
-     "blurry",
+     "blurry@front",
      [
       "start",
       "blurry.1",
       "front",
+      "back",
+      "submit",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "blurry@back",
+     [
+      "start",
+      "front",
+      "blurry.1",
       "back",
       "submit",
       "accept",
@@ -1568,6 +1716,28 @@
       "submit",
       "accept",
       "cut-off.1",
+      "clear"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "front",
+      "back",
+      "submit",
+      "accept",
       "clear"
      ]
     ]
@@ -1781,6 +1951,24 @@
       "open",
       "yes",
       "release-fail.1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "alert",
+      "open",
+      "yes"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "alert",
+      "open",
+      "yes"
      ]
     ]
    ],
@@ -2003,6 +2191,24 @@
       "approve",
       "limit-at-approval.1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "see",
+      "approve",
+      "send"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "see",
+      "approve",
+      "send"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -2167,6 +2373,22 @@
      [
       "open",
       "both-propose.1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "propose",
+      "agree"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "propose",
+      "agree"
      ]
     ]
    ],
@@ -2368,6 +2590,24 @@
       "accept",
       "id-down.1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "accept",
+      "check",
+      "done"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "accept",
+      "check",
+      "done"
+     ]
     ]
    ],
    "screenOnly": [
@@ -2512,6 +2752,24 @@
       "pay",
       "saved"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "match",
+      "pay",
+      "saved"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "match",
+      "pay",
+      "saved"
+     ]
     ]
    ],
    "screenOnly": [
@@ -2613,6 +2871,20 @@
      [
       null,
       "still-new.1",
+      "pay"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "pay"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
       "pay"
      ]
     ]
@@ -2833,6 +3105,24 @@
       "due",
       "non-instant.1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "sca",
+      "saved",
+      "due"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "sca",
+      "saved",
+      "due"
+     ]
     ]
    ],
    "screenOnly": [
@@ -2980,6 +3270,20 @@
       null,
       "nothing.1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "cancel"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "cancel"
+     ]
     ]
    ],
    "screenOnly": [
@@ -3082,6 +3386,22 @@
       "ref",
       "pay",
       "regular.1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "ref",
+      "pay"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "ref",
+      "pay"
      ]
     ]
    ],
@@ -3379,6 +3699,24 @@
       "sca",
       "send"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "review",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "review",
+      "sca",
+      "send"
+     ]
     ]
    ],
    "screenOnly": [
@@ -3621,6 +3959,26 @@
       "join",
       "idle.1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired.1",
+      "ask",
+      "person",
+      "join",
+      "resolve"
+     ]
+    ],
+    [
+     "*offline",
+     [
+      "offline.1",
+      "ask",
+      "person",
+      "join",
+      "resolve"
+     ]
     ]
    ],
    "screenOnly": [
@@ -3662,5 +4020,16 @@
    ]
   }
  },
- "warnings": []
+ "warnings": [
+  "uc-access-02 trusted: device is none, step says from pending",
+  "uc-access-02 trusted: device is none, step says from pending",
+  "uc-fraud-01 yes: card is active, step says from blocked",
+  "uc-fraud-01 yes: card is active, step says from blocked",
+  "uc-joint-01 approve: payment is none, step says from awaiting-approval",
+  "uc-joint-01 approve: payment is none, step says from awaiting-approval",
+  "uc-joint-03 accept: request is none, step says from pending",
+  "uc-joint-03 accept: request is none, step says from pending",
+  "uc-support-01 person: chat is none, step says from bot",
+  "uc-support-01 person: chat is none, step says from bot"
+ ]
 }

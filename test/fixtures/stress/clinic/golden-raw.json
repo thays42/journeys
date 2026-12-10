@@ -669,10 +669,17 @@
      ]
     ],
     [
-     "undelivered",
+     "undelivered@two-days",
      [
       "u1",
       "two-hours"
+     ]
+    ],
+    [
+     "undelivered@two-hours",
+     [
+      "two-days",
+      "u1"
      ]
     ],
     [

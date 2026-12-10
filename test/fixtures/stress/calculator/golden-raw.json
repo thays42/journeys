@@ -60,11 +60,21 @@
      ]
     ],
     [
-     "bad-expression",
+     "bad-expression@type",
      [
       "be1",
       "be2",
       "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "bad-expression@add",
+     [
+      "type",
+      "be1",
+      "be2",
       "pan",
       "zoom"
      ]
@@ -115,6 +125,15 @@
      [
       "ph1",
       "ph2",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "*reload",
+     [
+      "r1",
       "add",
       "pan",
       "zoom"
@@ -218,6 +237,14 @@
       "snap",
       "pin"
      ]
+    ],
+    [
+     "*reload",
+     [
+      "r1",
+      "snap",
+      "pin"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -293,6 +320,14 @@
       "open",
       "range",
       "hc1"
+     ]
+    ],
+    [
+     "*reload",
+     [
+      "r1",
+      "range",
+      "own"
      ]
     ]
    ],
@@ -395,6 +430,15 @@
       "type",
       "add",
       "uv1",
+      "drag",
+      "limits"
+     ]
+    ],
+    [
+     "*reload",
+     [
+      "r1",
+      "add",
       "drag",
       "limits"
      ]

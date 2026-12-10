@@ -184,12 +184,25 @@ def prefix(u, e, depth=0):
         return main_steps(u)[:cut]
     return prefix(u, c, depth + 1) + ext_steps(c)[:cut]
 
-def scenarios(u):
+def path_of(u, e):
+    st0 = [{'_set': (e.get('start') or {}).get('objects')}] if (e.get('start') or {}).get('objects') else []
+    return prefix(u, e) + st0 + ext_steps(e) + follow_end(u, e)
+
+def scenarios(u, pw=()):
+    """Main, one per extension (one per member of a list at), one per product-wide extension that applies."""
     out = [('main', main_steps(u))]
     for e in u.get('extensions', []) or []:
-        st0 = [{'_set': (e.get('start') or {}).get('objects')}] if (e.get('start') or {}).get('objects') else []
-        out.append((e['id'], prefix(u, e) + st0 + ext_steps(e) + follow_end(u, e)))
+        if isinstance(e.get('at'), list):
+            for mem in e['at']:
+                out.append((f'{e["id"]}@{mem}', path_of(u, dict(e, at=mem))))
+        else:
+            out.append((e['id'], path_of(u, e)))
+    for e in pw:
+        out.append((f'*{e["id"]}', path_of(u, dict(e, at='*'))))
     return out
+
+def pw_for(m, u):
+    return [e for e in m.pw_exts if rule_applies(e, u, uc_surfaces(u))]
 
 def screens_of(st, include_views=True):
     out = []
@@ -616,7 +629,7 @@ def status(m, u, cands):
 def reach(m):
     shown, taken = set(), set()
     for u in m.ucs.values():
-        for sid, steps in scenarios(u):
+        for sid, steps in scenarios(u, pw_for(m, u)):
             for st in steps:
                 for sc, ss in screens_of(st, True):
                     shown.add((sc, ss or m.default_state(sc)))
@@ -758,7 +771,7 @@ def main():
             'suggestions': {e['id']: e['_linked'] for e in u.get('extensions', []) or [] if e.get('_linked')},
             'screenOnly': sorted(e['id'] for e in u.get('extensions', []) or [] if e.get('_screen_only')),
             'stale': sorted(stale),
-            'scenarios': [[sid, [st.get('id') for st in steps]] for sid, steps in scenarios(u)],
+            'scenarios': [[sid, [st.get('id') for st in steps]] for sid, steps in scenarios(u, pw_for(m, u))],
             'layers': layers(m, u)}
         if only == u['id']:
             print(f'== {u["id"]}: {u.get("title")}')

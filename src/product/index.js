@@ -4,7 +4,7 @@ import { scenarios } from "./scenarios.js";
 import { candidates } from "./candidates.js";
 import { statusOf } from "./status.js";
 import { screenQuestions, conditionQuestions } from "./questions.js";
-import { reach, refErrors, layersOf } from "./reach.js";
+import { reach, refErrors, layersOf, productExtensionsFor } from "./reach.js";
 
 export { createModel } from "./model.js";
 export { loadProduct, isProductDir } from "./load.js";
@@ -30,7 +30,7 @@ export function derive(project, useCases, { raw = false } = {}) {
       suggestions: r.suggestions,
       screenOnly: r.screenOnly,
       stale: r.stale,
-      scenarios: scenarios(u).map((s) => [s.id, s.steps.map((st) => (st._set ? null : st.id))]),
+      scenarios: scenarios(u, { productExtensions: productExtensionsFor(m, u) }).map((s) => [s.id, s.steps.map((st) => (st._set ? null : st.id))]),
       layers: layersOf(m, u),
       extensions: (u.extensions || []).filter(isObj).length,
     };

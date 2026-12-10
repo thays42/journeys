@@ -367,6 +367,17 @@
       "started",
       "wr1"
      ]
+    ],
+    [
+     "*signed-out",
+     [
+      "so1",
+      "zone",
+      "vehicle",
+      "duration",
+      "pay",
+      "started"
+     ]
     ]
    ],
    "screenOnly": [
@@ -564,6 +575,16 @@
       "open",
       "el1"
      ]
+    ],
+    [
+     "*signed-out",
+     [
+      "so1",
+      "open",
+      "more",
+      "pay",
+      "extended"
+     ]
     ]
    ],
    "screenOnly": [
@@ -698,6 +719,15 @@
       "end",
       "confirm",
       "rf1"
+     ]
+    ],
+    [
+     "*signed-out",
+     [
+      "so1",
+      "end",
+      "confirm",
+      "refund"
      ]
     ]
    ],
@@ -1068,6 +1098,13 @@
      [
       "review",
       "bc1",
+      "charge"
+     ]
+    ],
+    [
+     "*signed-out",
+     [
+      "so1",
       "charge"
      ]
     ]

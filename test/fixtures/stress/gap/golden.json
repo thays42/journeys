@@ -210,6 +210,15 @@
      [
       "never-signs-in_1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
+      "open",
+      "tidy",
+      "checkout"
+     ]
     ]
    ],
    "screenOnly": [
@@ -536,6 +545,17 @@
       "pay",
       "fraud-hold_1",
       "review-fails_1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
+      "address",
+      "delivery",
+      "pay",
+      "authorise",
+      "email"
      ]
     ]
    ],
@@ -941,6 +961,17 @@
       "no-redirect_1",
       "pays-twice_1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
     ]
    ],
    "screenOnly": [
@@ -1252,6 +1283,18 @@
       "deliver2",
       "no-fit_1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
+      "scan1",
+      "track",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1429,6 +1472,14 @@
      "no-account",
      [
       "no-account_1",
+      "confirm",
+      "email"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
       "confirm",
       "email"
      ]
@@ -1784,6 +1835,17 @@
       "arrive",
       "too-small_1"
      ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
     ]
    ],
    "screenOnly": [
@@ -2041,6 +2103,16 @@
       "choose",
       "drop-off",
       "card-closed_1"
+     ]
+    ],
+    [
+     "*session-expired",
+     [
+      "session-expired_1",
+      "choose",
+      "drop-off",
+      "check",
+      "open"
      ]
     ]
    ],
@@ -2646,6 +2718,9 @@
   "uc-orders-01 deliver1: shipment#1 is lost, step says from in-transit",
   "uc-orders-01 deliver2: order is partially-cancelled, step says from shipped",
   "uc-orders-01 deliver2: shipment#2 is none, step says from label-created",
+  "uc-orders-01 scan1: shipment#1 is none, step says from label-created",
+  "uc-orders-01 ship2: order is processing, step says from partially-shipped",
+  "uc-orders-01 ship2: payment is authorized, step says from partially-captured",
   "uc-orders-02 one-shipped_1: order is placed, step says from partially-shipped",
   "uc-pickup-01 early: answers screen:Associate order lookup:not-ready, which is not asked here",
   "uc-pickup-01 handover: order is partially-cancelled, step says from ready-for-pickup",

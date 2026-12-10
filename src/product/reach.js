@@ -1,6 +1,11 @@
 // What no scenario reaches, references that point nowhere, and a use case's layers.
 import { normState, objType, causesOf } from "./model.js";
 import { mainSteps, extSteps, resolveAt, scenarios, screensOf, walk } from "./scenarios.js";
+import { ucSurfaces } from "./candidates.js";
+import { ruleApplies } from "./status.js";
+
+/** The product-wide extensions that apply to a use case. */
+export const productExtensionsFor = (model, uc) => model.productExtensions.filter((e) => ruleApplies(e, uc, ucSurfaces(uc)));
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
@@ -9,7 +14,7 @@ export function reach(model) {
   const shown = new Set(), taken = [];
   const show = (st) => { for (const [sc, ss] of screensOf(st)) shown.add(`${sc}\u0000${ss || model.defaultState(sc)}`); };
   for (const u of model.ucs.values())
-    for (const s of scenarios(u)) {
+    for (const s of scenarios(u, { productExtensions: productExtensionsFor(model, u) })) {
       for (const st of s.steps) show(st);
       walk(model, u, s.steps, (st, inst, f, to) => taken.push([objType(inst), f, to]));
     }

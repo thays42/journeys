@@ -242,6 +242,12 @@
       "note-1",
       "check"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [
@@ -443,6 +449,12 @@
       "continue-1",
       "fix"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -586,10 +598,25 @@
      ]
     ],
     [
-     "chunk-error",
+     "chunk-error@html",
      [
       "chunk",
       "render",
+      "chunk-error-1",
+      "chunk-error-2",
+      "render",
+      "html",
+      "render-pdf",
+      "pdf"
+     ]
+    ],
+    [
+     "chunk-error@pdf",
+     [
+      "chunk",
+      "render",
+      "html",
+      "render-pdf",
       "chunk-error-1",
       "chunk-error-2",
       "render",
@@ -611,10 +638,20 @@
      ]
     ],
     [
-     "stopped",
+     "stopped@html",
      [
       "chunk",
       "render",
+      "stopped-1"
+     ]
+    ],
+    [
+     "stopped@pdf",
+     [
+      "chunk",
+      "render",
+      "html",
+      "render-pdf",
       "stopped-1"
      ]
     ],
@@ -661,6 +698,12 @@
       "html",
       "render-pdf",
       "latex-fails-1"
+     ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
      ]
     ]
    ],
@@ -798,6 +841,12 @@
       "export",
       "tiny-text-1",
       "tiny-text-2"
+     ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
      ]
     ]
    ],
@@ -1184,6 +1233,12 @@
       "install",
       "lock-1"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1436,6 +1491,12 @@
       "later-install-1",
       "later-install-2"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1612,6 +1673,12 @@
       "pane-small-2",
       "save"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [
@@ -1787,6 +1854,12 @@
       "types-ahead-1",
       "done"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1951,6 +2024,12 @@
       "drop",
       "return",
       "sim-failed-1"
+     ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
      ]
     ]
    ],
@@ -2134,6 +2213,12 @@
       "recovered",
       "save",
       "results-lost-1"
+     ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
      ]
     ]
    ],
@@ -2359,6 +2444,12 @@
       "stuck-1",
       "first-chunk"
      ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -2581,6 +2672,12 @@
       "edit",
       "reload",
       "stop"
+     ]
+    ],
+    [
+     "*crash",
+     [
+      "crash-1"
      ]
     ]
    ],

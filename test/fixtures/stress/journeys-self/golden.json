@@ -204,6 +204,28 @@
       "keep",
       "draft-all"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "bulk",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "bulk",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -297,6 +319,20 @@
       "pencil",
       "save",
       "un1"
+     ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "save"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "save"
      ]
     ]
    ],
@@ -442,6 +478,28 @@
       "fix",
       "work",
       "ur1"
+     ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "row",
+      "live",
+      "fix",
+      "work",
+      "rerun"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "row",
+      "live",
+      "fix",
+      "work",
+      "rerun"
      ]
     ]
    ],
@@ -603,6 +661,32 @@
      "session-ends",
      [
       "e1",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "accept",
+      "guesses"
+     ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "accept",
+      "guesses"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
       "ask",
       "answer",
       "walk",
@@ -825,6 +909,26 @@
       "v2",
       "review"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "send",
+      "claim",
+      "draft",
+      "review"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "send",
+      "claim",
+      "draft",
+      "review"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1015,6 +1119,24 @@
       "rest",
       "accept"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "save",
+      "rest",
+      "accept"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "save",
+      "rest",
+      "accept"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1195,6 +1317,26 @@
       "draft",
       "review"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "answer",
+      "claim",
+      "draft",
+      "review"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "answer",
+      "claim",
+      "draft",
+      "review"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1324,6 +1466,22 @@
       "undo",
       "check",
       "rd1"
+     ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "undo",
+      "check"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "undo",
+      "check"
      ]
     ]
    ],
@@ -1513,6 +1671,22 @@
       "accept",
       "rg1"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "confirm",
+      "accept"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "confirm",
+      "accept"
+     ]
     ]
    ],
    "screenOnly": [
@@ -1645,6 +1819,22 @@
       "notice",
       "nn1"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "start",
+      "claim"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "start",
+      "claim"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -1775,6 +1965,28 @@
       "comment",
       "import",
       "rp1"
+     ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "play",
+      "comment",
+      "import",
+      "address",
+      "mark"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "play",
+      "comment",
+      "import",
+      "address",
+      "mark"
      ]
     ]
    ],
@@ -1946,6 +2158,26 @@
       "tile",
       "back"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "ask",
+      "build",
+      "tile",
+      "back"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "ask",
+      "build",
+      "tile",
+      "back"
+     ]
     ]
    ],
    "screenOnly": [
@@ -2052,6 +2284,26 @@
       "ext",
       "le1"
      ]
+    ],
+    [
+     "*disconnected",
+     [
+      "d1",
+      "play",
+      "ext",
+      "draft",
+      "viewers"
+     ]
+    ],
+    [
+     "*outside",
+     [
+      "x1",
+      "play",
+      "ext",
+      "draft",
+      "viewers"
+     ]
     ]
    ],
    "screenOnly": [],
@@ -2084,6 +2336,8 @@
   "uc-queue-02 orphans: answers ops-depend, which is not asked here",
   "uc-queue-02 outside: answers extension:outside, which is not asked here",
   "uc-queue-02 sibling: answers other-draft-accepted, which is not asked here",
+  "uc-queue-03 answer: request is working, step says from question",
+  "uc-queue-03 answer: request is working, step says from question",
   "uc-queue-03 dont-know: answers question-parked, which is not asked here",
   "uc-queue-04 depends: answers undo-order, which is not asked here",
   "uc-queue-04 direct: answers undo-direct, which is not asked here",
