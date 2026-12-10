@@ -47,6 +47,8 @@ test("Coverage shows the four numbers, open rows grouped by use case, and the Un
     await t.page.getByRole("tab", { name: /Unpredicted extensions 28/ }).click();
     const un = t.page.getByRole("tabpanel", { name: /Unpredicted/ });
     assert.match(await un.innerText(), /Pay for parking time[\s\S]*bank-check/);
+    assert.match(await un.innerText(), /\d+ unpredicted extensions?\b/);
+    assert.doesNotMatch(await un.innerText(), /unpredicteds/);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });
@@ -131,6 +133,26 @@ test("the bank fixture renders", { skip }, async () => {
     assert.ok(map < 1000, `the Map of ${big} took ${map} ms`);
     // Lanes collapse at a busy step.
     assert.ok(await t.page.getByRole("button", { name: /^Expand/ }).count() > 0);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
+test("a kept-open row offers Stop keeping open, not Reopen", { skip }, async () => {
+  const { writeFile } = await import("node:fs/promises");
+  const t = await startApp(browser, { setup: async (root, dir) => {
+    const f = join(dir, "use-cases", "uc-pay-01.json");
+    const uc = JSON.parse(await readFile(f, "utf8"));
+    uc.decisions = { ...(uc.decisions || {}), "backout@review": { decision: "open", reason: "Ask the city first.", by: "owner" } };
+    await writeFile(f, JSON.stringify(uc, null, 1));
+  } });
+  try {
+    await t.page.goto(t.url + "#/coverage");
+    const row = cand(t.page, "uc-pay-01", "backout@review");
+    await row.getByText("Kept open").waitFor();
+    assert.equal(await row.getByRole("button", { name: "Reopen" }).count(), 0);
+    await row.getByRole("button", { name: "Stop keeping open" }).click();
+    await t.page.getByRole("status").getByText(/no longer kept open/i).waitFor();
+    assert.equal(((await readUc(t.dir, "uc-pay-01")).decisions || {})["backout@review"], undefined);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });

@@ -192,7 +192,7 @@ function Row({ r, data, selected, onSelect, showUc }) {
         : html`<span class="ja-cov-status"><${StatusWord} status=${r.status} />${by && r.status !== "handled" ? html`<span class="ja-muted"> · ${by}</span>` : null}</span>`}
       ${r.status === "open" && !kept ? html`<${StatusWord} status="open" />` : null}
       ${kept ? html`<${Chip} tone="open">Kept open<//>` : null}
-      ${w && decided ? html`<${Button} onClick=${() => run(() => store.decide({ useCase: ucOf(r), key: r.key, decision: null }), "Reopened", store.undo)}>Reopen<//>` : null}
+      ${w && decided ? html`<${Button} onClick=${() => run(() => store.decide({ useCase: ucOf(r), key: r.key, decision: null }), kept ? "No longer kept open" : "Reopened", store.undo)}>${kept ? "Stop keeping open" : "Reopen"}<//>` : null}
       ${w && r.status === "rule" && r.uc !== PROJECT ? html`<${Button} onClick=${() => run(() => store.decide({ useCase: r.uc, key: r.key, decision: "open" }), "Kept open here", store.undo)}>Keep open here<//>` : null}
       ${r.status === "handled" && r.uc !== PROJECT ? html`<a href=${href("uc", r.uc, "map")}>On the map</a>` : null}
     </div>
@@ -269,7 +269,7 @@ function Unpredicted({ data }) {
     const nums = numbers(u);
     const exts = new Map((u.extensions || []).filter(isObj).map((e) => [e.id, e]));
     return html`<${Group} key=${u.id} title=${html`<a href=${href("uc", u.id, "map")}>${u.title || u.id}</a> <span class="ja-uc-id">${u.id}</span>`}
-        after=${html`<span class="ja-muted">${plural(du.unpredicted.length, "unpredicted")}</span>`}>
+        after=${html`<span class="ja-muted">${plural(du.unpredicted.length, "unpredicted extension")}</span>`}>
       ${du.unpredicted.map((id) => {
         const e = exts.get(id) || {};
         const sug = (du.suggestions || {})[id];
