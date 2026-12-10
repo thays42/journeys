@@ -1,0 +1,488 @@
+{
+  "id": "uc-session-01",
+  "title": "Come back to a server session after the laptop slept",
+  "goal": "keep-work",
+  "personas": [
+    "tess"
+  ],
+  "group": "session",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "Tess starts a simulation before a lecture and closes the laptop.",
+  "outcome": "The results are in her environment when she is back.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "tess",
+      "action": "Start the simulation in the console and close the laptop.",
+      "response": "R is busy.",
+      "surface": "browser",
+      "screen": "Console",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        }
+      ],
+      "ends": {
+        "screen": "Console",
+        "screenState": "busy"
+      }
+    },
+    {
+      "actor": "system",
+      "action": "The browser loses the server. R keeps running there.",
+      "surface": null,
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "disconnected"
+        }
+      ],
+      "note": "The session is busy AND the client is disconnected. One state per object: I had to pick, and 'busy > disconnected' is a lie."
+    },
+    {
+      "actor": "tess",
+      "action": "Open the laptop.",
+      "response": "The page greys, says it is reconnecting, then shows the console with the output produced meanwhile. R is still busy.",
+      "surface": "browser",
+      "screen": "Reconnect overlay",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "disconnected",
+          "to": "busy"
+        }
+      ],
+      "screenState": "reconnecting",
+      "ends": {
+        "screen": "Console",
+        "screenState": "busy"
+      }
+    },
+    {
+      "actor": "r",
+      "action": "The simulation ends: the prompt returns and Environment shows the results.",
+      "surface": "browser",
+      "screen": "Console",
+      "screenState": "idle",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Her sign-in has expired.",
+      "steps": [
+        {
+          "actor": "tess",
+          "action": "Open the laptop.",
+          "response": "The sign-in page.",
+          "surface": "browser",
+          "screen": "Sign in",
+          "screenState": "expired"
+        },
+        {
+          "actor": "tess",
+          "action": "Sign in.",
+          "response": "She is back in the same session.",
+          "surface": "browser",
+          "screen": "Sign in",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "disconnected",
+              "to": "busy"
+            }
+          ],
+          "screenState": "expired",
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Sign in:expired"
+      ]
+    },
+    {
+      "id": "3b",
+      "at": 2,
+      "when": "The simulation finished long ago and the idle session was suspended to disk.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "After the idle timeout the server saves the session and stops R.",
+          "surface": null,
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            },
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "suspended"
+            }
+          ],
+          "note": "Was attached at 3 for want of a place. Now: at 2, mode after, done by a timer."
+        },
+        {
+          "actor": "tess",
+          "action": "Open the laptop.",
+          "response": "Resuming session... then the console, with the environment and loaded packages restored.",
+          "surface": "browser",
+          "screen": "Console",
+          "screenState": "restarted",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "suspended",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Results are there."
+      },
+      "candidates": [
+        "condition:session-timeout",
+        "object:session:suspended"
+      ],
+      "mode": "after"
+    },
+    {
+      "id": "3b.2a",
+      "at": "3b.2",
+      "when": "An object cannot be restored (a database connection, a pointer to C++ memory).",
+      "steps": [
+        {
+          "actor": "tess",
+          "action": "Use the object.",
+          "response": "Error: external pointer is not valid.",
+          "surface": "browser",
+          "screen": "Console",
+          "objects": [
+            "session"
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "error"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The environment looks complete and is not."
+      }
+    },
+    {
+      "id": "3b.2b",
+      "at": "3b.2",
+      "when": "The saved session cannot be loaded.",
+      "steps": [
+        {
+          "actor": "tess",
+          "action": "Open the laptop.",
+          "response": "An error page offers to start a new session without restoring.",
+          "surface": "browser",
+          "screen": "Server home",
+          "screenState": "session-suspended",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "suspended",
+              "to": "ended"
+            },
+            {
+              "object": "session",
+              "from": "ended",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Results lost."
+      }
+    },
+    {
+      "id": "3c",
+      "at": 3,
+      "when": "The server was restarted, or the admin killed the session.",
+      "steps": [
+        {
+          "actor": "tess",
+          "action": "Open the laptop.",
+          "response": "A new session: source tabs are back, the environment is empty.",
+          "surface": "browser",
+          "screen": "Console",
+          "screenState": "restarted",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "disconnected",
+              "to": "ended"
+            },
+            {
+              "object": "session",
+              "from": "ended",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Results lost."
+      },
+      "candidates": [
+        "object:session:ended"
+      ]
+    },
+    {
+      "id": "3d",
+      "at": 3,
+      "when": "The network is still down.",
+      "steps": [
+        {
+          "actor": "tess",
+          "action": "Open the laptop.",
+          "response": "The overlay keeps retrying, then says it cannot connect.",
+          "surface": "browser",
+          "screen": "Reconnect overlay",
+          "screenState": "failed"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not reconnected yet."
+      },
+      "candidates": [
+        "screen:Reconnect overlay:failed"
+      ]
+    },
+    {
+      "id": "3e",
+      "at": 3,
+      "when": "Tess opens the session on the lecture-room computer instead.",
+      "steps": [
+        {
+          "actor": "tess",
+          "action": "Sign in on the other computer and open the session.",
+          "response": "The session moves there; the laptop's page, when opened, says the session was opened elsewhere.",
+          "surface": "browser",
+          "screen": "Reconnect overlay",
+          "screenState": "opened-elsewhere",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "disconnected",
+              "to": "busy"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Reconnect overlay:opened-elsewhere",
+        "condition:same-project-twice"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The simulation failed while she was away.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "The replayed console output ends in an error.",
+          "surface": "browser",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No results."
+      },
+      "candidates": [
+        "screen:Console:error",
+        "external:4"
+      ]
+    }
+  ],
+  "decisions": {
+    "condition:session-timeout": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    },
+    "object:session:ended": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3c"
+      ]
+    },
+    "screen:Reconnect overlay:failed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3d"
+      ]
+    },
+    "screen:Reconnect overlay:opened-elsewhere": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3e"
+      ]
+    },
+    "screen:Console:error": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "object:session:starting": {
+      "decision": "not-applicable",
+      "reason": "Precondition.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "R waiting at a readline prompt when the timeout comes: the session is not suspended. Real, rare.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:debugging": {
+      "decision": "not-applicable",
+      "reason": "As awaiting-input.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:suspended": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    },
+    "object:session:crashed": {
+      "decision": "not-applicable",
+      "reason": "Overrides rule r-crash: a crash while nobody is connected shows no dialog on return, only a fresh session (same as 3c). The rule's text is wrong for this use case.",
+      "by": "owner"
+    },
+    "condition:low-memory": {
+      "decision": "not-applicable",
+      "reason": "The server kills R: 3c.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "condition:workspace-restored": {
+      "decision": "not-applicable",
+      "reason": "Irrelevant.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "condition:r-version-mismatch": {
+      "decision": "not-applicable",
+      "reason": "The admin upgraded R while the session was suspended: resume fails as 3b.2b. Real.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "condition:same-project-twice": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3e"
+      ]
+    }
+  },
+  "start": {
+    "objects": {
+      "session": "idle"
+    },
+    "conditions": [
+      "connection-drop"
+    ]
+  }
+}

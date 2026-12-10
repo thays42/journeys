@@ -1,0 +1,426 @@
+{
+  "id": "uc-notif-01",
+  "title": "Answer a mention from the phone, finish at the desk",
+  "goal": "reach",
+  "personas": [
+    "maya"
+  ],
+  "group": "notif",
+  "status": "wanted",
+  "trigger": "Omar mentions Maya while she is at lunch.",
+  "outcome": "Omar has a holding reply within a minute and the full answer, with the file, within the hour.",
+  "frequency": {
+    "cadence": "daily",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "push",
+      "action": "A push arrives.",
+      "response": "Omar's name, #proj-apollo and the first line.",
+      "surface": "push",
+      "screen": "Push",
+      "screenState": "mention",
+      "objects": [
+        "notification"
+      ],
+      "transitions": [
+        {
+          "object": "notification",
+          "from": "queued",
+          "to": "delivered"
+        }
+      ],
+      "viewer": "maya"
+    },
+    {
+      "actor": "maya",
+      "action": "Tap it.",
+      "response": "The app opens in the channel at Omar's message.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "messages",
+      "objects": [
+        "message"
+      ],
+      "transitions": [
+        {
+          "object": "notification",
+          "from": "delivered",
+          "to": "read"
+        }
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Reply in the thread: \"at my desk in 10\".",
+      "response": "The reply is sent.",
+      "surface": "mobile",
+      "screen": "M Thread",
+      "screenState": "replies",
+      "transitions": [
+        {
+          "object": "message",
+          "from": null,
+          "to": "draft"
+        },
+        {
+          "object": "message",
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "object": "message",
+          "from": "sending",
+          "to": "sent"
+        }
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Back at the desk, open the desktop app.",
+      "response": "The channel is already read; the thread is at the top of Threads.",
+      "surface": "desktop",
+      "screen": "Sidebar",
+      "screenState": "default",
+      "note": "Read state made on the phone shows on the desktop."
+    },
+    {
+      "actor": "maya",
+      "action": "Open the thread, drop in the PDF and write the full answer.",
+      "response": "The file uploads, then the message posts with it.",
+      "surface": "desktop",
+      "screen": "Thread",
+      "screenState": "replies",
+      "objects": [
+        "file"
+      ],
+      "transitions": [
+        {
+          "object": "file",
+          "from": null,
+          "to": "uploading"
+        },
+        {
+          "object": "file",
+          "from": "uploading",
+          "to": "shared"
+        },
+        {
+          "object": "message",
+          "from": null,
+          "to": "draft"
+        },
+        {
+          "object": "message",
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "object": "message",
+          "from": "sending",
+          "to": "sent"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Her Do Not Disturb schedule is on.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "The push is held until DND ends.",
+          "response": "Then it arrives with a summary of what she missed.",
+          "surface": "push",
+          "screen": "Push",
+          "screenState": "mention",
+          "transitions": [
+            {
+              "object": "notification",
+              "from": "queued",
+              "to": "suppressed"
+            },
+            {
+              "object": "notification",
+              "from": "suppressed",
+              "to": "delivered"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "condition:dnd"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "Notifications are off for the app in the phone's settings.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Later, open the app by habit.",
+          "response": "A red badge on the channel; a banner asks her to turn notifications on.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:notifications-off"
+      ]
+    },
+    {
+      "id": "1c",
+      "at": 1,
+      "when": "She was active on the desktop less than a minute ago.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "No push is sent; the desktop shows a banner.",
+          "response": "She answers at the desk.",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "mention-badge",
+          "transitions": [
+            {
+              "object": "notification",
+              "from": "queued",
+              "to": "delivered"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "candidates": [
+        "condition:multi-device"
+      ]
+    },
+    {
+      "id": "1d",
+      "at": 1,
+      "when": "It was an @channel and she has muted the channel.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "No push.",
+          "response": "Only a quiet badge next time she looks.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages",
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She answers hours later, if at all."
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Omar deleted the message before she tapped.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap the push.",
+          "response": "The channel opens at the latest message; the one from the push is not there.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing to answer."
+      },
+      "candidates": [
+        "object:message:deleted"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Her phone session was signed out by an admin policy.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap the push.",
+          "response": "The sign-in screen; after signing in she lands on the workspace home, not the message.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages",
+          "note": "Sign in is modelled as a desktop screen; there is no phone sign-in screen, and adding one doubles the screen list."
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "condition:session-expired"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "She is in a lift with no signal.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Send the reply.",
+          "response": "It shows with a clock and goes out when signal returns.",
+          "surface": "mobile",
+          "screen": "M Thread",
+          "screenState": "send-failed",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "draft",
+              "to": "sending"
+            },
+            {
+              "object": "message",
+              "from": "sending",
+              "to": "failed"
+            },
+            {
+              "object": "message",
+              "from": "failed",
+              "to": "sending"
+            },
+            {
+              "object": "message",
+              "from": "sending",
+              "to": "sent"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    },
+    {
+      "id": "3a.1a",
+      "at": "3a.1",
+      "when": "It still has not sent when she reaches her desk.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open the desktop app.",
+          "response": "The desktop shows no sign of the reply: it exists only on the phone.",
+          "surface": "desktop",
+          "screen": "Thread",
+          "screenState": "replies",
+          "note": "Same message: failed on the phone, absent on the desktop."
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She may answer twice."
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The PDF is over the size limit.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Drop the file.",
+          "response": "\"This file is too large\"; the message text is kept.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "upload-failed",
+          "transitions": [
+            {
+              "object": "file",
+              "from": null,
+              "to": "uploading"
+            },
+            {
+              "object": "file",
+              "from": "uploading",
+              "to": "failed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Answer sent without the file."
+      },
+      "candidates": [
+        "object:file:failed"
+      ]
+    }
+  ],
+  "decisions": {
+    "condition:dnd": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "condition:notifications-off": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1b"
+      ]
+    },
+    "condition:multi-device": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1c"
+      ]
+    },
+    "object:message:deleted": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "condition:session-expired": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    }
+  },
+  "start": {
+    "objects": {
+      "notification": "queued",
+      "message": "sent",
+      "file": null
+    },
+    "conditions": []
+  }
+}

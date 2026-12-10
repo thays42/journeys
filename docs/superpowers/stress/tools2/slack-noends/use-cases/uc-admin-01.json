@@ -1,0 +1,250 @@
+{
+  "id": "uc-admin-01",
+  "title": "Remove someone who has left the company",
+  "goal": "govern",
+  "personas": [
+    "raj"
+  ],
+  "group": "admin",
+  "status": "wanted",
+  "trigger": "HR says Dan's last day was Friday.",
+  "outcome": "Dan cannot sign in; his history stays; nothing he owned is orphaned.",
+  "frequency": {
+    "cadence": "monthly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "raj",
+      "action": "In Admin: Members, find Dan, choose Deactivate.",
+      "response": "A dialog lists what will happen.",
+      "surface": "desktop",
+      "screen": "Admin: Members",
+      "screenState": "deactivate-confirm",
+      "objects": [
+        "account"
+      ],
+      "requires": "admin"
+    },
+    {
+      "actor": "raj",
+      "action": "Confirm.",
+      "response": "Dan's row says Deactivated; he is signed out on every device.",
+      "surface": "desktop",
+      "screen": "Admin: Members",
+      "screenState": "deactivated",
+      "transitions": [
+        {
+          "object": "account",
+          "from": "active",
+          "to": "deactivated"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Everyone's view changes.",
+      "response": "Dan's name shows \"(deactivated)\"; DMs with him become read-only; his messages and files stay.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "objects": [
+        "message",
+        "membership"
+      ],
+      "note": "Several screens of one viewer change at once; written as views with the same viewer. Dan's own screen cannot be shown: he is not a persona.",
+      "viewer": "maya",
+      "views": [
+        {
+          "viewer": "maya",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "mention-picker"
+        },
+        {
+          "viewer": "maya",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "default"
+        }
+      ]
+    },
+    {
+      "actor": "raj",
+      "action": "Reassign the channels and workflows Dan managed.",
+      "response": "Each has a new manager.",
+      "surface": "desktop",
+      "screen": "Admin: Members",
+      "screenState": "transfer-ownership"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Dan is the workspace's primary owner.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Choose Deactivate.",
+          "response": "Refused: transfer ownership first.",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "transfer-ownership"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Needs the owner to act."
+      }
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "Accounts are managed by the identity provider.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Look for Deactivate.",
+          "response": "Disabled: \"Managed by your identity provider\".",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "idp-managed"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Done in the IdP instead."
+      },
+      "candidates": [
+        "screen:Admin: Members:idp-managed"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Dan is in a huddle at that moment.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Dan is dropped from the huddle.",
+          "response": "The others see him leave.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "connected",
+          "objects": [
+            "huddle"
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:huddle:live"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Dan's phone has unsent messages queued offline.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The queue is discarded at next connect.",
+          "response": "The phone shows the signed-out notice.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "signed-out-notice",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "failed",
+              "to": "deleted"
+            }
+          ],
+          "note": "This is Dan's phone. Dan is not a persona, so viewer cannot name him."
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Dan installed the deploy bot.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The bot's token is revoked.",
+          "response": "/deploy stops working in #deploys until someone reinstalls it.",
+          "surface": "desktop",
+          "screen": "App message",
+          "screenState": "expired",
+          "objects": [
+            "app"
+          ],
+          "transitions": [
+            {
+              "object": "app",
+              "from": "installed",
+              "to": "removed"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "object:app:removed"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "It was the wrong Dan.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Reactivate.",
+          "response": "Dan can sign in again; his channels are back.",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "account",
+              "from": "deactivated",
+              "to": "active"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Undone."
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Admin: Members:idp-managed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1b"
+      ]
+    }
+  },
+  "start": {
+    "objects": {
+      "account": "active",
+      "message": "sent",
+      "membership": "member"
+    },
+    "conditions": []
+  }
+}

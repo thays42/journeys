@@ -1,0 +1,254 @@
+{
+  "id": "uc-offline-01",
+  "title": "Write up notes on a flight and have them post on landing",
+  "goal": "reach",
+  "personas": [
+    "maya"
+  ],
+  "group": "offline",
+  "status": "wanted",
+  "trigger": "Two hours in the air after a customer visit.",
+  "outcome": "Her three messages are in the channel, in order, soon after landing.",
+  "frequency": {
+    "cadence": "monthly",
+    "unconfirmed": true
+  },
+  "start": {
+    "seed": "airplane-mode",
+    "objects": {
+      "channel": "public",
+      "message": null
+    },
+    "conditions": [
+      "offline"
+    ]
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "Open the app in airplane mode.",
+      "response": "Cached channels with an Offline banner.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "offline-banner",
+      "objects": [
+        "channel"
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Write three messages in #proj-apollo.",
+      "response": "Each shows with a clock: \"Will send when you're online\".",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "offline-banner",
+      "objects": [
+        "message"
+      ],
+      "transitions": [
+        {
+          "object": "message",
+          "from": null,
+          "to": "draft"
+        },
+        {
+          "object": "message",
+          "from": "draft",
+          "to": "sending"
+        }
+      ],
+      "note": "Three messages, one step.",
+      "ends": {
+        "screen": "M Channel",
+        "screenState": "queued-messages"
+      }
+    },
+    {
+      "actor": "system",
+      "action": "The phone gets signal after landing.",
+      "response": "The three messages send in the order written.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "messages",
+      "transitions": [
+        {
+          "object": "message",
+          "from": "sending",
+          "to": "sent"
+        }
+      ],
+      "viewer": "maya"
+    },
+    {
+      "actor": "system",
+      "action": "The channel catches up.",
+      "response": "Messages others posted during the flight appear above hers.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "messages"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "She opens a channel the phone has not cached.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap another channel.",
+          "response": "\"Can't load messages while offline.\"",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "offline-banner",
+          "ends": {
+            "screen": "M Channel",
+            "screenState": "not-cached"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "screen:M Channel:not-cached"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "One message is refused: the channel was archived mid-flight.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Sending stops at the first refusal.",
+          "response": "\"Not sent\" on each, with Retry and Delete.",
+          "surface": "mobile",
+          "screen": "M Thread",
+          "screenState": "send-failed",
+          "objects": [
+            "channel"
+          ],
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sending",
+              "to": "failed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Notes not posted."
+      },
+      "candidates": [
+        "object:channel:archived"
+      ]
+    },
+    {
+      "id": "3a.1a",
+      "at": "3a.1",
+      "when": "She wants to keep the text.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Long-press, Copy text, then Delete.",
+          "response": "The text is on the clipboard; the failed messages are gone.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "queued-messages",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "failed",
+              "to": "deleted"
+            }
+          ],
+          "ends": {
+            "screen": "M Channel",
+            "screenState": "messages"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Text saved to post elsewhere."
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Her session was revoked while she was offline.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "On connect the app signs her out.",
+          "response": "The queue is lost.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Notes lost."
+      },
+      "candidates": [
+        "condition:session-expired"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Someone already posted the same news.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Delete her first message.",
+          "response": "It disappears for everyone.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sent",
+              "to": "deleted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "No duplicate."
+      },
+      "candidates": [
+        "object:message:deleted"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:M Channel:not-cached": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "object:channel:archived": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "condition:session-expired": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    }
+  }
+}

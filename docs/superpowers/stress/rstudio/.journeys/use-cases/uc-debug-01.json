@@ -1,0 +1,350 @@
+{
+  "id": "uc-debug-01",
+  "title": "Find why a function returns NA, with a breakpoint",
+  "goal": "answer",
+  "personas": [
+    "ana"
+  ],
+  "group": "debug",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "A summary column is NA and the function that makes it is thirty lines long.",
+  "outcome": "Ana knows which line makes the NA and has fixed it.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Click in the gutter beside a line inside the function.",
+      "response": "A hollow red circle: the breakpoint will be active once the file is sourced.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "breakpoint-deferred",
+      "objects": [
+        "breakpoint",
+        "script"
+      ],
+      "note": "Creating a breakpoint is not a transition: transitions need a from state."
+    },
+    {
+      "actor": "ana",
+      "action": "Source the file.",
+      "response": "The circle fills in.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "saved",
+      "objects": [
+        "breakpoint",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "breakpoint",
+          "from": "deferred",
+          "to": "armed"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Call the function from the console.",
+      "response": "Execution pauses at the line. At once: Source shows a green arrow on the line, the console prompt becomes Browse[1]> with a debug toolbar, Environment switches to the function's frame, and a Traceback panel opens.",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "browse",
+      "objects": [
+        "session",
+        "breakpoint"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "debugging"
+        },
+        {
+          "object": "breakpoint",
+          "from": "armed",
+          "to": "hit"
+        }
+      ],
+      "note": "Four panes change state in one step. The step can name one screen and one state. Source:debug-line and Environment:function-frame are reached only because steps 4 and 5 happen to stand on those panes."
+    },
+    {
+      "actor": "ana",
+      "action": "Press F10 twice to step.",
+      "response": "The arrow moves; Environment shows each new local value.",
+      "surface": "desktop",
+      "screen": "Environment",
+      "screenState": "function-frame",
+      "objects": [
+        "session"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Type an expression at the Browse prompt.",
+      "response": "It is evaluated in the function's frame.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "debug-line",
+      "objects": [
+        "session"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Press Shift+F8 to stop debugging.",
+      "response": "All four panes return to normal.",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "idle",
+      "objects": [
+        "session",
+        "breakpoint"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "debugging",
+          "to": "idle"
+        },
+        {
+          "object": "breakpoint",
+          "from": "hit",
+          "to": "armed"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Fix the line, click the breakpoint to clear it, source again.",
+      "response": "The function returns numbers.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "saved",
+      "objects": [
+        "script",
+        "breakpoint",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "from": "saved",
+          "to": "unsaved"
+        },
+        {
+          "object": "script",
+          "from": "unsaved",
+          "to": "saved"
+        },
+        {
+          "object": "breakpoint",
+          "from": "armed",
+          "to": "cleared"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The error is thrown before the breakpoint is reached.",
+      "candidate": "screen:Console:error",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Call the function.",
+          "response": "The console shows the error with two links: Show Traceback and Rerun with Debug.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Click Rerun with Debug.",
+          "response": "The call runs again and pauses where the error is raised.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "browse",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "debugging"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Stepping goes into a package function with no source file.",
+      "candidate": "screen:Source:read-only-code",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Shift+F4 to step in.",
+          "response": "A read-only tab opens with the function's deparsed code.",
+          "surface": "desktop",
+          "screen": "Source",
+          "screenState": "read-only-code",
+          "objects": [
+            "session"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "Ana edits the file while paused.",
+      "candidate": "object:script:unsaved",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Change a line in the function.",
+          "response": "The edit has no effect on the paused call; the breakpoint turns hollow.",
+          "surface": "desktop",
+          "screen": "Source",
+          "screenState": "unsaved",
+          "objects": [
+            "script",
+            "breakpoint"
+          ],
+          "transitions": [
+            {
+              "object": "script",
+              "from": "saved",
+              "to": "unsaved"
+            },
+            {
+              "object": "breakpoint",
+              "from": "hit",
+              "to": "deferred"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 6
+      }
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "Ana presses Continue instead of stepping.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Shift+F5.",
+          "response": "The function runs to the end, or to the next breakpoint.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "idle",
+          "objects": [
+            "session",
+            "breakpoint"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "debugging",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            },
+            {
+              "object": "breakpoint",
+              "from": "hit",
+              "to": "armed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 7
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Console:error": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "screen:Source:read-only-code": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    },
+    "object:script:unsaved": {
+      "decision": "handled",
+      "extension": "5a",
+      "by": "owner"
+    }
+  }
+}

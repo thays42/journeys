@@ -1,0 +1,118 @@
+{
+ "id": "uc-books-01",
+ "title": "Add the book I just started",
+ "goal": "remember",
+ "personas": [
+  "rae"
+ ],
+ "group": "books",
+ "status": "wanted",
+ "origin": "own need",
+ "trigger": "Rae starts a new book on the train.",
+ "outcome": "The book is in the library as Reading, with its cover and author.",
+ "frequency": {
+  "cadence": "monthly",
+  "rate": 3
+ },
+ "start": {
+  "seed": "library-12",
+  "objects": {
+   "book": null
+  },
+  "conditions": []
+ },
+ "steps": [
+  {
+   "actor": "rae",
+   "action": "Tap +.",
+   "response": "The search field opens with the keyboard up.",
+   "surface": "phone",
+   "screen": "Library",
+   "ends": {
+    "screen": "Add book",
+    "screenState": "search"
+   }
+  },
+  {
+   "actor": "rae",
+   "action": "Type \"piranesi\".",
+   "response": "The query goes to the catalogue.",
+   "surface": "phone",
+   "screen": "Add book",
+   "screenState": "search"
+  },
+  {
+   "actor": "catalogue",
+   "action": "Return matches.",
+   "response": "Matches appear, with covers.",
+   "surface": "phone",
+   "screen": "Add book",
+   "screenState": "search",
+   "ends": {
+    "screen": "Add book",
+    "screenState": "results"
+   }
+  },
+  {
+   "actor": "rae",
+   "action": "Tap the right one.",
+   "response": "Back on the library; the book is first, marked Reading.",
+   "surface": "phone",
+   "screen": "Add book",
+   "screenState": "results",
+   "ends": {
+    "screen": "Library"
+   },
+   "transitions": [
+    {
+     "object": "book",
+     "to": "reading"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "3a",
+   "at": 3,
+   "mode": "after",
+   "when": "The catalogue doesn't have the book.",
+   "steps": [
+    {
+     "actor": "rae",
+     "action": "Tap \"Type it in\".",
+     "response": "A form: title, author.",
+     "surface": "phone",
+     "screen": "Add book",
+     "screenState": "no-results",
+     "ends": {
+      "screen": "Add book",
+      "screenState": "manual"
+     }
+    },
+    {
+     "actor": "rae",
+     "action": "Fill in title and author, save.",
+     "response": "Back on the library; the book is first, marked Reading, with a plain cover.",
+     "surface": "phone",
+     "screen": "Add book",
+     "screenState": "manual",
+     "ends": {
+      "screen": "Library"
+     },
+     "transitions": [
+      {
+       "object": "book",
+       "to": "reading"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Added by hand."
+   }
+  }
+ ],
+ "decisions": {}
+}

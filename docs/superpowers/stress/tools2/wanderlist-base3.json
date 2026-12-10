@@ -1,0 +1,1637 @@
+{
+ "uc-guide-01": {
+  "candidates": [
+   {
+    "key": "object:item:scheduled",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: item none -> scheduled",
+    "status": "handled",
+    "ext": [
+     "3b"
+    ]
+   },
+   {
+    "key": "object:trip:in-progress",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "while held: trip planning -> in-progress (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:planning",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already planning",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "object:item:none",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:unscheduled",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "already there: not yet scheduled",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "object:item:visited",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:skipped",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:removed",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "open"
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "open"
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "rule",
+    "rule": "r-place-time"
+   },
+   {
+    "key": "permission:owner@s1",
+    "kind": "permission",
+    "anchor": "s1",
+    "q": "someone without owner",
+    "status": "open"
+   },
+   {
+    "key": "permission:owner@s2",
+    "kind": "permission",
+    "anchor": "s2",
+    "q": "someone without owner",
+    "status": "open"
+   },
+   {
+    "key": "silent:rui@s3",
+    "kind": "silent",
+    "anchor": "s3",
+    "q": "rui never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows empty-day",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:read-only",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows read-only",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:changed-by-other",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows changed-by-other",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows time-clash",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:reservation-changed",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows reservation-changed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Publish guide:has-private",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Publish guide shows has-private",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "screen:Guide:removed",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Guide shows removed",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "screen:Guide:updated-since-copy",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Guide shows updated-since-copy",
+    "status": "handled",
+    "ext": [
+     "5b"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "1a",
+   "5a"
+  ],
+  "stale": [
+   "object:guide:unpublished",
+   "object:guide:out-of-date",
+   "permission:1",
+   "permission:2",
+   "silent:3"
+  ]
+ },
+ "uc-money-01": {
+  "candidates": [
+   {
+    "key": "object:expense:pending-sync",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: expense none -> pending-sync",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:past",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: trip in-progress -> past (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:planning",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-progress",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "screen:Budget:empty",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Budget shows empty",
+    "status": "open"
+   },
+   {
+    "key": "screen:Budget:over-budget",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Budget shows over-budget",
+    "status": "handled",
+    "ext": [
+     "3b"
+    ]
+   },
+   {
+    "key": "screen:Expense form:split-mismatch",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Expense form shows split-mismatch",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "2b",
+   "4a"
+  ],
+  "stale": []
+ },
+ "uc-money-02": {
+  "candidates": [
+   {
+    "key": "object:expense:deleted",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: expense logged -> deleted",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:in-progress",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet past",
+    "status": "open"
+   },
+   {
+    "key": "object:expense:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet logged",
+    "status": "open"
+   },
+   {
+    "key": "object:expense:pending-sync",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet logged",
+    "status": "open"
+   },
+   {
+    "key": "object:expense:settled",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already settled",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "open"
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "open"
+   },
+   {
+    "key": "screen:Budget:empty",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Budget shows empty",
+    "status": "open"
+   },
+   {
+    "key": "screen:Budget:over-budget",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Budget shows over-budget",
+    "status": "open"
+   },
+   {
+    "key": "screen:Budget:mixed-currencies",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Budget shows mixed-currencies",
+    "status": "open"
+   },
+   {
+    "key": "screen:Settle up:member-left",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Settle up shows member-left",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "1b",
+   "2a",
+   "3a",
+   "3b"
+  ],
+  "stale": [
+   "object:expense:reopened"
+  ]
+ },
+ "uc-plan-01": {
+  "candidates": [
+   {
+    "key": "object:membership:viewer",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: membership invited -> viewer",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "object:membership:expired",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: membership invited -> expired",
+    "status": "handled",
+    "ext": [
+     "3b"
+    ]
+   },
+   {
+    "key": "object:trip:in-progress",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: trip planning -> in-progress (timer)",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "rule",
+    "rule": "r-place-time"
+   },
+   {
+    "key": "condition:signed-out",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Not signed in",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "silent:ben@s3",
+    "kind": "silent",
+    "anchor": "s3",
+    "q": "ben never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "screen:Trips:empty",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Trips shows empty",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:changed-by-other",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows changed-by-other",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows time-clash",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:reservation-changed",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows reservation-changed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:import-confirmed",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows import-confirmed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:import-failed",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows import-failed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:reservation-changed",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows reservation-changed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Join trip:already-member",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Join trip shows already-member",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "1a",
+   "1b",
+   "3c"
+  ],
+  "stale": [
+   "silent:3"
+  ]
+ },
+ "uc-plan-02": {
+  "candidates": [
+   {
+    "key": "object:route:optimized",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: route computed -> optimized",
+    "status": "open"
+   },
+   {
+    "key": "object:item:unscheduled",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: item none -> unscheduled",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:trip:in-progress",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: trip planning -> in-progress (timer)",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:trip:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet planning",
+    "status": "open"
+   },
+   {
+    "key": "object:item:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:visited",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet scheduled",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:item:skipped",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet scheduled",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:item:removed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet scheduled",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "object:route:none",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet computed",
+    "status": "open"
+   },
+   {
+    "key": "object:route:stale",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet computed",
+    "status": "open"
+   },
+   {
+    "key": "object:membership:invited",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet editor",
+    "status": "open"
+   },
+   {
+    "key": "object:membership:viewer",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet editor",
+    "status": "handled",
+    "ext": [
+     "2c"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "rule",
+    "rule": "r-place-time"
+   },
+   {
+    "key": "condition:maps-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Map, search or routes provider slow or failing",
+    "status": "open"
+   },
+   {
+    "key": "silent:ben@s2",
+    "kind": "silent",
+    "anchor": "s2",
+    "q": "ben never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows empty-day",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows time-clash",
+    "status": "handled",
+    "ext": [
+     "4b"
+    ]
+   },
+   {
+    "key": "screen:Itinerary:reservation-changed",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows reservation-changed",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "2a",
+   "2b.3a",
+   "4a",
+   "1a"
+  ],
+  "stale": [
+   "silent:2",
+   "silent:4"
+  ]
+ },
+ "uc-plan-03": {
+  "candidates": [
+   {
+    "key": "object:item:unscheduled",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: item none -> unscheduled",
+    "status": "handled",
+    "ext": [
+     "2c"
+    ]
+   },
+   {
+    "key": "object:route:unavailable",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: route none -> unavailable",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "object:route:stale",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: route computed -> stale",
+    "status": "handled",
+    "ext": [
+     "4d"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "open"
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "handled",
+    "ext": [
+     "4d"
+    ]
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "rule",
+    "rule": "r-place-time"
+   },
+   {
+    "key": "condition:free-plan",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "On the free plan",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "condition:maps-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Map, search or routes provider slow or failing",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "screen:Map:route",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Map shows route",
+    "status": "open"
+   },
+   {
+    "key": "screen:Map:offline-no-tiles",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Map shows offline-no-tiles",
+    "status": "open"
+   },
+   {
+    "key": "screen:Place sheet:closed-that-day",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Place sheet shows closed-that-day",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "screen:Place sheet:already-on-trip",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Place sheet shows already-on-trip",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Itinerary shows empty-day",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:read-only",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Itinerary shows read-only",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:changed-by-other",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Itinerary shows changed-by-other",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Itinerary shows time-clash",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:reservation-changed",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Itinerary shows reservation-changed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Optimize route:no-change",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Optimize route shows no-change",
+    "status": "handled",
+    "ext": [
+     "4b"
+    ]
+   },
+   {
+    "key": "screen:Optimize route:fixed-items",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Optimize route shows fixed-items",
+    "status": "handled",
+    "ext": [
+     "4c"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-res-01": {
+  "candidates": [
+   {
+    "key": "object:reservation:confirmed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: reservation none -> confirmed",
+    "status": "handled",
+    "ext": [
+     "2b",
+     "2f"
+    ]
+   },
+   {
+    "key": "object:reservation:needs-review",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: reservation received -> needs-review",
+    "status": "handled",
+    "ext": [
+     "2b",
+     "2c"
+    ]
+   },
+   {
+    "key": "object:reservation:failed",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: reservation received -> failed",
+    "status": "handled",
+    "ext": [
+     "1a",
+     "2a"
+    ]
+   },
+   {
+    "key": "object:trip:in-progress",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "while held: trip planning -> in-progress (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:reservation:changed",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "while held: reservation confirmed -> changed (external)",
+    "status": "elsewhere",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:reservation:cancelled",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "while held: reservation confirmed -> cancelled (external)",
+    "status": "elsewhere",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:trip:none",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet planning",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s4",
+    "q": "Offline",
+    "status": "open"
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s4",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "rule",
+    "rule": "r-last-write"
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "rule",
+    "rule": "r-place-time"
+   },
+   {
+    "key": "agent:reader@s2",
+    "kind": "agent",
+    "anchor": "s2",
+    "q": "reader refuses, is wrong, partial, or silent",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Itinerary shows empty-day",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:read-only",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Itinerary shows read-only",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:changed-by-other",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Itinerary shows changed-by-other",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Itinerary shows time-clash",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "2d",
+   "2e",
+   "4a"
+  ],
+  "stale": [
+   "agent:2"
+  ]
+ },
+ "uc-res-02": {
+  "candidates": [
+   {
+    "key": "object:reservation:cancelled",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: reservation confirmed -> cancelled",
+    "status": "handled",
+    "ext": [
+     "1b"
+    ]
+   },
+   {
+    "key": "object:trip:past",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: trip in-progress -> past (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:planning",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-progress",
+    "status": "open"
+   },
+   {
+    "key": "object:reservation:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet confirmed",
+    "status": "open"
+   },
+   {
+    "key": "object:reservation:parsed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet confirmed",
+    "status": "handled",
+    "ext": [
+     "1c"
+    ]
+   },
+   {
+    "key": "object:reservation:needs-review",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet confirmed",
+    "status": "handled",
+    "ext": [
+     "1d"
+    ]
+   },
+   {
+    "key": "object:reservation:failed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet confirmed",
+    "status": "open"
+   },
+   {
+    "key": "object:reservation:changed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet confirmed",
+    "status": "handled",
+    "ext": [
+     "2a",
+     "4a"
+    ]
+   },
+   {
+    "key": "object:item:none",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:unscheduled",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:visited",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:skipped",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:removed",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s2",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s2",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "rule",
+    "rule": "r-place-time"
+   },
+   {
+    "key": "condition:notifications-off",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Notifications off",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "external:airline@s1",
+    "kind": "external",
+    "anchor": "s1",
+    "q": "airline slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:push@s2",
+    "kind": "external",
+    "anchor": "s2",
+    "q": "push slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows empty-day",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:read-only",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows read-only",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:changed-by-other",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows changed-by-other",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows time-clash",
+    "status": "handled",
+    "ext": [
+     "1c"
+    ]
+   },
+   {
+    "key": "screen:Reservation:two-time-zones",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Reservation shows two-time-zones",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "1a"
+  ],
+  "stale": [
+   "external:1",
+   "external:2"
+  ]
+ },
+ "uc-road-01": {
+  "candidates": [
+   {
+    "key": "object:offline-copy:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: offline-copy downloading -> none",
+    "status": "handled",
+    "ext": [
+     "1a",
+     "5c"
+    ]
+   },
+   {
+    "key": "object:item:unscheduled",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: item scheduled -> unscheduled",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:item:skipped",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: item scheduled -> skipped",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:item:removed",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: item scheduled -> removed",
+    "status": "handled",
+    "ext": [
+     "5a.1a"
+    ]
+   },
+   {
+    "key": "object:offline-copy:stale",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: offline-copy fresh -> stale",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "object:offline-copy:conflicted",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: offline-copy pending-changes -> conflicted",
+    "status": "handled",
+    "ext": [
+     "5a"
+    ]
+   },
+   {
+    "key": "object:trip:past",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: trip in-progress -> past (timer)",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:trip:planning",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-progress",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:item:none",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:visited",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:route:none",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet computed",
+    "status": "open"
+   },
+   {
+    "key": "object:route:stale",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet computed",
+    "status": "open"
+   },
+   {
+    "key": "object:membership:invited",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet editor",
+    "status": "open"
+   },
+   {
+    "key": "object:membership:viewer",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet editor",
+    "status": "open"
+   },
+   {
+    "key": "condition:weak-signal",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Weak, on-and-off signal",
+    "status": "handled",
+    "ext": [
+     "1c",
+     "5b"
+    ]
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "open"
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "handled",
+    "ext": [
+     "2c"
+    ]
+   },
+   {
+    "key": "condition:free-plan",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "On the free plan",
+    "status": "handled",
+    "ext": [
+     "1b"
+    ]
+   },
+   {
+    "key": "condition:maps-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Map, search or routes provider slow or failing",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Offline download:downloading",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Offline download shows downloading",
+    "status": "handled",
+    "ext": [
+     "1c"
+    ]
+   },
+   {
+    "key": "screen:Offline download:no-space",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Offline download shows no-space",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "screen:Trips:empty",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Trips shows empty",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows empty-day",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows conflict-banner",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:changed-by-other",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows changed-by-other",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows time-clash",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Itinerary:reservation-changed",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Itinerary shows reservation-changed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Map:no-route",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Map shows no-route",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "2a",
+   "3a"
+  ],
+  "stale": [
+   "object:route:optimized"
+  ]
+ },
+ "uc-road-02": {
+  "candidates": [
+   {
+    "key": "object:item:unscheduled",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: item scheduled -> unscheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:visited",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: item scheduled -> visited",
+    "status": "open"
+   },
+   {
+    "key": "object:item:removed",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: item scheduled -> removed",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:past",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: trip in-progress -> past (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:trip:planning",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-progress",
+    "status": "open"
+   },
+   {
+    "key": "object:item:none",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet scheduled",
+    "status": "open"
+   },
+   {
+    "key": "object:item:skipped",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet scheduled",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "object:route:computed",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet optimized",
+    "status": "open"
+   },
+   {
+    "key": "object:route:stale",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: already stale",
+    "status": "handled",
+    "ext": [
+     "2e"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "2d",
+     "4a"
+    ]
+   },
+   {
+    "key": "condition:other-editor",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Someone else is editing the trip at the same moment",
+    "status": "handled",
+    "ext": [
+     "4b"
+    ]
+   },
+   {
+    "key": "condition:device-tz-differs",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The device's time zone is not the place's",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "condition:maps-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Map, search or routes provider slow or failing",
+    "status": "handled",
+    "ext": [
+     "2e"
+    ]
+   },
+   {
+    "key": "screen:Trips:empty",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Trips shows empty",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:empty-day",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows empty-day",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:read-only",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows read-only",
+    "status": "open"
+   },
+   {
+    "key": "screen:Itinerary:conflict-banner",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows conflict-banner",
+    "status": "handled",
+    "ext": [
+     "4b"
+    ]
+   },
+   {
+    "key": "screen:Itinerary:time-clash",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows time-clash",
+    "status": "handled",
+    "ext": [
+     "2a",
+     "2c"
+    ]
+   },
+   {
+    "key": "screen:Itinerary:reservation-changed",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Itinerary shows reservation-changed",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "2b"
+  ],
+  "stale": []
+ }
+}

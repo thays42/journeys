@@ -1,0 +1,24 @@
+{
+  "id": "uc-books-03",
+  "title": "Give up on a book",
+  "goal": "remember",
+  "personas": ["rae"],
+  "group": "books",
+  "status": "wanted",
+  "origin": "own need",
+  "trigger": "Two months stuck on page 80.",
+  "outcome": "The book is Abandoned: out of the Reading list, not in the year's count, still findable.",
+  "frequency": { "cadence": "rarely" },
+  "start": { "seed": "library-12", "objects": { "book": "reading" }, "conditions": [] },
+  "steps": [
+    { "actor": "rae", "action": "Tap the book in the library.", "response": "The book page opens.",
+      "surface": "phone", "screen": "Library", "objects": ["book"],
+      "ends": { "screen": "Book", "screenState": "reading" } },
+    { "actor": "rae", "action": "Tap Abandon.", "response": "Marked Abandoned; it moves below the others in the library.",
+      "surface": "phone", "screen": "Book", "screenState": "reading",
+      "ends": { "screen": "Book", "screenState": "abandoned" },
+      "transitions": [{ "object": "book", "from": "reading", "to": "abandoned" }] }
+  ],
+  "extensions": [],
+  "decisions": {}
+}

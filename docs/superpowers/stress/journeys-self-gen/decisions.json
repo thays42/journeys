@@ -1,0 +1,30 @@
+{
+ "uc-queue-01": {
+  "agent:3": {"decision": "handled", "extensions": ["3a", "3b", "3c"], "by": "owner"},
+  "object:draft:stale": {"decision": "handled", "extensions": ["6a", "7a"], "by": "owner"},
+  "object:request:cancelled": {"decision": "handled", "extensions": ["2b", "2b.1a"], "by": "owner"},
+  "screen:Undo bar:unavailable": {"decision": "elsewhere", "useCase": "uc-queue-04", "by": "owner"},
+  "screen:Map:editing": {"decision": "elsewhere", "useCase": "uc-edit-01", "by": "owner"},
+  "object:branch:elsewhere": {"decision": "not-applicable", "reason": "The owner's other button on the same branch, not something that happens to this flow.", "by": "owner"},
+  "screen:Walkthrough:live-differs": {"decision": "elsewhere", "useCase": "uc-live-01", "by": "claude", "confirmed": false},
+  "screen:Walkthrough:live-match": {"decision": "not-applicable", "reason": "Live does not apply to a draft scenario this round.", "by": "claude", "confirmed": false}
+ },
+ "uc-queue-03": {
+  "agent:1": {"decision": "not-applicable", "reason": "Step 1 is already Claude not doing the expected thing.", "by": "claude", "confirmed": false},
+  "object:draft:stale": {"decision": "elsewhere", "useCase": "uc-queue-01", "by": "owner"},
+  "object:draft:rejected": {"decision": "elsewhere", "useCase": "uc-queue-01", "by": "owner"},
+  "object:draft:replaced": {"decision": "elsewhere", "useCase": "uc-queue-01", "by": "owner"},
+  "screen:Accept dialog:refused": {"decision": "elsewhere", "useCase": "uc-queue-01", "by": "owner"}
+ },
+ "uc-walk-01": {
+  "object:draft:accepted": {"decision": "not-applicable", "reason": "Accepting is the owner's own act, on the Map.", "by": "owner"},
+  "screen:Walkthrough:live-differs": {"decision": "elsewhere", "useCase": "uc-live-01", "by": "owner"}
+ },
+ "uc-cov-01": {
+  "object:branch:handled": {"decision": "elsewhere", "useCase": "uc-queue-01", "by": "owner"}
+ },
+ "uc-review-01": {
+  "permission:4": {"decision": "not-applicable", "reason": "The step names the owner as its actor.", "by": "owner"},
+  "permission:6": {"decision": "not-applicable", "reason": "The step names the owner as its actor.", "by": "owner"}
+ }
+}

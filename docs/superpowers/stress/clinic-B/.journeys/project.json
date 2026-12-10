@@ -1,0 +1,585 @@
+{
+  "version": 2,
+  "project": {
+    "name": "Clinic appointments",
+    "subject": "Priya",
+    "description": "A small clinic's appointment app: patients book on the phone or web, the front desk and clinicians work on the web."
+  },
+  "surfaces": {
+    "phone": {
+      "label": "Patient app (phone)",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "web": {
+      "label": "Clinic web app",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    "sms": {
+      "label": "Text messages",
+      "frame": "phone"
+    }
+  },
+  "personas": {
+    "patient": {
+      "label": "Priya",
+      "description": "A patient who books and manages her own visits, mostly on her phone.",
+      "roles": []
+    },
+    "frontdesk": {
+      "label": "Dana",
+      "description": "Front-desk staff: runs the day's schedule, books for people who phone, handles no-shows and fees.",
+      "roles": [
+        "staff"
+      ]
+    },
+    "clinician": {
+      "label": "Dr Osei",
+      "description": "A clinician who sees patients in person and by video, and sets her own hours.",
+      "roles": [
+        "clinician"
+      ]
+    }
+  },
+  "actors": {
+    "insurer": {
+      "label": "Insurer",
+      "kind": "external"
+    },
+    "sms": {
+      "label": "SMS carrier",
+      "kind": "external"
+    },
+    "payments": {
+      "label": "Card processor",
+      "kind": "external"
+    },
+    "clock": {
+      "label": "Clock",
+      "kind": "timer"
+    }
+  },
+  "goals": {
+    "get-care": {
+      "title": "See a clinician when I need to",
+      "personas": [
+        "patient"
+      ]
+    },
+    "change-plans": {
+      "title": "Change my plans without a fuss",
+      "personas": [
+        "patient"
+      ]
+    },
+    "run-day": {
+      "title": "Keep the day's schedule full, accurate and paid for",
+      "personas": [
+        "frontdesk"
+      ]
+    },
+    "my-time": {
+      "title": "Decide when I see patients",
+      "personas": [
+        "clinician"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "booking",
+      "label": "Booking"
+    },
+    {
+      "id": "changes",
+      "label": "Reschedule and cancel"
+    },
+    {
+      "id": "waitlist",
+      "label": "Waitlist"
+    },
+    {
+      "id": "visits",
+      "label": "Before and at the visit"
+    },
+    {
+      "id": "schedule",
+      "label": "Availability"
+    }
+  ],
+  "screens": {
+    "Home": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "The patient's upcoming visits and a Book button.",
+      "states": {
+        "upcoming": {
+          "label": "Upcoming visits",
+          "default": true
+        },
+        "waitlisted": {
+          "label": "On a waitlist",
+          "when": "object:waitlist-entry:waiting"
+        },
+        "offer": {
+          "label": "A time is being held for you",
+          "when": "object:waitlist-entry:offered"
+        }
+      }
+    },
+    "New appointment": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "Choose the reason (check-up, follow-up, telehealth) and the clinician."
+    },
+    "Pick a time": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "Free times for the chosen clinician.",
+      "states": {
+        "times": {
+          "label": "Free times",
+          "default": true
+        },
+        "full": {
+          "label": "No free times; join the waitlist"
+        },
+        "offline": {
+          "label": "Offline",
+          "when": "condition:offline"
+        }
+      }
+    },
+    "Confirm booking": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "Review reason, clinician and time, then confirm. Also used to confirm a new time when rescheduling.",
+      "states": {
+        "review": {
+          "label": "Review",
+          "default": true
+        },
+        "slot-gone": {
+          "label": "That time is no longer available"
+        }
+      }
+    },
+    "Insurance details": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "Insurer and member number, or pay yourself."
+    },
+    "Appointment": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "One visit: when, who, why, with Reschedule and Cancel.",
+      "states": {
+        "booked": {
+          "label": "Booked",
+          "default": true
+        },
+        "late": {
+          "label": "Less than 24 hours away",
+          "when": "condition:late-change"
+        },
+        "cancelled": {
+          "label": "Cancelled",
+          "when": "object:appointment:cancelled"
+        },
+        "coverage-problem": {
+          "label": "Insurance problem",
+          "when": "object:insurance-check:not-covered"
+        }
+      }
+    },
+    "Cancel appointment": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "Confirm the cancellation.",
+      "states": {
+        "free": {
+          "label": "No fee",
+          "default": true
+        },
+        "fee-warning": {
+          "label": "$40 late-cancel fee",
+          "when": "condition:late-change"
+        }
+      }
+    },
+    "Waitlist offer": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "A freed time held for 30 minutes: Accept or Decline.",
+      "states": {
+        "offer": {
+          "label": "Offer, with countdown",
+          "default": true
+        },
+        "expired": {
+          "label": "Offer expired",
+          "when": "object:waitlist-entry:expired"
+        }
+      }
+    },
+    "Join visit": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "Telehealth lobby, opened from the video link.",
+      "states": {
+        "ready": {
+          "label": "Clinician is in; join",
+          "default": true
+        },
+        "waiting": {
+          "label": "Waiting for the clinician"
+        }
+      }
+    },
+    "Text message": {
+      "status": "missing",
+      "surface": "sms",
+      "description": "The patient's own messaging app showing a text from the clinic.",
+      "external": true
+    },
+    "Video visit": {
+      "status": "missing",
+      "surface": "phone",
+      "description": "The video call, run by the video provider.",
+      "external": true
+    },
+    "Schedule": {
+      "status": "missing",
+      "surface": "web",
+      "description": "The day's visits per clinician, with coverage and arrival marks.",
+      "states": {
+        "day": {
+          "label": "Day view",
+          "default": true
+        }
+      }
+    },
+    "Book for patient": {
+      "status": "missing",
+      "surface": "web",
+      "description": "Front desk: find the patient, pick reason, clinician and time.",
+      "states": {
+        "search": {
+          "label": "Find the patient",
+          "default": true
+        },
+        "no-match": {
+          "label": "No patient found"
+        }
+      }
+    },
+    "Appointment detail": {
+      "status": "missing",
+      "surface": "web",
+      "description": "Front desk's view of one visit: patient, coverage, fee, arrival.",
+      "states": {
+        "summary": {
+          "label": "Summary",
+          "default": true
+        },
+        "coverage-problem": {
+          "label": "Not covered",
+          "when": "object:insurance-check:not-covered"
+        },
+        "check-failed": {
+          "label": "Couldn't check insurance",
+          "when": "object:insurance-check:failed"
+        },
+        "fee-due": {
+          "label": "Fee owed",
+          "when": "object:fee:due"
+        },
+        "no-show": {
+          "label": "No-show",
+          "when": "object:appointment:no-show"
+        }
+      }
+    },
+    "Override fee": {
+      "status": "missing",
+      "surface": "web",
+      "description": "Waive or refund a fee, with a reason."
+    },
+    "Availability": {
+      "status": "missing",
+      "surface": "web",
+      "description": "A clinician's weekly hours, visit lengths and reasons offered.",
+      "states": {
+        "week": {
+          "label": "Week",
+          "default": true
+        },
+        "conflict": {
+          "label": "Booked visits in the hours being closed"
+        }
+      }
+    }
+  },
+  "objects": {
+    "appointment": {
+      "label": "Appointment",
+      "description": "One patient, one clinician, one time, one reason (check-up, follow-up or telehealth).",
+      "states": {
+        "booked": {},
+        "cancelled": {},
+        "completed": {
+          "label": "Attended"
+        },
+        "no-show": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "booked"
+        },
+        {
+          "from": "booked",
+          "to": "cancelled"
+        },
+        {
+          "from": "booked",
+          "to": "completed"
+        },
+        {
+          "from": "booked",
+          "to": "no-show"
+        }
+      ]
+    },
+    "slot": {
+      "label": "Slot",
+      "description": "A bookable time with one clinician.",
+      "states": {
+        "open": {},
+        "taken": {
+          "label": "Full"
+        },
+        "offered": {
+          "label": "Held for a waitlisted patient"
+        },
+        "closed": {
+          "label": "Withdrawn by the clinician"
+        }
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "to": "taken"
+        },
+        {
+          "from": "taken",
+          "to": "open"
+        },
+        {
+          "from": "taken",
+          "to": "offered"
+        },
+        {
+          "from": "offered",
+          "to": "taken"
+        },
+        {
+          "from": "offered",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "to": "closed"
+        }
+      ]
+    },
+    "waitlist-entry": {
+      "label": "Waitlist entry",
+      "description": "One patient waiting for a full time.",
+      "states": {
+        "waiting": {},
+        "offered": {},
+        "accepted": {},
+        "expired": {},
+        "left": {},
+        "lapsed": {
+          "label": "The day passed with no opening"
+        }
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "waiting"
+        },
+        {
+          "from": "waiting",
+          "to": "offered"
+        },
+        {
+          "from": "offered",
+          "to": "accepted"
+        },
+        {
+          "from": "offered",
+          "to": "waiting"
+        },
+        {
+          "from": "offered",
+          "to": "expired",
+          "cause": "timer"
+        },
+        {
+          "from": "waiting",
+          "to": "left"
+        },
+        {
+          "from": "waiting",
+          "to": "lapsed",
+          "cause": "timer"
+        }
+      ]
+    },
+    "insurance-check": {
+      "label": "Insurance check",
+      "description": "The clinic's eligibility check with the insurer for one appointment.",
+      "states": {
+        "pending": {},
+        "verified": {
+          "label": "Covered"
+        },
+        "not-covered": {},
+        "failed": {
+          "label": "Couldn't check"
+        },
+        "self-pay": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "pending"
+        },
+        {
+          "from": null,
+          "to": "self-pay"
+        },
+        {
+          "from": "pending",
+          "to": "verified"
+        },
+        {
+          "from": "pending",
+          "to": "not-covered"
+        },
+        {
+          "from": "pending",
+          "to": "failed"
+        },
+        {
+          "from": "not-covered",
+          "to": "pending"
+        },
+        {
+          "from": "not-covered",
+          "to": "self-pay"
+        },
+        {
+          "from": "failed",
+          "to": "verified"
+        }
+      ]
+    },
+    "fee": {
+      "label": "Late-cancel fee",
+      "description": "The $40 charged for cancelling less than 24 hours before a visit.",
+      "states": {
+        "due": {},
+        "paid": {},
+        "waived": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "due"
+        },
+        {
+          "from": "due",
+          "to": "paid"
+        },
+        {
+          "from": "due",
+          "to": "waived"
+        },
+        {
+          "from": "paid",
+          "to": "waived"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "Offline",
+      "surfaces": [
+        "phone"
+      ]
+    },
+    "late-change": {
+      "label": "Less than 24 hours before the visit",
+      "concerns": [
+        "group:changes"
+      ]
+    },
+    "sms-off": {
+      "label": "No mobile number, or texts opted out",
+      "concerns": [
+        "actor:sms"
+      ]
+    },
+    "no-insurance": {
+      "label": "No insurance on file",
+      "concerns": [
+        "object:insurance-check"
+      ]
+    }
+  },
+  "rules": {
+    "r-offline": {
+      "text": "Offline, the patient app shows the last-loaded visits read-only; booking, changing, cancelling and accepting an offer are refused with \"Needs a connection\".",
+      "decides": "condition:offline"
+    },
+    "r-sms-off": {
+      "text": "A patient with no mobile number or with texts opted out gets every message as an in-app notification and an email instead; nothing waits on a text.",
+      "decides": "condition:sms-off"
+    },
+    "r-slot-gone": {
+      "text": "If a time stops being bookable while someone is booking it (taken, or closed by the clinician), confirming fails with \"That time is no longer available\" and returns to the time picker.",
+      "decides": "object:slot:closed"
+    },
+    "r-cancel-stops": {
+      "text": "When an appointment is cancelled, everything scheduled for it stops at once: reminders, the insurance check and the video link.",
+      "decides": "object:appointment:cancelled",
+      "appliesTo": {
+        "groups": [
+          "visits"
+        ]
+      }
+    },
+    "r-over-attended": {
+      "text": "An attended visit is read-only: it cannot be rescheduled or cancelled, and nothing more is sent for it.",
+      "decides": "object:appointment:completed"
+    },
+    "r-over-no-show": {
+      "text": "A visit marked no-show is read-only for the patient; only the front desk can reopen it.",
+      "decides": "object:appointment:no-show"
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "id": "uc-shop-01",
+  "title": "Find jeans in my size and put them in the bag",
+  "goal": "find-fit",
+  "personas": [
+    "maya"
+  ],
+  "group": "shop",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Maya's jeans have worn through.",
+  "outcome": "One pair, in her size and colour, is in the bag.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "Open Women › Jeans and filter to size 29 Short, dark wash.",
+      "response": "The grid narrows to 14 styles.",
+      "surface": "mobile",
+      "screen": "Category page",
+      "screenState": "filtered",
+      "objects": [
+        "variant"
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Tap a style.",
+      "response": "The product page shows colours and sizes; 29 Short is available.",
+      "surface": "mobile",
+      "screen": "Category page",
+      "screenState": "filtered",
+      "objects": [
+        "variant"
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Open the size guide and check the inseam.",
+      "response": "The chart opens over the page.",
+      "surface": "mobile",
+      "screen": "Product page",
+      "screenState": "sizes"
+    },
+    {
+      "actor": "maya",
+      "action": "Close the guide, pick 29 Short, tap Add to bag.",
+      "response": "The bag count shows 1.",
+      "surface": "mobile",
+      "screen": "Size guide",
+      "screenState": "chart",
+      "objects": [
+        "variant",
+        "cart",
+        "line"
+      ],
+      "transitions": [
+        {
+          "object": "cart",
+          "from": "empty",
+          "to": "active"
+        },
+        {
+          "object": "line",
+          "from": null,
+          "to": "in-bag"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "No style matches all the filters.",
+      "candidate": "screen:Category page:no-results",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Apply the filters.",
+          "response": "\"0 results\", with a button to drop the colour filter.",
+          "surface": "mobile",
+          "screen": "Category page",
+          "screenState": "no-results"
+        },
+        {
+          "actor": "maya",
+          "action": "Drop the colour filter.",
+          "response": "22 styles.",
+          "surface": "mobile",
+          "screen": "Category page",
+          "screenState": "filtered"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "1b",
+      "at": 2,
+      "when": "The size filter matched the style, but 29 Short is only left in another colour.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap a style.",
+          "response": "The product page opens on dark wash with 29 Short struck through.",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "size-out-of-stock",
+          "objects": [
+            "variant"
+          ]
+        },
+        {
+          "actor": "maya",
+          "action": "Tap the black swatch.",
+          "response": "29 Short is available in black.",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "sizes"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "note": "Filter and product page disagree: the filter works per style, stock is per variant."
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Only two are left in her size.",
+      "candidate": "object:variant:low-stock",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap a style.",
+          "response": "\"Only 2 left\" under the size.",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "low-stock",
+          "objects": [
+            "variant"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "She taps Add to bag before picking a size.",
+      "candidate": "screen:Product page:size-unselected",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Add to bag.",
+          "response": "The size row shakes: \"Pick a size\".",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "size-unselected"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "Her size is out of stock in this colour.",
+      "candidate": "object:variant:out-of-stock",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap 29 Short (struck through).",
+          "response": "\"Out of stock. Tell me when it's back.\"",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "size-out-of-stock",
+          "objects": [
+            "variant"
+          ]
+        },
+        {
+          "actor": "maya",
+          "action": "Tap the link, type her email, tap Notify me.",
+          "response": "\"We'll email you.\"",
+          "surface": "mobile",
+          "screen": "Back-in-stock sheet",
+          "screenState": "form"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing in the bag; an alert is set. Continues in uc-shop-02."
+      }
+    },
+    {
+      "id": "4b.2a",
+      "at": "4b.2",
+      "when": "The email is mistyped.",
+      "candidate": "screen:Back-in-stock sheet:invalid-email",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Notify me.",
+          "response": "\"Check the email address.\"",
+          "surface": "mobile",
+          "screen": "Back-in-stock sheet",
+          "screenState": "invalid-email"
+        }
+      ],
+      "end": {
+        "rejoin": "4b.2"
+      }
+    },
+    {
+      "id": "4c",
+      "at": 4,
+      "when": "The last pair sells between loading the page and tapping Add to bag.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Another shopper buys the last pair.",
+          "response": "",
+          "surface": null,
+          "transitions": [
+            {
+              "object": "variant",
+              "from": "low-stock",
+              "to": "out-of-stock"
+            }
+          ]
+        },
+        {
+          "actor": "maya",
+          "action": "Tap Add to bag.",
+          "response": "\"Sorry, that size just sold out.\" The size is now struck through.",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "size-out-of-stock",
+          "objects": [
+            "variant"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing in the bag. She can set an alert (as 4b)."
+      },
+      "note": "Wanted to rejoin 4b.1; a rejoin can only name a main step or a parent's step."
+    }
+  ],
+  "decisions": {
+    "screen:Category page:no-results": {
+      "decision": "handled",
+      "extension": "1a",
+      "by": "owner"
+    },
+    "object:variant:low-stock": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Product page:size-unselected": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    },
+    "object:variant:out-of-stock": {
+      "decision": "handled",
+      "extension": "4b",
+      "by": "owner"
+    },
+    "screen:Back-in-stock sheet:invalid-email": {
+      "decision": "handled",
+      "extension": "4b.2a",
+      "by": "owner"
+    },
+    "screen:Product page:size-out-of-stock": {
+      "decision": "handled",
+      "extension": "4b",
+      "by": "owner"
+    },
+    "screen:Product page:low-stock": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    }
+  }
+}

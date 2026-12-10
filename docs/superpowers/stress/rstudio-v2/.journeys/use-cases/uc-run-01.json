@@ -1,0 +1,463 @@
+{
+  "id": "uc-run-01",
+  "title": "Explore a new dataset line by line",
+  "goal": "answer",
+  "personas": [
+    "ana"
+  ],
+  "group": "run",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "A new CSV arrives and Ana needs to know what is in it.",
+  "outcome": "Ana knows the shape of the data and has a script that reproduces what she saw.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Put the cursor on the read_csv line and press Ctrl+Enter.",
+      "response": "The line is sent to the console and runs; the cursor moves to the next line.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "ends": {
+        "screen": "Console"
+      }
+    },
+    {
+      "actor": "system",
+      "action": "The Environment pane lists the new data frame with its size.",
+      "surface": "desktop",
+      "screen": "Environment",
+      "screenState": "global",
+      "objects": [
+        "session"
+      ],
+      "note": "Not a step anyone takes: a pane reacting to step 1. Written as a system step because a step has one screen."
+    },
+    {
+      "actor": "ana",
+      "action": "Click the data frame's name in Environment.",
+      "response": "A data viewer tab opens in the source pane.",
+      "surface": "desktop",
+      "screen": "Environment",
+      "ends": {
+        "screen": "Data viewer",
+        "screenState": "table"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Type a filter-and-summarise line and press Ctrl+Enter.",
+      "response": "The console prints the summary; the file's tab turns red (unsaved).",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "from": "saved",
+          "to": "unsaved"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "ends": {
+        "screen": "Console"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Run a ggplot line.",
+      "response": "The plot appears in the Plots pane.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "ends": {
+        "screen": "Plots",
+        "screenState": "plot"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Change the line and run it again until the picture answers the question, then save.",
+      "response": "The file is saved.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "from": "unsaved",
+          "to": "saved"
+        }
+      ],
+      "note": "The repeat of steps 4-5 is now in `repeat`.",
+      "screenState": "unsaved",
+      "ends": {
+        "screen": "Source"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The line errors (file not found).",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Ctrl+Enter on the line.",
+          "response": "The console prints the error in red. The cursor still moves on.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "error"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Fix the path and run the line again.",
+          "response": "It runs.",
+          "surface": "desktop",
+          "screen": "Source",
+          "transitions": [
+            {
+              "object": "script",
+              "from": "saved",
+              "to": "unsaved"
+            }
+          ],
+          "ends": {
+            "screen": "Console"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "screen:Console:error"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "The package the line needs is not installed.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Install the package.",
+          "surface": "desktop",
+          "include": "uc-pkg-01",
+          "note": "Was two steps (banner, Click Install) that squashed uc-pkg-01 into one line. Now an include."
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "candidates": [
+        "object:package:not-installed"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The data frame is very wide or very long.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click the data frame's name.",
+          "response": "The viewer shows the first 50 columns with paging arrows.",
+          "surface": "desktop",
+          "screen": "Environment",
+          "ends": {
+            "screen": "Data viewer",
+            "screenState": "truncated"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Data viewer:truncated"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The expression is incomplete (an unclosed bracket).",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Ctrl+Enter.",
+          "response": "The console shows a + prompt and waits.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "awaiting-input"
+            }
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "continuation"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Click in the console and press Esc.",
+          "response": "The prompt returns to >.",
+          "surface": "desktop",
+          "screen": "Console",
+          "transitions": [
+            {
+              "object": "session",
+              "from": "awaiting-input",
+              "to": "idle"
+            }
+          ],
+          "screenState": "continuation",
+          "ends": {
+            "screen": "Console"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Console:continuation",
+        "object:session:awaiting-input"
+      ]
+    },
+    {
+      "id": "4b",
+      "at": "4-5",
+      "when": "The previous line is still running.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Ctrl+Enter.",
+          "response": "The line is queued; it is echoed and run when R is free.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session"
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "candidates": [
+        "object:session:busy"
+      ]
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The Plots pane is too small for the plot.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Run the ggplot line.",
+          "response": "Error in plot.new(): figure margins too large. The pane keeps the previous plot.",
+          "surface": "desktop",
+          "screen": "Source",
+          "ends": {
+            "screen": "Plots",
+            "screenState": "error"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Drag the pane larger and run the line again.",
+          "response": "The plot draws.",
+          "surface": "desktop",
+          "screen": "Plots",
+          "screenState": "error",
+          "ends": {
+            "screen": "Plots",
+            "screenState": "plot"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 6
+      },
+      "candidates": [
+        "screen:Plots:error"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:Console:error": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Data viewer:truncated": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "screen:Plots:error": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a"
+      ]
+    },
+    "object:session:starting": {
+      "decision": "not-applicable",
+      "reason": "The use case starts with a session already idle. (No place to say that; see findings: preconditions.)",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:awaiting-input": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "object:session:suspended": {
+      "decision": "not-applicable",
+      "reason": "Desktop only.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:disconnected": {
+      "decision": "not-applicable",
+      "reason": "Desktop only.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:ended": {
+      "decision": "not-applicable",
+      "reason": "Same as crashed for this use case.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:script:recovered": {
+      "decision": "not-applicable",
+      "reason": "Recovered files behave as unsaved files.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Source:chunk-output": {
+      "decision": "elsewhere",
+      "useCase": "uc-doc-01",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Source:read-only-code": {
+      "decision": "elsewhere",
+      "useCase": "uc-debug-01",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Plots:history": {
+      "decision": "not-applicable",
+      "reason": "uc-plot-01.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Plots:empty": {
+      "decision": "not-applicable",
+      "reason": "Main scenario passes through it before step 5.",
+      "by": "claude",
+      "confirmed": false
+    }
+  },
+  "start": {
+    "objects": {
+      "script": "saved",
+      "session": "idle",
+      "package": "loaded"
+    }
+  },
+  "repeat": [
+    {
+      "from": 4,
+      "to": 5,
+      "until": "The picture answers the question."
+    }
+  ]
+}

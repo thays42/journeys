@@ -1,0 +1,202 @@
+{
+  "id": "uc-auth-01",
+  "title": "Sign in on a new laptop",
+  "goal": "answer",
+  "personas": [
+    "nina",
+    "tom"
+  ],
+  "group": "auth",
+  "status": "wanted",
+  "trigger": "New laptop, app just installed.",
+  "outcome": "Signed in, with her conversations in the sidebar.",
+  "frequency": {
+    "cadence": "rarely",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Open the app and type her email.",
+      "response": "\"Check your email.\"",
+      "surface": "desktop",
+      "screen": "Sign in",
+      "screenState": "code-sent"
+    },
+    {
+      "actor": "nina",
+      "action": "Click the link in the email.",
+      "response": "The browser asks to open the app.",
+      "surface": "desktop",
+      "screen": "Sign in",
+      "screenState": "browser-handoff",
+      "note": "The email and the browser page are not screens of ours."
+    },
+    {
+      "actor": "system",
+      "action": "The app is signed in.",
+      "response": "Recent conversations load.",
+      "surface": "desktop",
+      "screen": "Sidebar",
+      "screenState": "recents",
+      "viewer": "nina"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Tom's organisation requires single sign-on.",
+      "steps": [
+        {
+          "actor": "tom",
+          "action": "Type his email.",
+          "response": "The browser opens his company's sign-in page.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "sso"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "She opens the email on her phone.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Tap the link on the phone.",
+          "response": "The phone's browser signs in; the laptop still waits. She types the 6-digit code from the email instead.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "code-sent"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The code has expired.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click the link.",
+          "response": "\"This link has expired.\" Send a new one.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "error"
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "candidates": [
+        "screen:Sign in:error"
+      ]
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "The browser is signed in to a different account.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click the link.",
+          "response": "\"You're signed in as leo@…. Continue or switch?\"",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "wrong-account"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "screen:Sign in:wrong-account"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Her email belongs to a personal account and an organisation.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Choose which to use.",
+          "response": "The sidebar shows that account's conversations only.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "choose-org"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Sign in:choose-org"
+      ]
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "First ever sign-in: no conversations.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The app opens.",
+          "response": "An empty sidebar and a new chat.",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "empty"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Signed in, nothing to show."
+      },
+      "candidates": [
+        "screen:Sidebar:empty"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:Sign in:error": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    },
+    "screen:Sign in:wrong-account": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2c"
+      ]
+    },
+    "screen:Sign in:choose-org": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "screen:Sidebar:empty": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    }
+  },
+  "start": {
+    "objects": {},
+    "conditions": []
+  }
+}

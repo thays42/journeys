@@ -1,0 +1,271 @@
+{
+  "id": "uc-changes-02",
+  "title": "Cancel an appointment",
+  "goal": "change-plans",
+  "personas": [
+    "patient",
+    "frontdesk"
+  ],
+  "group": "changes",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "Priya can't or needn't come.",
+  "outcome": "The visit is cancelled, the time is free for someone else, and she knows whether it cost her anything.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "appointment": "booked",
+      "slot": "taken",
+      "fee": null
+    }
+  },
+  "steps": [
+    {
+      "actor": "patient",
+      "action": "Tap the visit.",
+      "response": "The visit opens.",
+      "surface": "phone",
+      "screen": "Home",
+      "screenState": "upcoming",
+      "objects": [
+        "appointment"
+      ],
+      "ends": {
+        "screen": "Appointment",
+        "screenState": "booked"
+      }
+    },
+    {
+      "actor": "patient",
+      "action": "Tap Cancel.",
+      "response": "\"Cancel this visit? No fee: it is more than 24 hours away.\"",
+      "surface": "phone",
+      "screen": "Appointment",
+      "screenState": "booked",
+      "objects": [
+        "appointment"
+      ],
+      "ends": {
+        "screen": "Cancel appointment",
+        "screenState": "free"
+      }
+    },
+    {
+      "actor": "patient",
+      "action": "Confirm.",
+      "response": "The visit is cancelled; the time is released; reminders stop.",
+      "surface": "phone",
+      "screen": "Cancel appointment",
+      "screenState": "free",
+      "ends": {
+        "screen": "Appointment",
+        "screenState": "cancelled"
+      },
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "booked",
+          "to": "cancelled"
+        },
+        {
+          "object": "slot",
+          "from": "taken",
+          "to": "open"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The visit is less than 24 hours away.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap Cancel.",
+          "response": "\"Cancelling now costs $40, charged to your card on file.\"",
+          "surface": "phone",
+          "screen": "Appointment",
+          "screenState": "late",
+          "ends": {
+            "screen": "Cancel appointment",
+            "screenState": "fee-warning"
+          }
+        },
+        {
+          "actor": "patient",
+          "action": "Confirm anyway.",
+          "response": "The visit is cancelled, the time is released, and a $40 fee is raised.",
+          "surface": "phone",
+          "screen": "Cancel appointment",
+          "screenState": "fee-warning",
+          "ends": {
+            "screen": "Appointment",
+            "screenState": "cancelled"
+          },
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "booked",
+              "to": "cancelled"
+            },
+            {
+              "object": "slot",
+              "from": "taken",
+              "to": "open"
+            },
+            {
+              "object": "fee",
+              "from": null,
+              "to": "due"
+            }
+          ]
+        },
+        {
+          "actor": "payments",
+          "action": "Charge $40 to the card on file.",
+          "response": "The charge goes through; a receipt shows on the cancelled visit.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Appointment",
+          "screenState": "cancelled",
+          "transitions": [
+            {
+              "object": "fee",
+              "from": "due",
+              "to": "paid"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Cancelled; $40 paid."
+      }
+    },
+    {
+      "id": "2a.2a",
+      "at": "2a.2",
+      "when": "She decides $40 is not worth it.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap Keep my visit.",
+          "response": "Nothing changes.",
+          "surface": "phone",
+          "screen": "Cancel appointment",
+          "screenState": "fee-warning",
+          "ends": {
+            "screen": "Appointment",
+            "screenState": "late"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not cancelled."
+      }
+    },
+    {
+      "id": "2a.3a",
+      "at": "2a.3",
+      "when": "The card is declined, or there is no card on file.",
+      "steps": [
+        {
+          "actor": "payments",
+          "action": "Decline the charge.",
+          "response": "The cancelled visit shows \"$40 owed\"; the front desk sees the fee as owed.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Appointment",
+          "screenState": "cancelled",
+          "views": [
+            {
+              "viewer": "frontdesk",
+              "surface": "web",
+              "screen": "Appointment detail",
+              "screenState": "fee-due"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Cancelled; $40 owed, collected at the desk next time."
+      }
+    },
+    {
+      "id": "2a.3b",
+      "at": "2a.3",
+      "mode": "after",
+      "when": "She phones the desk with a good reason (illness, the clinic's mistake) and Dana agrees to drop the fee.",
+      "steps": [
+        {
+          "actor": "frontdesk",
+          "action": "Open the cancelled visit, click Override fee.",
+          "response": "The fee, its status and a reason box show.",
+          "surface": "web",
+          "screen": "Appointment detail",
+          "screenState": "summary",
+          "objects": [
+            "fee"
+          ],
+          "ends": {
+            "screen": "Override fee"
+          }
+        },
+        {
+          "actor": "frontdesk",
+          "action": "Choose Waive, type the reason, confirm.",
+          "response": "The fee is waived; if it was already paid it is refunded to the card. The reason and Dana's name are kept.",
+          "surface": "web",
+          "screen": "Override fee",
+          "requires": "staff",
+          "ends": {
+            "screen": "Appointment detail",
+            "screenState": "summary"
+          },
+          "views": [
+            {
+              "viewer": "patient",
+              "surface": "phone",
+              "screen": "Appointment",
+              "screenState": "cancelled"
+            }
+          ],
+          "transitions": [
+            {
+              "object": "fee",
+              "to": "waived"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Cancelled; fee waived."
+      }
+    }
+  ],
+  "decisions": {
+    "condition:late-change": {
+      "decision": "handled",
+      "extensions": [
+        "2a",
+        "2a.3a",
+        "2a.3b"
+      ],
+      "by": "owner"
+    },
+    "object:slot:offered": {
+      "decision": "elsewhere",
+      "useCase": "uc-waitlist-01",
+      "by": "owner"
+    }
+  }
+}

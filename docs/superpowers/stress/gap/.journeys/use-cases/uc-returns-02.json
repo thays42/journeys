@@ -1,0 +1,407 @@
+{
+  "id": "uc-returns-02",
+  "title": "Swap a size in store for an online order",
+  "goal": "serve-store",
+  "personas": [
+    "dee",
+    "jordan"
+  ],
+  "group": "returns",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Jordan walks up to the till with a shirt bought online and a queue behind.",
+  "outcome": "Jordan leaves with the right size in under two minutes; stock and the order are right.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "order-picked-up",
+    "note": "Needs an order in state picked-up or delivered."
+  },
+  "steps": [
+    {
+      "actor": "jordan",
+      "action": "Show the order email at the till.",
+      "response": "",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "order-confirmed"
+    },
+    {
+      "actor": "dee",
+      "action": "Scan the barcode in the email.",
+      "response": "The order's items, each marked returnable or not.",
+      "surface": "handheld",
+      "screen": "Associate return",
+      "screenState": "scan",
+      "objects": [
+        "order"
+      ]
+    },
+    {
+      "actor": "dee",
+      "action": "Scan the shirt's tag, choose Exchange, scan the new size from the floor.",
+      "response": "\"Even exchange. Nothing to pay.\"",
+      "surface": "handheld",
+      "screen": "Associate return",
+      "screenState": "scan",
+      "objects": [
+        "return",
+        "variant"
+      ],
+      "transitions": [
+        {
+          "object": "return",
+          "from": null,
+          "to": "started"
+        }
+      ]
+    },
+    {
+      "actor": "dee",
+      "action": "Confirm.",
+      "response": "Done; the old shirt goes back into store stock and a receipt is emailed.",
+      "surface": "handheld",
+      "screen": "Associate return",
+      "screenState": "exchange",
+      "objects": [
+        "return",
+        "variant"
+      ],
+      "transitions": [
+        {
+          "object": "return",
+          "from": "started",
+          "to": "exchanged"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Send the exchange receipt.",
+      "response": "",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "exchange-receipt",
+      "objects": [
+        "order"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Jordan has no email to show (it was a gift).",
+      "candidate": "screen:Associate return:no-receipt",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Search by phone number, then by the card used.",
+          "response": "No order found: \"Return without receipt: store credit at the lowest recent price.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "no-receipt"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The store does not have the new size.",
+      "candidate": "screen:Associate return:ship-to-home",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Choose Exchange, then Ship to customer.",
+          "response": "A new online order at no charge, sent to Jordan's saved address.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "ship-to-home",
+          "objects": [
+            "return",
+            "order",
+            "variant"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": null,
+              "to": "started"
+            },
+            {
+              "object": "order",
+              "from": null,
+              "to": "placed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Jordan picks a different, dearer shirt.",
+      "candidate": "screen:Associate return:pay-difference",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Scan the other shirt.",
+          "response": "\"$12.40 to pay.\" The card reader lights up.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "pay-difference",
+          "objects": [
+            "return",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": null,
+              "to": "started"
+            }
+          ]
+        },
+        {
+          "actor": "jordan",
+          "action": "Tap a card on the reader.",
+          "response": "Approved.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "pay-difference",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": null,
+              "to": "pending"
+            },
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "authorized"
+            },
+            {
+              "object": "payment",
+              "from": "authorized",
+              "to": "captured"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3b.2a",
+      "at": "3b.2",
+      "when": "The card is declined.",
+      "candidate": "object:payment:declined",
+      "steps": [
+        {
+          "actor": "jordan",
+          "action": "Tap a card.",
+          "response": "Declined.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "pay-difference",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": null,
+              "to": "pending"
+            },
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "declined"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "3b.2"
+      }
+    },
+    {
+      "id": "3c",
+      "at": 3,
+      "when": "The order is past the 30-day window.",
+      "candidate": "screen:Associate return:outside-window",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Scan the tag.",
+          "response": "\"Outside the return window. Keyholder override needed.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "outside-window"
+        },
+        {
+          "actor": "dee",
+          "action": "Enter the keyholder PIN.",
+          "response": "The exchange carries on.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "note": "Dee acts in a second role here. Nothing on the step says which role."
+    },
+    {
+      "id": "3d",
+      "at": 3,
+      "when": "Jordan wants the money back, not another size.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Choose Refund.",
+          "response": "\"$34.95 back to Visa 4421.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "objects": [
+            "return",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": null,
+              "to": "started"
+            },
+            {
+              "object": "return",
+              "from": "started",
+              "to": "refunded"
+            },
+            {
+              "object": "payment",
+              "from": "captured",
+              "to": "partially-refunded"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Refunded at the till."
+      }
+    },
+    {
+      "id": "3d.1a",
+      "at": "3d.1",
+      "when": "The order was paid with Afterpay.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Choose Refund.",
+          "response": "\"Refund goes to Afterpay. It can take up to 10 days to show.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "objects": [
+            "return",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": null,
+              "to": "started"
+            },
+            {
+              "object": "return",
+              "from": "started",
+              "to": "refunded"
+            },
+            {
+              "object": "payment",
+              "from": "captured",
+              "to": "partially-refunded"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Refunded through Afterpay."
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The handheld loses its connection at Confirm.",
+      "candidate": "condition:offline",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Confirm.",
+          "response": "A spinner, then \"Couldn't save. Try again.\" Dee cannot tell whether the exchange was recorded.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "exchange"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Unknown. Dee re-scans, and may create a second exchange."
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Associate return:no-receipt": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Associate return:ship-to-home": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "screen:Associate return:pay-difference": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "object:payment:declined": {
+      "decision": "handled",
+      "extension": "3b.2a",
+      "by": "owner"
+    },
+    "screen:Associate return:outside-window": {
+      "decision": "handled",
+      "extension": "3c",
+      "by": "owner"
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    },
+    "object:order:placed": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    }
+  }
+}

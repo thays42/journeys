@@ -1,0 +1,565 @@
+{
+  "id": "uc-plan-02",
+  "title": "Two people rearrange the same day at once",
+  "goal": "plan-together",
+  "personas": [
+    "ana",
+    "ben"
+  ],
+  "group": "plan",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Sunday evening: Ana at her laptop and Ben on the sofa both open the trip.",
+  "outcome": "Both see the same Day 2 and Day 3, and neither lost an edit without being told.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open Day 2 on the laptop.",
+      "response": "Ben's picture sits on Day 2: he is looking at it too.",
+      "surface": "desk",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "trip",
+        "item"
+      ]
+    },
+    {
+      "actor": "ben",
+      "action": "Drag Time Out Market from Day 2 to Day 3.",
+      "response": "It moves on his phone.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "item"
+      ],
+      "note": "The item changes day, not state. Transitions cannot show it."
+    },
+    {
+      "actor": "system",
+      "action": "Push Ben's change to Ana's laptop.",
+      "response": "The item slides out of Day 2 with \"Ben moved this to Day 3\".",
+      "surface": "desk",
+      "screen": "Itinerary",
+      "screenState": "changed-by-other",
+      "objects": [
+        "item",
+        "route"
+      ],
+      "transitions": [
+        {
+          "object": "route",
+          "from": "computed",
+          "to": "stale"
+        },
+        {
+          "object": "route",
+          "from": "stale",
+          "to": "computed"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Add Belém Tower to Day 2 at 10:00.",
+      "response": "It appears on Day 2.",
+      "surface": "desk",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "item"
+      ],
+      "transitions": [
+        {
+          "object": "item",
+          "from": null,
+          "to": "scheduled"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Push Ana's change to Ben's phone.",
+      "response": "Belém Tower appears on Day 2 with \"Ana added\".",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "changed-by-other",
+      "objects": [
+        "item"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Ana is dragging the same item to Day 4 at that moment.",
+      "candidate": "condition:other-editor",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Drop the item on Day 3.",
+          "response": "Saved.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item"
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Drop the item on Day 4, half a second later.",
+          "response": "It lands on Day 4. Ben's phone shows \"Ana moved this to Day 4\" on an item he just put on Day 3.",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "conflict-banner",
+          "objects": [
+            "item"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Ben deletes the item while Ana is typing a note on it.",
+      "candidate": "object:item:removed",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Swipe the item away.",
+          "response": "Gone from his phone.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": "scheduled",
+              "to": "removed"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Finish the note and press Save.",
+          "response": "\"Ben removed this place. Put it back with your note?\"",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "conflict-banner",
+          "objects": [
+            "item"
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Choose Put it back.",
+          "response": "The item is on Day 2 again with the note.",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": "removed",
+              "to": "scheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "2b.3a",
+      "at": "2b.3",
+      "when": "Ana lets it go.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Choose Discard.",
+          "response": "The note is lost.",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "days"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "Ben can only view.",
+      "candidate": "object:membership:viewer",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Try to drag the item.",
+          "response": "It does not move: \"Ana gave you view access. Ask to edit.\"",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "read-only",
+          "objects": [
+            "membership"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Ben's change is not made."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Ana's laptop has dropped off the wifi without her noticing.",
+      "candidate": "condition:offline",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The push does not arrive.",
+          "response": "Ana's Day 2 still shows Time Out Market. Nothing says she is offline.",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "days"
+        },
+        {
+          "actor": "ana",
+          "action": "Set Time Out Market to 13:00 on Day 2.",
+          "response": "It looks saved.",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item"
+          ]
+        },
+        {
+          "actor": "system",
+          "action": "The wifi returns and the laptop sends its change.",
+          "response": "Ana's time is applied to the item on Day 3, where Ben put it. A banner says \"Updated with Ben's changes\".",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "changed-by-other",
+          "objects": [
+            "item"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Ben adds Belém Tower to Day 2 in the same second.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Add Belém Tower to Day 2.",
+          "response": "Day 2 has Belém Tower twice.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": null,
+              "to": "scheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "note": "Two actors each doing step 4. The steps are one ordered list; 'at the same moment' is only in the words."
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "10:00 overlaps a tour Ben booked.",
+      "candidate": "screen:Itinerary:time-clash",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Add Belém Tower at 10:00.",
+          "response": "A red bar joins it to \"Tram 28 tour, 09:30 to 11:00\".",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "time-clash",
+          "objects": [
+            "item",
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": null,
+              "to": "scheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Ana removed Ben from the trip an hour ago; his phone still has it open.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Drag an item.",
+          "response": "\"You're no longer on this trip.\" The trip closes.",
+          "surface": "phone",
+          "screen": "Trips",
+          "screenState": "list",
+          "objects": [
+            "membership"
+          ],
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "editor",
+              "to": "removed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Ben's change is not made."
+      },
+      "note": "Anchored at 1 but it happens at step 2, and the transition was caused an hour earlier by Ana."
+    }
+  ],
+  "decisions": {
+    "condition:other-editor": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "object:item:removed": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "object:membership:viewer": {
+      "decision": "handled",
+      "extension": "2c",
+      "by": "owner"
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "screen:Itinerary:time-clash": {
+      "decision": "handled",
+      "extension": "4b",
+      "by": "owner"
+    },
+    "screen:Itinerary:conflict-banner": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Itinerary:read-only": {
+      "decision": "handled",
+      "extension": "2c",
+      "by": "owner"
+    },
+    "screen:Itinerary:changed-by-other": {
+      "decision": "not-applicable",
+      "reason": "It is the main scenario.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:trip:planning": {
+      "decision": "not-applicable",
+      "reason": "Reached by the main scenario.",
+      "by": "owner"
+    },
+    "object:item:scheduled": {
+      "decision": "not-applicable",
+      "reason": "Reached by the main scenario.",
+      "by": "owner"
+    },
+    "object:route:computed": {
+      "decision": "not-applicable",
+      "reason": "Reached by the main scenario.",
+      "by": "owner"
+    },
+    "object:route:stale": {
+      "decision": "not-applicable",
+      "reason": "Reached by the main scenario.",
+      "by": "owner"
+    },
+    "object:membership:editor": {
+      "decision": "not-applicable",
+      "reason": "Reached by the main scenario.",
+      "by": "owner"
+    },
+    "object:reservation:confirmed": {
+      "decision": "handled",
+      "extension": "4b",
+      "by": "owner"
+    },
+    "screen:Itinerary:offline": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "condition:weak-signal": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "object:trip:in-progress": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:trip:past": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:trip:archived": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:item:unscheduled": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:item:visited": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:item:skipped": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:route:unavailable": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:membership:invited": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:membership:left": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:membership:expired": {
+      "decision": "not-applicable",
+      "reason": "Editing at once works the same in these states.",
+      "by": "owner"
+    },
+    "object:reservation:received": {
+      "decision": "not-applicable",
+      "reason": "A reservation is only on screen here as something to clash with.",
+      "by": "owner"
+    },
+    "object:reservation:parsed": {
+      "decision": "not-applicable",
+      "reason": "A reservation is only on screen here as something to clash with.",
+      "by": "owner"
+    },
+    "object:reservation:needs-review": {
+      "decision": "not-applicable",
+      "reason": "A reservation is only on screen here as something to clash with.",
+      "by": "owner"
+    },
+    "object:reservation:failed": {
+      "decision": "not-applicable",
+      "reason": "A reservation is only on screen here as something to clash with.",
+      "by": "owner"
+    },
+    "object:reservation:changed": {
+      "decision": "not-applicable",
+      "reason": "A reservation is only on screen here as something to clash with.",
+      "by": "owner"
+    },
+    "object:reservation:cancelled": {
+      "decision": "not-applicable",
+      "reason": "A reservation is only on screen here as something to clash with.",
+      "by": "owner"
+    },
+    "screen:Itinerary:empty-day": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "screen:Itinerary:reservation-changed": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "screen:Trips:empty": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "screen:Trips:offline": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "condition:free-plan": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "condition:signed-out": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "condition:notifications-off": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "persona:ana": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    }
+  }
+}

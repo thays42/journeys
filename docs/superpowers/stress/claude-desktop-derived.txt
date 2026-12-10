@@ -1,0 +1,25 @@
+
+use case | steps | exts | exts w/o candidate | candidates | (main-steps-only) | kinds | handled | rule | n/a | open | unconfirmed
+uc-admin-01 | 4 | 6 | 2 | 43 | 35 | {'object': 19, 'screen': 18, 'condition': 6} | 4 | 2 | 0 | 37 | 0
+uc-art-01 | 5 | 7 | 3 | 35 | 25 | {'object': 12, 'screen': 16, 'condition': 6, 'persona': 1} | 4 | 3 | 0 | 28 | 0
+uc-auth-01 | 3 | 6 | 1 | 15 | 15 | {'screen': 8, 'condition': 6, 'persona': 1} | 4 | 3 | 0 | 8 | 0
+uc-chat-01 | 5 | 10 | 1 | 46 | 45 | {'object': 21, 'screen': 17, 'condition': 6, 'persona': 2} | 19 | 1 | 23 | 3 | 0
+uc-chat-02 | 5 | 5 | 3 | 56 | 36 | {'object': 22, 'screen': 26, 'condition': 6, 'persona': 2} | 1 | 3 | 0 | 52 | 0
+uc-limit-01 | 6 | 8 | 3 | 41 | 34 | {'object': 18, 'screen': 17, 'condition': 6} | 5 | 4 | 0 | 32 | 0
+uc-proj-01 | 5 | 6 | 1 | 43 | 43 | {'object': 22, 'screen': 14, 'condition': 6, 'persona': 1} | 5 | 3 | 0 | 35 | 0
+uc-sync-01 | 5 | 5 | 2 | 40 | 34 | {'object': 18, 'screen': 14, 'condition': 6, 'persona': 2} | 3 | 2 | 0 | 35 | 0
+uc-tool-01 | 6 | 12 | 5 | 45 | 43 | {'object': 19, 'screen': 19, 'condition': 6, 'persona': 1} | 13 | 3 | 23 | 6 | 0
+uc-tool-02 | 5 | 8 | 3 | 59 | 49 | {'object': 26, 'screen': 26, 'condition': 6, 'persona': 1} | 5 | 3 | 0 | 51 | 0
+TOTAL {'steps': 49, 'exts': 73, 'nocand': 24, 'cands': 423, 'cands_main': 359, 'handled': 63, 'rule': 27, 'na': 46, 'open': 287}
+
+unreached screen states 6/69: Composer/empty, Composer/uploading, Composer/disabled-offline, Sign in/start, Usage/meters, OAuth consent/denied
+uncaused transitions 9/55: conversation:active>deleted, response:thinking>stopped, response:stopped>superseded, response:awaiting-tool>errored, connector:connected>available, connector:disabled-by-admin>available, project:has-knowledge>indexing, project:has-knowledge>archived, quota:extra-usage>ok
+object states no caused transition enters or leaves: [('conversation', 'deleted'), ('project', 'archived')]
+goals with no use case: []
+inbox rows: open branches 287 + unreached 6 + uncaused 9 + unconfirmed freq 10 + goals 0 = 312
+
+validation:
+  uc-auth-01: WARNING stale decision persona:tom
+  uc-auth-01 1a: candidate persona:tom is not a candidate
+  uc-chat-02: WARNING stale decision object:quota:exhausted
+  uc-chat-02 2c: candidate object:quota:exhausted is not a candidate

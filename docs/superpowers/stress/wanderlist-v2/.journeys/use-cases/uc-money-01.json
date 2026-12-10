@@ -1,0 +1,327 @@
+{
+  "id": "uc-money-01",
+  "title": "Log a dinner paid in euros and split it unevenly",
+  "goal": "fair-money",
+  "personas": [
+    "ben",
+    "ana"
+  ],
+  "group": "money",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Ben pays for dinner; Ana did not drink.",
+  "outcome": "The dinner is in the budget, each share is right, and Ana can see what she owes.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "lisbon-day-2",
+    "objects": {
+      "expense": null,
+      "trip": "in-progress"
+    }
+  },
+  "steps": [
+    {
+      "actor": "ben",
+      "action": "Open Budget, tap Add expense, type Dinner at Ramiro, 86 EUR, paid by Ben.",
+      "response": "\"≈ $93.40 at today's rate.\"",
+      "surface": "phone",
+      "screen": "Budget",
+      "screenState": "summary",
+      "objects": [
+        "expense"
+      ],
+      "ends": {
+        "screen": "Expense form",
+        "screenState": "form"
+      }
+    },
+    {
+      "actor": "ben",
+      "action": "Choose Split unevenly and type 36 for himself, 50 for Ana… then correct to 50 and 36.",
+      "response": "\"Adds up to €86.\"",
+      "surface": "phone",
+      "screen": "Expense form",
+      "screenState": "form",
+      "ends": {
+        "screen": "Expense form",
+        "screenState": "custom-split"
+      }
+    },
+    {
+      "actor": "ben",
+      "action": "Save.",
+      "response": "The budget total goes up. \"Ana owes you €36.\"",
+      "surface": "phone",
+      "screen": "Expense form",
+      "screenState": "custom-split",
+      "objects": [
+        "expense"
+      ],
+      "transitions": [
+        {
+          "object": "expense",
+          "from": null,
+          "to": "logged"
+        }
+      ],
+      "ends": {
+        "screen": "Budget",
+        "screenState": "summary"
+      }
+    },
+    {
+      "actor": "system",
+      "action": "Send the expense to Ana.",
+      "response": "On Ana's phone, in pounds: \"You owe Ben £30.90\".",
+      "surface": "phone",
+      "screen": "Budget",
+      "screenState": "mixed-currencies",
+      "objects": [
+        "expense"
+      ],
+      "viewer": "ana"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Ben has no signal in the restaurant.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Type the expense.",
+          "response": "\"≈ $92.80, at Tuesday's rate. We'll update it when you're online.\"",
+          "surface": "phone",
+          "screen": "Budget",
+          "screenState": "summary",
+          "objects": [
+            "expense"
+          ],
+          "ends": {
+            "screen": "Expense form",
+            "screenState": "offline-rate"
+          }
+        },
+        {
+          "actor": "ben",
+          "action": "Split and save.",
+          "response": "Saved on the phone.",
+          "surface": "phone",
+          "screen": "Expense form",
+          "screenState": "custom-split",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": null,
+              "to": "pending-sync"
+            }
+          ]
+        },
+        {
+          "actor": "system",
+          "action": "Signal returns.",
+          "response": "The expense syncs; the dollar amount moves to $93.40.",
+          "surface": "phone",
+          "screen": "Budget",
+          "screenState": "summary",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": "pending-sync",
+              "to": "logged"
+            }
+          ],
+          "viewer": "ben"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The shares do not add up to the bill.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Type 36 and 40.",
+          "response": "\"€10 left to assign.\" Save is off.",
+          "surface": "phone",
+          "screen": "Expense form",
+          "screenState": "form",
+          "ends": {
+            "screen": "Expense form",
+            "screenState": "split-mismatch"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "screen:Expense form:split-mismatch"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "A friend who is not on the trip was at the table.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Tap Add person and type Cleo.",
+          "response": "Cleo is in the split as a name only; she cannot see it.",
+          "surface": "phone",
+          "screen": "Expense form",
+          "screenState": "form",
+          "objects": [
+            "membership"
+          ],
+          "ends": {
+            "screen": "Expense form",
+            "screenState": "custom-split"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "note": "Cleo has no membership state and is not a persona."
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Ana logs the same dinner at the same moment.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Add Dinner, 86 EUR, paid by Ben.",
+          "response": "The budget shows two dinners.",
+          "surface": "phone",
+          "screen": "Budget",
+          "screenState": "summary",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": null,
+              "to": "logged"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The dinner is counted twice until someone notices."
+      },
+      "candidates": [
+        "condition:other-editor"
+      ]
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "The dinner takes food spending past the budget they set.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Save.",
+          "response": "\"Food: €40 over budget.\"",
+          "surface": "phone",
+          "screen": "Expense form",
+          "screenState": "custom-split",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": null,
+              "to": "logged"
+            }
+          ],
+          "ends": {
+            "screen": "Budget",
+            "screenState": "over-budget"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Budget:over-budget"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Ana thinks the amount is wrong and edits it.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the expense and change 86 to 68.",
+          "response": "Saved. Ben is told: \"Ana changed Dinner at Ramiro\".",
+          "surface": "phone",
+          "screen": "Expense form",
+          "screenState": "form",
+          "objects": [
+            "expense"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The expense is changed; the history shows both amounts."
+      },
+      "note": "An edit that changes no state."
+    }
+  ],
+  "decisions": {
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Expense form:split-mismatch": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "condition:other-editor": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "screen:Budget:over-budget": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    }
+  }
+}

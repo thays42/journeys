@@ -1,0 +1,2509 @@
+{
+ "uc-bag-01": {
+  "candidates": [
+   {
+    "key": "object:cart:empty",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: cart active -> empty",
+    "status": "handled",
+    "ext": [
+     "1c"
+    ]
+   },
+   {
+    "key": "object:cart:abandoned",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: cart active -> abandoned",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "object:cart:converted",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: cart active -> converted",
+    "status": "open"
+   },
+   {
+    "key": "object:line:price-changed",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: line in-bag -> price-changed",
+    "status": "open"
+   },
+   {
+    "key": "object:line:saved-for-later",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: line in-bag -> saved-for-later",
+    "status": "open"
+   },
+   {
+    "key": "object:line:quantity-reduced",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: line in-bag -> quantity-reduced",
+    "status": "handled",
+    "ext": [
+     "2c"
+    ]
+   },
+   {
+    "key": "object:line:removed",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: line in-bag -> removed",
+    "status": "open"
+   },
+   {
+    "key": "object:line:unavailable",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: line in-bag -> unavailable",
+    "status": "handled",
+    "ext": [
+     "2b",
+     "2c"
+    ]
+   },
+   {
+    "key": "object:cart:merged",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already merged",
+    "status": "handled",
+    "ext": [
+     "1b"
+    ]
+   },
+   {
+    "key": "object:line:none",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet in-bag",
+    "status": "open"
+   },
+   {
+    "key": "condition:signed-out",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Not signed in",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:sale-boundary",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "A sale starts or ends during the visit",
+    "status": "open"
+   },
+   {
+    "key": "screen:Sign in:guest-option",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Sign in shows guest-option",
+    "status": "open"
+   },
+   {
+    "key": "screen:Sign in:wrong-password",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Sign in shows wrong-password",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "screen:Sign in:locked",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Sign in shows locked",
+    "status": "handled",
+    "ext": [
+     "1a.1a"
+    ]
+   },
+   {
+    "key": "screen:Cart:promo-applied",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Cart shows promo-applied",
+    "status": "open"
+   },
+   {
+    "key": "screen:Cart:promo-rejected",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Cart shows promo-rejected",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "3a"
+  ],
+  "stale": []
+ },
+ "uc-checkout-01": {
+  "candidates": [
+   {
+    "key": "object:payment:declined",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: payment pending -> declined",
+    "status": "handled",
+    "ext": [
+     "4a",
+     "4a.1a",
+     "4b.2a"
+    ]
+   },
+   {
+    "key": "object:payment:challenge",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: payment pending -> challenge",
+    "status": "handled",
+    "ext": [
+     "4b"
+    ]
+   },
+   {
+    "key": "object:cart:empty",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: cart active -> empty",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:abandoned",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: cart active -> abandoned",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:cart:merged",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: cart active -> merged",
+    "status": "open"
+   },
+   {
+    "key": "object:line:unavailable",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: line in-bag -> unavailable (external)",
+    "status": "handled",
+    "ext": [
+     "4d"
+    ]
+   },
+   {
+    "key": "object:line:price-changed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: line in-bag -> price-changed (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:quantity-reduced",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: line in-bag -> quantity-reduced (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:order:processing",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "while held: order placed -> processing (timer)",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "object:cart:converted",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already converted",
+    "status": "handled",
+    "ext": [
+     "4c.1a",
+     "5a"
+    ]
+   },
+   {
+    "key": "object:line:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-bag",
+    "status": "open"
+   },
+   {
+    "key": "object:line:saved-for-later",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-bag",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Slow connection",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "handled",
+    "ext": [
+     "4c"
+    ]
+   },
+   {
+    "key": "condition:sale-boundary",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "A sale starts or ends during the visit",
+    "status": "open"
+   },
+   {
+    "key": "external:processor@s5",
+    "kind": "external",
+    "anchor": "s5",
+    "q": "processor slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "screen:Sign in:wrong-password",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Sign in shows wrong-password",
+    "status": "open"
+   },
+   {
+    "key": "screen:Sign in:locked",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Sign in shows locked",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Checkout shipping:address-suggested",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Checkout shipping shows address-suggested",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "screen:Checkout shipping:address-invalid",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Checkout shipping shows address-invalid",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "screen:Checkout shipping:pickup-store-chooser",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Checkout shipping shows pickup-store-chooser",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Checkout shipping:pickup-unavailable",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Checkout shipping shows pickup-unavailable",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Checkout payment:wallet-sheet",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Checkout payment shows wallet-sheet",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Checkout payment:bnpl-redirect",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Checkout payment shows bnpl-redirect",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Checkout payment:reward-applied",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Checkout payment shows reward-applied",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order confirmation:pending-review",
+    "kind": "screen",
+    "anchor": "s5",
+    "q": "Order confirmation shows pending-review",
+    "status": "handled",
+    "ext": [
+     "5a"
+    ]
+   },
+   {
+    "key": "screen:Email:shipped",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows pickup-reminder",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Email:order-cancelled",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows order-cancelled",
+    "status": "handled",
+    "ext": [
+     "5a.2a"
+    ]
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:refund-issued",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows refund-issued",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:exchange-receipt",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows exchange-receipt",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "1a"
+  ],
+  "stale": [
+   "object:order:in-review",
+   "object:order:cancelled",
+   "object:line:removed",
+   "external:5"
+  ]
+ },
+ "uc-checkout-02": {
+  "candidates": [
+   {
+    "key": "object:reward:expired",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: reward available -> expired",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "object:payment:declined",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: payment pending -> declined",
+    "status": "handled",
+    "ext": [
+     "5a"
+    ]
+   },
+   {
+    "key": "object:payment:challenge",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: payment pending -> challenge",
+    "status": "open"
+   },
+   {
+    "key": "object:reward:available",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: reward applied -> available",
+    "status": "handled",
+    "ext": [
+     "5b"
+    ]
+   },
+   {
+    "key": "object:cart:empty",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: cart active -> empty",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:abandoned",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: cart active -> abandoned",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:merged",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: cart active -> merged",
+    "status": "open"
+   },
+   {
+    "key": "object:line:unavailable",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: line in-bag -> unavailable (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:price-changed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: line in-bag -> price-changed (external)",
+    "status": "handled",
+    "ext": [
+     "4c"
+    ]
+   },
+   {
+    "key": "object:line:quantity-reduced",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: line in-bag -> quantity-reduced (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:order:processing",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "while held: order placed -> processing (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:converted",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already converted",
+    "status": "handled",
+    "ext": [
+     "5c"
+    ]
+   },
+   {
+    "key": "object:line:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-bag",
+    "status": "open"
+   },
+   {
+    "key": "object:line:saved-for-later",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-bag",
+    "status": "open"
+   },
+   {
+    "key": "object:reward:pending",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet available",
+    "status": "open"
+   },
+   {
+    "key": "object:reward:applied",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet available",
+    "status": "handled",
+    "ext": [
+     "3b",
+     "4a",
+     "4b",
+     "4b.1a",
+     "4c"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Slow connection",
+    "status": "handled",
+    "ext": [
+     "5c"
+    ]
+   },
+   {
+    "key": "condition:signed-out",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Not signed in",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "open"
+   },
+   {
+    "key": "condition:sale-boundary",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "A sale starts or ends during the visit",
+    "status": "handled",
+    "ext": [
+     "4c"
+    ]
+   },
+   {
+    "key": "permission:member@s3",
+    "kind": "permission",
+    "anchor": "s3",
+    "q": "someone without member",
+    "status": "open"
+   },
+   {
+    "key": "screen:Cart:promo-rejected",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Cart shows promo-rejected",
+    "status": "handled",
+    "ext": [
+     "1a",
+     "1b",
+     "1d"
+    ]
+   },
+   {
+    "key": "screen:Checkout shipping:address-suggested",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows address-suggested",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout shipping:address-invalid",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows address-invalid",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout shipping:pickup-store-chooser",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows pickup-store-chooser",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout shipping:pickup-unavailable",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows pickup-unavailable",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout payment:processing",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Checkout payment shows processing",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout payment:wallet-sheet",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Checkout payment shows wallet-sheet",
+    "status": "handled",
+    "ext": [
+     "4b",
+     "4b.1a"
+    ]
+   },
+   {
+    "key": "screen:Order confirmation:pending-review",
+    "kind": "screen",
+    "anchor": "s5",
+    "q": "Order confirmation shows pending-review",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:shipped",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows pickup-reminder",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:order-cancelled",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows order-cancelled",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:refund-issued",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows refund-issued",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:exchange-receipt",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Email shows exchange-receipt",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "1c",
+   "5c.1a"
+  ],
+  "stale": [
+   "permission:3"
+  ]
+ },
+ "uc-orders-01": {
+  "candidates": [
+   {
+    "key": "object:order:shipped",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: order processing -> shipped",
+    "status": "handled",
+    "ext": [
+     "5c"
+    ]
+   },
+   {
+    "key": "object:order:ready-for-pickup",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: order processing -> ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "object:order:partially-cancelled",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: order processing -> partially-cancelled",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "object:order:cancelled",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: order processing -> cancelled",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "object:payment:captured",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: payment authorized -> captured",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "object:payment:voided",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: payment authorized -> voided",
+    "status": "rule",
+    "rule": "r-voided"
+   },
+   {
+    "key": "object:shipment:exception",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: shipment in-transit -> exception",
+    "status": "handled",
+    "ext": [
+     "5a"
+    ]
+   },
+   {
+    "key": "object:shipment:lost",
+    "kind": "object",
+    "anchor": "s5",
+    "q": "other way out: shipment in-transit -> lost",
+    "status": "handled",
+    "ext": [
+     "5c"
+    ]
+   },
+   {
+    "key": "object:order:in-review",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet processing",
+    "status": "open"
+   },
+   {
+    "key": "object:order:placed",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet processing",
+    "status": "open"
+   },
+   {
+    "key": "object:order:partially-shipped",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already partially-shipped",
+    "status": "handled",
+    "ext": [
+     "3b"
+    ]
+   },
+   {
+    "key": "object:payment:pending",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet authorized",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:challenge",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet authorized",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:partially-captured",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already partially-captured",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s7",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s7",
+    "q": "Slow connection",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s7",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "open"
+   },
+   {
+    "key": "condition:carrier-silent",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Carrier has sent no scan for 48 hours",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "external:warehouse@s1",
+    "kind": "external",
+    "anchor": "s1",
+    "q": "warehouse slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:carrier@s2",
+    "kind": "external",
+    "anchor": "s2",
+    "q": "carrier slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:warehouse@s4",
+    "kind": "external",
+    "anchor": "s4",
+    "q": "warehouse slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:carrier@s5",
+    "kind": "external",
+    "anchor": "s5",
+    "q": "carrier slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:carrier@s6",
+    "kind": "external",
+    "anchor": "s6",
+    "q": "carrier slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows pickup-reminder",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:refund-issued",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows refund-issued",
+    "status": "handled",
+    "ext": [
+     "5a.2a"
+    ]
+   },
+   {
+    "key": "screen:Email:exchange-receipt",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows exchange-receipt",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:delayed",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Order status shows delayed",
+    "status": "handled",
+    "ext": [
+     "2a",
+     "5a"
+    ]
+   },
+   {
+    "key": "screen:Order status:returned",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Order status shows returned",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "3a",
+   "3a.1a",
+   "5b",
+   "7a"
+  ],
+  "stale": [
+   "external:2",
+   "external:4",
+   "external:5",
+   "external:6"
+  ]
+ },
+ "uc-orders-02": {
+  "candidates": [
+   {
+    "key": "object:order:in-review",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: order placed -> in-review",
+    "status": "open"
+   },
+   {
+    "key": "object:order:processing",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: order placed -> processing",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "object:payment:captured",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: payment authorized -> captured",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:partially-captured",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: payment authorized -> partially-captured",
+    "status": "open"
+   },
+   {
+    "key": "object:reward:expired",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "while held: reward reinstated -> expired (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:order:none",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet placed",
+    "status": "open"
+   },
+   {
+    "key": "object:order:cancelled",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already cancelled",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "object:payment:pending",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet authorized",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:challenge",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet authorized",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:voided",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: already voided",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "object:reward:applied",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet redeemed",
+    "status": "open"
+   },
+   {
+    "key": "object:reward:reinstated",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: already reinstated",
+    "status": "rule",
+    "rule": "r-reward-back"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Slow connection",
+    "status": "open"
+   },
+   {
+    "key": "condition:signed-out",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Not signed in",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:partially-shipped",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows partially-shipped",
+    "status": "handled",
+    "ext": [
+     "2c"
+    ]
+   },
+   {
+    "key": "screen:Order status:shipped",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:delivered",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:delayed",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows delayed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:returned",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows returned",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:shipped",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows pickup-reminder",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:refund-issued",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows refund-issued",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:exchange-receipt",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows exchange-receipt",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "1b",
+   "2a",
+   "1c"
+  ],
+  "stale": []
+ },
+ "uc-pickup-01": {
+  "candidates": [
+   {
+    "key": "object:payment:declined",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: payment pending -> declined",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:challenge",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: payment pending -> challenge",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:empty",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: cart active -> empty",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:abandoned",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: cart active -> abandoned",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:merged",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: cart active -> merged",
+    "status": "open"
+   },
+   {
+    "key": "object:order:in-review",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: order placed -> in-review",
+    "status": "open"
+   },
+   {
+    "key": "object:order:cancelled",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: order placed -> cancelled",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "object:order:partially-shipped",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: order processing -> partially-shipped",
+    "status": "open"
+   },
+   {
+    "key": "object:order:shipped",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: order processing -> shipped",
+    "status": "open"
+   },
+   {
+    "key": "object:order:partially-cancelled",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: order processing -> partially-cancelled",
+    "status": "handled",
+    "ext": [
+     "3a.1a"
+    ]
+   },
+   {
+    "key": "object:payment:partially-captured",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: payment authorized -> partially-captured",
+    "status": "handled",
+    "ext": [
+     "3a.1a"
+    ]
+   },
+   {
+    "key": "object:payment:voided",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: payment authorized -> voided",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "object:order:pickup-expired",
+    "kind": "object",
+    "anchor": "s6",
+    "q": "other way out: order ready-for-pickup -> pickup-expired",
+    "status": "handled",
+    "ext": [
+     "5b"
+    ]
+   },
+   {
+    "key": "object:variant:low-stock",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: variant in-stock -> low-stock (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:variant:discontinued",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: variant in-stock -> discontinued (external)",
+    "status": "rule",
+    "rule": "r-discontinued"
+   },
+   {
+    "key": "object:variant:out-of-stock",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-stock",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:active",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet empty",
+    "status": "open"
+   },
+   {
+    "key": "object:cart:converted",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: already converted",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "6c"
+    ]
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Slow connection",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "condition:signed-out",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Not signed in",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "open"
+   },
+   {
+    "key": "condition:sale-boundary",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "A sale starts or ends during the visit",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "condition:store-closed",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The store is closed",
+    "status": "handled",
+    "ext": [
+     "1b"
+    ]
+   },
+   {
+    "key": "silent:dee@s3",
+    "kind": "silent",
+    "anchor": "s3",
+    "q": "dee never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "permission:associate@s3",
+    "kind": "permission",
+    "anchor": "s3",
+    "q": "someone without associate",
+    "status": "rule",
+    "rule": "r-staff-only"
+   },
+   {
+    "key": "silent:dee@s6",
+    "kind": "silent",
+    "anchor": "s6",
+    "q": "dee never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "permission:associate@s6",
+    "kind": "permission",
+    "anchor": "s6",
+    "q": "someone without associate",
+    "status": "rule",
+    "rule": "r-staff-only"
+   },
+   {
+    "key": "screen:Product page:size-unselected",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Product page shows size-unselected",
+    "status": "elsewhere",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Product page:all-sold-out",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Product page shows all-sold-out",
+    "status": "elsewhere",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Product page:pickup-unavailable",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Product page shows pickup-unavailable",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "screen:Checkout shipping:address-suggested",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows address-suggested",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout shipping:address-invalid",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows address-invalid",
+    "status": "open"
+   },
+   {
+    "key": "screen:Checkout shipping:pickup-unavailable",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Checkout shipping shows pickup-unavailable",
+    "status": "open"
+   },
+   {
+    "key": "screen:Associate pickup queue:empty",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Associate pickup queue shows empty",
+    "status": "not-applicable",
+    "by": "owner",
+    "reviewed": true
+   },
+   {
+    "key": "screen:Associate pickup queue:item-not-found",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Associate pickup queue shows item-not-found",
+    "status": "handled",
+    "ext": [
+     "3a",
+     "3a.1a"
+    ]
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Email shows pickup-reminder",
+    "status": "handled",
+    "ext": [
+     "5b"
+    ]
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:refund-issued",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Email shows refund-issued",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:exchange-receipt",
+    "kind": "screen",
+    "anchor": "s4",
+    "q": "Email shows exchange-receipt",
+    "status": "open"
+   },
+   {
+    "key": "screen:Associate order lookup:not-found",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Associate order lookup shows not-found",
+    "status": "handled",
+    "ext": [
+     "6c"
+    ]
+   },
+   {
+    "key": "screen:Associate order lookup:not-ready",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Associate order lookup shows not-ready",
+    "status": "open"
+   },
+   {
+    "key": "screen:Associate order lookup:already-picked-up",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Associate order lookup shows already-picked-up",
+    "status": "handled",
+    "ext": [
+     "6b"
+    ]
+   },
+   {
+    "key": "screen:Associate order lookup:id-mismatch",
+    "kind": "screen",
+    "anchor": "s6",
+    "q": "Associate order lookup shows id-mismatch",
+    "status": "handled",
+    "ext": [
+     "6a"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "2a",
+   "3b",
+   "5a",
+   "6d"
+  ],
+  "stale": [
+   "silent:3",
+   "silent:5",
+   "silent:6"
+  ]
+ },
+ "uc-returns-01": {
+  "candidates": [
+   {
+    "key": "object:return:exchanged",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: return started -> exchanged",
+    "status": "open"
+   },
+   {
+    "key": "object:return:refunded",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "other way out: return started -> refunded",
+    "status": "handled",
+    "ext": [
+     "4a",
+     "4b",
+     "4c"
+    ]
+   },
+   {
+    "key": "object:return:expired",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "other way out: return label-issued -> expired",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "object:return:rejected",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: return received -> rejected",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "object:payment:refunded",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: payment captured -> refunded",
+    "status": "open"
+   },
+   {
+    "key": "object:order:shipped",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet delivered",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:authorized",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "already there: not yet captured",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:partially-captured",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "already there: not yet captured",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:partially-refunded",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "already there: already partially-refunded",
+    "status": "handled",
+    "ext": [
+     "4a",
+     "4b"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Slow connection",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "handled",
+    "ext": [
+     "4c"
+    ]
+   },
+   {
+    "key": "condition:carrier-silent",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Carrier has sent no scan for 48 hours",
+    "status": "open"
+   },
+   {
+    "key": "external:carrier@s3",
+    "kind": "external",
+    "anchor": "s3",
+    "q": "carrier slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:warehouse@s4",
+    "kind": "external",
+    "anchor": "s4",
+    "q": "warehouse slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:partially-shipped",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows partially-shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:delayed",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows delayed",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Order status:cancelled",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Order status shows cancelled",
+    "status": "open"
+   },
+   {
+    "key": "screen:Returns:not-eligible",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Returns shows not-eligible",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "screen:Returns:exchange-size-picker",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Returns shows exchange-size-picker",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "screen:Returns:exchange-out-of-stock",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Returns shows exchange-out-of-stock",
+    "status": "handled",
+    "ext": [
+     "2a.1a"
+    ]
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows pickup-reminder",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:order-cancelled",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows order-cancelled",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "1b",
+   "2b"
+  ],
+  "stale": [
+   "external:4"
+  ]
+ },
+ "uc-returns-02": {
+  "candidates": [
+   {
+    "key": "object:return:label-issued",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: return started -> label-issued",
+    "status": "open"
+   },
+   {
+    "key": "object:return:refunded",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "other way out: return started -> refunded",
+    "status": "handled",
+    "ext": [
+     "3d",
+     "3d.1a"
+    ]
+   },
+   {
+    "key": "object:variant:low-stock",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "while held: variant in-stock -> low-stock (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:variant:discontinued",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "while held: variant in-stock -> discontinued (external)",
+    "status": "rule",
+    "rule": "r-discontinued"
+   },
+   {
+    "key": "object:order:ready-for-pickup",
+    "kind": "object",
+    "anchor": "s2",
+    "q": "already there: not yet picked-up",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:authorized",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet captured",
+    "status": "open"
+   },
+   {
+    "key": "object:payment:partially-captured",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet captured",
+    "status": "open"
+   },
+   {
+    "key": "object:variant:out-of-stock",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet in-stock",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s2",
+    "q": "Offline",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s2",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:processor-down",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Payment processor slow or not answering",
+    "status": "open"
+   },
+   {
+    "key": "condition:store-closed",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The store is closed",
+    "status": "open"
+   },
+   {
+    "key": "silent:dee@s2",
+    "kind": "silent",
+    "anchor": "s2",
+    "q": "dee never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "permission:associate@s2",
+    "kind": "permission",
+    "anchor": "s2",
+    "q": "someone without associate",
+    "status": "rule",
+    "rule": "r-staff-only"
+   },
+   {
+    "key": "permission:associate@s3",
+    "kind": "permission",
+    "anchor": "s3",
+    "q": "someone without associate",
+    "status": "rule",
+    "rule": "r-staff-only"
+   },
+   {
+    "key": "permission:associate@s4",
+    "kind": "permission",
+    "anchor": "s4",
+    "q": "someone without associate",
+    "status": "rule",
+    "rule": "r-staff-only"
+   },
+   {
+    "key": "screen:Email:shipped",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows pickup-reminder",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:order-cancelled",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows order-cancelled",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:back-in-stock",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows back-in-stock",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Associate return:ship-to-home",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Associate return shows ship-to-home",
+    "status": "handled",
+    "ext": [
+     "3a"
+    ]
+   },
+   {
+    "key": "screen:Associate return:pay-difference",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Associate return shows pay-difference",
+    "status": "handled",
+    "ext": [
+     "3b",
+     "3b.2a"
+    ]
+   },
+   {
+    "key": "screen:Associate return:outside-window",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Associate return shows outside-window",
+    "status": "handled",
+    "ext": [
+     "3c"
+    ]
+   },
+   {
+    "key": "screen:Associate return:no-receipt",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Associate return shows no-receipt",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": [
+   "silent:2"
+  ]
+ },
+ "uc-shop-01": {
+  "candidates": [
+   {
+    "key": "object:variant:low-stock",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: variant in-stock -> low-stock (external)",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "object:variant:discontinued",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: variant in-stock -> discontinued (external)",
+    "status": "rule",
+    "rule": "r-discontinued"
+   },
+   {
+    "key": "object:cart:abandoned",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "while held: cart active -> abandoned (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:unavailable",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "while held: line in-bag -> unavailable (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:price-changed",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "while held: line in-bag -> price-changed (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:quantity-reduced",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "while held: line in-bag -> quantity-reduced (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:variant:out-of-stock",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: not yet in-stock",
+    "status": "handled",
+    "ext": [
+     "1b",
+     "4b",
+     "4c"
+    ]
+   },
+   {
+    "key": "object:cart:active",
+    "kind": "object",
+    "anchor": "s4",
+    "q": "already there: not yet empty",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Slow connection",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s1",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:sale-boundary",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "A sale starts or ends during the visit",
+    "status": "open"
+   },
+   {
+    "key": "screen:Category page:no-results",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Category page shows no-results",
+    "status": "handled",
+    "ext": [
+     "1a"
+    ]
+   },
+   {
+    "key": "screen:Product page:size-unselected",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows size-unselected",
+    "status": "handled",
+    "ext": [
+     "4a"
+    ]
+   },
+   {
+    "key": "screen:Product page:all-sold-out",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows all-sold-out",
+    "status": "open"
+   },
+   {
+    "key": "screen:Product page:pickup-unavailable",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows pickup-unavailable",
+    "status": "open"
+   },
+   {
+    "key": "screen:Size guide:fit-finder",
+    "kind": "screen",
+    "anchor": "s3",
+    "q": "Size guide shows fit-finder",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "4b.2a"
+  ],
+  "stale": []
+ },
+ "uc-shop-02": {
+  "candidates": [
+   {
+    "key": "object:variant:discontinued",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "other way out: variant out-of-stock -> discontinued",
+    "status": "rule",
+    "rule": "r-discontinued"
+   },
+   {
+    "key": "object:variant:low-stock",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "while held: variant in-stock -> low-stock (external)",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "object:cart:abandoned",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "while held: cart active -> abandoned (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:unavailable",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "while held: line in-bag -> unavailable (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:price-changed",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "while held: line in-bag -> price-changed (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:line:quantity-reduced",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "while held: line in-bag -> quantity-reduced (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:variant:in-stock",
+    "kind": "object",
+    "anchor": "s1",
+    "q": "already there: already in-stock",
+    "status": "handled",
+    "ext": [
+     "2c"
+    ]
+   },
+   {
+    "key": "object:cart:active",
+    "kind": "object",
+    "anchor": "s3",
+    "q": "already there: not yet empty",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "s3",
+    "q": "Offline",
+    "status": "rule",
+    "rule": "r-offline-web"
+   },
+   {
+    "key": "condition:slow-network",
+    "kind": "condition",
+    "anchor": "s3",
+    "q": "Slow connection",
+    "status": "open"
+   },
+   {
+    "key": "condition:session-expired",
+    "kind": "condition",
+    "anchor": "s3",
+    "q": "Session timed out",
+    "status": "open"
+   },
+   {
+    "key": "condition:sale-boundary",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "A sale starts or ends during the visit",
+    "status": "handled",
+    "ext": [
+     "2b"
+    ]
+   },
+   {
+    "key": "external:warehouse@s1",
+    "kind": "external",
+    "anchor": "s1",
+    "q": "warehouse slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:shipped",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows shipped",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:delivered",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows delivered",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:ready-for-pickup",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows ready-for-pickup",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:pickup-reminder",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows pickup-reminder",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:order-cancelled",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows order-cancelled",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:return-received",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows return-received",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:refund-issued",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows refund-issued",
+    "status": "open"
+   },
+   {
+    "key": "screen:Email:exchange-receipt",
+    "kind": "screen",
+    "anchor": "s1",
+    "q": "Email shows exchange-receipt",
+    "status": "open"
+   },
+   {
+    "key": "screen:Product page:size-unselected",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows size-unselected",
+    "status": "open"
+   },
+   {
+    "key": "screen:Product page:size-out-of-stock",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows size-out-of-stock",
+    "status": "handled",
+    "ext": [
+     "2a"
+    ]
+   },
+   {
+    "key": "screen:Product page:all-sold-out",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows all-sold-out",
+    "status": "open"
+   },
+   {
+    "key": "screen:Product page:pickup-unavailable",
+    "kind": "screen",
+    "anchor": "s2",
+    "q": "Product page shows pickup-unavailable",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "1a"
+  ],
+  "stale": [
+   "external:1"
+  ]
+ }
+}

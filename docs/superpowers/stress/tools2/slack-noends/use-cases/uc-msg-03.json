@@ -1,0 +1,289 @@
+{
+  "id": "uc-msg-03",
+  "title": "Fix a message after people have reacted to it",
+  "goal": "reach",
+  "personas": [
+    "maya",
+    "raj"
+  ],
+  "group": "msg",
+  "status": "wanted",
+  "trigger": "Maya posted the wrong date in an announcement.",
+  "outcome": "Everyone sees the corrected text; reactions and the thread are intact.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "Hover her message, open More, choose Edit.",
+      "response": "The message turns into an editor in place.",
+      "surface": "desktop",
+      "screen": "Message actions",
+      "screenState": "editing",
+      "objects": [
+        "message"
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Fix the date and save.",
+      "response": "The message shows the new text and \"(edited)\".",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "transitions": [
+        {
+          "object": "message",
+          "from": "sent",
+          "to": "edited"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Everyone else's view updates.",
+      "response": "Open channels change in place; pushes already delivered keep the old text.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "viewer": "raj",
+      "views": [
+        {
+          "viewer": "omar",
+          "surface": "push",
+          "screen": "Push",
+          "screenState": "mention"
+        }
+      ],
+      "note": "Omar's push, delivered earlier, keeps the old text: written as a view."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The workspace allows edits for 30 minutes only, and that has passed.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open More.",
+          "response": "Edit is missing from the menu.",
+          "surface": "desktop",
+          "screen": "Message actions",
+          "screenState": "edit-expired"
+        },
+        {
+          "actor": "maya",
+          "action": "Reply in the thread with the correction.",
+          "response": "The correction is a reply.",
+          "surface": "desktop",
+          "screen": "Thread",
+          "screenState": "replies",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "draft",
+              "to": "sending"
+            },
+            {
+              "object": "message",
+              "from": "sending",
+              "to": "sent"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The original still shows the wrong date."
+      },
+      "candidates": [
+        "screen:Message actions:edit-expired"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "She would rather delete it.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Choose Delete.",
+          "response": "A confirm dialog shows the message.",
+          "surface": "desktop",
+          "screen": "Message actions",
+          "screenState": "delete-confirm"
+        },
+        {
+          "actor": "maya",
+          "action": "Confirm.",
+          "response": "The message is gone for everyone; its thread stays under a placeholder.",
+          "surface": "desktop",
+          "screen": "Thread",
+          "screenState": "parent-deleted",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sent",
+              "to": "deleted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The wrong message is gone."
+      },
+      "candidates": [
+        "object:message:deleted"
+      ]
+    },
+    {
+      "id": "1b.1a",
+      "at": "1b.1",
+      "when": "The workspace lets only admins delete messages.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open More.",
+          "response": "Delete is missing; she DMs Raj.",
+          "surface": "desktop",
+          "screen": "Message actions",
+          "screenState": "menu"
+        },
+        {
+          "actor": "raj",
+          "action": "Open More on Maya's message, Delete, confirm.",
+          "response": "The message is gone for everyone.",
+          "surface": "desktop",
+          "screen": "Message actions",
+          "screenState": "delete-confirm",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sent",
+              "to": "deleted"
+            }
+          ],
+          "requires": "admin"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Deleted by the admin."
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The connection dropped before she saved.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Save.",
+          "response": "The editor stays open with \"Couldn't save. Try again\".",
+          "surface": "desktop",
+          "screen": "Message actions",
+          "screenState": "editing"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Raj deleted the message while she was editing.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Save.",
+          "response": "The editor closes; the message is gone.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sent",
+              "to": "deleted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing to fix."
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "Her edit adds a new @mention.",
+      "steps": [
+        {
+          "actor": "push",
+          "action": "The newly mentioned person is notified.",
+          "response": "They get a push as for a new mention.",
+          "surface": "push",
+          "screen": "Push",
+          "screenState": "mention",
+          "objects": [
+            "notification"
+          ],
+          "transitions": [
+            {
+              "object": "notification",
+              "from": null,
+              "to": "queued"
+            },
+            {
+              "object": "notification",
+              "from": "queued",
+              "to": "delivered"
+            }
+          ],
+          "viewer": "omar"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Message actions:edit-expired": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "object:message:deleted": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1b"
+      ]
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    }
+  },
+  "start": {
+    "objects": {
+      "message": "sent"
+    },
+    "conditions": []
+  }
+}

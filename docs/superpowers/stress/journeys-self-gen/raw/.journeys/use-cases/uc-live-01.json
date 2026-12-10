@@ -1,0 +1,229 @@
+{
+  "id": "uc-live-01",
+  "title": "Find out the app no longer matches the main scenario, and put it right",
+  "goal": "match",
+  "personas": [
+    "owner"
+  ],
+  "group": "live",
+  "status": "wanted",
+  "origin": "spec",
+  "trigger": "I changed the app last week and have not looked at this use case since.",
+  "outcome": "The app and the main scenario agree again, and the owner chose which one changed.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "use-case": "exists",
+      "request": null
+    }
+  },
+  "steps": [
+    {
+      "actor": "owner",
+      "action": "Run journeys drift against the running app.",
+      "response": "Each main scenario is walked.",
+      "surface": "terminal",
+      "screen": "Terminal",
+      "objects": [
+        "use-case"
+      ]
+    },
+    {
+      "actor": "app",
+      "action": "Put the new task at the bottom of Today, not the top.",
+      "response": "The run records that step 2 differs.",
+      "surface": "terminal",
+      "screen": "Terminal",
+      "viewer": "owner"
+    },
+    {
+      "actor": "system",
+      "action": "Compare the run with the main scenario.",
+      "response": "An Inbox row: \"Drift. Capture a task: step 2 differs on the app.\"",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "viewer": "owner"
+    },
+    {
+      "actor": "owner",
+      "action": "Click See Live.",
+      "response": "The Walkthrough shows the mock and what the test saw at step 2.",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "live-differs"
+      }
+    },
+    {
+      "actor": "owner",
+      "action": "Click Ask Claude to fix, and say the app is wrong.",
+      "response": "A request is queued.",
+      "surface": "browser",
+      "screen": "Walkthrough",
+      "screenState": "live-differs",
+      "transitions": [
+        {
+          "object": "request",
+          "from": null,
+          "to": "queued"
+        }
+      ]
+    },
+    {
+      "actor": "claude",
+      "action": "Claim the request.",
+      "response": "The row says \"Claude is working on it\".",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "viewer": "owner",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "queued",
+          "to": "working"
+        }
+      ]
+    },
+    {
+      "actor": "claude",
+      "action": "Fix the app code; mark the request done.",
+      "response": "The row says \"Done\". (The spec says done comes \"with draft\"; there is none here, because code is not a model file.)",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "viewer": "owner",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "working",
+          "to": "done"
+        }
+      ]
+    },
+    {
+      "actor": "owner",
+      "action": "Run journeys drift again.",
+      "response": "The row leaves the Inbox.",
+      "surface": "terminal",
+      "screen": "Terminal"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The app is not running, or the walk times out.",
+      "candidates": [
+        "external:2"
+      ],
+      "steps": [
+        {
+          "actor": "app",
+          "action": "Refuse the connection.",
+          "response": "drift exits with an error; no run is saved; the Inbox does not change.",
+          "surface": "terminal",
+          "screen": "Terminal",
+          "viewer": "owner"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No result."
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The difference is in an extension, not the main scenario.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Nothing.",
+          "response": "Extensions are not walked this round, so no row ever appears.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Drift not found."
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The spec is wrong, not the app.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Go to the Map and edit step 2 in place.",
+          "response": "See Fix a line of text.",
+          "surface": "browser",
+          "screen": "Map",
+          "screenState": "editing"
+        }
+      ],
+      "end": {
+        "continues": "uc-edit-01"
+      }
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "The owner does not say which is wrong.",
+      "mode": "after",
+      "candidates": [
+        "agent:6"
+      ],
+      "steps": [
+        {
+          "actor": "claude",
+          "action": "Ask: \"Should the spec change, or the app?\"",
+          "response": "\"Claude has a question.\"",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "viewer": "owner",
+          "transitions": [
+            {
+              "object": "request",
+              "to": "question"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-03"
+      }
+    },
+    {
+      "id": "8a",
+      "at": 8,
+      "when": "The owner does not run drift again.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Nothing.",
+          "response": "The row stays, though the app is fixed: neither See Live nor Ask Claude to fix clears it.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "A stale row."
+      }
+    }
+  ],
+  "decisions": {}
+}

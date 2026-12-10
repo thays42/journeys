@@ -1,0 +1,22 @@
+{
+  "id": "uc-calc-02",
+  "title": "Come back and find my usual tip %",
+  "goal": "pay-fair",
+  "personas": ["dana"],
+  "group": "calc",
+  "status": "wanted",
+  "origin": "own need",
+  "trigger": "Another dinner, a week later.",
+  "outcome": "The tip % is the one Dana used last time, without touching it.",
+  "frequency": { "cadence": "weekly" },
+  "start": { "seed": "remembered-20", "conditions": [] },
+  "steps": [
+    { "actor": "dana", "action": "Open the page.", "response": "Bill is empty; tip % shows 20, people 1, round up off.",
+      "surface": "web", "screen": "Calculator", "screenState": "empty" },
+    { "actor": "dana", "action": "Type the bill total.", "response": "Tip and total appear at 20%.",
+      "surface": "web", "screen": "Calculator", "screenState": "empty",
+      "ends": { "screen": "Calculator", "screenState": "result" } }
+  ],
+  "extensions": [],
+  "decisions": {}
+}

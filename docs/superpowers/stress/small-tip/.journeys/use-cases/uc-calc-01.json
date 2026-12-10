@@ -1,0 +1,31 @@
+{
+  "id": "uc-calc-01",
+  "title": "Split a bill with a tip",
+  "goal": "pay-fair",
+  "personas": ["dana"],
+  "group": "calc",
+  "status": "wanted",
+  "origin": "own need",
+  "trigger": "The bill arrives for a table of four.",
+  "outcome": "Dana can say one number per person, and it covers the bill and the tip.",
+  "frequency": { "cadence": "weekly" },
+  "start": { "seed": "remembered-18", "conditions": [] },
+  "steps": [
+    { "actor": "dana", "action": "Type the bill total: 86.40.", "response": "Tip and total appear at the remembered 18%.",
+      "surface": "web", "screen": "Calculator", "screenState": "empty",
+      "ends": { "screen": "Calculator", "screenState": "result" } },
+    { "actor": "dana", "action": "Pick 20%.", "response": "Tip 17.28, total 103.68. 20% is remembered for next time.",
+      "surface": "web", "screen": "Calculator", "screenState": "result" },
+    { "actor": "dana", "action": "Set people to 4.", "response": "Each pays 25.92.",
+      "surface": "web", "screen": "Calculator", "screenState": "result" },
+    { "actor": "dana", "action": "Turn on Round up.", "response": "Each pays 26.00; total 104.00; the tip is now 20.4%.",
+      "surface": "web", "screen": "Calculator", "screenState": "result" }
+  ],
+  "extensions": [
+    { "id": "1a", "at": 1, "when": "The bill is empty, zero, or not a number (\"86,40\", \"abc\").",
+      "steps": [ { "actor": "dana", "action": "Type 86,40.", "response": "The comma is read as a decimal point: 86.40. Letters are refused as typed.",
+                   "surface": "web", "screen": "Calculator", "screenState": "invalid" } ],
+      "end": { "rejoin": 2 } }
+  ],
+  "decisions": {}
+}

@@ -1,0 +1,335 @@
+{
+  "id": "uc-tool-02",
+  "title": "Hand off a long research task and come back to it",
+  "goal": "act",
+  "personas": [
+    "nina"
+  ],
+  "group": "tool",
+  "status": "wanted",
+  "trigger": "She needs a market overview by the end of the day.",
+  "outcome": "A report with sources, produced while she did something else.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Turn on Research, describe the task, send.",
+      "response": "A plan appears; \"This can take 10 minutes or more\".",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "thinking",
+      "objects": [
+        "response",
+        "conversation"
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The assistant runs dozens of searches and reads pages and files.",
+      "response": "A list of what it is doing grows line by line.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "tool-running",
+      "objects": [
+        "tool-call"
+      ],
+      "transitions": [
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "awaiting-tool"
+        },
+        {
+          "object": "tool-call",
+          "from": "proposed",
+          "to": "running"
+        },
+        {
+          "object": "tool-call",
+          "from": "running",
+          "to": "succeeded"
+        }
+      ],
+      "note": "The assistant is the actor here; written as system. One step stands for 10 minutes and about 40 tool calls."
+    },
+    {
+      "actor": "nina",
+      "action": "Open another conversation and work there.",
+      "response": "The first one shows a spinner in the sidebar.",
+      "surface": "desktop",
+      "screen": "Sidebar",
+      "screenState": "running-elsewhere",
+      "note": "Two things now happen at once: this use case and whatever she does in the other chat."
+    },
+    {
+      "actor": "system",
+      "action": "The research finishes.",
+      "response": "A notification: \"Your report is ready\".",
+      "surface": "os",
+      "screen": "OS notification",
+      "screenState": "response-ready",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "awaiting-tool",
+          "to": "streaming"
+        },
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Click the notification.",
+      "response": "The app opens that conversation with the report in the side panel.",
+      "surface": "desktop",
+      "screen": "Artifact panel",
+      "screenState": "preview",
+      "objects": [
+        "artifact"
+      ],
+      "transitions": [
+        {
+          "object": "artifact",
+          "from": "generating",
+          "to": "rendered"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "A tool that needs permission comes up while she is elsewhere.",
+      "candidate": "object:tool-call:awaiting-permission",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The run blocks.",
+          "response": "A notification: \"Waiting for your permission\"; the sidebar spinner turns into a question mark.",
+          "surface": "os",
+          "screen": "OS notification",
+          "screenState": "permission-needed",
+          "transitions": [
+            {
+              "object": "tool-call",
+              "from": "proposed",
+              "to": "awaiting-permission"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2a.1a",
+      "at": "2a.1",
+      "when": "She does not see it for an hour.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Come back and click Allow once.",
+          "response": "The run picks up where it stopped.",
+          "surface": "desktop",
+          "screen": "Permission prompt",
+          "screenState": "ask",
+          "transitions": [
+            {
+              "object": "tool-call",
+              "from": "awaiting-permission",
+              "to": "running"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "One source keeps failing.",
+      "candidate": "object:tool-call:failed",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The assistant gives up on it and carries on.",
+          "response": "The report says which source it could not read.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "tool-running",
+          "transitions": [
+            {
+              "object": "tool-call",
+              "from": "running",
+              "to": "failed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "Her allowance runs out part way.",
+      "candidate": "object:quota:exhausted",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The run stops.",
+          "response": "What it found so far is in the thread; no report.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "limit-reached",
+          "objects": [
+            "quota"
+          ],
+          "transitions": [
+            {
+              "object": "response",
+              "from": "awaiting-tool",
+              "to": "stopped"
+            },
+            {
+              "object": "quota",
+              "from": "warning",
+              "to": "exhausted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Partial findings."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "She quits the app.",
+      "candidate": "condition:in-background",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Tools that run on her computer stop; web tools carry on at the server.",
+          "response": "The outcome depends on which tools the run was using.",
+          "surface": null,
+          "transitions": [
+            {
+              "object": "tool-call",
+              "from": "running",
+              "to": "failed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "She sends a new message in the first conversation while it runs.",
+      "candidate": "object:response:stopped",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Type and send.",
+          "response": "The run is interrupted; the assistant answers the new message with what it has.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "stopped",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "awaiting-tool",
+              "to": "stopped"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No report."
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "OS notifications are off for the app.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Nothing is shown.",
+          "response": "The sidebar item has a dot.",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "recents"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "She reads it on her phone on the train.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open the conversation on the phone.",
+          "response": "The report is there as a document.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "complete"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Read on the phone."
+      }
+    }
+  ],
+  "decisions": {
+    "object:tool-call:awaiting-permission": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "object:tool-call:failed": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "object:quota:exhausted": {
+      "decision": "handled",
+      "extension": "2c",
+      "by": "owner"
+    },
+    "condition:in-background": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "object:response:stopped": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    }
+  }
+}

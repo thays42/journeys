@@ -1,0 +1,474 @@
+{
+  "id": "uc-pkg-02",
+  "title": "Open a colleague's project and get their package versions",
+  "goal": "repro",
+  "personas": [
+    "ana"
+  ],
+  "group": "pkg",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "A colleague sends a repository with an renv.lock.",
+  "outcome": "The script gives the same numbers on Ana's machine.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open the project (File > Open Project).",
+      "response": "The IDE switches project: R restarts in the project folder, and renv prints that packages recorded in the lockfile are not installed.",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "restarted",
+      "objects": [
+        "session",
+        "library"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "starting"
+        },
+        {
+          "object": "session",
+          "from": "starting",
+          "to": "idle"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Run renv::restore() in the console.",
+      "response": "A list of 84 packages and a prompt: Do you want to proceed? [Y/n]",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "continuation",
+      "objects": [
+        "session",
+        "library"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "awaiting-input"
+        }
+      ],
+      "note": "The prompt is console text. The IDE has no state for it; 'continuation' is the nearest screen state and it is wrong."
+    },
+    {
+      "actor": "ana",
+      "action": "Type Y.",
+      "response": "Packages download and install into the project library.",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "busy",
+      "objects": [
+        "session",
+        "library",
+        "package"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "awaiting-input",
+          "to": "busy"
+        },
+        {
+          "object": "library",
+          "from": "out-of-sync",
+          "to": "restoring"
+        },
+        {
+          "object": "package",
+          "from": "not-installed",
+          "to": "installing"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The restore finishes.",
+      "response": "The Packages pane shows the project library with lockfile versions beside installed ones.",
+      "surface": "desktop",
+      "screen": "Packages",
+      "screenState": "renv-library",
+      "objects": [
+        "library",
+        "package",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "library",
+          "from": "restoring",
+          "to": "synced"
+        },
+        {
+          "object": "package",
+          "from": "installing",
+          "to": "installed"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Source the main script.",
+      "response": "Same numbers as the colleague's.",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "idle",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "There is no internet, and renv itself is not installed.",
+      "candidate": "condition:offline",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the project.",
+          "response": "The renv bootstrap fails to download renv; the project opens with the user library.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "session",
+            "library"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not restored."
+      }
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "The lockfile was made with another R version.",
+      "candidate": "condition:r-version-mismatch",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the project.",
+          "response": "renv warns: the project was created with R 4.3.2 but you are using 4.4.1.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "restarted",
+          "objects": [
+            "session",
+            "library"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Ana answers n.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Type n.",
+          "response": "Nothing is installed.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "idle",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "awaiting-input",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not restored."
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "An old package version has no binary and fails to compile.",
+      "candidate": "object:library:restore-failed",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The restore stops with a compile error for one package. The others stay installed.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "library",
+            "package",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "library",
+              "from": "restoring",
+              "to": "restore-failed"
+            },
+            {
+              "object": "package",
+              "from": "installing",
+              "to": "not-installed"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Install the current version of that package with renv::install and run renv::snapshot.",
+          "response": "The lockfile now records the newer version.",
+          "surface": "desktop",
+          "screen": "Packages",
+          "screenState": "renv-library",
+          "objects": [
+            "library",
+            "package"
+          ],
+          "transitions": [
+            {
+              "object": "library",
+              "from": "restore-failed",
+              "to": "restoring"
+            },
+            {
+              "object": "library",
+              "from": "restoring",
+              "to": "synced"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "note": "Rejoins 5, but the outcome 'same numbers' is no longer promised. An extension that rejoins cannot change the outcome."
+    },
+    {
+      "id": "4a.1a",
+      "at": "4a.1",
+      "when": "There is no compiler at all.",
+      "candidate": "condition:no-build-tools",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Every source package fails.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "library",
+            "session"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not restored."
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "One package comes from a private GitHub repository.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The restore fails for that package: authentication required.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "library",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "library",
+              "from": "restoring",
+              "to": "restore-failed"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Set a token in .Renviron, restart R.",
+          "response": "R restarts.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "restarted",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "Ana later installs another package.",
+      "candidate": "object:library:out-of-sync",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Install a package from the Packages pane.",
+          "response": "The pane marks the library out of sync with the lockfile.",
+          "surface": "desktop",
+          "screen": "Packages",
+          "screenState": "renv-out-of-sync",
+          "objects": [
+            "library",
+            "package"
+          ],
+          "transitions": [
+            {
+              "object": "library",
+              "from": "synced",
+              "to": "out-of-sync"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Run renv::snapshot().",
+          "response": "In sync again.",
+          "surface": "desktop",
+          "screen": "Packages",
+          "screenState": "renv-library",
+          "objects": [
+            "library"
+          ],
+          "transitions": [
+            {
+              "object": "library",
+              "from": "out-of-sync",
+              "to": "synced"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Restored, and the lockfile now differs from the colleague's."
+      }
+    }
+  ],
+  "decisions": {
+    "condition:offline": {
+      "decision": "handled",
+      "extension": "1a",
+      "by": "owner"
+    },
+    "condition:r-version-mismatch": {
+      "decision": "handled",
+      "extension": "1b",
+      "by": "owner"
+    },
+    "object:library:restore-failed": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    },
+    "condition:no-build-tools": {
+      "decision": "handled",
+      "extension": "4a.1a",
+      "by": "owner"
+    },
+    "object:library:out-of-sync": {
+      "decision": "handled",
+      "extension": "5a",
+      "by": "owner"
+    }
+  }
+}

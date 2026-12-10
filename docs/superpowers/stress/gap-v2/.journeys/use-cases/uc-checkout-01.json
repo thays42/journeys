@@ -1,0 +1,793 @@
+{
+  "id": "uc-checkout-01",
+  "title": "Check out as a guest with a card, shipped home",
+  "goal": "buy-quick",
+  "personas": [
+    "maya"
+  ],
+  "group": "checkout",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Maya has what she wants in the bag.",
+  "outcome": "The order is placed, the card is authorised once, and she has a confirmation email.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "bag-2-lines",
+    "objects": {
+      "cart": "active",
+      "line": "in-bag",
+      "payment": null,
+      "order": null
+    },
+    "conditions": [
+      "signed-out"
+    ]
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "In the bag, tap Checkout, choose Continue as guest and type her email.",
+      "response": "The shipping form opens.",
+      "surface": "mobile",
+      "screen": "Sign in",
+      "screenState": "guest-option",
+      "objects": [
+        "cart",
+        "line"
+      ],
+      "ends": {
+        "screen": "Checkout shipping",
+        "screenState": "address"
+      }
+    },
+    {
+      "actor": "maya",
+      "action": "Type her address.",
+      "response": "The address check accepts it; delivery options show dates and prices.",
+      "surface": "mobile",
+      "screen": "Checkout shipping",
+      "screenState": "address"
+    },
+    {
+      "actor": "maya",
+      "action": "Pick Standard and continue.",
+      "response": "The payment form, with tax and the total.",
+      "surface": "mobile",
+      "screen": "Checkout shipping",
+      "screenState": "address",
+      "ends": {
+        "screen": "Checkout payment",
+        "screenState": "card-form"
+      }
+    },
+    {
+      "actor": "maya",
+      "action": "Type her card and tap Place order.",
+      "response": "\"Placing your order…\"",
+      "surface": "mobile",
+      "screen": "Checkout payment",
+      "screenState": "card-form",
+      "objects": [
+        "payment"
+      ],
+      "transitions": [
+        {
+          "object": "payment",
+          "from": null,
+          "to": "pending"
+        }
+      ],
+      "ends": {
+        "screen": "Checkout payment",
+        "screenState": "processing"
+      }
+    },
+    {
+      "actor": "processor",
+      "action": "The processor authorises the card; the order is created and stock is reserved.",
+      "response": "The confirmation page shows the order number.",
+      "surface": "mobile",
+      "screen": "Checkout payment",
+      "screenState": "processing",
+      "objects": [
+        "payment",
+        "order",
+        "cart"
+      ],
+      "transitions": [
+        {
+          "object": "payment",
+          "from": "pending",
+          "to": "authorized"
+        },
+        {
+          "object": "order",
+          "from": null,
+          "to": "placed"
+        },
+        {
+          "object": "cart",
+          "from": "active",
+          "to": "converted"
+        }
+      ],
+      "viewer": "maya",
+      "ends": {
+        "screen": "Order confirmation",
+        "screenState": "placed"
+      }
+    },
+    {
+      "actor": "system",
+      "action": "Send the confirmation email.",
+      "response": "The email has a tracking link that works without an account.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "order-confirmed",
+      "objects": [
+        "order"
+      ],
+      "viewer": "maya"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The email already has an account.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Type her email.",
+          "response": "\"Welcome back. Sign in for faster checkout, or carry on as a guest.\"",
+          "surface": "mobile",
+          "screen": "Sign in",
+          "screenState": "guest-option",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "prompt"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The address check suggests a different form.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Type her address.",
+          "response": "\"Did you mean…?\" with both versions.",
+          "surface": "mobile",
+          "screen": "Checkout shipping",
+          "screenState": "address",
+          "ends": {
+            "screen": "Checkout shipping",
+            "screenState": "address-suggested"
+          }
+        },
+        {
+          "actor": "maya",
+          "action": "Pick the suggested one.",
+          "response": "Delivery options show.",
+          "surface": "mobile",
+          "screen": "Checkout shipping",
+          "screenState": "address"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Checkout shipping:address-suggested"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The address check cannot find the address.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Type her address.",
+          "response": "\"We can't verify this address.\" Edit, or use it as typed.",
+          "surface": "mobile",
+          "screen": "Checkout shipping",
+          "screenState": "address",
+          "ends": {
+            "screen": "Checkout shipping",
+            "screenState": "address-invalid"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Checkout shipping:address-invalid"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": "1-4",
+      "when": "She has been idle for 30 minutes.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap continue.",
+          "response": "Back at the bag: \"Your session timed out.\" The address is gone.",
+          "surface": "mobile",
+          "screen": "Checkout shipping",
+          "screenState": "address",
+          "ends": {
+            "screen": "Cart",
+            "screenState": "filled"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "note": "Can happen at any step from 1 to 4.",
+      "candidates": [
+        "condition:session-expired"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The bank declines the card.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Place order.",
+          "response": "\"Your card was declined. Try another card.\" The form keeps everything but the card number.",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-form",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": null,
+              "to": "pending"
+            },
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "declined"
+            }
+          ],
+          "ends": {
+            "screen": "Checkout payment",
+            "screenState": "card-declined"
+          }
+        },
+        {
+          "actor": "maya",
+          "action": "Type a different card.",
+          "response": "The form is ready.",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-form",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": "declined",
+              "to": "pending"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "object:payment:declined",
+        "external:5"
+      ]
+    },
+    {
+      "id": "4a.1a",
+      "at": "4a.1",
+      "when": "It is the third decline in a row.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Place order.",
+          "response": "\"We can't take this card right now. Try PayPal or call your bank.\" Card entry is off for 30 minutes.",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-form",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "declined"
+            }
+          ],
+          "ends": {
+            "screen": "Checkout payment",
+            "screenState": "card-declined"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No order. The bag is kept."
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "The bank asks for a 3-D Secure check.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Place order.",
+          "response": "The bank's sheet opens over checkout.",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-form",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": null,
+              "to": "pending"
+            },
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "challenge"
+            }
+          ],
+          "ends": {
+            "screen": "Checkout payment",
+            "screenState": "3ds-challenge"
+          }
+        },
+        {
+          "actor": "maya",
+          "action": "Approve in her banking app and come back.",
+          "response": "\"Placing your order…\"",
+          "surface": "mobile",
+          "screen": "Bank app",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": "challenge",
+              "to": "authorized"
+            }
+          ],
+          "ends": {
+            "screen": "Checkout payment",
+            "screenState": "processing"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "candidates": [
+        "object:payment:challenge",
+        "external:5"
+      ]
+    },
+    {
+      "id": "4b.2a",
+      "at": "4b.2",
+      "when": "She does not approve within 5 minutes.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "The challenge times out.",
+          "response": "\"We couldn't confirm it was you.\" Back on the card form.",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-declined",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": "challenge",
+              "to": "declined"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4c",
+      "at": 4,
+      "when": "The processor does not answer within 30 seconds.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Place order.",
+          "response": "After 30 s: \"We couldn't confirm your payment. Don't try again yet: check your email in a few minutes.\"",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-form",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": null,
+              "to": "pending"
+            }
+          ],
+          "ends": {
+            "screen": "Checkout payment",
+            "screenState": "timed-out"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Unknown. The order may or may not exist; the bag is kept."
+      },
+      "note": "The real end is neither success nor failure: it is not known yet.",
+      "candidates": [
+        "condition:processor-down",
+        "external:5"
+      ]
+    },
+    {
+      "id": "4c.1a",
+      "at": "4c.1",
+      "when": "The authorisation did go through.",
+      "steps": [
+        {
+          "actor": "processor",
+          "action": "The processor's late answer arrives; the order is created.",
+          "response": "The confirmation email arrives; the bag empties on her next page load.",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "order-confirmed",
+          "objects": [
+            "payment",
+            "order",
+            "cart"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "authorized"
+            },
+            {
+              "object": "order",
+              "from": null,
+              "to": "placed"
+            },
+            {
+              "object": "cart",
+              "from": "active",
+              "to": "converted"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Order placed, 4 minutes late."
+      },
+      "mode": "after"
+    },
+    {
+      "id": "4d",
+      "at": 4,
+      "when": "One item sold out since she opened the bag.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Place order.",
+          "response": "Back at the bag: \"1 item is no longer available.\" The card was not charged.",
+          "surface": "mobile",
+          "screen": "Checkout payment",
+          "screenState": "card-form",
+          "objects": [
+            "line"
+          ],
+          "transitions": [
+            {
+              "object": "line",
+              "from": "in-bag",
+              "to": "unavailable"
+            }
+          ],
+          "ends": {
+            "screen": "Cart",
+            "screenState": "has-unavailable"
+          }
+        },
+        {
+          "actor": "maya",
+          "action": "Remove it.",
+          "response": "The bag has one line.",
+          "surface": "mobile",
+          "screen": "Cart",
+          "screenState": "filled",
+          "objects": [
+            "line"
+          ],
+          "transitions": [
+            {
+              "object": "line",
+              "from": "unavailable",
+              "to": "removed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "candidates": [
+        "object:line:unavailable"
+      ]
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The order is held for a fraud check.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The processor authorises; the risk check holds the order.",
+          "response": "\"Thanks. We're reviewing your order and will email you within a day.\"",
+          "surface": "mobile",
+          "screen": "Order confirmation",
+          "screenState": "pending-review",
+          "objects": [
+            "order",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment",
+              "from": "pending",
+              "to": "authorized"
+            },
+            {
+              "object": "order",
+              "from": null,
+              "to": "placed"
+            },
+            {
+              "object": "order",
+              "from": "placed",
+              "to": "in-review"
+            },
+            {
+              "object": "cart",
+              "from": "active",
+              "to": "converted"
+            }
+          ],
+          "viewer": "maya"
+        },
+        {
+          "actor": "system",
+          "action": "The review passes, hours later.",
+          "response": "The usual confirmation email.",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "order-confirmed",
+          "objects": [
+            "order"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "in-review",
+              "to": "processing"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Order placed after review."
+      },
+      "candidates": [
+        "object:order:in-review"
+      ]
+    },
+    {
+      "id": "5a.2a",
+      "at": "5a.2",
+      "when": "The review fails.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The review rejects the order.",
+          "response": "\"We couldn't process your order. You have not been charged.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "order-cancelled",
+          "objects": [
+            "order",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "in-review",
+              "to": "cancelled"
+            },
+            {
+              "object": "payment",
+              "from": "authorized",
+              "to": "voided"
+            }
+          ],
+          "viewer": "maya"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Order cancelled; the hold on the card drops in a few days."
+      },
+      "candidates": [
+        "object:order:cancelled"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:Checkout shipping:address-suggested": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "screen:Checkout shipping:address-invalid": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    },
+    "condition:session-expired": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "object:payment:declined": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "object:payment:challenge": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4b"
+      ]
+    },
+    "condition:processor-down": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4c"
+      ]
+    },
+    "object:line:unavailable": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4d"
+      ]
+    },
+    "object:order:in-review": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a"
+      ]
+    },
+    "object:order:cancelled": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a.2a"
+      ]
+    },
+    "object:order:processing": {
+      "decision": "not-applicable",
+      "reason": "Later in the order's life; not during checkout.",
+      "by": "owner"
+    },
+    "screen:Email:pickup-reminder": {
+      "decision": "not-applicable",
+      "reason": "Later in the order's life; not during checkout.",
+      "by": "owner"
+    },
+    "object:cart:abandoned": {
+      "decision": "not-applicable",
+      "reason": "Bag housekeeping; cannot arise between Checkout and Place order.",
+      "by": "owner"
+    },
+    "object:line:saved-for-later": {
+      "decision": "not-applicable",
+      "reason": "Bag housekeeping; cannot arise between Checkout and Place order.",
+      "by": "owner"
+    },
+    "object:line:removed": {
+      "decision": "not-applicable",
+      "reason": "Bag housekeeping; cannot arise between Checkout and Place order.",
+      "by": "owner"
+    },
+    "screen:Checkout shipping:pickup-store-chooser": {
+      "decision": "not-applicable",
+      "reason": "Another way to pay or receive; a different use case.",
+      "by": "owner"
+    },
+    "screen:Checkout shipping:pickup-unavailable": {
+      "decision": "not-applicable",
+      "reason": "Another way to pay or receive; a different use case.",
+      "by": "owner"
+    },
+    "screen:Checkout payment:wallet-sheet": {
+      "decision": "not-applicable",
+      "reason": "Another way to pay or receive; a different use case.",
+      "by": "owner"
+    },
+    "screen:Checkout payment:bnpl-redirect": {
+      "decision": "not-applicable",
+      "reason": "Another way to pay or receive; a different use case.",
+      "by": "owner"
+    },
+    "screen:Sign in:locked": {
+      "decision": "not-applicable",
+      "reason": "A guest never reaches the password lock.",
+      "by": "owner"
+    },
+    "external:5": {
+      "decision": "handled",
+      "extensions": [
+        "4a",
+        "4b",
+        "4c"
+      ],
+      "by": "owner"
+    }
+  }
+}

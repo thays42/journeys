@@ -1,0 +1,401 @@
+{
+  "id": "uc-road-02",
+  "title": "Reshuffle today when the weather turns",
+  "goal": "on-the-road",
+  "personas": [
+    "ana",
+    "ben"
+  ],
+  "group": "road",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Day 3: it is pouring and today was Sintra.",
+  "outcome": "Today and tomorrow are swapped around, bookings still fit, and Ben has the same plan.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "lisbon-day-3",
+    "objects": {
+      "trip": "in-progress",
+      "item": "scheduled",
+      "route": "optimized"
+    }
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open the app at breakfast.",
+      "response": "The trip opens on Today, Day 3.",
+      "surface": "phone",
+      "screen": "Trips",
+      "screenState": "list",
+      "objects": [
+        "trip"
+      ],
+      "ends": {
+        "screen": "Itinerary",
+        "screenState": "days"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Drag Sintra to tomorrow and the tile museum to today.",
+      "response": "Both days re-time themselves.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "item",
+        "route"
+      ],
+      "transitions": [
+        {
+          "object": "route",
+          "from": "optimized",
+          "to": "stale"
+        },
+        {
+          "object": "route",
+          "from": "stale",
+          "to": "computed"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Mark the viewpoint Skipped.",
+      "response": "It greys out and drops out of the route.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "item"
+      ],
+      "transitions": [
+        {
+          "object": "item",
+          "from": "scheduled",
+          "to": "skipped"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Send the changes to Ben.",
+      "response": "On Ben's phone: \"Ana changed today's plan\"; the days rearrange.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "changed-by-other",
+      "objects": [
+        "item"
+      ],
+      "viewer": "ben"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "It is 00:30 in Lisbon and Ana's phone is still on New York time.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the app.",
+          "response": "Today is Day 3, by Lisbon's date.",
+          "surface": "phone",
+          "screen": "Trips",
+          "screenState": "list",
+          "objects": [
+            "trip"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "condition:device-tz-differs"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Tomorrow already has a 13:00 lunch booked in Lisbon, an hour from Sintra.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Drag Sintra to tomorrow.",
+          "response": "A red bar: \"Sintra (all day) overlaps Lunch at Ramiro, 13:00\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item",
+            "reservation"
+          ],
+          "ends": {
+            "screen": "Itinerary",
+            "screenState": "time-clash"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Itinerary:time-clash"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Sintra has timed tickets for today.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Drag Sintra to tomorrow.",
+          "response": "\"Pena Palace has a ticket for today, 10:30. Moving it here does not change your booking.\"",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item",
+            "reservation"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "Tomorrow is the last day and the flight leaves at 09:40.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Drag Sintra to tomorrow.",
+          "response": "\"This is after your flight home.\"",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item",
+            "reservation"
+          ],
+          "ends": {
+            "screen": "Itinerary",
+            "screenState": "time-clash"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "2d",
+      "at": 2,
+      "when": "She has no signal.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Drag Sintra to tomorrow.",
+          "response": "Moved on her phone; \"1 change waiting to sync\". Travel times show a dash.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item",
+            "offline-copy"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "fresh",
+              "to": "pending-changes"
+            }
+          ],
+          "ends": {
+            "screen": "Itinerary",
+            "screenState": "offline"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "She skipped the wrong one.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Undo.",
+          "response": "It is back in the route.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": "scheduled",
+              "to": "skipped"
+            },
+            {
+              "object": "item",
+              "from": "skipped",
+              "to": "scheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Ben is offline and already on the train to Sintra.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The change does not reach Ben.",
+          "response": "His phone shows the old plan.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "offline",
+          "objects": [
+            "offline-copy"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "fresh",
+              "to": "stale"
+            }
+          ],
+          "viewer": "ben"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Ben and Ana are following different plans."
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "Ben moved the museum to Day 4 a moment before.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Ana's move arrives after Ben's.",
+          "response": "The museum is on today; Ben sees \"Ana moved this\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "conflict-banner",
+          "objects": [
+            "item"
+          ],
+          "viewer": "ben"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Ana's plan stands."
+      },
+      "candidates": [
+        "condition:other-editor"
+      ]
+    },
+    {
+      "id": "2e",
+      "at": 2,
+      "when": "The routes provider is failing.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Drag Sintra to tomorrow.",
+          "response": "The days change; travel times show a dash and \"Couldn't work out travel times\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "route"
+          ],
+          "transitions": [
+            {
+              "object": "route",
+              "from": "optimized",
+              "to": "stale"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:maps-down"
+      ]
+    }
+  ],
+  "decisions": {
+    "condition:device-tz-differs": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Itinerary:time-clash": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2d"
+      ]
+    },
+    "condition:other-editor": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4b"
+      ]
+    },
+    "condition:maps-down": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2e"
+      ]
+    },
+    "screen:Itinerary:conflict-banner": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4b"
+      ]
+    }
+  }
+}

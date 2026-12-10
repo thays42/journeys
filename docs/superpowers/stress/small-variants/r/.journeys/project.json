@@ -1,0 +1,182 @@
+{
+ "project": "Reading log",
+ "surfaces": {
+  "phone": {
+   "label": "Phone",
+   "viewport": [
+    390,
+    844
+   ]
+  }
+ },
+ "personas": {
+  "rae": {
+   "label": "Rae",
+   "description": "Reads two or three books a month and forgets which ones by December.",
+   "roles": []
+  }
+ },
+ "actors": {
+  "catalogue": {
+   "label": "Online book catalogue",
+   "kind": "external"
+  }
+ },
+ "goals": {
+  "remember": {
+   "title": "Remember what I read and what I made of it",
+   "personas": [
+    "rae"
+   ]
+  },
+  "count": {
+   "title": "See how much I read this year",
+   "personas": [
+    "rae"
+   ]
+  }
+ },
+ "groups": {
+  "books": "Books",
+  "stats": "Year",
+  "data": "My data"
+ },
+ "screens": {
+  "Library": {
+   "status": "missing",
+   "surface": "phone",
+   "states": {
+    "list": {
+     "label": "Books, newest first",
+     "default": true
+    },
+    "empty": {
+     "label": "No books yet",
+     "when": "condition:first-run"
+    }
+   }
+  },
+  "Add book": {
+   "status": "missing",
+   "surface": "phone",
+   "states": {
+    "search": {
+     "label": "Search field",
+     "default": true
+    },
+    "results": {
+     "label": "Matches"
+    },
+    "no-results": {
+     "label": "Nothing found"
+    },
+    "manual": {
+     "label": "Type it in"
+    }
+   }
+  },
+  "Book": {
+   "status": "missing",
+   "surface": "phone",
+   "states": {
+    "reading": {
+     "label": "Reading",
+     "default": true
+    },
+    "finished": {
+     "label": "Finished, with rating",
+     "when": "object:book:finished"
+    },
+    "abandoned": {
+     "label": "Abandoned",
+     "when": "object:book:abandoned"
+    }
+   }
+  },
+  "Year": {
+   "status": "missing",
+   "surface": "phone",
+   "states": {
+    "count": {
+     "label": "Count and list by month",
+     "default": true
+    },
+    "none": {
+     "label": "Nothing finished this year"
+    }
+   }
+  },
+  "Settings": {
+   "status": "missing",
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Settings",
+     "default": true
+    }
+   }
+  },
+  "Share sheet": {
+   "surface": "phone",
+   "external": true
+  }
+ },
+ "objects": {
+  "book": {
+   "label": "Book",
+   "description": "One book in the log, with a status and an optional rating",
+   "states": {
+    "reading": {},
+    "finished": {},
+    "abandoned": {},
+    "deleted": {}
+   },
+   "transitions": [
+    {
+     "from": null,
+     "to": "reading"
+    },
+    {
+     "from": "reading",
+     "to": "finished"
+    },
+    {
+     "from": "reading",
+     "to": "abandoned"
+    },
+    {
+     "from": "abandoned",
+     "to": "reading"
+    },
+    {
+     "from": "*",
+     "to": "deleted"
+    }
+   ]
+  }
+ },
+ "conditions": {
+  "offline": {
+   "label": "Offline",
+   "surfaces": [
+    "phone"
+   ],
+   "concerns": [
+    "actor:catalogue"
+   ]
+  },
+  "first-run": {
+   "label": "First run: empty library",
+   "concerns": [
+    "screen:Year",
+    "group:data"
+   ]
+  }
+ },
+ "rules": {
+  "r-del": {
+   "text": "A deleted book is gone everywhere, at once.",
+   "decides": "object:book:deleted"
+  }
+ }
+}

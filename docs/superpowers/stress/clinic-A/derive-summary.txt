@@ -1,0 +1,21 @@
+use case         cands  open  hand   n/a  rule  else  exts
+uc-availability-01     1     0     1     0     0     0     1
+uc-booking-01        5     0     2     0     3     0     3
+uc-booking-02        7     1     2     1     3     0     3
+uc-booking-03        4     0     1     0     3     0     3
+uc-desk-01           3     0     2     0     1     0     3
+uc-insurance-01      5     0     4     1     0     0     3
+uc-visit-01          7     0     4     2     0     1     3
+uc-waitlist-01       8     0     4     1     3     0     4
+TOTAL candidates 40 {'handled': 20, 'kind:screen': 12, 'rule': 13, 'kind:object': 15, 'kind:condition': 8, 'not-applicable': 5, 'open': 1, 'kind:external': 4, 'elsewhere': 1, 'kind:permission': 1}
+extensions 23, answering no candidate 5
+unreached 0, uncaused 0, warnings 0
+-- no candidate:
+uc-booking-01 2a: The time she wants is full.
+uc-booking-02 2a: The time she wants is full.
+uc-booking-03 2a.2a: She phones to dispute the fee and the front desk agrees.
+uc-desk-01 2a: The time the caller wants is full.
+uc-visit-01 3a: The visit is telehealth.
+-- unreached:
+-- uncaused:
+-- warnings:

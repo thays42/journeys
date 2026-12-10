@@ -1,0 +1,312 @@
+{
+  "id": "uc-waitlist-01",
+  "title": "Take a freed time from the waitlist",
+  "goal": "get-care",
+  "personas": [
+    "patient"
+  ],
+  "group": "waitlist",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "The time Priya wants is full.",
+  "outcome": "When someone cancels, she is offered the time and books it with one tap inside 30 minutes.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "slot": "taken",
+      "waitlist-entry": null,
+      "appointment": null,
+      "insurance-check": null
+    }
+  },
+  "steps": [
+    {
+      "actor": "patient",
+      "action": "Tap Join waitlist on the full time.",
+      "response": "\"You're on the waitlist. We'll text you if it frees up.\"",
+      "surface": "phone",
+      "screen": "Pick a time",
+      "screenState": "full",
+      "objects": [
+        "slot"
+      ],
+      "ends": {
+        "screen": "Home",
+        "screenState": "waitlisted"
+      },
+      "transitions": [
+        {
+          "object": "waitlist-entry",
+          "from": null,
+          "to": "waiting"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The patient who held the time cancels; hold the time for the first person waiting.",
+      "response": "The time is held for Priya for 30 minutes.",
+      "transitions": [
+        {
+          "object": "slot",
+          "from": "taken",
+          "to": "offered"
+        },
+        {
+          "object": "waitlist-entry",
+          "from": "waiting",
+          "to": "offered"
+        }
+      ]
+    },
+    {
+      "actor": "sms",
+      "action": "Deliver the text: \"A time opened with Dr Osei, Thu 10:00. Accept within 30 minutes\" with a link.",
+      "response": "The text arrives; Home also shows the offer.",
+      "viewer": "patient",
+      "surface": "sms",
+      "screen": "Text message",
+      "views": [
+        {
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Home",
+          "screenState": "offer"
+        }
+      ]
+    },
+    {
+      "actor": "patient",
+      "action": "Open the link and tap Accept.",
+      "response": "The visit is booked; the clinic starts checking her insurance.",
+      "surface": "phone",
+      "screen": "Waitlist offer",
+      "screenState": "offer",
+      "objects": [
+        "waitlist-entry",
+        "slot"
+      ],
+      "ends": {
+        "screen": "Appointment",
+        "screenState": "booked"
+      },
+      "transitions": [
+        {
+          "object": "waitlist-entry",
+          "from": "offered",
+          "to": "accepted"
+        },
+        {
+          "object": "slot",
+          "from": "offered",
+          "to": "taken"
+        },
+        {
+          "object": "appointment",
+          "from": null,
+          "to": "booked"
+        },
+        {
+          "object": "insurance-check",
+          "from": null,
+          "to": "pending"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "She no longer wants the time before anyone cancels.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap Leave waitlist on Home.",
+          "response": "She is off the waitlist.",
+          "surface": "phone",
+          "screen": "Home",
+          "screenState": "waitlisted",
+          "ends": {
+            "screen": "Home",
+            "screenState": "upcoming"
+          },
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "waiting",
+              "to": "left"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Left the waitlist."
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Nobody cancels before the day.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "The time's day begins with no cancellation.",
+          "response": "The entry lapses; she is told \"No opening came up\" with a Book another time button.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Home",
+          "screenState": "upcoming",
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "waiting",
+              "to": "lapsed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No time was freed."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The text can't be delivered.",
+      "candidates": [
+        "external:3"
+      ],
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Send the offer as an app notification and an email instead.",
+          "response": "Home shows the offer with its countdown; the 30 minutes are not extended.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Home",
+          "screenState": "offer"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "30 minutes pass without an answer.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "The 30 minutes run out.",
+          "response": "The offer expires and passes to the next person waiting; with nobody waiting the time opens to everyone.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Waitlist offer",
+          "screenState": "expired",
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "offered",
+              "to": "expired"
+            },
+            {
+              "object": "slot",
+              "from": "offered",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Offer expired; she is off the waitlist for that time."
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "She declines the offer.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap Decline.",
+          "response": "The time passes to the next person waiting (or opens); she stays on the waitlist for later openings.",
+          "surface": "phone",
+          "screen": "Waitlist offer",
+          "screenState": "offer",
+          "ends": {
+            "screen": "Home",
+            "screenState": "waitlisted"
+          },
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "offered",
+              "to": "waiting"
+            },
+            {
+              "object": "slot",
+              "from": "offered",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Declined; still waiting."
+      }
+    }
+  ],
+  "decisions": {
+    "object:waitlist-entry:left": {
+      "decision": "handled",
+      "extensions": [
+        "2a"
+      ],
+      "by": "owner"
+    },
+    "object:waitlist-entry:lapsed": {
+      "decision": "handled",
+      "extensions": [
+        "2b"
+      ],
+      "by": "owner"
+    },
+    "external:3": {
+      "decision": "handled",
+      "extensions": [
+        "3a"
+      ],
+      "by": "owner"
+    },
+    "object:waitlist-entry:expired": {
+      "decision": "handled",
+      "extensions": [
+        "4a"
+      ],
+      "by": "owner"
+    },
+    "object:slot:open": {
+      "decision": "handled",
+      "extensions": [
+        "4a",
+        "4b"
+      ],
+      "by": "owner"
+    },
+    "condition:no-insurance": {
+      "decision": "not-applicable",
+      "reason": "Accepting an offer never stops to ask for insurance: 30 minutes is too short. The visit is booked and the front desk follows up from the insurance check.",
+      "by": "owner"
+    }
+  }
+}

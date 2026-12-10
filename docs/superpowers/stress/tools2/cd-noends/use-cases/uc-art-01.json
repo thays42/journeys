@@ -1,0 +1,366 @@
+{
+  "id": "uc-art-01",
+  "title": "Build a small app as an artifact and share it",
+  "goal": "build",
+  "personas": [
+    "nina"
+  ],
+  "group": "art",
+  "status": "wanted",
+  "trigger": "She wants a tip calculator for a team dinner.",
+  "outcome": "A working calculator at a public link.",
+  "frequency": {
+    "cadence": "monthly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Ask for a tip calculator.",
+      "response": "A panel opens beside the chat and code streams into it.",
+      "surface": "desktop",
+      "screen": "Artifact panel",
+      "screenState": "generating",
+      "objects": [
+        "artifact",
+        "response"
+      ],
+      "transitions": [
+        {
+          "object": "response",
+          "from": null,
+          "to": "thinking"
+        },
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "streaming"
+        },
+        {
+          "object": "artifact",
+          "from": null,
+          "to": "generating"
+        }
+      ]
+    },
+    {
+      "actor": "assistant",
+      "action": "The code finishes and the app renders.",
+      "response": "The panel flips to a live preview.",
+      "surface": "desktop",
+      "screen": "Artifact panel",
+      "screenState": "preview",
+      "transitions": [
+        {
+          "object": "artifact",
+          "from": "generating",
+          "to": "rendered"
+        },
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ],
+      "viewer": "nina"
+    },
+    {
+      "actor": "nina",
+      "action": "Try it, then ask for a split-by-people field.",
+      "response": "The panel regenerates and shows version 2.",
+      "surface": "desktop",
+      "screen": "Artifact panel",
+      "screenState": "generating",
+      "transitions": [
+        {
+          "object": "artifact",
+          "from": "rendered",
+          "to": "generating"
+        },
+        {
+          "object": "artifact",
+          "from": "generating",
+          "to": "rendered"
+        }
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Open the version menu and look at version 1.",
+      "response": "Version 1 renders; the chat does not move.",
+      "surface": "desktop",
+      "screen": "Artifact panel",
+      "screenState": "versions"
+    },
+    {
+      "actor": "nina",
+      "action": "Click Publish.",
+      "response": "A public link is copied.",
+      "surface": "desktop",
+      "screen": "Artifact panel",
+      "screenState": "published",
+      "transitions": [
+        {
+          "object": "artifact",
+          "from": "rendered",
+          "to": "published"
+        }
+      ],
+      "requires": "publish-public"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The assistant answers with a code block in the chat instead.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Reply \"make that an artifact\".",
+          "response": "The panel opens.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete"
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "candidates": [
+        "agent:2"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The app throws an error when it renders.",
+      "steps": [
+        {
+          "actor": "assistant",
+          "action": "The preview fails.",
+          "response": "An error box with the message and Try fixing.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "error",
+          "transitions": [
+            {
+              "object": "artifact",
+              "from": "generating",
+              "to": "failed"
+            }
+          ],
+          "viewer": "nina"
+        },
+        {
+          "actor": "nina",
+          "action": "Click Try fixing.",
+          "response": "The error is sent as a prompt; a new version streams.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "generating",
+          "transitions": [
+            {
+              "object": "artifact",
+              "from": "failed",
+              "to": "generating"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "object:artifact:failed"
+      ]
+    },
+    {
+      "id": "2a.2a",
+      "at": "2a.2",
+      "when": "The fix fails too, three times running.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Describe the app again from scratch in a new chat.",
+          "response": "A fresh artifact.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "new"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "This conversation's artifact is abandoned."
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The stream is cut (stop, limit, or busy) half way through the code.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The code stops mid-file.",
+          "response": "The preview is blank; the code tab shows the half file.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "code",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "stopped"
+            }
+          ],
+          "viewer": "nina"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:response:stopped"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The new version breaks something that worked.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open versions, pick version 1, say \"go back to this one and only add the field\".",
+          "response": "Version 3 is built from version 1.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "versions",
+          "transitions": [
+            {
+              "object": "artifact",
+              "from": "rendered",
+              "to": "generating"
+            },
+            {
+              "object": "artifact",
+              "from": "generating",
+              "to": "rendered"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "agent:2"
+      ]
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "Tom's organisation does not allow public links.",
+      "steps": [
+        {
+          "actor": "tom",
+          "action": "Click Publish.",
+          "response": "Only \"Share inside your organisation\" is offered.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "publish-blocked"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No public link."
+      },
+      "candidates": [
+        "permission:5"
+      ]
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "She changes the artifact after publishing.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Ask for another change.",
+          "response": "The link still serves the published version until she publishes again.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "published",
+          "transitions": [
+            {
+              "object": "artifact",
+              "from": "published",
+              "to": "rendered"
+            },
+            {
+              "object": "artifact",
+              "from": "rendered",
+              "to": "generating"
+            },
+            {
+              "object": "artifact",
+              "from": "generating",
+              "to": "rendered"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "candidates": [
+        "object:artifact:published"
+      ],
+      "mode": "after"
+    }
+  ],
+  "decisions": {
+    "object:artifact:failed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "object:response:stopped": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    },
+    "agent:2": {
+      "decision": "handled",
+      "extensions": [
+        "1a",
+        "3a"
+      ],
+      "by": "owner"
+    },
+    "permission:5": {
+      "decision": "handled",
+      "extensions": [
+        "5a"
+      ],
+      "by": "owner"
+    }
+  },
+  "start": {
+    "objects": {
+      "artifact": null,
+      "response": null
+    },
+    "conditions": []
+  },
+  "repeat": [
+    {
+      "from": 3,
+      "to": 3,
+      "until": "She is happy with it."
+    }
+  ]
+}

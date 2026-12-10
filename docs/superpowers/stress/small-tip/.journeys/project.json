@@ -1,0 +1,26 @@
+{
+  "project": "Tip calculator",
+  "surfaces": { "web": { "label": "Mobile web", "viewport": [390, 844] } },
+  "personas": {
+    "dana": { "label": "Dana", "description": "At a restaurant table with friends, phone in hand, the card machine on its way.", "roles": [] }
+  },
+  "goals": {
+    "pay-fair": { "title": "Know what each of us pays before the waiter comes back", "personas": ["dana"] }
+  },
+  "groups": { "calc": "Calculator" },
+  "screens": {
+    "Calculator": {
+      "status": "missing", "surface": "web",
+      "states": {
+        "empty":   { "label": "No bill entered", "default": true },
+        "result":  { "label": "Tip, total and per-person shown" },
+        "invalid": { "label": "Input can't be used" }
+      }
+    }
+  },
+  "objects": {},
+  "conditions": {
+    "first-run": { "label": "First visit: no remembered tip %" }
+  },
+  "rules": {}
+}

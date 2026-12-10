@@ -1,0 +1,637 @@
+{
+  "id": "uc-pickup-01",
+  "title": "Buy online and pick up in store today",
+  "goal": "get-it",
+  "personas": [
+    "jordan",
+    "dee"
+  ],
+  "group": "pickup",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Jordan needs a white shirt for tonight.",
+  "outcome": "Jordan leaves the store with the shirt; the card is charged once the order is handed over.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "member-empty-bag",
+    "objects": {
+      "variant": "in-stock",
+      "cart": "empty",
+      "line": null,
+      "payment": null,
+      "order": null
+    }
+  },
+  "steps": [
+    {
+      "actor": "jordan",
+      "action": "On the product page, tap Pick up in store and choose Bay Street.",
+      "response": "\"In stock at Bay Street. Ready in 2 hours.\"",
+      "surface": "mobile",
+      "screen": "Product page",
+      "screenState": "sizes",
+      "objects": [
+        "variant"
+      ]
+    },
+    {
+      "actor": "jordan",
+      "action": "Add to bag and check out with the saved card.",
+      "response": "\"Order placed. We'll email you when it's ready.\"",
+      "surface": "mobile",
+      "screen": "Checkout shipping",
+      "screenState": "pickup-store-chooser",
+      "note": "Stands for uc-checkout-01. That use case's main scenario is a guest paying by card and shipping home; this is a member with a saved card choosing a store. `include` cannot say so.",
+      "include": "uc-checkout-01"
+    },
+    {
+      "actor": "dee",
+      "action": "Open the pick queue, take the order, find the shirt on the floor and scan it.",
+      "response": "\"All items found.\" The order moves to Ready; a shelf label prints.",
+      "surface": "handheld",
+      "screen": "Associate pickup queue",
+      "screenState": "queue",
+      "objects": [
+        "order",
+        "payment",
+        "variant"
+      ],
+      "transitions": [
+        {
+          "object": "order",
+          "from": "placed",
+          "to": "processing"
+        },
+        {
+          "object": "order",
+          "from": "processing",
+          "to": "ready-for-pickup"
+        },
+        {
+          "object": "payment",
+          "from": "authorized",
+          "to": "captured"
+        }
+      ],
+      "requires": "associate"
+    },
+    {
+      "actor": "system",
+      "action": "Send the Ready for pick-up email.",
+      "response": "It has a QR code and the last day to collect.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "ready-for-pickup",
+      "objects": [
+        "order"
+      ],
+      "viewer": "jordan"
+    },
+    {
+      "actor": "jordan",
+      "action": "At the store, show the QR code.",
+      "response": "",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "ready-for-pickup"
+    },
+    {
+      "actor": "dee",
+      "action": "Scan the code, check ID, hand over the bag.",
+      "response": "\"Picked up.\" A receipt email goes to Jordan.",
+      "surface": "handheld",
+      "screen": "Associate order lookup",
+      "screenState": "found",
+      "objects": [
+        "order"
+      ],
+      "transitions": [
+        {
+          "object": "order",
+          "from": "ready-for-pickup",
+          "to": "picked-up"
+        }
+      ],
+      "requires": "associate",
+      "views": [
+        {
+          "viewer": "jordan",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "ready-for-pickup"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Bay Street does not have the size.",
+      "steps": [
+        {
+          "actor": "jordan",
+          "action": "Tap Pick up in store.",
+          "response": "\"Not available at Bay Street.\" Two other stores have it, 5 and 9 miles away.",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "sizes",
+          "objects": [
+            "variant"
+          ],
+          "ends": {
+            "screen": "Product page",
+            "screenState": "pickup-unavailable"
+          }
+        },
+        {
+          "actor": "jordan",
+          "action": "Choose the store 5 miles away.",
+          "response": "\"Ready in 2 hours.\"",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "sizes"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "screen:Product page:pickup-unavailable"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "It is 8:40 pm and the store closes at 9.",
+      "steps": [
+        {
+          "actor": "jordan",
+          "action": "Tap Pick up in store.",
+          "response": "\"Ready tomorrow by 11 am.\"",
+          "surface": "mobile",
+          "screen": "Product page",
+          "screenState": "sizes"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "condition:store-closed"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The bag also holds an item that cannot be picked up.",
+      "steps": [
+        {
+          "actor": "jordan",
+          "action": "Check out.",
+          "response": "\"1 item will be shipped, 1 picked up.\" Two delivery sections, one payment.",
+          "surface": "mobile",
+          "screen": "Checkout shipping",
+          "screenState": "pickup-store-chooser",
+          "objects": [
+            "order"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": null,
+              "to": "placed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "note": "One order now has a pick-up part and a shipped part, each with its own state. The order object has one state."
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The shirt is not on the shelf.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Search, then tap Can't find on the item.",
+          "response": "The order has no items left: it is cancelled and Jordan is emailed.",
+          "surface": "handheld",
+          "screen": "Associate pickup queue",
+          "screenState": "queue",
+          "objects": [
+            "order",
+            "payment",
+            "reward"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "placed",
+              "to": "processing"
+            },
+            {
+              "object": "order",
+              "from": "processing",
+              "to": "cancelled"
+            },
+            {
+              "object": "payment",
+              "from": "authorized",
+              "to": "voided"
+            }
+          ],
+          "ends": {
+            "screen": "Associate pickup queue",
+            "screenState": "item-not-found"
+          }
+        },
+        {
+          "actor": "system",
+          "action": "Send the cancellation email.",
+          "response": "\"We couldn't find your item. You have not been charged.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "order-cancelled",
+          "objects": [
+            "order"
+          ],
+          "viewer": "jordan"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No shirt for tonight."
+      },
+      "candidates": [
+        "screen:Associate pickup queue:item-not-found"
+      ]
+    },
+    {
+      "id": "3a.1a",
+      "at": "3a.1",
+      "when": "The order has two items and only one is missing.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Tap Can't find on one item, scan the other.",
+          "response": "The order is ready with one item; the card is charged for one.",
+          "surface": "handheld",
+          "screen": "Associate pickup queue",
+          "screenState": "queue",
+          "objects": [
+            "order",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "placed",
+              "to": "processing"
+            },
+            {
+              "object": "order",
+              "from": "processing",
+              "to": "partially-cancelled"
+            },
+            {
+              "object": "payment",
+              "from": "authorized",
+              "to": "partially-captured"
+            }
+          ],
+          "ends": {
+            "screen": "Associate pickup queue",
+            "screenState": "item-not-found"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "note": "After this the order is both partially-cancelled and ready-for-pickup. Step 6's transition from ready-for-pickup no longer matches."
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Nobody picks the order within 2 hours.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "The 2-hour promise passes.",
+          "response": "The order turns red in the queue; Jordan gets nothing.",
+          "surface": "handheld",
+          "screen": "Associate pickup queue",
+          "screenState": "queue",
+          "viewer": "dee"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "note": "A deadline. No candidate asks for it.",
+      "candidates": [
+        "silent:3"
+      ]
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "Jordan arrives before the Ready email.",
+      "steps": [
+        {
+          "actor": "jordan",
+          "action": "At the store, give a name.",
+          "response": "",
+          "surface": null
+        },
+        {
+          "actor": "dee",
+          "action": "Look the order up by name.",
+          "response": "\"Not ready yet: being picked.\"",
+          "surface": "handheld",
+          "screen": "Associate order lookup",
+          "screenState": "not-ready",
+          "objects": [
+            "order"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "Jordan never comes.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Day 5: send a reminder.",
+          "response": "\"Collect by Friday or we'll cancel and refund.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "pickup-reminder",
+          "objects": [
+            "order"
+          ],
+          "viewer": "jordan"
+        },
+        {
+          "actor": "clock",
+          "action": "Day 7: the order expires.",
+          "response": "It leaves the shelf list; a refund is sent; the reward comes back.",
+          "surface": null,
+          "objects": [
+            "order",
+            "payment",
+            "reward"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "ready-for-pickup",
+              "to": "pickup-expired"
+            },
+            {
+              "object": "order",
+              "from": "pickup-expired",
+              "to": "cancelled"
+            },
+            {
+              "object": "payment",
+              "from": "captured",
+              "to": "refunded"
+            },
+            {
+              "object": "reward",
+              "from": "redeemed",
+              "to": "reinstated"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Refunded after 7 days."
+      },
+      "candidates": [
+        "object:order:pickup-expired",
+        "silent:5"
+      ]
+    },
+    {
+      "id": "6a",
+      "at": 6,
+      "when": "Jordan's partner comes instead.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Scan the code and ask for ID.",
+          "response": "The name does not match and no other person was named on the order.",
+          "surface": "handheld",
+          "screen": "Associate order lookup",
+          "screenState": "found",
+          "objects": [
+            "order"
+          ],
+          "ends": {
+            "screen": "Associate order lookup",
+            "screenState": "id-mismatch"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not handed over. Jordan can add a pick-up person from the email."
+      },
+      "candidates": [
+        "screen:Associate order lookup:id-mismatch"
+      ]
+    },
+    {
+      "id": "6b",
+      "at": 6,
+      "when": "The code was already used.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Scan the code.",
+          "response": "\"Picked up today at 14:02 by J. Rivera.\"",
+          "surface": "handheld",
+          "screen": "Associate order lookup",
+          "screenState": "found",
+          "objects": [
+            "order"
+          ],
+          "ends": {
+            "screen": "Associate order lookup",
+            "screenState": "already-picked-up"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing to hand over."
+      }
+    },
+    {
+      "id": "6c",
+      "at": 6,
+      "when": "The handheld has no connection.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Scan the code.",
+          "response": "\"Can't reach the server.\" Dee checks the shelf label against Jordan's email and hands over; the scan is done later.",
+          "surface": "handheld",
+          "screen": "Associate order lookup",
+          "screenState": "found",
+          "ends": {
+            "screen": "Associate order lookup",
+            "screenState": "not-found"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Handed over; recorded late."
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    },
+    {
+      "id": "6d",
+      "at": 6,
+      "when": "Jordan tries the shirt on and it is too small.",
+      "steps": [
+        {
+          "actor": "dee",
+          "action": "Hand over the bag.",
+          "response": "Picked up. Jordan asks to swap it.",
+          "surface": "handheld",
+          "screen": "Associate order lookup",
+          "screenState": "found",
+          "objects": [
+            "order"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "ready-for-pickup",
+              "to": "picked-up"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-returns-02"
+      },
+      "note": "Round 1 end: success: Continues in uc-returns-02."
+    }
+  ],
+  "decisions": {
+    "screen:Product page:pickup-unavailable": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "condition:store-closed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1b"
+      ]
+    },
+    "screen:Associate pickup queue:item-not-found": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "object:order:pickup-expired": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5b"
+      ]
+    },
+    "screen:Associate order lookup:id-mismatch": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "6a"
+      ]
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "6c"
+      ]
+    },
+    "screen:Email:pickup-reminder": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5b"
+      ]
+    },
+    "screen:Product page:size-unselected": {
+      "decision": "elsewhere",
+      "useCase": "uc-shop-01",
+      "by": "owner"
+    },
+    "screen:Product page:all-sold-out": {
+      "decision": "elsewhere",
+      "useCase": "uc-shop-01",
+      "by": "owner"
+    },
+    "screen:Associate pickup queue:empty": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "condition:slow-network": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "condition:sale-boundary": {
+      "decision": "not-applicable",
+      "reason": "Nothing to branch on.",
+      "by": "owner"
+    },
+    "silent:3": {
+      "decision": "handled",
+      "extensions": [
+        "3b"
+      ],
+      "by": "owner"
+    },
+    "silent:5": {
+      "decision": "handled",
+      "extensions": [
+        "5b"
+      ],
+      "by": "owner"
+    },
+    "silent:6": {
+      "decision": "not-applicable",
+      "reason": "Dee and Jordan are at the same counter; there is no wait.",
+      "by": "owner"
+    }
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "id": "uc-plan-01",
+  "title": "Start a trip and get Ben onto it",
+  "goal": "plan-together",
+  "personas": [
+    "ana",
+    "ben"
+  ],
+  "group": "plan",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Ana and Ben have booked time off in May.",
+  "outcome": "Both have the Lisbon trip on their phones and both can edit it.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Tap New trip, type Lisbon, pick 12 to 16 May.",
+      "response": "An empty itinerary with five days.",
+      "surface": "phone",
+      "screen": "Trips",
+      "screenState": "list",
+      "objects": [
+        "trip"
+      ],
+      "transitions": [
+        {
+          "object": "trip",
+          "from": null,
+          "to": "planning"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Tap Invite, choose Can edit, send the link to Ben.",
+      "response": "\"Invite sent.\"",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "empty-day",
+      "objects": [
+        "membership"
+      ],
+      "transitions": [
+        {
+          "object": "membership",
+          "from": null,
+          "to": "invited"
+        }
+      ]
+    },
+    {
+      "actor": "ben",
+      "action": "Tap the link in the message.",
+      "response": "A preview: \"Ana invited you to Lisbon, 12 to 16 May.\"",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "invite",
+      "objects": [
+        "membership"
+      ]
+    },
+    {
+      "actor": "ben",
+      "action": "Tap Join.",
+      "response": "The itinerary opens. On Ana's phone, Ben's picture appears on the trip.",
+      "surface": "phone",
+      "screen": "Join trip",
+      "screenState": "preview",
+      "objects": [
+        "membership",
+        "trip"
+      ],
+      "transitions": [
+        {
+          "object": "membership",
+          "from": "invited",
+          "to": "editor"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The end date is before the start date.",
+      "candidate": "screen:New trip:dates-invalid",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Pick the dates.",
+          "response": "\"The trip ends before it starts.\"",
+          "surface": "phone",
+          "screen": "New trip",
+          "screenState": "dates-invalid"
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      }
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "They have not fixed dates yet.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Type Lisbon and choose 5 days, no dates.",
+          "response": "An itinerary with Day 1 to Day 5.",
+          "surface": "phone",
+          "screen": "New trip",
+          "screenState": "form",
+          "objects": [
+            "trip"
+          ],
+          "transitions": [
+            {
+              "object": "trip",
+              "from": null,
+              "to": "planning"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "note": "A trip without dates can never become in-progress by the clock. That is a property of the trip, not a state."
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Ana chooses Can view.",
+      "candidate": "object:membership:viewer",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Invite, choose Can view, send the link.",
+          "response": "\"Invite sent.\"",
+          "surface": "phone",
+          "screen": "Invite sheet",
+          "screenState": "link",
+          "objects": [
+            "membership"
+          ],
+          "transitions": [
+            {
+              "object": "membership",
+              "from": null,
+              "to": "invited"
+            }
+          ]
+        },
+        {
+          "actor": "ben",
+          "action": "Tap the link, then Join.",
+          "response": "The itinerary opens with no edit controls.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "read-only",
+          "objects": [
+            "membership"
+          ],
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "invited",
+              "to": "viewer"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Ben can see the trip but not edit it."
+      },
+      "note": "The choice at step 2 changes the transition at step 4, so this could not rejoin 3: it had to repeat steps 3 and 4."
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Ana has no connection.",
+      "candidate": "condition:offline",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Invite.",
+          "response": "\"You need a connection to invite people.\"",
+          "surface": "phone",
+          "screen": "Invite sheet",
+          "screenState": "link"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No invite sent."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Ben has no account.",
+      "candidate": "condition:signed-out",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Tap the link.",
+          "response": "The preview, with \"Sign up to join\".",
+          "surface": "phone",
+          "screen": "Join trip",
+          "screenState": "sign-up"
+        },
+        {
+          "actor": "ben",
+          "action": "Sign up with Google.",
+          "response": "The preview again, now with Join.",
+          "surface": "phone",
+          "screen": "Join trip",
+          "screenState": "preview"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Ben opens the link after 7 days.",
+      "candidate": "object:membership:expired",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Tap the link.",
+          "response": "\"This invite has expired. Ask Ana for a new one.\"",
+          "surface": "phone",
+          "screen": "Join trip",
+          "screenState": "expired-link",
+          "objects": [
+            "membership"
+          ],
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "invited",
+              "to": "expired"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Ben is not on the trip."
+      },
+      "note": "The expiry is caused by the clock on day 7, not by Ben's tap on day 9."
+    },
+    {
+      "id": "3c",
+      "at": 3,
+      "when": "Ben forwards the link to a friend, who also joins.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "A second person opens the same link and joins.",
+          "response": "Ana gets \"Cleo joined Lisbon\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "membership"
+          ],
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "invited",
+              "to": "editor"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Three members; Ana did not choose the third."
+      },
+      "note": "Cleo is not a persona. One invite produced two memberships."
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Ben is already on the trip.",
+      "candidate": "screen:Join trip:already-member",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Tap Join.",
+          "response": "\"You're already on this trip.\" The itinerary opens.",
+          "surface": "phone",
+          "screen": "Join trip",
+          "screenState": "already-member"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Nothing changes."
+      }
+    }
+  ],
+  "decisions": {
+    "screen:New trip:dates-invalid": {
+      "decision": "handled",
+      "extension": "1a",
+      "by": "owner"
+    },
+    "object:membership:viewer": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "condition:signed-out": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "object:membership:expired": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "screen:Join trip:already-member": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    },
+    "screen:Join trip:sign-up": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "screen:Join trip:expired-link": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "screen:Itinerary:read-only": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    }
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "id": "uc-queue-03",
+  "title": "Answer Claude's question so it can finish a draft",
+  "goal": "control",
+  "personas": [
+    "owner"
+  ],
+  "group": "queue",
+  "status": "wanted",
+  "origin": "spec",
+  "trigger": "Claude cannot draft the branch without a product decision only I can make.",
+  "outcome": "Claude has the answer and the draft reflects it.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "request": "working",
+      "draft": null,
+      "branch": "open"
+    }
+  },
+  "steps": [
+    {
+      "actor": "claude",
+      "action": "journeys queue ask: \"Can Alex stop sharing a list Sam owns, or only Sam?\"",
+      "response": "The Inbox puts \"Claude has a question\" at the top; the branch lane says the same.",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "viewer": "owner",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "working",
+          "to": "question"
+        }
+      ]
+    },
+    {
+      "actor": "owner",
+      "action": "Open the row, type the answer, click Answer.",
+      "response": "The answer is appended to the request. The row says \"Queued\".",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "question-open",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "question",
+          "to": "queued"
+        }
+      ]
+    },
+    {
+      "actor": "claude",
+      "action": "Claim the request again.",
+      "response": "The lane says \"Claude is drafting…\".",
+      "surface": "browser",
+      "screen": "Map",
+      "screenState": "drafting",
+      "viewer": "owner",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "queued",
+          "to": "working"
+        }
+      ]
+    },
+    {
+      "actor": "claude",
+      "action": "Write the draft; mark the request done.",
+      "response": "A blue lane appears.",
+      "surface": "browser",
+      "screen": "Map",
+      "screenState": "draft-lane",
+      "viewer": "owner",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "working",
+          "to": "done"
+        },
+        {
+          "object": "draft",
+          "from": null,
+          "to": "ready"
+        }
+      ]
+    },
+    {
+      "actor": "owner",
+      "action": "Click Accept…, then Accept.",
+      "response": "Written; the branch is handled.",
+      "surface": "browser",
+      "screen": "Map",
+      "screenState": "draft-lane",
+      "ends": {
+        "screen": "Accept dialog",
+        "screenState": "summary"
+      },
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "ready",
+          "to": "accepted"
+        },
+        {
+          "object": "branch",
+          "from": "open",
+          "to": "handled"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The owner does not answer for days.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Nothing happens.",
+          "response": "The row stays at the top of the Inbox. Claude's loop has moved on to other requests.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The request sits in \"question\"."
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The question shows the branch does not apply.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Click Not applicable… on the question, give the reason.",
+          "response": "The branch is decided; the request is cancelled.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "question-open",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "question",
+              "to": "cancelled"
+            },
+            {
+              "object": "branch",
+              "from": "open",
+              "to": "not-applicable"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Decided without a draft."
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "The owner does not know either.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Click Ask in interview.",
+          "response": "The question goes to the interview question list. (Not offered on a question in the spec; the request has no state for \"parked\".)",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "question-open",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "question",
+              "to": "cancelled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Parked until the next interview."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The session that asked is gone; another one picks the request up.",
+      "candidates": [
+        "agent:3"
+      ],
+      "steps": [
+        {
+          "actor": "claude",
+          "action": "Claim the request, read the question and the answer from the file.",
+          "response": "Drafting starts with no memory of why it asked.",
+          "surface": "browser",
+          "screen": "Map",
+          "screenState": "drafting",
+          "viewer": "owner",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "queued",
+              "to": "working"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The answer raises another question.",
+      "candidates": [
+        "agent:4"
+      ],
+      "steps": [
+        {
+          "actor": "claude",
+          "action": "journeys queue ask again.",
+          "response": "The row is back at the top.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "viewer": "owner",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "working",
+              "to": "question"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    }
+  ],
+  "decisions": {
+    "agent:1": {
+      "decision": "not-applicable",
+      "reason": "Step 1 is already Claude not doing the expected thing.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:draft:stale": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    },
+    "object:draft:rejected": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    },
+    "object:draft:replaced": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    },
+    "screen:Accept dialog:refused": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    }
+  }
+}

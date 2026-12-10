@@ -1,0 +1,258 @@
+{
+  "id": "uc-visits-02",
+  "title": "Be reminded and turn up",
+  "goal": "get-care",
+  "personas": [
+    "patient",
+    "frontdesk",
+    "clinician"
+  ],
+  "group": "visits",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "A booked visit is two days away.",
+  "outcome": "Priya is reminded twice, arrives (or joins by video) on time, and the visit is marked attended.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "appointment": "booked"
+    }
+  },
+  "steps": [
+    {
+      "actor": "clock",
+      "action": "It is two days before the visit.",
+      "response": "A reminder is sent to the patient's mobile.",
+      "objects": [
+        "appointment"
+      ]
+    },
+    {
+      "actor": "sms",
+      "action": "Deliver the text: \"Reminder: check-up with Dr Osei, Thu 10:00\" with a link to the visit.",
+      "response": "The text arrives.",
+      "viewer": "patient",
+      "surface": "sms",
+      "screen": "Text message"
+    },
+    {
+      "actor": "clock",
+      "action": "It is two hours before the visit.",
+      "response": "A second reminder is sent.",
+      "objects": [
+        "appointment"
+      ]
+    },
+    {
+      "actor": "sms",
+      "action": "Deliver the text: \"Your visit with Dr Osei is at 10:00 today\".",
+      "response": "The text arrives.",
+      "viewer": "patient",
+      "surface": "sms",
+      "screen": "Text message"
+    },
+    {
+      "actor": "frontdesk",
+      "action": "When the patient arrives, mark them Arrived.",
+      "response": "The visit shows as attended.",
+      "surface": "web",
+      "screen": "Schedule",
+      "screenState": "day",
+      "requires": "staff",
+      "objects": [
+        "appointment"
+      ],
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "booked",
+          "to": "completed"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The text can't be delivered (wrong number, carrier failure).",
+      "candidates": [
+        "external:2"
+      ],
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Retry once after five minutes, then send an app notification and an email, and flag the mobile number on the visit.",
+          "response": "The front desk sees \"Reminder not delivered: check mobile number\" on the visit.",
+          "viewer": "frontdesk",
+          "surface": "web",
+          "screen": "Appointment detail",
+          "screenState": "summary"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The two-hour text can't be delivered.",
+      "candidates": [
+        "external:4"
+      ],
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Send an app notification at once; no retry, there is no time.",
+          "response": "The front desk sees \"Reminder not delivered\" on the visit.",
+          "viewer": "frontdesk",
+          "surface": "web",
+          "screen": "Appointment detail",
+          "screenState": "summary"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "mode": "after",
+      "when": "The visit is a telehealth visit.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "It is 15 minutes before the visit.",
+          "response": "The video link is created and sent."
+        },
+        {
+          "actor": "sms",
+          "action": "Deliver the text: \"Your video visit starts at 10:00. Join:\" with the link.",
+          "response": "The text arrives; the visit in the app shows the same Join button.",
+          "viewer": "patient",
+          "surface": "sms",
+          "screen": "Text message"
+        },
+        {
+          "actor": "patient",
+          "action": "Tap the link.",
+          "response": "The lobby shows the clinician is in.",
+          "surface": "phone",
+          "screen": "Join visit",
+          "screenState": "ready",
+          "ends": {
+            "screen": "Video visit"
+          }
+        },
+        {
+          "actor": "clinician",
+          "action": "Hold the visit by video, then end the call.",
+          "response": "The visit is marked attended.",
+          "surface": "web",
+          "screen": "Video visit",
+          "views": [
+            {
+              "viewer": "patient",
+              "surface": "phone",
+              "screen": "Video visit"
+            }
+          ],
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "booked",
+              "to": "completed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Telehealth visit held."
+      }
+    },
+    {
+      "id": "4b.3a",
+      "at": "4b.3",
+      "when": "The clinician has not joined yet.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap the link.",
+          "response": "\"Dr Osei will join soon\"; the lobby lets her in when the clinician arrives.",
+          "surface": "phone",
+          "screen": "Join visit",
+          "screenState": "waiting"
+        }
+      ],
+      "end": {
+        "rejoin": "4b.4"
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The patient has not arrived 15 minutes after the start.",
+      "steps": [
+        {
+          "actor": "frontdesk",
+          "action": "Mark the visit No-show.",
+          "response": "The visit shows No-show to the desk and the patient; no fee is charged.",
+          "surface": "web",
+          "screen": "Schedule",
+          "screenState": "day",
+          "requires": "staff",
+          "ends": {
+            "screen": "Appointment detail",
+            "screenState": "no-show"
+          },
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "booked",
+              "to": "no-show"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Marked no-show."
+      }
+    }
+  ],
+  "decisions": {
+    "external:2": {
+      "decision": "handled",
+      "extensions": [
+        "2a"
+      ],
+      "by": "owner"
+    },
+    "external:4": {
+      "decision": "handled",
+      "extensions": [
+        "4a"
+      ],
+      "by": "owner"
+    },
+    "object:appointment:no-show": {
+      "decision": "handled",
+      "extensions": [
+        "5a"
+      ],
+      "by": "owner"
+    },
+    "permission:5": {
+      "decision": "not-applicable",
+      "reason": "Only front-desk staff see the schedule at all; a patient or clinician never meets this control.",
+      "by": "owner"
+    }
+  }
+}

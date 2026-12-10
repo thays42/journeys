@@ -1,0 +1,92 @@
+{
+ "uc-admin-01": [
+  "screen:Permission prompt:org-blocked",
+  "object:tool-call:failed"
+ ],
+ "uc-art-01": [
+  "object:artifact:published"
+ ],
+ "uc-auth-01": [],
+ "uc-chat-01": [
+  "object:attachment:uploading",
+  "object:attachment:processing",
+  "object:attachment:ready",
+  "object:attachment:removed",
+  "object:conversation:new",
+  "object:conversation:active",
+  "object:conversation:deleted",
+  "object:response:thinking",
+  "object:response:streaming",
+  "object:response:complete",
+  "object:quota:ok",
+  "object:quota:extra-usage",
+  "screen:Composer:uploading",
+  "screen:Composer:with-attachments",
+  "screen:Composer:attachment-rejected",
+  "screen:Composer:disabled-limit",
+  "screen:Chat:thinking",
+  "screen:Chat:streaming",
+  "screen:Chat:complete",
+  "screen:Chat:stopped",
+  "screen:Chat:error",
+  "screen:Chat:limit-warning",
+  "screen:Chat:limit-reached",
+  "screen:Chat:length-warning",
+  "screen:Chat:tool-running",
+  "screen:Chat:branched",
+  "screen:Model picker:plan-locked",
+  "object:attachment:rejected",
+  "object:quota:exhausted",
+  "object:conversation:at-length-limit",
+  "object:response:superseded"
+ ],
+ "uc-chat-02": [
+  "object:artifact:rendered",
+  "object:quota:exhausted"
+ ],
+ "uc-limit-01": [
+  "object:response:cut-off"
+ ],
+ "uc-proj-01": [
+  "object:project:over-capacity",
+  "object:attachment:rejected",
+  "object:project:indexing",
+  "object:attachment:removed"
+ ],
+ "uc-sync-01": [],
+ "uc-tool-01": [
+  "object:connector:available",
+  "object:connector:connecting",
+  "object:connector:connected",
+  "object:tool-call:proposed",
+  "object:tool-call:awaiting-permission",
+  "object:tool-call:running",
+  "object:tool-call:succeeded",
+  "object:tool-call:failed",
+  "object:response:thinking",
+  "object:response:streaming",
+  "object:response:awaiting-tool",
+  "object:response:complete",
+  "object:response:cut-off",
+  "object:response:superseded",
+  "screen:Connectors:oauth-pending",
+  "screen:Connectors:needs-reauth",
+  "screen:Connectors:admin-disabled",
+  "screen:Chat:thinking",
+  "screen:Chat:streaming",
+  "screen:Chat:complete",
+  "screen:Chat:stopped",
+  "screen:Chat:error",
+  "screen:Chat:limit-reached",
+  "screen:Chat:tool-running",
+  "screen:Chat:branched",
+  "screen:OS notification:permission-needed",
+  "screen:OS notification:limit-reset",
+  "object:connector:auth-expired"
+ ],
+ "uc-tool-02": [
+  "object:tool-call:awaiting-permission",
+  "object:tool-call:failed",
+  "object:quota:exhausted"
+ ]
+}

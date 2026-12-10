@@ -1,0 +1,442 @@
+{
+  "id": "uc-git-01",
+  "title": "Commit today's analysis and push it",
+  "goal": "repro",
+  "personas": [
+    "ana"
+  ],
+  "group": "git",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "End of the day.",
+  "outcome": "The remote has today's work.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open the Git pane.",
+      "response": "Changed files are listed with their status.",
+      "surface": "desktop",
+      "screen": "Git",
+      "screenState": "changes",
+      "objects": [
+        "repo"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Tick the files and click Commit.",
+      "response": "The Review Changes window opens with the diff.",
+      "surface": "desktop",
+      "screen": "Git",
+      "objects": [
+        "repo",
+        "script"
+      ],
+      "transitions": [
+        {
+          "object": "repo",
+          "from": "modified",
+          "to": "staged"
+        }
+      ],
+      "screenState": "changes",
+      "ends": {
+        "screen": "Review changes",
+        "screenState": "diff"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Type a message and click Commit.",
+      "response": "The commit is made.",
+      "surface": "desktop",
+      "screen": "Review changes",
+      "screenState": "diff",
+      "objects": [
+        "repo"
+      ],
+      "transitions": [
+        {
+          "object": "repo",
+          "from": "staged",
+          "to": "ahead"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Click Push.",
+      "response": "A small window shows git's output ending in main -> main.",
+      "surface": "desktop",
+      "screen": "Review changes",
+      "objects": [
+        "repo"
+      ],
+      "transitions": [
+        {
+          "object": "repo",
+          "from": "ahead",
+          "to": "clean"
+        }
+      ],
+      "screenState": "diff",
+      "ends": {
+        "screen": "Review changes",
+        "screenState": "pushing"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The project is not a git repository.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Look for the Git pane.",
+          "response": "There is none.",
+          "surface": "desktop",
+          "screen": "Files",
+          "screenState": "list",
+          "objects": [
+            "repo"
+          ],
+          "note": "The state is a pane that is absent. Recorded as Git:no-repo in the screen's states, but no step can stand on a screen that is not there."
+        },
+        {
+          "actor": "ana",
+          "action": "Tools > Version Control > Project Setup, choose Git, confirm.",
+          "response": "git init runs and the IDE restarts the session to show the pane.",
+          "surface": "desktop",
+          "screen": "Files",
+          "objects": [
+            "repo",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "repo",
+              "from": "none",
+              "to": "clean"
+            },
+            {
+              "object": "repo",
+              "from": "clean",
+              "to": "modified"
+            },
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ],
+          "screenState": "list",
+          "ends": {
+            "screen": "Git",
+            "screenState": "changes"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "candidates": [
+        "object:repo:none"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "A file has unsaved edits.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tick the files and click Commit.",
+          "response": "The diff shows the saved contents only. Nothing warns her.",
+          "surface": "desktop",
+          "screen": "Git",
+          "objects": [
+            "repo",
+            "script"
+          ],
+          "transitions": [
+            {
+              "object": "repo",
+              "from": "modified",
+              "to": "staged"
+            }
+          ],
+          "screenState": "changes",
+          "ends": {
+            "screen": "Review changes",
+            "screenState": "diff"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:script:unsaved"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Git cannot authenticate.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Push.",
+          "response": "The output shows: Authentication failed.",
+          "surface": "desktop",
+          "screen": "Review changes",
+          "objects": [
+            "repo"
+          ],
+          "screenState": "diff",
+          "ends": {
+            "screen": "Review changes",
+            "screenState": "auth-failed"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Create a token on the host and store it (outside the IDE, or with a console helper).",
+          "response": "Stored.",
+          "surface": "desktop",
+          "screen": "Git host"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Review changes:auth-failed"
+      ]
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "The remote has commits Ana does not have.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Push.",
+          "response": "Rejected: fetch first.",
+          "surface": "desktop",
+          "screen": "Review changes",
+          "objects": [
+            "repo"
+          ],
+          "transitions": [
+            {
+              "object": "repo",
+              "from": "ahead",
+              "to": "diverged"
+            }
+          ],
+          "screenState": "diff",
+          "ends": {
+            "screen": "Review changes",
+            "screenState": "push-rejected"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Click Pull.",
+          "response": "Git merges without conflict.",
+          "surface": "desktop",
+          "screen": "Review changes",
+          "objects": [
+            "repo",
+            "script"
+          ],
+          "transitions": [
+            {
+              "object": "repo",
+              "from": "diverged",
+              "to": "ahead"
+            },
+            {
+              "object": "script",
+              "from": "saved",
+              "to": "changed-on-disk"
+            },
+            {
+              "object": "script",
+              "from": "changed-on-disk",
+              "to": "saved"
+            }
+          ],
+          "screenState": "push-rejected",
+          "ends": {
+            "screen": "Review changes",
+            "screenState": "diff"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "object:repo:diverged"
+      ]
+    },
+    {
+      "id": "4b.2a",
+      "at": "4b.2",
+      "when": "The pull conflicts.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Pull.",
+          "response": "The Git pane marks the file with an orange U; the editor reloads it with conflict markers.",
+          "surface": "desktop",
+          "screen": "Review changes",
+          "objects": [
+            "repo",
+            "script"
+          ],
+          "transitions": [
+            {
+              "object": "repo",
+              "from": "diverged",
+              "to": "conflicted"
+            },
+            {
+              "object": "script",
+              "from": "saved",
+              "to": "changed-on-disk"
+            },
+            {
+              "object": "script",
+              "from": "changed-on-disk",
+              "to": "saved"
+            }
+          ],
+          "screenState": "push-rejected",
+          "ends": {
+            "screen": "Git",
+            "screenState": "conflict"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Edit out the markers by hand, save, tick the file.",
+          "response": "It is staged.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "repo",
+            "script"
+          ],
+          "transitions": [
+            {
+              "object": "script",
+              "from": "saved",
+              "to": "unsaved"
+            },
+            {
+              "object": "script",
+              "from": "unsaved",
+              "to": "saved"
+            },
+            {
+              "object": "repo",
+              "from": "conflicted",
+              "to": "staged"
+            }
+          ],
+          "screenState": "conflict-markers",
+          "ends": {
+            "screen": "Git",
+            "screenState": "changes"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:repo:conflicted"
+      ]
+    },
+    {
+      "id": "4c",
+      "at": 4,
+      "when": "There is no internet.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Push.",
+          "response": "Could not resolve host.",
+          "surface": "desktop",
+          "screen": "Review changes",
+          "objects": [
+            "repo"
+          ],
+          "screenState": "diff",
+          "ends": {
+            "screen": "Review changes",
+            "screenState": "push-rejected"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Committed locally, not pushed."
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:script:unsaved": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "screen:Review changes:auth-failed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "object:repo:diverged": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4b"
+      ]
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4c"
+      ]
+    }
+  },
+  "start": {
+    "objects": {
+      "repo": "modified",
+      "script": "saved"
+    }
+  }
+}

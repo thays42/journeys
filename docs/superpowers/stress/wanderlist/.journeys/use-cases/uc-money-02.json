@@ -1,0 +1,249 @@
+{
+  "id": "uc-money-02",
+  "title": "Settle up after the trip",
+  "goal": "fair-money",
+  "personas": [
+    "ana",
+    "ben"
+  ],
+  "group": "money",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Home again; Ana wants the money sorted before everyone forgets.",
+  "outcome": "Nobody owes anybody, and both can see that.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "lisbon-past",
+    "note": "Needs a trip in state past with expenses logged (uc-money-01, many times)."
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open the trip's budget and tap Settle up.",
+      "response": "\"Ben owes Ana $112.30\": one payment, worked out from 23 expenses.",
+      "surface": "phone",
+      "screen": "Budget",
+      "screenState": "summary",
+      "objects": [
+        "expense",
+        "trip"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "After Ben's bank transfer arrives, tap Mark as paid.",
+      "response": "\"All settled.\"",
+      "surface": "phone",
+      "screen": "Settle up",
+      "screenState": "balances",
+      "objects": [
+        "expense"
+      ],
+      "transitions": [
+        {
+          "object": "expense",
+          "from": "logged",
+          "to": "settled"
+        }
+      ],
+      "note": "23 expenses change state in one tap. The payment itself is a thing with states (asked, paid, confirmed) and is not an object here."
+    },
+    {
+      "actor": "system",
+      "action": "Tell Ben.",
+      "response": "\"Ana marked your $112.30 as paid.\"",
+      "surface": "phone",
+      "screen": "Settle up",
+      "screenState": "all-settled",
+      "objects": [
+        "expense"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "A third member left the trip owing money.",
+      "candidate": "object:membership:left",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Settle up.",
+          "response": "\"Cleo left this trip. She still owes $40.\"",
+          "surface": "phone",
+          "screen": "Settle up",
+          "screenState": "member-left",
+          "objects": [
+            "membership",
+            "expense"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "The trip is not over.",
+      "candidate": "object:trip:in-progress",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Settle up on Day 3.",
+          "response": "Balances so far; later expenses will open them again.",
+          "surface": "phone",
+          "screen": "Settle up",
+          "screenState": "balances",
+          "objects": [
+            "trip",
+            "expense"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Ben sends $100, not $112.30.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Mark as paid and change the amount to 100.",
+          "response": "\"Ben owes Ana $12.30.\"",
+          "surface": "phone",
+          "screen": "Settle up",
+          "screenState": "balances",
+          "objects": [
+            "expense"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not settled."
+      },
+      "note": "Some of the 23 expenses are settled and some not, or one is part-settled. The expense's states cannot say which."
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Ben marks it paid himself before sending anything.",
+      "candidate": "persona:ben",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Tap Mark as paid.",
+          "response": "\"All settled.\" Ana is told and can undo it.",
+          "surface": "phone",
+          "screen": "Settle up",
+          "screenState": "balances",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": "logged",
+              "to": "settled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Settled on Ben's word."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Ben remembers a taxi a week later.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Add Taxi, 18 EUR, paid by Ben.",
+          "response": "\"Ana owes Ben $9.80.\" All settled is gone.",
+          "surface": "phone",
+          "screen": "Budget",
+          "screenState": "summary",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": null,
+              "to": "logged"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Open again."
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Ana corrects an expense that was already settled.",
+      "candidate": "object:expense:reopened",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Change Dinner from 86 to 68.",
+          "response": "\"This was settled. Ben now owes Ana $9.70.\"",
+          "surface": "phone",
+          "screen": "Expense form",
+          "screenState": "form",
+          "objects": [
+            "expense"
+          ],
+          "transitions": [
+            {
+              "object": "expense",
+              "from": "settled",
+              "to": "reopened"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Open again."
+      }
+    }
+  ],
+  "decisions": {
+    "object:membership:left": {
+      "decision": "handled",
+      "extension": "1a",
+      "by": "owner"
+    },
+    "object:trip:in-progress": {
+      "decision": "handled",
+      "extension": "1b",
+      "by": "owner"
+    },
+    "persona:ben": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "object:expense:reopened": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    }
+  }
+}

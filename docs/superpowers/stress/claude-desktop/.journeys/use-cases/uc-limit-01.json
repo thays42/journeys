@@ -1,0 +1,346 @@
+{
+  "id": "uc-limit-01",
+  "title": "Hit the usage limit mid-task and carry on",
+  "goal": "limits",
+  "personas": [
+    "nina",
+    "leo",
+    "tom"
+  ],
+  "group": "limit",
+  "status": "wanted",
+  "trigger": "A long afternoon of work in one conversation.",
+  "outcome": "She knows when she can continue, and has a way to continue now.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "system",
+      "action": "After an answer, a warning appears.",
+      "response": "\"You are close to your limit. It resets at 3 pm.\"",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "limit-warning",
+      "objects": [
+        "quota"
+      ],
+      "transitions": [
+        {
+          "object": "quota",
+          "from": "ok",
+          "to": "warning"
+        }
+      ],
+      "note": "Triggered by a number crossing a threshold, not by anything the person just did."
+    },
+    {
+      "actor": "nina",
+      "action": "Send another long request.",
+      "response": "The answer streams.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "streaming",
+      "objects": [
+        "response"
+      ],
+      "transitions": [
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "streaming"
+        },
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The allowance runs out.",
+      "response": "Send is disabled in every conversation; a bar gives the reset time, Switch model and Get more.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "limit-reached",
+      "transitions": [
+        {
+          "object": "quota",
+          "from": "warning",
+          "to": "exhausted"
+        }
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Open Usage.",
+      "response": "Meters for this session and this week, per model.",
+      "surface": "desktop",
+      "screen": "Usage",
+      "screenState": "limit-reached"
+    },
+    {
+      "actor": "nina",
+      "action": "Switch to a smaller model that still has allowance.",
+      "response": "Send is enabled again; she continues.",
+      "surface": "desktop",
+      "screen": "Model picker",
+      "screenState": "list"
+    },
+    {
+      "actor": "system",
+      "action": "At 3 pm the allowance resets.",
+      "response": "A notification says she can use the larger model again.",
+      "surface": "os",
+      "screen": "OS notification",
+      "screenState": "limit-reset",
+      "transitions": [
+        {
+          "object": "quota",
+          "from": "exhausted",
+          "to": "ok"
+        }
+      ],
+      "note": "A step caused by the clock."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "It runs out while an answer is streaming.",
+      "candidate": "object:response:cut-off",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The answer stops.",
+          "response": "The text so far stays, marked as cut off.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "limit-reached",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "cut-off"
+            },
+            {
+              "object": "quota",
+              "from": "warning",
+              "to": "exhausted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "It runs out while the assistant is half way through a run of tool calls.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The run stops between two calls.",
+          "response": "Three of five emails were sent; the thread says where it stopped.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "limit-reached",
+          "objects": [
+            "tool-call"
+          ],
+          "transitions": [
+            {
+              "object": "response",
+              "from": "awaiting-tool",
+              "to": "stopped"
+            },
+            {
+              "object": "quota",
+              "from": "warning",
+              "to": "exhausted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "It is the weekly limit, not the session limit.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open Usage.",
+          "response": "The reset is four days away.",
+          "surface": "desktop",
+          "screen": "Usage",
+          "screenState": "limit-reached"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "No model has allowance left.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open the model picker.",
+          "response": "Every model shows the same reset time.",
+          "surface": "desktop",
+          "screen": "Model picker",
+          "screenState": "list"
+        }
+      ],
+      "end": {
+        "rejoin": 6
+      }
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "She would rather pay to keep the larger model.",
+      "candidate": "object:quota:extra-usage",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Choose Get more and turn on extra usage with a cap.",
+          "response": "Send is enabled; a meter shows spend against the cap.",
+          "surface": "desktop",
+          "screen": "Usage",
+          "screenState": "extra-usage",
+          "transitions": [
+            {
+              "object": "quota",
+              "from": "exhausted",
+              "to": "extra-usage"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Carries on, paying per use."
+      }
+    },
+    {
+      "id": "5b.1a",
+      "at": "5b.1",
+      "when": "Tom's organisation has not allowed extra usage.",
+      "candidate": "condition:org-policy",
+      "steps": [
+        {
+          "actor": "tom",
+          "action": "Choose Get more.",
+          "response": "\"Ask your admin.\" No way to ask from here.",
+          "surface": "desktop",
+          "screen": "Usage",
+          "screenState": "extra-usage-blocked"
+        }
+      ],
+      "end": {
+        "rejoin": 6
+      }
+    },
+    {
+      "id": "5c",
+      "at": 5,
+      "when": "Leo is on the free plan.",
+      "candidate": "condition:free-plan",
+      "steps": [
+        {
+          "actor": "leo",
+          "action": "Choose Upgrade.",
+          "response": "The browser opens the plans page.",
+          "surface": "browser",
+          "screen": "Checkout",
+          "screenState": "plans"
+        },
+        {
+          "actor": "leo",
+          "action": "Pay.",
+          "response": "Back in the app, Send is enabled.",
+          "surface": "browser",
+          "screen": "Checkout",
+          "screenState": "paid",
+          "transitions": [
+            {
+              "object": "quota",
+              "from": "exhausted",
+              "to": "ok"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Upgraded."
+      }
+    },
+    {
+      "id": "6a",
+      "at": 6,
+      "when": "The app is closed at 3 pm.",
+      "candidate": "condition:in-background",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "No notification is shown.",
+          "response": "She finds out next time she opens the app.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete",
+          "transitions": [
+            {
+              "object": "quota",
+              "from": "exhausted",
+              "to": "ok"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Reset, unannounced."
+      }
+    }
+  ],
+  "decisions": {
+    "object:response:cut-off": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "object:quota:extra-usage": {
+      "decision": "handled",
+      "extension": "5b",
+      "by": "owner"
+    },
+    "condition:org-policy": {
+      "decision": "handled",
+      "extension": "5b.1a",
+      "by": "owner"
+    },
+    "condition:free-plan": {
+      "decision": "handled",
+      "extension": "5c",
+      "by": "owner"
+    },
+    "condition:in-background": {
+      "decision": "handled",
+      "extension": "6a",
+      "by": "owner"
+    }
+  }
+}

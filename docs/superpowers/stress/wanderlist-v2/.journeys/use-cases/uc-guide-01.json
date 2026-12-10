@@ -1,0 +1,403 @@
+{
+  "id": "uc-guide-01",
+  "title": "Publish the trip as a guide; a stranger copies it",
+  "goal": "share-guide",
+  "personas": [
+    "ana",
+    "rui"
+  ],
+  "group": "guide",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "A colleague asks Ana for her Lisbon tips.",
+  "outcome": "The guide is public without Ana's private details, and Rui has his own editable copy.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "lisbon-past",
+    "objects": {
+      "trip": "past",
+      "guide": null,
+      "item": "scheduled"
+    },
+    "conditions": [
+      "signed-out"
+    ],
+    "note": "Signed-out is true of Rui (steps 3 to 5), not of Ana (steps 1 and 2). start.conditions cannot say whose."
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "On the trip, choose Share, then Publish as guide.",
+      "response": "Options: hide dates, costs, bookings, notes.",
+      "surface": "desk",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "trip",
+        "guide"
+      ],
+      "requires": "owner",
+      "ends": {
+        "screen": "Publish guide",
+        "screenState": "options"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Leave costs and bookings hidden, press Publish, copy the link.",
+      "response": "\"Your guide is live.\"",
+      "surface": "desk",
+      "screen": "Publish guide",
+      "screenState": "options",
+      "objects": [
+        "guide"
+      ],
+      "transitions": [
+        {
+          "object": "guide",
+          "from": null,
+          "to": "published"
+        }
+      ],
+      "requires": "owner",
+      "ends": {
+        "screen": "Publish guide",
+        "screenState": "published"
+      }
+    },
+    {
+      "actor": "rui",
+      "action": "Open the link.",
+      "response": "The guide: days, map, Ana's notes. No sign-in asked.",
+      "surface": "public",
+      "screen": "Guide",
+      "screenState": "view",
+      "objects": [
+        "guide"
+      ]
+    },
+    {
+      "actor": "rui",
+      "action": "Press Copy to my trips.",
+      "response": "\"Sign up to keep this trip.\"",
+      "surface": "public",
+      "screen": "Guide",
+      "screenState": "view",
+      "ends": {
+        "screen": "Guide",
+        "screenState": "copy-sign-up"
+      }
+    },
+    {
+      "actor": "rui",
+      "action": "Sign up.",
+      "response": "A new trip of his own with the same places and no dates.",
+      "surface": "public",
+      "screen": "Guide",
+      "screenState": "copy-sign-up",
+      "objects": [
+        "trip",
+        "item"
+      ],
+      "transitions": [
+        {
+          "object": "trip",
+          "from": null,
+          "to": "planning"
+        },
+        {
+          "object": "item",
+          "from": null,
+          "to": "unscheduled"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Three of Ana's notes hold private details (a door code, a phone number).",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Publish.",
+          "response": "\"3 notes look private. Review them?\"",
+          "surface": "desk",
+          "screen": "Publish guide",
+          "screenState": "options",
+          "ends": {
+            "screen": "Publish guide",
+            "screenState": "has-private"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Hide two, keep one.",
+          "response": "\"Your guide is live.\"",
+          "surface": "desk",
+          "screen": "Publish guide",
+          "screenState": "published",
+          "objects": [
+            "guide"
+          ],
+          "transitions": [
+            {
+              "object": "guide",
+              "from": null,
+              "to": "published"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Publish guide:has-private"
+      ]
+    },
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Ben, an editor, tries to publish.",
+      "steps": [
+        {
+          "actor": "ben",
+          "action": "Choose Share.",
+          "response": "Publish as guide is not offered: only the owner can.",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "days"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not published."
+      },
+      "candidates": [
+        "permission:1"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Ana unpublished the guide last week.",
+      "steps": [
+        {
+          "actor": "rui",
+          "action": "Open the link.",
+          "response": "\"This guide is no longer available.\"",
+          "surface": "public",
+          "screen": "Guide",
+          "screenState": "view",
+          "objects": [
+            "guide"
+          ],
+          "ends": {
+            "screen": "Guide",
+            "screenState": "removed"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Rui sees nothing."
+      },
+      "note": "published → unpublished is Ana's act a week earlier, in a use case that is not written. The step only shows it.",
+      "candidates": [
+        "object:guide:unpublished",
+        "silent:3"
+      ]
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Ana has changed the trip since publishing.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Add a restaurant to Day 2.",
+          "response": "A bar on the trip: \"Your guide is out of date. Update it?\"",
+          "surface": "desk",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "guide",
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "guide",
+              "from": "published",
+              "to": "out-of-date"
+            },
+            {
+              "object": "item",
+              "from": null,
+              "to": "scheduled"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Press Update.",
+          "response": "The guide shows the restaurant.",
+          "surface": "desk",
+          "screen": "Publish guide",
+          "screenState": "published",
+          "objects": [
+            "guide"
+          ],
+          "transitions": [
+            {
+              "object": "guide",
+              "from": "out-of-date",
+              "to": "published"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:guide:out-of-date"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Rui already has an account and is signed in.",
+      "steps": [
+        {
+          "actor": "rui",
+          "action": "Press Copy to my trips.",
+          "response": "The new trip opens at once.",
+          "surface": "public",
+          "screen": "Guide",
+          "screenState": "view",
+          "objects": [
+            "trip",
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "trip",
+              "from": null,
+              "to": "planning"
+            },
+            {
+              "object": "item",
+              "from": null,
+              "to": "unscheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Copied without the sign-up step."
+      },
+      "note": "The main scenario is the signed-out one, so the 'signed-out' candidate is handled by its opposite."
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "Rui leaves the sign-up form and comes back the next day.",
+      "steps": [
+        {
+          "actor": "rui",
+          "action": "Open the link again.",
+          "response": "The guide. Nothing remembers that he wanted a copy.",
+          "surface": "public",
+          "screen": "Guide",
+          "screenState": "view"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "Ana updates the guide after Rui copied it.",
+      "steps": [
+        {
+          "actor": "rui",
+          "action": "Open the guide a month later.",
+          "response": "\"Updated since you copied it.\" His trip is unchanged.",
+          "surface": "public",
+          "screen": "Guide",
+          "screenState": "updated-since-copy",
+          "objects": [
+            "guide"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Rui's copy is his own."
+      },
+      "candidates": [
+        "screen:Guide:updated-since-copy"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:Publish guide:has-private": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "object:guide:unpublished": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "object:guide:out-of-date": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    },
+    "screen:Guide:updated-since-copy": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5b"
+      ]
+    },
+    "permission:1": {
+      "decision": "handled",
+      "extensions": [
+        "1a"
+      ],
+      "by": "owner"
+    },
+    "permission:2": {
+      "decision": "handled",
+      "extensions": [
+        "1a"
+      ],
+      "by": "owner"
+    },
+    "silent:3": {
+      "decision": "handled",
+      "extensions": [
+        "3a"
+      ],
+      "by": "owner"
+    }
+  }
+}

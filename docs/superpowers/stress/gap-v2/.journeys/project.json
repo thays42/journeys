@@ -1,0 +1,1087 @@
+{
+  "project": "Gap-like clothing store",
+  "surfaces": {
+    "desk": {
+      "label": "Desktop web",
+      "viewport": [
+        1280,
+        800
+      ]
+    },
+    "mobile": {
+      "label": "Mobile web",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    "email": {
+      "label": "Email",
+      "frame": "mobile"
+    },
+    "handheld": {
+      "label": "Store associate handheld",
+      "viewport": [
+        414,
+        736
+      ]
+    }
+  },
+  "personas": {
+    "maya": {
+      "label": "Maya",
+      "description": "Occasional shopper. Buys as a guest on her phone, never made an account.",
+      "roles": []
+    },
+    "jordan": {
+      "label": "Jordan",
+      "description": "Rewards member and store-card holder. Shops sales, stacks every discount.",
+      "roles": [
+        "member",
+        "cardholder"
+      ]
+    },
+    "dee": {
+      "label": "Dee",
+      "description": "Store associate. Picks pick-up orders, hands them over, takes returns.",
+      "roles": [
+        "associate",
+        "keyholder"
+      ]
+    }
+  },
+  "goals": {
+    "find-fit": {
+      "title": "Find something that fits and is really in stock",
+      "personas": [
+        "maya",
+        "jordan"
+      ]
+    },
+    "buy-quick": {
+      "title": "Buy it without re-typing things or making an account",
+      "personas": [
+        "maya",
+        "jordan"
+      ]
+    },
+    "pay-least": {
+      "title": "Pay the least I legitimately can",
+      "personas": [
+        "jordan",
+        "maya"
+      ]
+    },
+    "get-it": {
+      "title": "Get my order when and where I need it",
+      "personas": [
+        "maya",
+        "jordan"
+      ]
+    },
+    "send-back": {
+      "title": "Send back what doesn't work, without a fight",
+      "personas": [
+        "maya",
+        "jordan"
+      ]
+    },
+    "serve-store": {
+      "title": "Hand over and take back online orders without holding up the queue",
+      "personas": [
+        "dee"
+      ]
+    }
+  },
+  "groups": {
+    "shop": "Browse and product",
+    "bag": "Bag",
+    "checkout": "Checkout",
+    "pickup": "Pick-up in store",
+    "orders": "Orders",
+    "returns": "Returns"
+  },
+  "screens": {
+    "Category page": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "results": {
+          "label": "Results",
+          "default": true
+        },
+        "filtered": {
+          "label": "Filtered"
+        },
+        "no-results": {
+          "label": "No results"
+        }
+      }
+    },
+    "Product page": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "sizes": {
+          "label": "Sizes",
+          "default": true
+        },
+        "size-unselected": {
+          "label": "Size unselected"
+        },
+        "size-out-of-stock": {
+          "label": "Size out of stock",
+          "when": "object:variant:out-of-stock"
+        },
+        "low-stock": {
+          "label": "Low stock",
+          "when": "object:variant:low-stock"
+        },
+        "all-sold-out": {
+          "label": "All sold out"
+        },
+        "pickup-unavailable": {
+          "label": "Pickup unavailable"
+        }
+      }
+    },
+    "Size guide": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "chart": {
+          "label": "Chart",
+          "default": true
+        },
+        "fit-finder": {
+          "label": "Fit finder"
+        }
+      }
+    },
+    "Back-in-stock sheet": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "subscribed": {
+          "label": "Subscribed"
+        },
+        "invalid-email": {
+          "label": "Invalid email"
+        }
+      }
+    },
+    "Cart": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "filled": {
+          "label": "Filled",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty",
+          "when": "object:cart:empty"
+        },
+        "has-unavailable": {
+          "label": "Has unavailable",
+          "when": "object:line:unavailable"
+        },
+        "has-price-change": {
+          "label": "Has price change",
+          "when": "object:line:price-changed"
+        },
+        "merged-notice": {
+          "label": "Merged notice",
+          "when": "object:cart:merged"
+        },
+        "promo-applied": {
+          "label": "Promo applied"
+        },
+        "promo-rejected": {
+          "label": "Promo rejected"
+        }
+      }
+    },
+    "Sign in": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "prompt": {
+          "label": "Prompt",
+          "default": true
+        },
+        "guest-option": {
+          "label": "Guest option"
+        },
+        "wrong-password": {
+          "label": "Wrong password"
+        },
+        "locked": {
+          "label": "Locked"
+        }
+      }
+    },
+    "Checkout shipping": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "address": {
+          "label": "Address",
+          "default": true
+        },
+        "address-suggested": {
+          "label": "Address suggested"
+        },
+        "address-invalid": {
+          "label": "Address invalid"
+        },
+        "pickup-store-chooser": {
+          "label": "Pickup store chooser"
+        },
+        "pickup-unavailable": {
+          "label": "Pickup unavailable"
+        }
+      }
+    },
+    "Checkout payment": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "card-form": {
+          "label": "Card form",
+          "default": true
+        },
+        "processing": {
+          "label": "Processing",
+          "when": "object:payment:pending"
+        },
+        "card-declined": {
+          "label": "Card declined",
+          "when": "object:payment:declined"
+        },
+        "3ds-challenge": {
+          "label": "3ds challenge",
+          "when": "object:payment:challenge"
+        },
+        "wallet-sheet": {
+          "label": "Wallet sheet"
+        },
+        "bnpl-redirect": {
+          "label": "Bnpl redirect"
+        },
+        "bnpl-declined": {
+          "label": "Bnpl declined",
+          "when": "object:payment:declined"
+        },
+        "reward-applied": {
+          "label": "Reward applied",
+          "when": "object:reward:applied"
+        },
+        "timed-out": {
+          "label": "Timed out",
+          "when": "condition:processor-down"
+        }
+      }
+    },
+    "Order confirmation": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "placed": {
+          "label": "Placed",
+          "default": true
+        },
+        "pending-review": {
+          "label": "Pending review",
+          "when": "object:order:in-review"
+        }
+      }
+    },
+    "Order lookup": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "not-found": {
+          "label": "Not found"
+        }
+      }
+    },
+    "Order status": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "processing": {
+          "label": "Processing",
+          "default": true
+        },
+        "partially-shipped": {
+          "label": "Partially shipped",
+          "when": "object:order:partially-shipped"
+        },
+        "shipped": {
+          "label": "Shipped",
+          "when": "object:order:shipped"
+        },
+        "delivered": {
+          "label": "Delivered",
+          "when": "object:order:delivered"
+        },
+        "delayed": {
+          "label": "Delayed"
+        },
+        "ready-for-pickup": {
+          "label": "Ready for pickup",
+          "when": "object:order:ready-for-pickup"
+        },
+        "cancelled": {
+          "label": "Cancelled",
+          "when": "object:order:cancelled"
+        },
+        "returned": {
+          "label": "Returned",
+          "when": "object:return:refunded"
+        }
+      }
+    },
+    "Returns": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "choose-items": {
+          "label": "Choose items",
+          "default": true
+        },
+        "not-eligible": {
+          "label": "Not eligible"
+        },
+        "label-ready": {
+          "label": "Label ready",
+          "when": "object:return:label-issued"
+        },
+        "exchange-size-picker": {
+          "label": "Exchange size picker"
+        },
+        "exchange-out-of-stock": {
+          "label": "Exchange out of stock"
+        }
+      }
+    },
+    "Email": {
+      "status": "missing",
+      "surface": "email",
+      "states": {
+        "order-confirmed": {
+          "label": "Order confirmed",
+          "default": true
+        },
+        "shipped": {
+          "label": "Shipped",
+          "when": "object:order:shipped"
+        },
+        "delivered": {
+          "label": "Delivered",
+          "when": "object:shipment:delivered"
+        },
+        "ready-for-pickup": {
+          "label": "Ready for pickup",
+          "when": "object:order:ready-for-pickup"
+        },
+        "pickup-reminder": {
+          "label": "Pickup reminder"
+        },
+        "order-cancelled": {
+          "label": "Order cancelled",
+          "when": "object:order:cancelled"
+        },
+        "back-in-stock": {
+          "label": "Back in stock",
+          "when": "object:variant:in-stock"
+        },
+        "return-received": {
+          "label": "Return received",
+          "when": "object:return:in-transit"
+        },
+        "refund-issued": {
+          "label": "Refund issued",
+          "when": "object:return:refunded"
+        },
+        "exchange-receipt": {
+          "label": "Exchange receipt",
+          "when": "object:return:exchanged"
+        }
+      }
+    },
+    "Associate pickup queue": {
+      "status": "missing",
+      "surface": "handheld",
+      "states": {
+        "queue": {
+          "label": "Queue",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "item-not-found": {
+          "label": "Item not found"
+        }
+      }
+    },
+    "Associate order lookup": {
+      "status": "missing",
+      "surface": "handheld",
+      "states": {
+        "found": {
+          "label": "Found",
+          "default": true
+        },
+        "not-found": {
+          "label": "Not found"
+        },
+        "not-ready": {
+          "label": "Not ready",
+          "when": "object:order:processing"
+        },
+        "already-picked-up": {
+          "label": "Already picked up",
+          "when": "object:order:picked-up"
+        },
+        "id-mismatch": {
+          "label": "Id mismatch"
+        }
+      }
+    },
+    "Associate return": {
+      "status": "missing",
+      "surface": "handheld",
+      "states": {
+        "scan": {
+          "label": "Scan",
+          "default": true
+        },
+        "exchange": {
+          "label": "Exchange"
+        },
+        "ship-to-home": {
+          "label": "Ship to home"
+        },
+        "pay-difference": {
+          "label": "Pay difference"
+        },
+        "outside-window": {
+          "label": "Outside window"
+        },
+        "no-receipt": {
+          "label": "No receipt"
+        }
+      }
+    },
+    "Afterpay": {
+      "surface": "mobile",
+      "external": true,
+      "states": {
+        "approve": {
+          "label": "Approve the plan",
+          "default": true
+        }
+      }
+    },
+    "Bank app": {
+      "surface": "mobile",
+      "external": true,
+      "states": {
+        "approve": {
+          "label": "Approve the payment",
+          "default": true
+        }
+      }
+    }
+  },
+  "objects": {
+    "variant": {
+      "label": "Variant",
+      "description": "One style in one colour and one size (a SKU), with stock per warehouse and per store",
+      "states": {
+        "in-stock": {},
+        "low-stock": {},
+        "out-of-stock": {},
+        "discontinued": {}
+      },
+      "transitions": [
+        {
+          "from": "in-stock",
+          "to": "low-stock",
+          "cause": "external"
+        },
+        {
+          "from": "low-stock",
+          "to": "out-of-stock",
+          "cause": "external"
+        },
+        {
+          "from": "out-of-stock",
+          "to": "in-stock",
+          "cause": "external"
+        },
+        {
+          "from": "in-stock",
+          "to": "discontinued",
+          "cause": "external"
+        },
+        {
+          "from": "out-of-stock",
+          "to": "discontinued",
+          "cause": "external"
+        }
+      ]
+    },
+    "cart": {
+      "label": "Bag",
+      "description": "The shopper's bag; a guest's lives in a cookie, a member's on the account",
+      "states": {
+        "empty": {},
+        "active": {},
+        "abandoned": {},
+        "merged": {},
+        "converted": {}
+      },
+      "transitions": [
+        {
+          "from": "empty",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "empty"
+        },
+        {
+          "from": "active",
+          "to": "abandoned",
+          "cause": "timer"
+        },
+        {
+          "from": "abandoned",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "merged"
+        },
+        {
+          "from": "active",
+          "to": "converted"
+        }
+      ]
+    },
+    "line": {
+      "label": "Bag line",
+      "description": "One variant and a quantity in a bag",
+      "states": {
+        "in-bag": {},
+        "saved-for-later": {},
+        "unavailable": {},
+        "price-changed": {},
+        "quantity-reduced": {},
+        "removed": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "in-bag"
+        },
+        {
+          "from": "in-bag",
+          "to": "unavailable",
+          "cause": "external"
+        },
+        {
+          "from": "in-bag",
+          "to": "price-changed",
+          "cause": "external"
+        },
+        {
+          "from": "price-changed",
+          "to": "in-bag"
+        },
+        {
+          "from": "in-bag",
+          "to": "saved-for-later"
+        },
+        {
+          "from": "saved-for-later",
+          "to": "in-bag"
+        },
+        {
+          "from": "in-bag",
+          "to": "quantity-reduced",
+          "cause": "external"
+        },
+        {
+          "from": "unavailable",
+          "to": "removed"
+        },
+        {
+          "from": "in-bag",
+          "to": "removed"
+        }
+      ]
+    },
+    "order": {
+      "label": "Order",
+      "description": "What was bought; lives for weeks, through shipping, pick-up and returns",
+      "states": {
+        "placed": {},
+        "in-review": {},
+        "processing": {},
+        "partially-shipped": {},
+        "shipped": {},
+        "delivered": {},
+        "ready-for-pickup": {},
+        "picked-up": {},
+        "pickup-expired": {},
+        "partially-cancelled": {},
+        "cancelled": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "placed"
+        },
+        {
+          "from": "placed",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "to": "processing"
+        },
+        {
+          "from": "in-review",
+          "to": "cancelled"
+        },
+        {
+          "from": "placed",
+          "to": "processing",
+          "cause": "timer"
+        },
+        {
+          "from": "placed",
+          "to": "cancelled"
+        },
+        {
+          "from": "processing",
+          "to": "partially-shipped",
+          "cause": "external"
+        },
+        {
+          "from": "processing",
+          "to": "shipped",
+          "cause": "external"
+        },
+        {
+          "from": "partially-shipped",
+          "to": "shipped",
+          "cause": "external"
+        },
+        {
+          "from": "shipped",
+          "to": "delivered",
+          "cause": "external"
+        },
+        {
+          "from": "processing",
+          "to": "ready-for-pickup"
+        },
+        {
+          "from": "ready-for-pickup",
+          "to": "picked-up"
+        },
+        {
+          "from": "ready-for-pickup",
+          "to": "pickup-expired",
+          "cause": "timer"
+        },
+        {
+          "from": "pickup-expired",
+          "to": "cancelled"
+        },
+        {
+          "from": "processing",
+          "to": "partially-cancelled"
+        },
+        {
+          "from": "partially-shipped",
+          "to": "partially-cancelled",
+          "cause": "external"
+        },
+        {
+          "from": "processing",
+          "to": "cancelled"
+        }
+      ]
+    },
+    "shipment": {
+      "label": "Parcel",
+      "description": "One box from the warehouse, tracked by the carrier",
+      "states": {
+        "label-created": {},
+        "in-transit": {},
+        "out-for-delivery": {},
+        "delivered": {},
+        "exception": {},
+        "lost": {},
+        "returned-to-sender": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "label-created",
+          "cause": "external"
+        },
+        {
+          "from": "label-created",
+          "to": "in-transit",
+          "cause": "external"
+        },
+        {
+          "from": "in-transit",
+          "to": "out-for-delivery",
+          "cause": "external"
+        },
+        {
+          "from": "out-for-delivery",
+          "to": "delivered",
+          "cause": "external"
+        },
+        {
+          "from": "in-transit",
+          "to": "exception",
+          "cause": "external"
+        },
+        {
+          "from": "exception",
+          "to": "in-transit",
+          "cause": "external"
+        },
+        {
+          "from": "exception",
+          "to": "returned-to-sender",
+          "cause": "external"
+        },
+        {
+          "from": "in-transit",
+          "to": "lost",
+          "cause": "timer"
+        }
+      ]
+    },
+    "payment": {
+      "label": "Payment",
+      "description": "The charge at the processor, wallet or pay-later provider",
+      "states": {
+        "pending": {},
+        "challenge": {},
+        "authorized": {},
+        "declined": {},
+        "captured": {},
+        "partially-captured": {},
+        "voided": {},
+        "partially-refunded": {},
+        "refunded": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "pending"
+        },
+        {
+          "from": "pending",
+          "to": "authorized",
+          "cause": "external"
+        },
+        {
+          "from": "pending",
+          "to": "declined",
+          "cause": "external"
+        },
+        {
+          "from": "pending",
+          "to": "challenge",
+          "cause": "external"
+        },
+        {
+          "from": "challenge",
+          "to": "authorized",
+          "cause": "external"
+        },
+        {
+          "from": "challenge",
+          "to": "declined",
+          "cause": "timer"
+        },
+        {
+          "from": "declined",
+          "to": "pending"
+        },
+        {
+          "from": "authorized",
+          "to": "captured"
+        },
+        {
+          "from": "authorized",
+          "to": "partially-captured"
+        },
+        {
+          "from": "partially-captured",
+          "to": "captured"
+        },
+        {
+          "from": "authorized",
+          "to": "voided"
+        },
+        {
+          "from": "captured",
+          "to": "partially-refunded"
+        },
+        {
+          "from": "partially-refunded",
+          "to": "refunded"
+        },
+        {
+          "from": "captured",
+          "to": "refunded"
+        }
+      ]
+    },
+    "reward": {
+      "label": "Reward",
+      "description": "A loyalty certificate worth dollars off, with an expiry date",
+      "states": {
+        "pending": {},
+        "available": {},
+        "applied": {},
+        "redeemed": {},
+        "reinstated": {},
+        "expired": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "pending"
+        },
+        {
+          "from": "pending",
+          "to": "available",
+          "cause": "timer"
+        },
+        {
+          "from": "available",
+          "to": "applied"
+        },
+        {
+          "from": "applied",
+          "to": "available"
+        },
+        {
+          "from": "applied",
+          "to": "redeemed"
+        },
+        {
+          "from": "available",
+          "to": "expired",
+          "cause": "timer"
+        },
+        {
+          "from": "redeemed",
+          "to": "reinstated"
+        },
+        {
+          "from": "reinstated",
+          "to": "expired",
+          "cause": "timer"
+        }
+      ]
+    },
+    "return": {
+      "label": "Return",
+      "description": "Items of an order being sent or brought back",
+      "states": {
+        "started": {},
+        "label-issued": {},
+        "in-transit": {},
+        "received": {},
+        "refunded": {},
+        "rejected": {},
+        "exchanged": {},
+        "expired": {}
+      },
+      "transitions": [
+        {
+          "from": null,
+          "to": "started"
+        },
+        {
+          "from": "started",
+          "to": "label-issued"
+        },
+        {
+          "from": "label-issued",
+          "to": "in-transit",
+          "cause": "external"
+        },
+        {
+          "from": "in-transit",
+          "to": "received",
+          "cause": "external"
+        },
+        {
+          "from": "received",
+          "to": "refunded"
+        },
+        {
+          "from": "received",
+          "to": "rejected"
+        },
+        {
+          "from": "started",
+          "to": "exchanged"
+        },
+        {
+          "from": "started",
+          "to": "refunded"
+        },
+        {
+          "from": "label-issued",
+          "to": "expired",
+          "cause": "timer"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "Offline",
+      "surfaces": [
+        "mobile",
+        "handheld"
+      ]
+    },
+    "slow-network": {
+      "label": "Slow connection",
+      "surfaces": [
+        "mobile"
+      ]
+    },
+    "signed-out": {
+      "label": "Not signed in",
+      "concerns": [
+        "screen:Sign in",
+        "object:cart",
+        "object:reward",
+        "screen:Order status"
+      ]
+    },
+    "session-expired": {
+      "label": "Session timed out",
+      "surfaces": [
+        "desk",
+        "mobile",
+        "handheld"
+      ]
+    },
+    "processor-down": {
+      "label": "Payment processor slow or not answering",
+      "concerns": [
+        "actor:processor",
+        "object:payment"
+      ]
+    },
+    "sale-boundary": {
+      "label": "A sale starts or ends during the visit",
+      "concerns": [
+        "object:line",
+        "object:cart",
+        "screen:Product page"
+      ]
+    },
+    "store-closed": {
+      "label": "The store is closed",
+      "concerns": [
+        "group:pickup",
+        "screen:Associate pickup queue",
+        "screen:Associate order lookup",
+        "screen:Associate return"
+      ]
+    },
+    "carrier-silent": {
+      "label": "Carrier has sent no scan for 48 hours",
+      "concerns": [
+        "actor:carrier",
+        "object:shipment"
+      ]
+    }
+  },
+  "rules": {
+    "r-offline-web": {
+      "text": "The website needs a connection. Offline, the browser's own error shows; nothing is queued.",
+      "decides": "condition:offline",
+      "appliesTo": {
+        "surfaces": [
+          "mobile",
+          "desk"
+        ]
+      }
+    },
+    "r-discontinued": {
+      "text": "A discontinued variant disappears from category and product pages; in a bag it shows as unavailable.",
+      "decides": "object:variant:discontinued"
+    },
+    "r-reward-back": {
+      "text": "A reward returned by a cancellation or a return is good for at least 30 more days.",
+      "decides": "object:reward:reinstated"
+    },
+    "r-voided": {
+      "text": "A voided authorisation is never shown to the shopper as a refund; the order page says 'You were not charged'.",
+      "decides": "object:payment:voided"
+    },
+    "r-staff-only": {
+      "text": "The handheld signs in associates only. A shopper never reaches a handheld step.",
+      "decides": "permission:*",
+      "appliesTo": {
+        "surfaces": [
+          "handheld"
+        ]
+      }
+    }
+  },
+  "actors": {
+    "processor": {
+      "label": "Card processor and the shopper's bank",
+      "kind": "external"
+    },
+    "afterpay": {
+      "label": "Afterpay (pay in 4)",
+      "kind": "external"
+    },
+    "carrier": {
+      "label": "Parcel carrier",
+      "kind": "external"
+    },
+    "warehouse": {
+      "label": "Warehouse system",
+      "kind": "external"
+    },
+    "clock": {
+      "label": "Clock (deadlines and holds)",
+      "kind": "timer"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "uc-stats-01",
+  "title": "See how many books I read this year",
+  "goal": "count",
+  "personas": ["rae"],
+  "group": "stats",
+  "status": "wanted",
+  "origin": "own need",
+  "trigger": "A friend asks \"read anything good this year?\"",
+  "outcome": "Rae sees the count for the year and the titles by month.",
+  "frequency": { "cadence": "monthly" },
+  "start": { "seed": "library-12", "objects": { "book": "finished" }, "conditions": [] },
+  "steps": [
+    { "actor": "rae", "action": "Tap the Year tab.", "response": "\"14 books in 2026\", then the titles by month with their stars.",
+      "surface": "phone", "screen": "Library", "objects": ["book"],
+      "ends": { "screen": "Year", "screenState": "count" } }
+  ],
+  "extensions": [],
+  "decisions": {}
+}

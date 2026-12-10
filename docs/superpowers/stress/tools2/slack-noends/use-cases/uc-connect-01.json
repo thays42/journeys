@@ -1,0 +1,503 @@
+{
+  "id": "uc-connect-01",
+  "title": "Bring a partner company into a channel",
+  "goal": "partner",
+  "personas": [
+    "maya",
+    "omar",
+    "raj"
+  ],
+  "group": "connect",
+  "status": "wanted",
+  "trigger": "The project with Omar's company is starting.",
+  "outcome": "The channel is shared; people from both companies post in it.",
+  "frequency": {
+    "cadence": "rarely",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "Open channel details, Add people, type omar@partner.com.",
+      "response": "\"From outside Acme. Inviting them shares this channel.\"",
+      "surface": "desktop",
+      "screen": "Invite people",
+      "screenState": "external-email",
+      "objects": [
+        "channel",
+        "membership"
+      ],
+      "requires": "member"
+    },
+    {
+      "actor": "maya",
+      "action": "Send the invite.",
+      "response": "\"Invite sent.\" The channel is not shared yet.",
+      "surface": "desktop",
+      "screen": "Invite people",
+      "screenState": "sent",
+      "transitions": [
+        {
+          "object": "membership",
+          "from": null,
+          "to": "invited"
+        }
+      ]
+    },
+    {
+      "actor": "omar",
+      "action": "Open the email and click Accept.",
+      "response": "A browser page opens.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "connect-invite",
+      "note": "Hours or days after step 2."
+    },
+    {
+      "actor": "omar",
+      "action": "Pick his workspace and accept.",
+      "response": "\"Waiting for approval from admins.\"",
+      "surface": "desktop",
+      "screen": "Connect invite",
+      "screenState": "awaiting-approval",
+      "transitions": [
+        {
+          "object": "membership",
+          "from": "invited",
+          "to": "pending-approval"
+        }
+      ]
+    },
+    {
+      "actor": "raj",
+      "action": "Open the approval request and approve.",
+      "response": "The channel is now shared with Partner Co.",
+      "surface": "desktop",
+      "screen": "Admin: Approvals",
+      "screenState": "pending",
+      "objects": [
+        "channel"
+      ],
+      "transitions": [
+        {
+          "object": "channel",
+          "from": "public",
+          "to": "shared"
+        },
+        {
+          "object": "membership",
+          "from": "pending-approval",
+          "to": "member"
+        }
+      ],
+      "requires": "admin"
+    },
+    {
+      "actor": "system",
+      "action": "Maya is told; the channel changes for everyone in it.",
+      "response": "The header shows both companies; the composer warns that people outside Acme can read.",
+      "surface": "desktop",
+      "screen": "Composer",
+      "screenState": "external-warning",
+      "viewer": "maya",
+      "views": [
+        {
+          "viewer": "omar",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages"
+        }
+      ]
+    },
+    {
+      "actor": "omar",
+      "action": "Post a hello.",
+      "response": "It shows for both companies with his company badge.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "objects": [
+        "message"
+      ],
+      "transitions": [
+        {
+          "object": "message",
+          "from": null,
+          "to": "draft"
+        },
+        {
+          "object": "message",
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "object": "message",
+          "from": "sending",
+          "to": "sent"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "Acme lets only admins send external invites.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Type the address.",
+          "response": "\"Ask an admin to send this invite.\"",
+          "surface": "desktop",
+          "screen": "Invite people",
+          "screenState": "needs-approval"
+        },
+        {
+          "actor": "raj",
+          "action": "Approve her request.",
+          "response": "The invite is sent in her name.",
+          "surface": "desktop",
+          "screen": "Admin: Approvals",
+          "screenState": "approved",
+          "transitions": [
+            {
+              "object": "membership",
+              "from": null,
+              "to": "invited"
+            }
+          ],
+          "requires": "admin"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Invite people:needs-approval"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "The channel is #general.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open Add people.",
+          "response": "External addresses are refused: #general cannot be shared.",
+          "surface": "desktop",
+          "screen": "Invite people",
+          "screenState": "form"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She has to make a new channel."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Omar does not open it for 14 days.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "The invite expires.",
+          "response": "The link now shows \"This invite has expired\"; Maya gets a note from Slackbot.",
+          "surface": "desktop",
+          "screen": "Connect invite",
+          "screenState": "expired",
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "invited",
+              "to": "none"
+            }
+          ],
+          "viewer": "omar"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared."
+      },
+      "candidates": [
+        "screen:Connect invite:expired",
+        "silent:3"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Omar has more than one workspace, or none.",
+      "steps": [
+        {
+          "actor": "omar",
+          "action": "Choose from the list, or create a workspace.",
+          "response": "Then the accept step.",
+          "surface": "desktop",
+          "screen": "Connect invite",
+          "screenState": "choose-workspace"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "candidates": [
+        "screen:Connect invite:choose-workspace"
+      ]
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "Omar's company also requires its admin's approval.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Their admin is asked first.",
+          "response": "Omar sees \"Waiting for your admin\".",
+          "surface": "desktop",
+          "screen": "Connect invite",
+          "screenState": "awaiting-approval",
+          "viewer": "omar"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "4b.1a",
+      "at": "4b.1",
+      "when": "Their admin declines.",
+      "steps": [
+        {
+          "actor": "partner-admin",
+          "action": "Omar and Maya are told.",
+          "response": "The invite is closed.",
+          "surface": "desktop",
+          "screen": "Connect invite",
+          "screenState": "expired",
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "pending-approval",
+              "to": "none"
+            }
+          ],
+          "viewer": "omar"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared."
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "Raj declines.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Decline with a reason.",
+          "response": "Maya gets the reason from Slackbot.",
+          "surface": "desktop",
+          "screen": "Admin: Approvals",
+          "screenState": "denied",
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "pending-approval",
+              "to": "none"
+            }
+          ],
+          "requires": "admin"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared."
+      },
+      "candidates": [
+        "screen:Admin: Approvals:denied"
+      ]
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "The channel is private.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Approve.",
+          "response": "The channel is shared and stays private.",
+          "surface": "desktop",
+          "screen": "Admin: Approvals",
+          "screenState": "approved",
+          "transitions": [
+            {
+              "object": "channel",
+              "from": "private",
+              "to": "shared"
+            },
+            {
+              "object": "membership",
+              "from": "pending-approval",
+              "to": "member"
+            }
+          ],
+          "note": "'shared' and 'private' are both true afterwards; the object has one state.",
+          "requires": "admin"
+        }
+      ],
+      "end": {
+        "rejoin": 6
+      },
+      "candidates": [
+        "object:channel:private"
+      ]
+    },
+    {
+      "id": "7a",
+      "at": 7,
+      "when": "Omar adds a colleague from his company.",
+      "steps": [
+        {
+          "actor": "omar",
+          "action": "Add people, pick a colleague.",
+          "response": "The colleague joins without a new approval.",
+          "surface": "desktop",
+          "screen": "Invite people",
+          "screenState": "form",
+          "transitions": [
+            {
+              "object": "membership",
+              "from": null,
+              "to": "member"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Partner side grows without Acme's admin."
+      },
+      "mode": "after"
+    }
+  ],
+  "decisions": {
+    "object:membership:none": {
+      "decision": "handled",
+      "extensions": [
+        "3a",
+        "4b.1a",
+        "5a"
+      ],
+      "by": "owner"
+    },
+    "screen:Invite people:guest-options": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Email:guest-invite": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Email:expiry-warning": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Admin: Approvals:empty": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Admin: Approvals:approved": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Composer:mention-picker": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Composer:not-in-channel-warning": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Composer:everyone-warning": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Channel:empty": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Channel:preview-not-member": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Channel:new-messages-bar": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Invite people:needs-approval": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Connect invite:choose-workspace": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "screen:Admin: Approvals:denied": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a"
+      ]
+    },
+    "object:channel:private": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5b"
+      ]
+    },
+    "silent:7": {
+      "decision": "not-applicable",
+      "reason": "Nothing waits on Omar's hello; it only shows the channel works.",
+      "by": "owner"
+    },
+    "permission:5": {
+      "decision": "not-applicable",
+      "reason": "Only admins ever see the approval request; nobody else can attempt this step.",
+      "by": "owner"
+    }
+  },
+  "start": {
+    "objects": {
+      "channel": "public",
+      "membership": null,
+      "message": null
+    },
+    "conditions": []
+  }
+}

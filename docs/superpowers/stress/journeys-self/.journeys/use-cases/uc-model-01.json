@@ -1,0 +1,244 @@
+{
+  "id": "uc-model-01",
+  "title": "Get a first model from an interview",
+  "goal": "model",
+  "personas": [
+    "owner"
+  ],
+  "group": "model",
+  "status": "wanted",
+  "origin": "spec",
+  "trigger": "I have a product idea and nothing written down.",
+  "outcome": "A model exists; the owner has seen every value Claude guessed and confirmed or changed it.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "use-case": null,
+      "branch": null,
+      "value": null
+    },
+    "conditions": [
+      "empty-model"
+    ]
+  },
+  "steps": [
+    {
+      "actor": "owner",
+      "action": "In Claude Code, run /journeys:interview and say who the product is for.",
+      "response": "Claude starts from the person, not from screens.",
+      "surface": "terminal",
+      "screen": "Terminal"
+    },
+    {
+      "actor": "claude",
+      "action": "Ask about one recent time: what set it off, what they did, how often.",
+      "response": "One question at a time.",
+      "surface": "terminal",
+      "screen": "Terminal",
+      "viewer": "owner"
+    },
+    {
+      "actor": "owner",
+      "action": "Answer. Say \"I don't know\" where that is true.",
+      "response": "Claude writes notes to .journeys/notes/.",
+      "surface": "terminal",
+      "screen": "Terminal"
+    },
+    {
+      "actor": "claude",
+      "action": "Write project.json and one file per use case. Mark each frequency and decision it guessed as unconfirmed.",
+      "response": "validate passes. Claude lists what it wrote and what it guessed.",
+      "surface": "terminal",
+      "screen": "Terminal",
+      "viewer": "owner",
+      "transitions": [
+        {
+          "object": "use-case",
+          "from": null,
+          "to": "wanted"
+        },
+        {
+          "object": "branch",
+          "from": null,
+          "to": "open"
+        },
+        {
+          "object": "value",
+          "from": null,
+          "to": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "actor": "owner",
+      "action": "Run journeys serve and open the page.",
+      "response": "The Inbox lists what needs a decision: unconfirmed values, then open branches.",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "objects": [
+        "branch",
+        "value"
+      ]
+    },
+    {
+      "actor": "owner",
+      "action": "Open the Unconfirmed row of the first use case, read the values, click Confirm all.",
+      "response": "The blue marks go. The row leaves the Inbox.",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "transitions": [
+        {
+          "object": "value",
+          "from": "unconfirmed",
+          "to": "confirmed"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Claude fills in a frequency instead of asking.",
+      "candidates": [
+        "agent:2"
+      ],
+      "steps": [
+        {
+          "actor": "claude",
+          "action": "Write \"weekly\" for a use case the owner never timed.",
+          "response": "The value is marked unconfirmed.",
+          "surface": "terminal",
+          "screen": "Terminal",
+          "viewer": "owner"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The owner doesn't know the answer.",
+      "steps": [
+        {
+          "actor": "claude",
+          "action": "Add the question to the interview question list in notes/.",
+          "response": "Claude moves on to the next question.",
+          "surface": "terminal",
+          "screen": "Terminal",
+          "viewer": "owner"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "What Claude wrote fails validate.",
+      "candidates": [
+        "agent:4",
+        "condition:invalid-model"
+      ],
+      "steps": [
+        {
+          "actor": "claude",
+          "action": "Run journeys validate, read the errors, fix the files.",
+          "response": "validate passes.",
+          "surface": "terminal",
+          "screen": "Terminal",
+          "viewer": "owner"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "4b",
+      "at": 4,
+      "when": "Claude wrote a use case the owner never described.",
+      "mode": "after",
+      "candidates": [
+        "agent:4"
+      ],
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "On the Use cases list, try to remove it.",
+          "response": "Removing a use case goes to Claude: the Ask box opens.",
+          "surface": "browser",
+          "screen": "Use cases",
+          "screenState": "list",
+          "ends": {
+            "screen": "Ask box",
+            "screenState": "filled"
+          },
+          "transitions": [
+            {
+              "object": "use-case",
+              "from": "wanted",
+              "to": "removed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "6a",
+      "at": 6,
+      "when": "One of the values is wrong.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Click Change… on that value and pick \"monthly\".",
+          "response": "The value is the owner's now; the screen ranking changes.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "transitions": [
+            {
+              "object": "value",
+              "from": "unconfirmed",
+              "to": "confirmed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Confirmed with a change."
+      }
+    },
+    {
+      "id": "*a",
+      "at": "*",
+      "when": "The Claude session ends in the middle.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Run /journeys:interview again.",
+          "response": "Claude reads notes/ and carries on from the last answered question.",
+          "surface": "terminal",
+          "screen": "Terminal"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    }
+  ],
+  "decisions": {}
+}

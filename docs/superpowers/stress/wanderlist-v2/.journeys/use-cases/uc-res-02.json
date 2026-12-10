@@ -1,0 +1,399 @@
+{
+  "id": "uc-res-02",
+  "title": "The airline moves the flight home while the trip is on",
+  "goal": "on-the-road",
+  "personas": [
+    "ana",
+    "ben"
+  ],
+  "group": "res",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Day 3 in Lisbon: the airline emails a schedule change.",
+  "outcome": "Both know the new time, and the last day's plan fits it.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "lisbon-day-3",
+    "objects": {
+      "trip": "in-progress",
+      "reservation": "confirmed",
+      "item": "scheduled"
+    }
+  },
+  "steps": [
+    {
+      "actor": "airline",
+      "action": "Ana's mail rule forwards the airline's change email; the booking reference matches.",
+      "response": "",
+      "surface": null,
+      "objects": [
+        "reservation"
+      ],
+      "transitions": [
+        {
+          "object": "reservation",
+          "from": "confirmed",
+          "to": "changed"
+        }
+      ]
+    },
+    {
+      "actor": "push",
+      "action": "Notify Ana and Ben.",
+      "response": "\"TP1352 now leaves 09:40 (was 14:05).\" The trip shows a banner.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "reservation-changed",
+      "objects": [
+        "reservation"
+      ],
+      "viewer": "ana",
+      "views": [
+        {
+          "viewer": "ben",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "reservation-changed"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Open the flight.",
+      "response": "Old and new times side by side. \"2 plans on Day 5 no longer fit.\"",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "reservation-changed",
+      "objects": [
+        "reservation",
+        "item"
+      ],
+      "ends": {
+        "screen": "Reservation",
+        "screenState": "changed"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Tap Accept change, then move the Day 5 lunch to Day 4.",
+      "response": "No clashes left.",
+      "surface": "phone",
+      "screen": "Reservation",
+      "screenState": "changed",
+      "objects": [
+        "reservation",
+        "item"
+      ],
+      "transitions": [
+        {
+          "object": "reservation",
+          "from": "changed",
+          "to": "confirmed"
+        }
+      ],
+      "ends": {
+        "screen": "Itinerary",
+        "screenState": "days"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The airline only tells Ana in its own app.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the flight and edit the time by hand.",
+          "response": "Saved. Ben is told.",
+          "surface": "phone",
+          "screen": "Reservation",
+          "screenState": "details",
+          "objects": [
+            "reservation"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      },
+      "note": "The real branch is that nobody edits it and the trip is silently wrong. There is no step for something that does not happen.",
+      "candidates": [
+        "external:1"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "The email is a cancellation.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Mark the flight cancelled and notify both.",
+          "response": "The flight is struck through: \"Cancelled by the airline\".",
+          "surface": "phone",
+          "screen": "Reservation",
+          "screenState": "cancelled",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "confirmed",
+              "to": "cancelled"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No flight home on the trip; Ana rebooks outside the app."
+      },
+      "candidates": [
+        "object:reservation:cancelled",
+        "external:1"
+      ]
+    },
+    {
+      "id": "1c",
+      "at": 1,
+      "when": "The change email has a new booking reference.",
+      "steps": [
+        {
+          "actor": "reader",
+          "action": "Read it as a new flight.",
+          "response": "Day 5 shows two flights home, 09:40 and 14:05.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "time-clash",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": null,
+              "to": "received"
+            },
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "parsed"
+            },
+            {
+              "object": "reservation",
+              "from": "parsed",
+              "to": "confirmed"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Two flights; Ana has to notice and delete one."
+      },
+      "candidates": [
+        "external:1"
+      ]
+    },
+    {
+      "id": "1d",
+      "at": 1,
+      "when": "A hotel writes, in plain prose, that it is overbooked.",
+      "steps": [
+        {
+          "actor": "reader",
+          "action": "The reader cannot tell what the email means.",
+          "response": "\"We couldn't read an email about Hotel Lis. Check it.\"",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "needs-review",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": null,
+              "to": "received"
+            },
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "needs-review"
+            }
+          ],
+          "viewer": "ana"
+        },
+        {
+          "actor": "ana",
+          "action": "Read it, mark the stay cancelled, add the new hotel by hand.",
+          "response": "Day 3 shows the new hotel.",
+          "surface": "phone",
+          "screen": "Reservation",
+          "screenState": "cancelled",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "confirmed",
+              "to": "cancelled"
+            },
+            {
+              "object": "reservation",
+              "from": null,
+              "to": "confirmed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The trip matches reality again."
+      },
+      "note": "Two reservations in one step: one cancelled, one created."
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Ana has notifications off.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the trip that evening.",
+          "response": "The banner is there; she has lost a day.",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "reservation-changed"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:notifications-off"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Ben is on a ferry with no signal.",
+      "steps": [
+        {
+          "actor": "push",
+          "action": "The notice does not reach Ben's phone.",
+          "response": "His downloaded trip still says 14:05, with \"Last updated 6 hours ago\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "offline",
+          "objects": [
+            "offline-copy"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "fresh",
+              "to": "stale"
+            }
+          ],
+          "viewer": "ben"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:offline",
+        "external:2"
+      ]
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "Ben has already moved the lunch.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Accept change.",
+          "response": "No clashes: \"Ben moved Lunch to Day 4\".",
+          "surface": "phone",
+          "screen": "Reservation",
+          "screenState": "changed",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "changed",
+              "to": "confirmed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Nothing left to do."
+      },
+      "candidates": [
+        "condition:other-editor"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:reservation:cancelled": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1b"
+      ]
+    },
+    "condition:notifications-off": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    },
+    "condition:other-editor": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "external:1": {
+      "decision": "handled",
+      "extensions": [
+        "1a",
+        "1b",
+        "1c"
+      ],
+      "by": "owner"
+    },
+    "external:2": {
+      "decision": "handled",
+      "extensions": [
+        "2b"
+      ],
+      "by": "owner"
+    }
+  }
+}

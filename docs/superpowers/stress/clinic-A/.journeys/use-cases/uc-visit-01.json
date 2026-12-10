@@ -1,0 +1,234 @@
+{
+  "id": "uc-visit-01",
+  "title": "Turn up for the visit, reminded",
+  "goal": "show-up",
+  "personas": [
+    "patient",
+    "frontdesk"
+  ],
+  "group": "visit",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "A booked visit is coming up.",
+  "outcome": "Priya is reminded two days and two hours before, arrives, and is checked in.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "appointment": "booked"
+    }
+  },
+  "steps": [
+    {
+      "actor": "sms",
+      "action": "Two days before: text the reminder.",
+      "response": "Priya gets date, time, clinician and a link to change the visit.",
+      "viewer": "patient",
+      "surface": "phone",
+      "screen": "SMS",
+      "objects": [
+        "appointment"
+      ]
+    },
+    {
+      "actor": "clock",
+      "action": "24 hours before the visit.",
+      "response": "Cancelling now costs $40.",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "booked",
+          "to": "within-24h"
+        }
+      ]
+    },
+    {
+      "actor": "sms",
+      "action": "Two hours before: text the second reminder.",
+      "response": "Priya gets time and address.",
+      "viewer": "patient",
+      "surface": "phone",
+      "screen": "SMS",
+      "objects": [
+        "appointment"
+      ]
+    },
+    {
+      "actor": "frontdesk",
+      "action": "Priya arrives; find her on the day's schedule and check her in.",
+      "response": "The visit is marked as attended.",
+      "surface": "web",
+      "screen": "Desk schedule",
+      "requires": "staff",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "within-24h",
+          "to": "completed"
+        }
+      ],
+      "ends": {
+        "screen": "Desk appointment",
+        "screenState": "details"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": "1-3",
+      "when": "A reminder text can't be delivered, or she has no mobile number.",
+      "candidates": [
+        "external:1",
+        "external:3",
+        "condition:no-mobile-number"
+      ],
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Flag the visit as \"not reminded\" for the front desk.",
+          "response": "Dana sees the flag and can phone her.",
+          "viewer": "frontdesk",
+          "surface": "web",
+          "screen": "Desk schedule"
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "mode": "after",
+      "when": "The visit is telehealth.",
+      "steps": [
+        {
+          "actor": "sms",
+          "action": "15 minutes before: text the video link.",
+          "response": "The link is also on the visit as Join.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "SMS",
+          "views": [
+            {
+              "viewer": "patient",
+              "surface": "phone",
+              "screen": "Appointment",
+              "screenState": "join-ready"
+            }
+          ]
+        },
+        {
+          "actor": "patient",
+          "action": "Tap Join.",
+          "response": "The video call opens.",
+          "surface": "phone",
+          "screen": "Appointment",
+          "screenState": "join-ready",
+          "ends": {
+            "screen": "Video visit"
+          }
+        },
+        {
+          "actor": "video",
+          "action": "Hold the call until the clinician ends it.",
+          "response": "The visit is marked as attended.",
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "Video visit",
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "within-24h",
+              "to": "completed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Seen by video."
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "She doesn't arrive.",
+      "steps": [
+        {
+          "actor": "frontdesk",
+          "action": "Open the visit; mark it No-show.",
+          "response": "The visit is recorded as a no-show; the clinician's time shows as free.",
+          "surface": "web",
+          "screen": "Desk appointment",
+          "screenState": "details",
+          "requires": "staff",
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "within-24h",
+              "to": "no-show"
+            }
+          ],
+          "ends": {
+            "screen": "Desk appointment",
+            "screenState": "no-show"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No-show recorded."
+      }
+    }
+  ],
+  "decisions": {
+    "external:1": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "external:3": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "condition:no-mobile-number": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "object:appointment:no-show": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "4a"
+      ]
+    },
+    "object:appointment:cancelled": {
+      "decision": "elsewhere",
+      "by": "owner",
+      "useCase": "uc-booking-03"
+    },
+    "permission:4": {
+      "decision": "not-applicable",
+      "by": "owner",
+      "reason": "Check-in is on the front-desk web app, which patients cannot open."
+    },
+    "condition:offline": {
+      "decision": "not-applicable",
+      "by": "owner",
+      "reason": "Not here: texts arrive without a data connection, and check-in happens at the desk."
+    }
+  }
+}

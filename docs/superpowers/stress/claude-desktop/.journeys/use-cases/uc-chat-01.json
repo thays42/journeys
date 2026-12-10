@@ -1,0 +1,588 @@
+{
+  "id": "uc-chat-01",
+  "title": "Ask about a PDF and get a streamed answer",
+  "goal": "answer",
+  "personas": [
+    "nina"
+  ],
+  "group": "chat",
+  "status": "wanted",
+  "trigger": "A 40-page report landed and she has ten minutes.",
+  "outcome": "She has an answer that cites the report, and has asked one follow-up.",
+  "frequency": {
+    "cadence": "daily",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Start a new chat and drop the PDF on it.",
+      "response": "A chip shows upload progress, then the file name and page count.",
+      "surface": "desktop",
+      "screen": "Composer",
+      "screenState": "with-attachments",
+      "objects": [
+        "attachment"
+      ],
+      "transitions": [
+        {
+          "object": "attachment",
+          "from": "uploading",
+          "to": "processing"
+        },
+        {
+          "object": "attachment",
+          "from": "processing",
+          "to": "ready"
+        }
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Type the question, pick the model, press Enter.",
+      "response": "Her prompt is in the thread; a pulsing mark shows the assistant is thinking.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "thinking",
+      "objects": [
+        "conversation",
+        "response",
+        "quota"
+      ],
+      "transitions": [
+        {
+          "object": "conversation",
+          "from": "new",
+          "to": "active"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The assistant streams its answer.",
+      "response": "Text appears a few words at a time for 5 to 60 seconds; Stop replaces Send.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "streaming",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "streaming"
+        }
+      ],
+      "note": "The assistant is the actor here; written as system. How long, how much and what it says vary every time."
+    },
+    {
+      "actor": "system",
+      "action": "The answer finishes.",
+      "response": "Copy, Retry and feedback appear under it; the chat gets a title in the sidebar.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "complete",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Ask a follow-up.",
+      "response": "Steps 3 and 4 happen again.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "streaming",
+      "note": "LOOP: every turn repeats 2-4. Written once."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The file is too big or not a type the app reads.",
+      "candidate": "object:attachment:rejected",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Drop the file.",
+          "response": "The chip turns red with the reason; Send stays enabled without it.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "attachment-rejected",
+          "transitions": [
+            {
+              "object": "attachment",
+              "from": "uploading",
+              "to": "rejected"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      }
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "The PDF is a scan with no text layer.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Drop the file.",
+          "response": "It is accepted and read as page images; this costs more allowance and nothing says so.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "with-attachments",
+          "transitions": [
+            {
+              "object": "attachment",
+              "from": "uploading",
+              "to": "processing"
+            },
+            {
+              "object": "attachment",
+              "from": "processing",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Her allowance is used up.",
+      "candidate": "object:quota:exhausted",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Press Enter.",
+          "response": "Send is disabled; a bar gives the reset time.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "disabled-limit"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not asked. Continues in uc-limit-01."
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Leo, on the free plan, opens the model picker.",
+      "candidate": "persona:leo",
+      "steps": [
+        {
+          "actor": "leo",
+          "action": "Open the picker.",
+          "response": "The larger models are listed with an Upgrade tag.",
+          "surface": "desktop",
+          "screen": "Model picker",
+          "screenState": "plan-locked"
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "The PDF and question are longer than the model can take.",
+      "candidate": "object:conversation:at-length-limit",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Press Enter.",
+          "response": "\"Your message will exceed the length limit.\" Nothing is sent.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "length-warning",
+          "transitions": [
+            {
+              "object": "conversation",
+              "from": "active",
+              "to": "at-length-limit"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not asked; she has to cut the file down."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "She presses Stop.",
+      "candidate": "object:response:stopped",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Press Stop.",
+          "response": "The text stops where it was and stays.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "stopped",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "stopped"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "The service is busy.",
+      "candidate": "condition:overloaded",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "No text arrives.",
+          "response": "An error in place of the answer, with Retry.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "error",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "thinking",
+              "to": "errored"
+            }
+          ]
+        },
+        {
+          "actor": "nina",
+          "action": "Press Retry.",
+          "response": "Thinking again.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "thinking",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "errored",
+              "to": "thinking"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "3c",
+      "at": 3,
+      "when": "The connection drops half way through the answer.",
+      "candidate": "condition:offline",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The text stops.",
+          "response": "Half an answer and \"Connection lost\"; when the connection returns the full answer may or may not be there.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "error",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "errored"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Half an answer."
+      }
+    },
+    {
+      "id": "3d",
+      "at": 3,
+      "when": "She closes the window while it streams.",
+      "candidate": "condition:in-background",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Close the window, reopen it a minute later.",
+          "response": "The answer is complete: it carried on at the server.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "complete"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The answer misses the point.",
+      "candidate": "object:response:superseded",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Press Retry.",
+          "response": "A second answer streams; arrows let her flip between the two.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "branched",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "complete",
+              "to": "superseded"
+            },
+            {
+              "object": "response",
+              "from": "thinking",
+              "to": "streaming"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    }
+  ],
+  "decisions": {
+    "object:attachment:uploading": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:attachment:processing": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:attachment:ready": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:attachment:removed": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:conversation:new": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:conversation:active": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:conversation:deleted": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:response:thinking": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:response:streaming": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:response:awaiting-tool": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:response:complete": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:response:errored": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "object:response:cut-off": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:quota:ok": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "object:quota:extra-usage": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Composer:uploading": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "screen:Composer:with-attachments": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "screen:Composer:attachment-rejected": {
+      "decision": "handled",
+      "extension": "1a",
+      "by": "owner"
+    },
+    "screen:Composer:editing-earlier": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Composer:disabled-limit": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Chat:thinking": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "screen:Chat:streaming": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "screen:Chat:complete": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "screen:Chat:stopped": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "screen:Chat:error": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "screen:Chat:limit-warning": {
+      "decision": "not-applicable",
+      "reason": "Same question as another open candidate of this use case.",
+      "by": "owner"
+    },
+    "screen:Chat:limit-reached": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Chat:length-warning": {
+      "decision": "handled",
+      "extension": "2c",
+      "by": "owner"
+    },
+    "screen:Chat:tool-running": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Chat:branched": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    },
+    "screen:Model picker:plan-locked": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "condition:free-plan": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "persona:tom": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:attachment:rejected": {
+      "decision": "handled",
+      "extension": "1a",
+      "by": "owner"
+    },
+    "object:quota:exhausted": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "persona:leo": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "object:conversation:at-length-limit": {
+      "decision": "handled",
+      "extension": "2c",
+      "by": "owner"
+    },
+    "object:response:stopped": {
+      "decision": "handled",
+      "extension": "3a",
+      "by": "owner"
+    },
+    "condition:overloaded": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "condition:offline": {
+      "decision": "handled",
+      "extension": "3c",
+      "by": "owner"
+    },
+    "condition:in-background": {
+      "decision": "handled",
+      "extension": "3d",
+      "by": "owner"
+    },
+    "object:response:superseded": {
+      "decision": "handled",
+      "extension": "4a",
+      "by": "owner"
+    }
+  }
+}

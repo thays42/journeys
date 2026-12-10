@@ -1,0 +1,111 @@
+{
+  "id": "uc-settings-01",
+  "title": "Make 'run line' use the keys from my old editor",
+  "goal": "answer",
+  "personas": [
+    "ana"
+  ],
+  "group": "settings",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "Ana keeps pressing Cmd+R from habit.",
+  "outcome": "Cmd+R runs the current line.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Tools > Modify Keyboard Shortcuts; search for Run Current Line.",
+      "response": "The command is listed with its current keys.",
+      "surface": "desktop",
+      "screen": "Keyboard shortcuts",
+      "screenState": "list"
+    },
+    {
+      "actor": "ana",
+      "action": "Click the keys and press the new ones.",
+      "response": "The row shows the new keys, marked as changed.",
+      "surface": "desktop",
+      "screen": "Keyboard shortcuts",
+      "screenState": "modified"
+    },
+    {
+      "actor": "ana",
+      "action": "Click Apply, then press the keys in the editor.",
+      "response": "The line runs.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "saved"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The keys already belong to another command.",
+      "candidate": "screen:Keyboard shortcuts:conflict",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press the new keys.",
+          "response": "A conflict mark on the row; clicking it lists the other command.",
+          "surface": "desktop",
+          "screen": "Keyboard shortcuts",
+          "screenState": "conflict"
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "In a browser: the browser itself takes the keys.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press the keys in the editor.",
+          "response": "The browser reloads the page. The IDE never sees the keys and gives no warning.",
+          "surface": "browser",
+          "screen": "Source",
+          "screenState": "saved"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Binding saved, cannot work."
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "On her other computer the binding is missing.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press the keys on the other computer.",
+          "response": "The default action runs: bindings are stored in a local file.",
+          "surface": "desktop",
+          "screen": "Source",
+          "screenState": "saved"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Works on one machine."
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Keyboard shortcuts:conflict": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    }
+  },
+  "statusNote": "No goal fits: settings serve every goal. Filed under 'answer' because 'goal' takes one id."
+}

@@ -1,0 +1,502 @@
+{
+  "id": "uc-orders-01",
+  "title": "Track an order that ships in two parcels",
+  "goal": "get-it",
+  "personas": [
+    "maya"
+  ],
+  "group": "orders",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Maya ordered three things; they come from two warehouses.",
+  "outcome": "Both parcels arrive and Maya always knows where each one is.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "order-3-lines-processing",
+    "note": "Needs an order in state processing, placed by uc-checkout-01."
+  },
+  "steps": [
+    {
+      "actor": "system",
+      "action": "The first warehouse ships two items.",
+      "response": "\"Part of your order is on its way\" email.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "shipped",
+      "objects": [
+        "order",
+        "shipment",
+        "payment"
+      ],
+      "transitions": [
+        {
+          "object": "order",
+          "from": "processing",
+          "to": "partially-shipped"
+        },
+        {
+          "object": "shipment",
+          "from": null,
+          "to": "label-created"
+        },
+        {
+          "object": "payment",
+          "from": "authorized",
+          "to": "partially-captured"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The carrier scans the parcel.",
+      "response": "",
+      "surface": null,
+      "objects": [
+        "shipment"
+      ],
+      "transitions": [
+        {
+          "object": "shipment",
+          "from": "label-created",
+          "to": "in-transit"
+        }
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Tap Track in the email.",
+      "response": "Order status: parcel 1 in transit with a date; 1 item \"getting ready\".",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "shipped",
+      "objects": [
+        "order",
+        "shipment"
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "The second warehouse ships the last item.",
+      "response": "A second \"on its way\" email.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "shipped",
+      "objects": [
+        "order",
+        "shipment",
+        "payment"
+      ],
+      "transitions": [
+        {
+          "object": "order",
+          "from": "partially-shipped",
+          "to": "shipped"
+        },
+        {
+          "object": "shipment",
+          "from": null,
+          "to": "label-created"
+        },
+        {
+          "object": "payment",
+          "from": "partially-captured",
+          "to": "captured"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Parcel 1 is delivered.",
+      "response": "\"Delivered\" email with a photo.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "delivered",
+      "objects": [
+        "shipment"
+      ],
+      "transitions": [
+        {
+          "object": "shipment",
+          "from": "in-transit",
+          "to": "out-for-delivery"
+        },
+        {
+          "object": "shipment",
+          "from": "out-for-delivery",
+          "to": "delivered"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Parcel 2 is delivered two days later.",
+      "response": "A second \"Delivered\" email.",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "delivered",
+      "objects": [
+        "order",
+        "shipment"
+      ],
+      "transitions": [
+        {
+          "object": "shipment",
+          "from": "label-created",
+          "to": "in-transit"
+        },
+        {
+          "object": "shipment",
+          "from": "in-transit",
+          "to": "out-for-delivery"
+        },
+        {
+          "object": "shipment",
+          "from": "out-for-delivery",
+          "to": "delivered"
+        },
+        {
+          "object": "order",
+          "from": "shipped",
+          "to": "delivered"
+        }
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Open the order page.",
+      "response": "Both parcels Delivered; Start a return is offered.",
+      "surface": "mobile",
+      "screen": "Order status",
+      "screenState": "delivered",
+      "objects": [
+        "order"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The carrier has not scanned the parcel after 48 hours.",
+      "candidate": "condition:carrier-silent",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Track in the email.",
+          "response": "\"Label created. Waiting for the carrier.\" The promised date has passed.",
+          "surface": "mobile",
+          "screen": "Order status",
+          "screenState": "delayed",
+          "objects": [
+            "shipment"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Maya lost the email and looks the order up.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open Track order, type the order number and email.",
+          "response": "The order page.",
+          "surface": "mobile",
+          "screen": "Order lookup",
+          "screenState": "form",
+          "objects": [
+            "order"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "3a.1a",
+      "at": "3a.1",
+      "when": "The number or the email does not match.",
+      "candidate": "screen:Order lookup:not-found",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Find.",
+          "response": "\"We can't find that order.\"",
+          "surface": "mobile",
+          "screen": "Order lookup",
+          "screenState": "not-found"
+        }
+      ],
+      "end": {
+        "rejoin": "3a.1"
+      }
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "Jordan is signed in.",
+      "candidate": "persona:jordan",
+      "steps": [
+        {
+          "actor": "jordan",
+          "action": "Open Orders in the account.",
+          "response": "The order is at the top of the list.",
+          "surface": "mobile",
+          "screen": "Order status",
+          "screenState": "partially-shipped",
+          "objects": [
+            "order"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "The last item ran out at the second warehouse.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The warehouse cancels the line.",
+          "response": "\"We couldn't send 1 item. You were not charged for it.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "order-cancelled",
+          "objects": [
+            "order",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "order",
+              "from": "partially-shipped",
+              "to": "partially-cancelled"
+            },
+            {
+              "object": "payment",
+              "from": "partially-captured",
+              "to": "captured"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "note": "The order is now partly shipped and partly cancelled. One state field cannot hold both, and step 6's shipped → delivered no longer applies. The email state 'order-cancelled' is wrong for one line."
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The carrier reports a problem with the address.",
+      "candidate": "object:shipment:exception",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The carrier flags an exception.",
+          "response": "Order status: \"Delivery problem. Contact the carrier.\"",
+          "surface": "mobile",
+          "screen": "Order status",
+          "screenState": "delayed",
+          "objects": [
+            "shipment"
+          ],
+          "transitions": [
+            {
+              "object": "shipment",
+              "from": "in-transit",
+              "to": "exception"
+            }
+          ]
+        },
+        {
+          "actor": "maya",
+          "action": "Call the carrier and correct the address.",
+          "response": "The parcel is moving again.",
+          "surface": "mobile",
+          "screen": "Order status",
+          "screenState": "partially-shipped",
+          "objects": [
+            "shipment"
+          ],
+          "transitions": [
+            {
+              "object": "shipment",
+              "from": "exception",
+              "to": "in-transit"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "5a.2a",
+      "at": "5a.2",
+      "when": "She does not call within 5 days.",
+      "candidate": "object:shipment:returned-to-sender",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The carrier sends the parcel back.",
+          "response": "A refund for those items.",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "refund-issued",
+          "objects": [
+            "shipment",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "shipment",
+              "from": "exception",
+              "to": "returned-to-sender"
+            },
+            {
+              "object": "payment",
+              "from": "captured",
+              "to": "partially-refunded"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Two items refunded."
+      }
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "The carrier says Delivered, but nothing is there.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open the order page and tap I didn't get it.",
+          "response": "\"Parcels sometimes show delivered a day early. If it's not there by Thursday, we'll replace or refund.\"",
+          "surface": "mobile",
+          "screen": "Order status",
+          "screenState": "delivered",
+          "objects": [
+            "shipment"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Waiting; ends in customer service, outside the site."
+      },
+      "note": "The carrier's record and the truth disagree. The object has one state: the carrier's."
+    },
+    {
+      "id": "5c",
+      "at": 5,
+      "when": "No scan for 7 days.",
+      "candidate": "object:shipment:lost",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The parcel is marked lost.",
+          "response": "\"We're sorry. We've sent the items again.\" A new parcel.",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "shipped",
+          "objects": [
+            "shipment"
+          ],
+          "transitions": [
+            {
+              "object": "shipment",
+              "from": "in-transit",
+              "to": "lost"
+            },
+            {
+              "object": "shipment",
+              "from": null,
+              "to": "label-created"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "7a",
+      "at": 7,
+      "when": "Something does not fit.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap Start a return.",
+          "response": "The returns page.",
+          "surface": "mobile",
+          "screen": "Order status",
+          "screenState": "delivered"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Continues in uc-returns-01."
+      }
+    }
+  ],
+  "decisions": {
+    "condition:carrier-silent": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Order lookup:not-found": {
+      "decision": "handled",
+      "extension": "3a.1a",
+      "by": "owner"
+    },
+    "persona:jordan": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    },
+    "object:shipment:exception": {
+      "decision": "handled",
+      "extension": "5a",
+      "by": "owner"
+    },
+    "object:shipment:returned-to-sender": {
+      "decision": "handled",
+      "extension": "5a.2a",
+      "by": "owner"
+    },
+    "object:shipment:lost": {
+      "decision": "handled",
+      "extension": "5c",
+      "by": "owner"
+    },
+    "screen:Order status:delayed": {
+      "decision": "handled",
+      "extension": "2a",
+      "by": "owner"
+    },
+    "screen:Order status:partially-shipped": {
+      "decision": "handled",
+      "extension": "3b",
+      "by": "owner"
+    }
+  }
+}

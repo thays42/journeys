@@ -1,0 +1,31 @@
+{
+  "id": "uc-books-02",
+  "title": "Finish a book and rate it",
+  "goal": "remember",
+  "personas": ["rae"],
+  "group": "books",
+  "status": "wanted",
+  "origin": "own need",
+  "trigger": "Rae closes the last page.",
+  "outcome": "The book is Finished with today's date and a rating; this year's count is one higher.",
+  "frequency": { "cadence": "monthly", "rate": 2 },
+  "start": { "seed": "library-12", "objects": { "book": "reading" }, "conditions": [] },
+  "steps": [
+    { "actor": "rae", "action": "Tap the book in the library.", "response": "The book page opens.",
+      "surface": "phone", "screen": "Library", "objects": ["book"],
+      "ends": { "screen": "Book", "screenState": "reading" } },
+    { "actor": "rae", "action": "Tap Finished.", "response": "Marked Finished today; five empty stars ask for a rating.",
+      "surface": "phone", "screen": "Book", "screenState": "reading",
+      "ends": { "screen": "Book", "screenState": "finished" },
+      "transitions": [{ "object": "book", "from": "reading", "to": "finished" }] },
+    { "actor": "rae", "action": "Tap the fourth star.", "response": "Four stars saved.",
+      "surface": "phone", "screen": "Book", "screenState": "finished", "objects": ["book"] }
+  ],
+  "extensions": [
+    { "id": "3a", "at": 3, "when": "Rae doesn't want to rate it yet.",
+      "steps": [ { "actor": "rae", "action": "Go back without tapping a star.", "response": "The book stays Finished, unrated; the stars are there next time.",
+                   "surface": "phone", "screen": "Book", "screenState": "finished", "ends": { "screen": "Library" } } ],
+      "end": { "outcome": "success", "text": "Finished, unrated." } }
+  ],
+  "decisions": {}
+}

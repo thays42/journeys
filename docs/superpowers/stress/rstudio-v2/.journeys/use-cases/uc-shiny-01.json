@@ -1,0 +1,357 @@
+{
+  "id": "uc-shiny-01",
+  "title": "Run a Shiny app and change it until it is right",
+  "goal": "report",
+  "personas": [
+    "ana"
+  ],
+  "group": "shiny",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "The manager wants to filter the chart herself.",
+  "outcome": "The app does what is wanted and is stopped.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open app.R and click Run App.",
+      "response": "The console prints Listening on http://127.0.0.1:4321 and stays busy; the app shows in the Viewer pane.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "app",
+        "session",
+        "script"
+      ],
+      "transitions": [
+        {
+          "object": "app",
+          "from": "stopped",
+          "to": "running"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        }
+      ],
+      "ends": {
+        "screen": "Viewer",
+        "screenState": "shiny-running"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Use the app.",
+      "response": "It responds.",
+      "surface": "desktop",
+      "screen": "Viewer",
+      "screenState": "shiny-running",
+      "objects": [
+        "app"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Edit the server code and save.",
+      "response": "Saved. The running app does not change.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "saved",
+      "objects": [
+        "script"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "from": "saved",
+          "to": "unsaved"
+        },
+        {
+          "object": "script",
+          "from": "unsaved",
+          "to": "saved"
+        }
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Click Reload App.",
+      "response": "The app restarts with the new code.",
+      "surface": "desktop",
+      "screen": "Viewer",
+      "screenState": "shiny-running",
+      "objects": [
+        "app"
+      ],
+      "transitions": [
+        {
+          "object": "app",
+          "to": "stopped"
+        },
+        {
+          "object": "app",
+          "to": "running"
+        }
+      ],
+      "note": "`from` omitted: extension 2a rejoins before this step with the app greyed."
+    },
+    {
+      "actor": "ana",
+      "action": "Click the Stop sign.",
+      "response": "The console prompt returns.",
+      "surface": "desktop",
+      "screen": "Console",
+      "objects": [
+        "app",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "app",
+          "from": "running",
+          "to": "stopped"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "screenState": "busy",
+      "ends": {
+        "screen": "Console"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The app fails to start.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Run App.",
+          "response": "The console shows the error; the Viewer stays as it was.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "app",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "error"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Console:error"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "Ana wants the console free while the app runs.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Choose Run App > In Background Job.",
+          "response": "The app runs in a second R process and reloads on save.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "app",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "app",
+              "from": "stopped",
+              "to": "running"
+            }
+          ],
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "shiny-running"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "App running; console free."
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "A reactive throws an error.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Use the app.",
+          "response": "The app greys out; the console shows the error and a stack trace.",
+          "surface": "desktop",
+          "screen": "Viewer",
+          "objects": [
+            "app",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "app",
+              "from": "running",
+              "to": "greyed"
+            }
+          ],
+          "screenState": "shiny-running",
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "shiny-greyed"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:app:greyed"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": "2-4",
+      "when": "Ana runs a line from the editor while the app is running.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Ctrl+Enter on a line.",
+          "response": "Nothing happens. The line runs only after the app is stopped.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session"
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "candidates": [
+        "object:session:busy"
+      ]
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "The server code contains browser().",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Use the app.",
+          "response": "The app freezes; the console is at Browse[1]>.",
+          "surface": "desktop",
+          "screen": "Viewer",
+          "objects": [
+            "session",
+            "app"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "debugging"
+            }
+          ],
+          "screenState": "shiny-running",
+          "ends": {
+            "screen": "Console",
+            "screenState": "browse"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Press Continue.",
+          "response": "The app answers again.",
+          "surface": "desktop",
+          "screen": "Console",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "debugging",
+              "to": "busy"
+            }
+          ],
+          "screenState": "browse",
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "shiny-running"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      },
+      "candidates": [
+        "object:session:debugging"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:Console:error": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "object:app:greyed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "object:session:debugging": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2c"
+      ]
+    }
+  },
+  "start": {
+    "objects": {
+      "app": "stopped",
+      "session": "idle",
+      "script": "saved"
+    }
+  }
+}

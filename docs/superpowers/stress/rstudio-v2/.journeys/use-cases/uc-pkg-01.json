@@ -1,0 +1,568 @@
+{
+  "id": "uc-pkg-01",
+  "title": "Install a package the script needs",
+  "goal": "answer",
+  "personas": [
+    "ana"
+  ],
+  "group": "pkg",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "A colleague's script starts with library(sf).",
+  "outcome": "The package loads.",
+  "frequency": {
+    "rate": {
+      "per": "month",
+      "times": 4
+    },
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open the script.",
+      "response": "A banner: package 'sf' is required but is not installed. Install.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "missing-package-banner",
+      "objects": [
+        "script",
+        "package"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Click Install.",
+      "response": "The console runs install.packages(\"sf\") and starts downloading. R is busy.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "package",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "package",
+          "from": "not-installed",
+          "to": "installing"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        }
+      ],
+      "screenState": "missing-package-banner",
+      "ends": {
+        "screen": "Console",
+        "screenState": "busy"
+      }
+    },
+    {
+      "actor": "r",
+      "action": "The binaries are unpacked, sf and its six dependencies.",
+      "response": "The console says so and the Packages pane lists them.",
+      "surface": "desktop",
+      "screen": "Packages",
+      "screenState": "library",
+      "objects": [
+        "package",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "package",
+          "from": "installing",
+          "to": "installed"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "note": "Seven package objects make this transition; the step can say 'package' once."
+    },
+    {
+      "actor": "ana",
+      "action": "Run library(sf).",
+      "response": "It loads; the Packages pane ticks it.",
+      "surface": "desktop",
+      "screen": "Console",
+      "objects": [
+        "package",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "package",
+          "from": "installed",
+          "to": "loaded"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "ends": {
+        "screen": "Packages"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "There is no internet.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Install.",
+          "response": "Warning: unable to access index for repository. Nothing is installed.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "screenState": "missing-package-banner",
+          "ends": {
+            "screen": "Console",
+            "screenState": "error"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not installed."
+      },
+      "candidates": [
+        "condition:offline"
+      ]
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "A dependency is loaded in this session at an older version.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Install.",
+          "response": "A dialog: one or more of the packages to be updated are currently loaded. Restarting R before install is highly recommended. Yes / No / Cancel.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "screenState": "missing-package-banner",
+          "ends": {
+            "screen": "Install packages dialog",
+            "screenState": "restart-prompt"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Click Yes.",
+          "response": "R restarts, then the install runs.",
+          "surface": "desktop",
+          "screen": "Install packages dialog",
+          "objects": [
+            "session",
+            "package"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            },
+            {
+              "object": "package",
+              "from": "loaded",
+              "to": "installed"
+            },
+            {
+              "object": "package",
+              "from": "installed",
+              "to": "installing"
+            },
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            }
+          ],
+          "screenState": "restart-prompt",
+          "ends": {
+            "screen": "Console",
+            "screenState": "restarted"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "object:package:loaded"
+      ]
+    },
+    {
+      "id": "2b.1a",
+      "at": "2b.1",
+      "when": "Ana clicks No.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click No.",
+          "response": "The install runs with the old version still loaded.",
+          "surface": "desktop",
+          "screen": "Install packages dialog",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "package",
+              "from": "loaded",
+              "to": "installing"
+            },
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            }
+          ],
+          "screenState": "restart-prompt",
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          }
+        },
+        {
+          "actor": "ana",
+          "action": "Run library(sf).",
+          "response": "Error: namespace 'rlang' 1.0.6 is already loaded, but >= 1.1.0 is required.",
+          "surface": "desktop",
+          "screen": "Console",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "error"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Installed on disk, unusable until R restarts."
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "One dependency has no binary for this R version.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "A prompt: do you want to install from sources the package which needs compilation?",
+          "surface": "desktop",
+          "screen": "Install packages dialog",
+          "screenState": "compile-prompt",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "awaiting-input"
+            }
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Answer Yes.",
+          "response": "The package compiles; it takes minutes.",
+          "surface": "desktop",
+          "screen": "Install packages dialog",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "awaiting-input",
+              "to": "busy"
+            }
+          ],
+          "screenState": "compile-prompt",
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "screen:Install packages dialog:compile-prompt",
+        "external:3"
+      ]
+    },
+    {
+      "id": "3a.2a",
+      "at": "3a.2",
+      "when": "There is no compiler.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "The console prints: compilation failed for package 'units'; installation had non-zero exit status. sf is then not installed either.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "package",
+              "from": "installing",
+              "to": "not-installed"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not installed; Ana needs Rtools."
+      },
+      "candidates": [
+        "condition:no-build-tools"
+      ]
+    },
+    {
+      "id": "3b",
+      "at": 3,
+      "when": "The library folder is not writable.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "A prompt: would you like to use a personal library instead?",
+          "surface": "desktop",
+          "screen": "Install packages dialog",
+          "screenState": "personal-library-prompt",
+          "objects": [
+            "package"
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Answer Yes.",
+          "response": "A personal library is created and the install goes there.",
+          "surface": "desktop",
+          "screen": "Install packages dialog",
+          "objects": [
+            "package"
+          ],
+          "screenState": "personal-library-prompt",
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:library-not-writable"
+      ]
+    },
+    {
+      "id": "3c",
+      "at": 3,
+      "when": "An earlier install was killed and left a lock folder.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "The console prints: ERROR: failed to lock directory ... 00LOCK-sf.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "package",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "package",
+              "from": "installing",
+              "to": "broken"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not installed until Ana deletes the lock folder, outside the IDE or in Files."
+      },
+      "candidates": [
+        "object:package:broken",
+        "external:3"
+      ]
+    }
+  ],
+  "decisions": {
+    "condition:offline": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "condition:no-build-tools": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a.2a"
+      ]
+    },
+    "condition:library-not-writable": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3b"
+      ]
+    },
+    "object:package:broken": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3c"
+      ]
+    },
+    "object:session:starting": {
+      "decision": "not-applicable",
+      "reason": "Opening the IDE on this script is the same as step 1.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:awaiting-input": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "object:session:debugging": {
+      "decision": "not-applicable",
+      "reason": "Install typed at a Browse prompt runs in the frame; nobody does it.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:suspended": {
+      "decision": "not-applicable",
+      "reason": "Desktop only.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:disconnected": {
+      "decision": "not-applicable",
+      "reason": "Desktop only.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:session:ended": {
+      "decision": "not-applicable",
+      "reason": "Not reachable here.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:script:unsaved": {
+      "decision": "not-applicable",
+      "reason": "No difference.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "object:script:changed-on-disk": {
+      "decision": "not-applicable",
+      "reason": "No difference.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Source:diagnostics": {
+      "decision": "elsewhere",
+      "useCase": "uc-build-01",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Source:chunk-output": {
+      "decision": "elsewhere",
+      "useCase": "uc-doc-01",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Source:read-only-code": {
+      "decision": "elsewhere",
+      "useCase": "uc-debug-01",
+      "by": "claude",
+      "confirmed": false
+    },
+    "screen:Console:error": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2a"
+      ]
+    },
+    "condition:low-memory": {
+      "decision": "not-applicable",
+      "reason": "No effect.",
+      "by": "claude",
+      "confirmed": false
+    },
+    "condition:workspace-restored": {
+      "decision": "not-applicable",
+      "reason": "Makes 2b more likely; no new behaviour.",
+      "by": "claude",
+      "confirmed": false
+    }
+  },
+  "start": {
+    "objects": {
+      "script": "saved",
+      "package": "not-installed",
+      "session": "idle"
+    }
+  }
+}

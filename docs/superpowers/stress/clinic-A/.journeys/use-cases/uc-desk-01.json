@@ -1,0 +1,158 @@
+{
+  "id": "uc-desk-01",
+  "title": "Book for a patient who phones",
+  "goal": "full-day",
+  "personas": [
+    "frontdesk"
+  ],
+  "group": "desk",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "A patient phones the clinic instead of using the app.",
+  "outcome": "The visit is booked in the patient's name and shows in their app as if they had booked it.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "slot": "open",
+      "appointment": null
+    }
+  },
+  "steps": [
+    {
+      "actor": "frontdesk",
+      "action": "Find the patient by name or date of birth.",
+      "response": "Their record and upcoming visits.",
+      "surface": "web",
+      "screen": "Desk booking",
+      "screenState": "search"
+    },
+    {
+      "actor": "frontdesk",
+      "action": "Choose reason and clinician; pick a time the caller agrees to.",
+      "response": "The booking is ready to confirm.",
+      "surface": "web",
+      "screen": "Slots",
+      "screenState": "open",
+      "objects": [
+        "slot"
+      ]
+    },
+    {
+      "actor": "frontdesk",
+      "action": "Book it.",
+      "response": "The visit is booked for the patient; reminders and the insurance check run as usual.",
+      "surface": "web",
+      "screen": "Slots",
+      "screenState": "open",
+      "requires": "staff",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": null,
+          "to": "booked"
+        },
+        {
+          "object": "slot",
+          "from": "open",
+          "to": "full"
+        }
+      ],
+      "ends": {
+        "screen": "Desk appointment",
+        "screenState": "details"
+      },
+      "views": [
+        {
+          "viewer": "patient",
+          "surface": "phone",
+          "screen": "My appointments"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The caller isn't a patient yet.",
+      "steps": [
+        {
+          "actor": "frontdesk",
+          "action": "Search; no match. Add name, date of birth and mobile number.",
+          "response": "A new patient record.",
+          "surface": "web",
+          "screen": "Desk booking",
+          "screenState": "search",
+          "ends": {
+            "screen": "Desk booking",
+            "screenState": "new-patient"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The time the caller wants is full.",
+      "steps": [
+        {
+          "actor": "frontdesk",
+          "action": "Add the patient to the waitlist for that time.",
+          "response": "The patient is in line and will be texted an offer.",
+          "surface": "web",
+          "screen": "Slots",
+          "screenState": "full",
+          "objects": [
+            "slot"
+          ],
+          "requires": "staff"
+        }
+      ],
+      "end": {
+        "continues": "uc-waitlist-01"
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The clinician has no times.",
+      "steps": [
+        {
+          "actor": "frontdesk",
+          "action": "Choose the clinician.",
+          "response": "\"No times available\"; Dana offers another clinician.",
+          "surface": "web",
+          "screen": "Slots",
+          "screenState": "none"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing booked."
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Desk booking:new-patient": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Slots:none": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "uc-booking-02",
+  "title": "Reschedule an appointment",
+  "goal": "get-seen",
+  "personas": [
+    "patient"
+  ],
+  "group": "booking",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "Something came up; Priya can't make the booked time.",
+  "outcome": "The visit is at the new time; the old time is free for others; reminders follow the new time.",
+  "frequency": {
+    "cadence": "rarely",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "appointment": "booked",
+      "slot": "open"
+    }
+  },
+  "steps": [
+    {
+      "actor": "patient",
+      "action": "Open the visit from My appointments; tap Reschedule.",
+      "response": "The clinician's open times are listed.",
+      "surface": "phone",
+      "screen": "My appointments",
+      "objects": [
+        "appointment"
+      ],
+      "ends": {
+        "screen": "Slots",
+        "screenState": "open"
+      }
+    },
+    {
+      "actor": "patient",
+      "action": "Pick a new time.",
+      "response": "Old and new time are shown for review.",
+      "surface": "phone",
+      "screen": "Slots",
+      "screenState": "open",
+      "objects": [
+        "slot"
+      ],
+      "ends": {
+        "screen": "Confirm booking",
+        "screenState": "review"
+      }
+    },
+    {
+      "actor": "patient",
+      "action": "Confirm.",
+      "response": "The visit moves; the old time opens up.",
+      "surface": "phone",
+      "screen": "Confirm booking",
+      "screenState": "review",
+      "objects": [
+        "appointment"
+      ],
+      "transitions": [
+        {
+          "object": "slot",
+          "from": "open",
+          "to": "full"
+        }
+      ],
+      "ends": {
+        "screen": "Appointment",
+        "screenState": "details"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The clinician has no other times.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap Reschedule.",
+          "response": "\"No times available\".",
+          "surface": "phone",
+          "screen": "My appointments",
+          "ends": {
+            "screen": "Slots",
+            "screenState": "none"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The visit stays at its original time."
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The time she wants is full.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap the full time.",
+          "response": "It offers Join waitlist; the original visit is kept until an offer is accepted.",
+          "surface": "phone",
+          "screen": "Slots",
+          "screenState": "full",
+          "objects": [
+            "slot"
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-waitlist-01"
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Someone else booked the new time meanwhile.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Confirm.",
+          "response": "\"That time was just taken\"; the visit has not moved.",
+          "surface": "phone",
+          "screen": "Confirm booking",
+          "screenState": "review",
+          "ends": {
+            "screen": "Confirm booking",
+            "screenState": "taken"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Slots:none": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Confirm booking:taken": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    },
+    "object:appointment:cancelled": {
+      "decision": "not-applicable",
+      "by": "owner",
+      "reason": "Reschedule is offered only on a booked visit; a cancelled one is booked afresh."
+    }
+  }
+}

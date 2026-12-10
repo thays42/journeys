@@ -1,0 +1,608 @@
+{
+  "id": "uc-road-01",
+  "title": "Download the trip and use it without signal",
+  "goal": "on-the-road",
+  "personas": [
+    "ana"
+  ],
+  "group": "road",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Ana's roaming plan is thin and the metro has no signal.",
+  "outcome": "She finds the next place, ticks things off, and nothing she did is lost when the signal comes back.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "lisbon-day-2",
+    "objects": {
+      "offline-copy": "none",
+      "trip": "in-progress",
+      "item": "scheduled",
+      "route": "computed",
+      "membership": "editor"
+    },
+    "conditions": [
+      "offline"
+    ],
+    "note": "Offline is assumed from step 2 on; step 1 is on wifi. start.conditions cannot say from which step."
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "On the hotel wifi, open the trip and tap Download.",
+      "response": "A progress bar, then \"Available offline: 5 days, 48 places, the Lisbon map\".",
+      "surface": "phone",
+      "screen": "Offline download",
+      "screenState": "prompt",
+      "objects": [
+        "offline-copy",
+        "trip"
+      ],
+      "transitions": [
+        {
+          "object": "offline-copy",
+          "from": "none",
+          "to": "downloading"
+        },
+        {
+          "object": "offline-copy",
+          "from": "downloading",
+          "to": "fresh"
+        }
+      ],
+      "ends": {
+        "screen": "Offline download",
+        "screenState": "done"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Next morning in the metro, open the app and the trip.",
+      "response": "Today's day, with an Offline tag.",
+      "surface": "phone",
+      "screen": "Trips",
+      "screenState": "offline",
+      "objects": [
+        "trip"
+      ],
+      "ends": {
+        "screen": "Itinerary",
+        "screenState": "offline"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Tap the next place.",
+      "response": "The map, with her dot, the pin and the route line.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "offline",
+      "objects": [
+        "item",
+        "route"
+      ],
+      "ends": {
+        "screen": "Map",
+        "screenState": "route"
+      }
+    },
+    {
+      "actor": "ana",
+      "action": "Mark the place Visited and type a note.",
+      "response": "Saved on the phone: \"1 change waiting to sync\".",
+      "surface": "phone",
+      "screen": "Map",
+      "screenState": "route",
+      "objects": [
+        "item",
+        "offline-copy"
+      ],
+      "transitions": [
+        {
+          "object": "item",
+          "from": "scheduled",
+          "to": "visited"
+        },
+        {
+          "object": "offline-copy",
+          "from": "fresh",
+          "to": "pending-changes"
+        }
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Signal returns; the phone sends the change and fetches others'.",
+      "response": "The Offline tag and the waiting count go away.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "offline-copy"
+      ],
+      "transitions": [
+        {
+          "object": "offline-copy",
+          "from": "pending-changes",
+          "to": "fresh"
+        }
+      ],
+      "viewer": "ana"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The phone has too little free space.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Download.",
+          "response": "\"Lisbon needs 310 MB; you have 120 MB free.\"",
+          "surface": "phone",
+          "screen": "Offline download",
+          "screenState": "prompt",
+          "objects": [
+            "offline-copy"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "none",
+              "to": "downloading"
+            },
+            {
+              "object": "offline-copy",
+              "from": "downloading",
+              "to": "none"
+            }
+          ],
+          "ends": {
+            "screen": "Offline download",
+            "screenState": "no-space"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No offline copy."
+      },
+      "candidates": [
+        "screen:Offline download:no-space"
+      ]
+    },
+    {
+      "id": "1b",
+      "at": 1,
+      "when": "Ana is on the free plan.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap Download.",
+          "response": "\"Offline access is part of Pro.\"",
+          "surface": "phone",
+          "screen": "Offline download",
+          "screenState": "prompt",
+          "ends": {
+            "screen": "Offline download",
+            "screenState": "paywall"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No offline copy."
+      },
+      "candidates": [
+        "condition:free-plan"
+      ]
+    },
+    {
+      "id": "1c",
+      "at": 1,
+      "when": "The wifi drops at 60%.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The download stalls.",
+          "response": "\"Paused. We'll carry on when you're back online.\"",
+          "surface": "phone",
+          "screen": "Offline download",
+          "screenState": "downloading",
+          "objects": [
+            "offline-copy"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "none",
+              "to": "downloading"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "rejoin": 1
+      },
+      "candidates": [
+        "condition:weak-signal"
+      ]
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "She never downloaded the trip.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the app in the metro.",
+          "response": "The trip opens from what the phone last showed: names and times, no map.",
+          "surface": "phone",
+          "screen": "Trips",
+          "screenState": "offline",
+          "objects": [
+            "offline-copy"
+          ]
+        },
+        {
+          "actor": "ana",
+          "action": "Tap the next place.",
+          "response": "A grey map: \"Maps aren't available offline\".",
+          "surface": "phone",
+          "screen": "Map",
+          "screenState": "offline-no-tiles"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She has the name and address only."
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "Ben changed today's plan after she downloaded.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the trip.",
+          "response": "Yesterday's version of today, with \"Last updated 14 hours ago\".",
+          "surface": "phone",
+          "screen": "Trips",
+          "screenState": "offline",
+          "objects": [
+            "offline-copy"
+          ],
+          "ends": {
+            "screen": "Itinerary",
+            "screenState": "offline"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "note": "fresh → stale is an external transition (Ben saved elsewhere). The step only shows it.",
+      "candidates": [
+        "object:offline-copy:stale"
+      ]
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "Her phone is still on New York time.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the trip at 09:00 in Lisbon.",
+          "response": "It opens on today in Lisbon, not on yesterday.",
+          "surface": "phone",
+          "screen": "Trips",
+          "screenState": "offline",
+          "ends": {
+            "screen": "Itinerary",
+            "screenState": "offline"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      },
+      "candidates": [
+        "condition:device-tz-differs"
+      ]
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The next place was added after the download.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Tap the place.",
+          "response": "Name only: \"Details will load when you're online\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "offline",
+          "objects": [
+            "item"
+          ],
+          "ends": {
+            "screen": "Place sheet",
+            "screenState": "offline-no-details"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 4
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "While she was offline Ben moved the same place to tomorrow.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The phone's change and Ben's change touch the same item.",
+          "response": "\"1 change needs you\": Ana marked it visited today; Ben moved it to tomorrow.",
+          "surface": "phone",
+          "screen": "Sync conflicts",
+          "screenState": "list",
+          "objects": [
+            "offline-copy",
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "pending-changes",
+              "to": "conflicted"
+            }
+          ],
+          "viewer": "ana"
+        },
+        {
+          "actor": "ana",
+          "action": "Choose Keep mine.",
+          "response": "The place is on today, visited. Ben is told.",
+          "surface": "phone",
+          "screen": "Sync conflicts",
+          "screenState": "list",
+          "objects": [
+            "offline-copy",
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "conflicted",
+              "to": "fresh"
+            }
+          ],
+          "views": [
+            {
+              "viewer": "ben",
+              "surface": "phone",
+              "screen": "Itinerary",
+              "screenState": "changed-by-other"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Synced, with one choice made."
+      },
+      "candidates": [
+        "object:offline-copy:conflicted"
+      ]
+    },
+    {
+      "id": "5a.1a",
+      "at": "5a.1",
+      "when": "Ben deleted the place.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Ana's note has no item to sit on.",
+          "response": "\"Ben removed Miradouro da Graça. We kept your note in Day 3's notes.\"",
+          "surface": "phone",
+          "screen": "Sync conflicts",
+          "screenState": "orphan-note",
+          "objects": [
+            "item",
+            "offline-copy"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "pending-changes",
+              "to": "fresh"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Synced; the visit is not recorded."
+      },
+      "candidates": [
+        "object:item:removed"
+      ]
+    },
+    {
+      "id": "5b",
+      "at": 5,
+      "when": "The signal comes and goes.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Three of five changes are sent before the signal drops.",
+          "response": "\"2 changes waiting to sync\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "offline",
+          "objects": [
+            "offline-copy"
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      },
+      "note": "A partial result over a collection of pending changes. The object has one state, pending-changes, before and after.",
+      "candidates": [
+        "condition:weak-signal"
+      ]
+    },
+    {
+      "id": "5c",
+      "at": 5,
+      "when": "Ana was removed from the trip while offline.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The server refuses the changes.",
+          "response": "\"You're no longer on this trip.\" The trip and its download disappear.",
+          "surface": "phone",
+          "screen": "Trips",
+          "screenState": "list",
+          "objects": [
+            "offline-copy",
+            "membership"
+          ],
+          "transitions": [
+            {
+              "object": "offline-copy",
+              "from": "pending-changes",
+              "to": "none"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Her changes are dropped."
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Offline download:no-space": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "condition:free-plan": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1b"
+      ]
+    },
+    "condition:weak-signal": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1c"
+      ]
+    },
+    "object:offline-copy:stale": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2b"
+      ]
+    },
+    "condition:device-tz-differs": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "2c"
+      ]
+    },
+    "object:offline-copy:conflicted": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a"
+      ]
+    },
+    "object:item:removed": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a.1a"
+      ]
+    },
+    "screen:Itinerary:conflict-banner": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "5a"
+      ]
+    },
+    "object:trip:planning": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "object:trip:past": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "object:item:unscheduled": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "object:item:skipped": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "object:route:optimized": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "screen:Trips:empty": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "screen:Itinerary:empty-day": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "screen:Itinerary:time-clash": {
+      "decision": "not-applicable",
+      "reason": "Does not change how the trip behaves offline.",
+      "by": "owner"
+    },
+    "condition:maps-down": {
+      "decision": "not-applicable",
+      "reason": "Offline already covers it.",
+      "by": "owner"
+    },
+    "condition:other-editor": {
+      "decision": "handled",
+      "extensions": [
+        "5a"
+      ],
+      "by": "owner"
+    }
+  }
+}

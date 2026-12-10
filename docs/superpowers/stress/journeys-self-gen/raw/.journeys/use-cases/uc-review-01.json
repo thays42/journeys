@@ -1,0 +1,192 @@
+{
+  "id": "uc-review-01",
+  "title": "Show a use case to someone and act on what they say",
+  "goal": "show",
+  "personas": [
+    "owner",
+    "guest"
+  ],
+  "group": "review",
+  "status": "wanted",
+  "origin": "spec",
+  "trigger": "Jordan will use this product; I want to know if the sharing flow makes sense to them.",
+  "outcome": "Jordan's comment is answered in the model or with a reply, and marked addressed.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "comment": null,
+      "use-case": "wanted"
+    },
+    "conditions": [
+      "read-only-build"
+    ]
+  },
+  "steps": [
+    {
+      "actor": "owner",
+      "action": "Run journeys build and send Jordan the file.",
+      "response": "One self-contained HTML file.",
+      "surface": "terminal",
+      "screen": "Terminal",
+      "requires": "owner",
+      "objects": [
+        "use-case"
+      ]
+    },
+    {
+      "actor": "guest",
+      "action": "Open the file and play the Walkthrough.",
+      "response": "The main scenario plays; the page says it is a read-only copy.",
+      "surface": "browser",
+      "screen": "Built page",
+      "screenState": "walkthrough"
+    },
+    {
+      "actor": "guest",
+      "action": "Press C, click the element, type a comment. Then Copy comments for Claude, and send the text to the owner.",
+      "response": "The comment is kept in the browser until copied.",
+      "surface": "browser",
+      "screen": "Built page",
+      "screenState": "comment-form",
+      "ends": {
+        "screen": "Built page",
+        "screenState": "copy-comments"
+      }
+    },
+    {
+      "actor": "owner",
+      "action": "Run journeys comments import <file>.",
+      "response": "review/comments.json has the comment, anchored to the use case and step 2.",
+      "surface": "terminal",
+      "screen": "Terminal",
+      "requires": "owner",
+      "transitions": [
+        {
+          "object": "comment",
+          "from": null,
+          "to": "open"
+        }
+      ]
+    },
+    {
+      "actor": "owner",
+      "action": "In the Inbox, on the comment row, click Ask Claude to address; review and accept the draft.",
+      "response": "The loop of uc-queue-01.",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "requires": "owner",
+      "include": "uc-queue-01"
+    },
+    {
+      "actor": "owner",
+      "action": "Click Mark addressed.",
+      "response": "The row leaves the Inbox.",
+      "surface": "browser",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "requires": "owner",
+      "transitions": [
+        {
+          "object": "comment",
+          "from": "open",
+          "to": "addressed"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "Jordan never opens it.",
+      "candidates": [
+        "silent:2"
+      ],
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Nothing.",
+          "response": "Nothing in Journeys knows a file was sent.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No feedback."
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The owner shows it on their own machine instead.",
+      "candidates": [
+        "permission:1"
+      ],
+      "steps": [
+        {
+          "actor": "guest",
+          "action": "Press C on the served page, type a comment.",
+          "response": "Saved straight to review/comments.json, with every edit control in reach of a guest.",
+          "surface": "browser",
+          "screen": "Walkthrough",
+          "screenState": "main"
+        }
+      ],
+      "end": {
+        "rejoin": 5
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "The steps were renumbered between the build and the import.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Import.",
+          "response": "The comment says step 2; step 2 is now a different step. Nothing detects it.",
+          "surface": "terminal",
+          "screen": "Terminal"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The comment points at the wrong step."
+      }
+    },
+    {
+      "id": "5a",
+      "at": 5,
+      "when": "The comment needs a reply, not a change.",
+      "steps": [
+        {
+          "actor": "owner",
+          "action": "Click Reply, type, Mark addressed.",
+          "response": "The reply is saved. Jordan never sees it unless the owner sends a new file.",
+          "surface": "browser",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "transitions": [
+            {
+              "object": "comment",
+              "from": "open",
+              "to": "addressed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Answered."
+      }
+    }
+  ],
+  "decisions": {}
+}

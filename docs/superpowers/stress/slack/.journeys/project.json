@@ -1,0 +1,921 @@
+{
+  "version": 1,
+  "project": {
+    "name": "Slack-like team messaging",
+    "subject": "Maya",
+    "description": "Stress model: a team messaging app (workspaces, channels, threads, huddles, guests, Connect, apps)."
+  },
+  "surfaces": {
+    "desktop": {
+      "label": "Desktop app",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    "mobile": {
+      "label": "Phone app",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "push": {
+      "label": "Push notification",
+      "frame": "mobile"
+    },
+    "email": {
+      "label": "Email",
+      "viewport": {
+        "width": 700,
+        "height": 800
+      }
+    }
+  },
+  "groups": [
+    {
+      "id": "msg",
+      "label": "Msg"
+    },
+    {
+      "id": "notif",
+      "label": "Notif"
+    },
+    {
+      "id": "huddle",
+      "label": "Huddle"
+    },
+    {
+      "id": "connect",
+      "label": "Connect"
+    },
+    {
+      "id": "guest",
+      "label": "Guest"
+    },
+    {
+      "id": "admin",
+      "label": "Admin"
+    },
+    {
+      "id": "app",
+      "label": "App"
+    },
+    {
+      "id": "search",
+      "label": "Search"
+    },
+    {
+      "id": "offline",
+      "label": "Offline"
+    }
+  ],
+  "personas": {
+    "maya": {
+      "label": "Maya",
+      "description": "Full member at Acme. Posts, mentions, runs huddles. Cannot approve apps or external invites."
+    },
+    "raj": {
+      "label": "Raj",
+      "description": "Workspace admin at Acme. Everything Maya can do, plus approvals, member management and settings."
+    },
+    "gwen": {
+      "label": "Gwen",
+      "description": "Contractor. Single-channel guest in Acme: sees one channel, cannot invite, account expires."
+    },
+    "omar": {
+      "label": "Omar",
+      "description": "Full member of a partner company's workspace; meets Acme only in channels shared between the two."
+    }
+  },
+  "goals": {
+    "reach": {
+      "title": "Get an answer from the right people quickly",
+      "personas": [
+        "maya",
+        "gwen",
+        "omar"
+      ]
+    },
+    "caught-up": {
+      "title": "Catch up on what matters without reading everything",
+      "personas": [
+        "maya"
+      ]
+    },
+    "together": {
+      "title": "Work something out live with teammates",
+      "personas": [
+        "maya",
+        "omar"
+      ]
+    },
+    "find": {
+      "title": "Find what was said or shared before",
+      "personas": [
+        "maya",
+        "gwen"
+      ]
+    },
+    "partner": {
+      "title": "Work with people outside the company",
+      "personas": [
+        "maya",
+        "raj",
+        "omar",
+        "gwen"
+      ]
+    },
+    "govern": {
+      "title": "Keep the workspace safe and tidy",
+      "personas": [
+        "raj"
+      ]
+    }
+  },
+  "screens": {
+    "Channel": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "messages": {
+          "label": "Messages",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "archived": {
+          "label": "Archived"
+        },
+        "preview-not-member": {
+          "label": "Preview not member"
+        },
+        "history-limited": {
+          "label": "History limited"
+        },
+        "offline-banner": {
+          "label": "Offline banner"
+        },
+        "new-messages-bar": {
+          "label": "New messages bar"
+        }
+      }
+    },
+    "Composer": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "empty": {
+          "label": "Empty",
+          "default": true
+        },
+        "mention-picker": {
+          "label": "Mention picker"
+        },
+        "not-in-channel-warning": {
+          "label": "Not in channel warning"
+        },
+        "everyone-warning": {
+          "label": "Everyone warning"
+        },
+        "send-failed": {
+          "label": "Send failed"
+        },
+        "uploading": {
+          "label": "Uploading"
+        },
+        "upload-failed": {
+          "label": "Upload failed"
+        },
+        "external-warning": {
+          "label": "External warning"
+        }
+      },
+      "description": "The message box. Lives inside Channel and Thread; modelled as its own screen so its states can be named."
+    },
+    "Thread": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "replies": {
+          "label": "Replies",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "parent-deleted": {
+          "label": "Parent deleted"
+        },
+        "new-replies": {
+          "label": "New replies"
+        }
+      }
+    },
+    "Message actions": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "menu": {
+          "label": "Menu",
+          "default": true
+        },
+        "editing": {
+          "label": "Editing"
+        },
+        "delete-confirm": {
+          "label": "Delete confirm"
+        },
+        "edit-expired": {
+          "label": "Edit expired"
+        }
+      }
+    },
+    "Activity": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "items": {
+          "label": "Items",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "all-caught-up": {
+          "label": "All caught up"
+        }
+      }
+    },
+    "Sidebar": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "default": {
+          "label": "Default",
+          "default": true
+        },
+        "unreads": {
+          "label": "Unreads"
+        },
+        "mention-badge": {
+          "label": "Mention badge"
+        },
+        "drafts": {
+          "label": "Drafts"
+        },
+        "guest-limited": {
+          "label": "Guest limited"
+        }
+      }
+    },
+    "Search": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "results": {
+          "label": "Results",
+          "default": true
+        },
+        "typing-suggestions": {
+          "label": "Typing suggestions"
+        },
+        "no-results": {
+          "label": "No results"
+        },
+        "history-limited": {
+          "label": "History limited"
+        }
+      }
+    },
+    "File viewer": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "preview": {
+          "label": "Preview",
+          "default": true
+        },
+        "deleted": {
+          "label": "Deleted"
+        },
+        "no-access": {
+          "label": "No access"
+        }
+      }
+    },
+    "Huddle": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "connected": {
+          "label": "Connected",
+          "default": true
+        },
+        "alone": {
+          "label": "Alone"
+        },
+        "sharing-screen": {
+          "label": "Sharing screen"
+        },
+        "viewing-screen": {
+          "label": "Viewing screen"
+        },
+        "reconnecting": {
+          "label": "Reconnecting"
+        },
+        "mic-blocked": {
+          "label": "Mic blocked"
+        }
+      }
+    },
+    "Invite people": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "external-email": {
+          "label": "External email"
+        },
+        "guest-options": {
+          "label": "Guest options"
+        },
+        "needs-approval": {
+          "label": "Needs approval"
+        },
+        "sent": {
+          "label": "Sent"
+        },
+        "plan-upsell": {
+          "label": "Plan upsell"
+        }
+      }
+    },
+    "Connect invite": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "accept": {
+          "label": "Accept",
+          "default": true
+        },
+        "choose-workspace": {
+          "label": "Choose workspace"
+        },
+        "awaiting-approval": {
+          "label": "Awaiting approval"
+        },
+        "expired": {
+          "label": "Expired"
+        }
+      },
+      "description": "Web page the invited person lands on."
+    },
+    "Admin: Approvals": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "pending": {
+          "label": "Pending",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "approved": {
+          "label": "Approved"
+        },
+        "denied": {
+          "label": "Denied"
+        }
+      }
+    },
+    "Admin: Members": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "list": {
+          "label": "List",
+          "default": true
+        },
+        "deactivate-confirm": {
+          "label": "Deactivate confirm"
+        },
+        "deactivated": {
+          "label": "Deactivated"
+        },
+        "transfer-ownership": {
+          "label": "Transfer ownership"
+        },
+        "idp-managed": {
+          "label": "Idp managed"
+        }
+      }
+    },
+    "App directory": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "app-page": {
+          "label": "App page",
+          "default": true
+        },
+        "request-form": {
+          "label": "Request form"
+        },
+        "requested": {
+          "label": "Requested"
+        },
+        "restricted": {
+          "label": "Restricted"
+        }
+      }
+    },
+    "App message": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "buttons": {
+          "label": "Buttons",
+          "default": true
+        },
+        "working": {
+          "label": "Working"
+        },
+        "done": {
+          "label": "Done"
+        },
+        "expired": {
+          "label": "Expired"
+        }
+      },
+      "description": "An interactive message posted by an app, inside Channel."
+    },
+    "Sign in": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "default": {
+          "label": "Default",
+          "default": true
+        },
+        "sso": {
+          "label": "Sso"
+        },
+        "create-account": {
+          "label": "Create account"
+        },
+        "signed-out-notice": {
+          "label": "Signed out notice"
+        }
+      }
+    },
+    "M Channel": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "messages": {
+          "label": "Messages",
+          "default": true
+        },
+        "offline-banner": {
+          "label": "Offline banner"
+        },
+        "queued-messages": {
+          "label": "Queued messages"
+        },
+        "not-cached": {
+          "label": "Not cached"
+        }
+      }
+    },
+    "M Thread": {
+      "status": "missing",
+      "surface": "mobile",
+      "states": {
+        "replies": {
+          "label": "Replies",
+          "default": true
+        },
+        "send-failed": {
+          "label": "Send failed"
+        }
+      }
+    },
+    "Push": {
+      "status": "missing",
+      "surface": "push",
+      "states": {
+        "mention": {
+          "label": "Mention",
+          "default": true
+        },
+        "dm": {
+          "label": "Dm"
+        },
+        "huddle": {
+          "label": "Huddle"
+        },
+        "thread-reply": {
+          "label": "Thread reply"
+        }
+      }
+    },
+    "Email": {
+      "status": "missing",
+      "surface": "email",
+      "states": {
+        "connect-invite": {
+          "label": "Connect invite",
+          "default": true
+        },
+        "guest-invite": {
+          "label": "Guest invite"
+        },
+        "expiry-warning": {
+          "label": "Expiry warning"
+        }
+      }
+    }
+  },
+  "objects": {
+    "message": {
+      "label": "Message",
+      "description": "One post in a channel, DM or thread",
+      "states": {
+        "draft": {},
+        "scheduled": {},
+        "sending": {},
+        "sent": {},
+        "failed": {},
+        "edited": {},
+        "deleted": {}
+      },
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "from": "sending",
+          "to": "sent"
+        },
+        {
+          "from": "sending",
+          "to": "failed"
+        },
+        {
+          "from": "failed",
+          "to": "sending"
+        },
+        {
+          "from": "draft",
+          "to": "scheduled"
+        },
+        {
+          "from": "scheduled",
+          "to": "sending"
+        },
+        {
+          "from": "sent",
+          "to": "edited"
+        },
+        {
+          "from": "edited",
+          "to": "edited"
+        },
+        {
+          "from": "sent",
+          "to": "deleted"
+        },
+        {
+          "from": "edited",
+          "to": "deleted"
+        },
+        {
+          "from": "failed",
+          "to": "deleted"
+        }
+      ]
+    },
+    "channel": {
+      "label": "Channel",
+      "description": "A named conversation. Visibility (public/private), sharing with other orgs and archiving are three separate things in the real product; here they are one state list.",
+      "states": {
+        "public": {},
+        "private": {},
+        "shared": {},
+        "archived": {},
+        "deleted": {}
+      },
+      "transitions": [
+        {
+          "from": "public",
+          "to": "private"
+        },
+        {
+          "from": "public",
+          "to": "shared"
+        },
+        {
+          "from": "private",
+          "to": "shared"
+        },
+        {
+          "from": "shared",
+          "to": "public"
+        },
+        {
+          "from": "public",
+          "to": "archived"
+        },
+        {
+          "from": "private",
+          "to": "archived"
+        },
+        {
+          "from": "shared",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": "public"
+        },
+        {
+          "from": "archived",
+          "to": "deleted"
+        }
+      ]
+    },
+    "membership": {
+      "label": "Membership",
+      "description": "One person's place in one channel",
+      "states": {
+        "none": {},
+        "invited": {},
+        "pending-approval": {},
+        "member": {},
+        "left": {},
+        "removed": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "invited"
+        },
+        {
+          "from": "invited",
+          "to": "pending-approval"
+        },
+        {
+          "from": "pending-approval",
+          "to": "member"
+        },
+        {
+          "from": "invited",
+          "to": "member"
+        },
+        {
+          "from": "none",
+          "to": "member"
+        },
+        {
+          "from": "member",
+          "to": "left"
+        },
+        {
+          "from": "member",
+          "to": "removed"
+        },
+        {
+          "from": "pending-approval",
+          "to": "none"
+        },
+        {
+          "from": "invited",
+          "to": "none"
+        }
+      ]
+    },
+    "notification": {
+      "label": "Notification",
+      "description": "One alert for one person about one message",
+      "states": {
+        "queued": {},
+        "suppressed": {},
+        "delivered": {},
+        "read": {},
+        "cleared": {}
+      },
+      "transitions": [
+        {
+          "from": "queued",
+          "to": "delivered"
+        },
+        {
+          "from": "queued",
+          "to": "suppressed"
+        },
+        {
+          "from": "suppressed",
+          "to": "delivered"
+        },
+        {
+          "from": "delivered",
+          "to": "read"
+        },
+        {
+          "from": "delivered",
+          "to": "cleared"
+        }
+      ]
+    },
+    "huddle": {
+      "label": "Huddle",
+      "description": "A live audio/screen session in a channel or DM",
+      "states": {
+        "idle": {},
+        "live": {},
+        "sharing": {},
+        "ended": {}
+      },
+      "transitions": [
+        {
+          "from": "idle",
+          "to": "live"
+        },
+        {
+          "from": "live",
+          "to": "sharing"
+        },
+        {
+          "from": "sharing",
+          "to": "live"
+        },
+        {
+          "from": "live",
+          "to": "ended"
+        },
+        {
+          "from": "sharing",
+          "to": "ended"
+        }
+      ]
+    },
+    "file": {
+      "label": "File",
+      "description": "An uploaded file attached to a message",
+      "states": {
+        "uploading": {},
+        "shared": {},
+        "failed": {},
+        "deleted": {}
+      },
+      "transitions": [
+        {
+          "from": "uploading",
+          "to": "shared"
+        },
+        {
+          "from": "uploading",
+          "to": "failed"
+        },
+        {
+          "from": "failed",
+          "to": "uploading"
+        },
+        {
+          "from": "shared",
+          "to": "deleted"
+        }
+      ]
+    },
+    "app": {
+      "label": "App",
+      "description": "An integration or bot in the workspace",
+      "states": {
+        "requested": {},
+        "approved": {},
+        "denied": {},
+        "installed": {},
+        "removed": {}
+      },
+      "transitions": [
+        {
+          "from": "requested",
+          "to": "approved"
+        },
+        {
+          "from": "requested",
+          "to": "denied"
+        },
+        {
+          "from": "approved",
+          "to": "installed"
+        },
+        {
+          "from": "installed",
+          "to": "removed"
+        }
+      ]
+    },
+    "account": {
+      "label": "Account",
+      "description": "A person in a workspace. Mixes lifecycle (invited, active, deactivated) with presence (away, dnd) because the model has one state list per object.",
+      "states": {
+        "invited": {},
+        "active": {},
+        "away": {},
+        "dnd": {},
+        "deactivated": {}
+      },
+      "transitions": [
+        {
+          "from": "invited",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "away"
+        },
+        {
+          "from": "away",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "dnd"
+        },
+        {
+          "from": "dnd",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "deactivated"
+        },
+        {
+          "from": "away",
+          "to": "deactivated"
+        },
+        {
+          "from": "deactivated",
+          "to": "active"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "Offline",
+      "surfaces": [
+        "desktop",
+        "mobile"
+      ]
+    },
+    "dnd": {
+      "label": "Do Not Disturb is on",
+      "surfaces": [
+        "push"
+      ]
+    },
+    "notifications-off": {
+      "label": "OS notifications off",
+      "surfaces": [
+        "push",
+        "mobile"
+      ]
+    },
+    "multi-device": {
+      "label": "Signed in and active on another device"
+    },
+    "free-plan": {
+      "label": "Workspace is on the free plan (90 days of history, no guests)"
+    },
+    "session-expired": {
+      "label": "Session expired / signed out remotely"
+    }
+  },
+  "rules": {
+    "r-deleted-msg": {
+      "text": "A deleted message disappears for everyone at once. If it had thread replies, the thread stays under \"This message was deleted.\"",
+      "decides": "object:message:deleted"
+    },
+    "r-offline-queue": {
+      "text": "Offline, anything the person sends is queued on that device and sent on reconnect; reading shows cached content under an Offline banner.",
+      "decides": "condition:offline"
+    },
+    "r-archived": {
+      "text": "An archived channel is read-only for everyone: the composer is replaced by a banner, history and search still work.",
+      "decides": "object:channel:archived"
+    },
+    "r-deactivated": {
+      "text": "A deactivated person's messages and files stay. Their name shows \"(deactivated)\", they cannot be mentioned, DMed or invited.",
+      "decides": "object:account:deactivated"
+    }
+  }
+}

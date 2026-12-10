@@ -1,0 +1,216 @@
+{
+  "id": "uc-chat-02",
+  "title": "Rewrite an earlier prompt and compare the two answers",
+  "goal": "answer",
+  "personas": [
+    "nina"
+  ],
+  "group": "chat",
+  "status": "wanted",
+  "trigger": "Three turns in, she sees her second prompt sent the assistant the wrong way.",
+  "outcome": "Two branches exist; she carries on in the better one.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Hover the second prompt and click Edit.",
+      "response": "The prompt becomes an editor in place.",
+      "surface": "desktop",
+      "screen": "Composer",
+      "screenState": "editing-earlier",
+      "objects": [
+        "conversation",
+        "response"
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Change the text and save.",
+      "response": "Everything below that prompt is replaced; a new answer streams; \"2 / 2\" with arrows appears by the prompt.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "streaming",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "complete",
+          "to": "superseded"
+        },
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "streaming"
+        }
+      ],
+      "note": "Two later responses are superseded at once and one new one starts: three instances of the same object in one step."
+    },
+    {
+      "actor": "system",
+      "action": "The new answer finishes.",
+      "response": "The branch marker stays.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "branched",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ],
+      "note": "The assistant is the actor here; written as system."
+    },
+    {
+      "actor": "nina",
+      "action": "Click the left arrow.",
+      "response": "The old prompt and all the turns that followed it are back.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "branched",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "superseded",
+          "to": "complete"
+        }
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Flip to the branch she prefers and carry on.",
+      "response": "The next prompt is added to that branch only.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "streaming"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "She wants a different answer to the same prompt.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click Retry under the answer instead.",
+          "response": "A sibling answer streams; the marker is on the answer, not the prompt.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "streaming",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "complete",
+              "to": "superseded"
+            },
+            {
+              "object": "response",
+              "from": "thinking",
+              "to": "streaming"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The old branch had created a calendar event through a connector.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The new branch starts clean.",
+          "response": "The event still exists in the calendar; nothing in the new branch says so.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "streaming",
+          "objects": [
+            "tool-call"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "2b",
+      "at": 2,
+      "when": "The turns below had built an artifact up to version 4.",
+      "candidate": "object:artifact:rendered",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The artifact panel follows the branch.",
+          "response": "It shows version 1 again; versions 2 to 4 are only reachable from the old branch.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "versions",
+          "objects": [
+            "artifact"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": 3
+      }
+    },
+    {
+      "id": "2c",
+      "at": 2,
+      "when": "Her allowance runs out as she saves.",
+      "candidate": "object:quota:exhausted",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Save.",
+          "response": "The edit is kept as a new branch with no answer; Send is disabled.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "disabled-limit"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "A branch with a prompt and no answer."
+      }
+    },
+    {
+      "id": "4a",
+      "at": 4,
+      "when": "She opens the conversation on her phone.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open the chat on the phone.",
+          "response": "The phone shows the latest branch, whichever one she left selected on the desktop.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "complete"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Branch selection is per device."
+      }
+    }
+  ],
+  "decisions": {
+    "object:artifact:rendered": {
+      "decision": "handled",
+      "extension": "2b",
+      "by": "owner"
+    },
+    "object:quota:exhausted": {
+      "decision": "handled",
+      "extension": "2c",
+      "by": "owner"
+    }
+  }
+}

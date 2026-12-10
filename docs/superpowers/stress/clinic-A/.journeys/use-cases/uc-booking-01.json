@@ -1,0 +1,159 @@
+{
+  "id": "uc-booking-01",
+  "title": "Book an appointment",
+  "goal": "get-seen",
+  "personas": [
+    "patient"
+  ],
+  "group": "booking",
+  "status": "wanted",
+  "origin": "brief",
+  "trigger": "Priya needs a check-up, a follow-up or a telehealth visit.",
+  "outcome": "The visit is booked with the clinician she chose and shows in My appointments.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "objects": {
+      "slot": "open",
+      "appointment": null
+    }
+  },
+  "steps": [
+    {
+      "actor": "patient",
+      "action": "Open Book; choose a reason and a clinician.",
+      "response": "The clinician's open times are listed.",
+      "surface": "phone",
+      "screen": "Book",
+      "ends": {
+        "screen": "Slots",
+        "screenState": "open"
+      }
+    },
+    {
+      "actor": "patient",
+      "action": "Pick a time.",
+      "response": "The booking is shown for review.",
+      "surface": "phone",
+      "screen": "Slots",
+      "screenState": "open",
+      "objects": [
+        "slot"
+      ],
+      "ends": {
+        "screen": "Confirm booking",
+        "screenState": "review"
+      }
+    },
+    {
+      "actor": "patient",
+      "action": "Confirm.",
+      "response": "The visit is booked; the slot is no longer offered to others.",
+      "surface": "phone",
+      "screen": "Confirm booking",
+      "screenState": "review",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": null,
+          "to": "booked"
+        },
+        {
+          "object": "slot",
+          "from": "open",
+          "to": "full"
+        }
+      ],
+      "ends": {
+        "screen": "Appointment",
+        "screenState": "details"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "1a",
+      "at": 1,
+      "when": "The clinician has no times in the coming weeks.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Choose a reason and a clinician.",
+          "response": "\"No times available\"; she can choose another clinician.",
+          "surface": "phone",
+          "screen": "Book",
+          "ends": {
+            "screen": "Slots",
+            "screenState": "none"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing booked with this clinician."
+      }
+    },
+    {
+      "id": "2a",
+      "at": 2,
+      "when": "The time she wants is full.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Tap the full time.",
+          "response": "It offers Join waitlist.",
+          "surface": "phone",
+          "screen": "Slots",
+          "screenState": "full",
+          "objects": [
+            "slot"
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-waitlist-01"
+      }
+    },
+    {
+      "id": "3a",
+      "at": 3,
+      "when": "Someone else booked the time while she was reviewing.",
+      "steps": [
+        {
+          "actor": "patient",
+          "action": "Confirm.",
+          "response": "\"That time was just taken\"; back to the times.",
+          "surface": "phone",
+          "screen": "Confirm booking",
+          "screenState": "review",
+          "ends": {
+            "screen": "Confirm booking",
+            "screenState": "taken"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": 2
+      }
+    }
+  ],
+  "decisions": {
+    "screen:Slots:none": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "1a"
+      ]
+    },
+    "screen:Confirm booking:taken": {
+      "decision": "handled",
+      "by": "owner",
+      "extensions": [
+        "3a"
+      ]
+    }
+  }
+}

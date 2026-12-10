@@ -1,0 +1,23 @@
+{
+  "id": "uc-data-01",
+  "title": "Export my log to a CSV file",
+  "goal": "remember",
+  "personas": ["rae"],
+  "group": "data",
+  "status": "wanted",
+  "origin": "own need",
+  "trigger": "New phone next week; Rae wants a copy she controls.",
+  "outcome": "A CSV file with one row per book is saved where Rae chose.",
+  "frequency": { "cadence": "rarely" },
+  "start": { "seed": "library-12", "conditions": [] },
+  "steps": [
+    { "actor": "rae", "action": "Open Settings, tap Export to CSV.", "response": "The phone's share sheet opens with reading-log.csv.",
+      "surface": "phone", "screen": "Settings",
+      "ends": { "screen": "Share sheet" } },
+    { "actor": "rae", "action": "Choose Save to Files.", "response": "Saved. Back in Settings.",
+      "surface": "phone", "screen": "Share sheet",
+      "ends": { "screen": "Settings" } }
+  ],
+  "extensions": [],
+  "decisions": {}
+}
