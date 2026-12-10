@@ -254,10 +254,19 @@ async function productValidate(dir) {
   return !errors.length && !problems.length;
 }
 
+/** derive(), or the validation errors and exit 1 when the model's files are too wrong to derive from. */
+function deriveOrDie(dir, project, useCases, opts) {
+  try { return derive(project, useCases, opts); } catch {
+    const { errors } = validateProduct(project, useCases);
+    for (const e of errors) console.error(`error    ${e}`);
+    die(`${rel(dir)}: ${errors.length} error(s). Fix them, then run this again.`);
+  }
+}
+
 async function productStatus(dir) {
   const { project, useCases, problems } = await loadProduct(dir);
   for (const p of problems) console.error(`error    ${p}`);
-  const d = derive(project, useCases);
+  const d = deriveOrDie(dir, project, useCases);
   const goals = project.goals || {};
   const groups = new Map();
   for (const u of useCases) {
@@ -289,7 +298,7 @@ async function coverageCmd() {
   const dir = await productDir(args[0]);
   const { project, useCases, problems } = await loadProduct(dir);
   for (const p of problems) console.error(`error    ${p}`);
-  const d = derive(project, useCases, { raw });
+  const d = deriveOrDie(dir, project, useCases, { raw });
   if (json) { console.log(JSON.stringify(d, null, 1)); return; }
   const only = args[1];
   if (only && !d.useCases[only]) die(`No use case ${only}.`);

@@ -7,6 +7,7 @@ import { addedErrors, undoEntry } from "./edits.js";
 import { derive, coverage } from "./index.js";
 import { validateProduct } from "./validate.js";
 import {
+  safeId,
   readFiles, toModel, writeFiles, toText, writeAtomic, appendHistory, readHistory, loadState, saveState, markWritten, ensureIgnore,
 } from "./workspace.js";
 
@@ -176,7 +177,8 @@ const writeDraftJson = (dir, d) => writeAtomic(join(dir, "drafts", d.id, "draft.
 
 /** Find a draft by id in <dir>/drafts. */
 async function findDraft(dir, id) {
-  const folder = join(dir, "drafts", String(id));
+  if (!safeId(id)) return null;
+  const folder = join(dir, "drafts", id);
   try { if (!(await stat(folder)).isDirectory()) return null; } catch { return null; }
   return readDraft(folder);
 }

@@ -4,7 +4,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createProductHandler } from "./server.js";
+import { createProductHandler, hostAllowed, pathOf } from "./server.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SRC = resolve(ROOT, "src");
@@ -46,8 +46,10 @@ export function createAppServer(dir, opts = {}) {
   const product = createProductHandler(dir, { ...rest, page: () => appPage(settings) });
   async function handle(req, res) {
     try {
+      if (!hostAllowed(req)) { res.writeHead(403, { "content-type": "text/plain" }).end("This page answers only on this machine's own address."); return; }
+      const p = pathOf(req);
+      if (p === null) { res.writeHead(400, { "content-type": "text/plain" }).end("Bad path"); return; }
       if (await product.handle(req, res)) return;
-      const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
       if (req.method === "GET" && p.startsWith("/src/")) await sendFile(res, SRC, p.slice(5));
       else if (req.method === "GET" && p.startsWith("/files/")) await sendFile(res, root, p.slice(7));
       else res.writeHead(404).end("Not found");

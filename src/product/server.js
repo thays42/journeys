@@ -47,6 +47,22 @@ function readBody(req) {
   });
 }
 
+/**
+ * Is the request addressed to this machine? The Host must be localhost, an IP address or a .local name. A page on
+ * another site that points its own name at this machine (DNS rebinding) sends that name as Host, and is refused.
+ */
+export function hostAllowed(req) {
+  const host = String(req.headers.host || "").toLowerCase();
+  const name = host.startsWith("[") ? host.slice(0, host.indexOf("]") + 1) : host.replace(/:\d+$/, "");
+  return name === "localhost" || name === "[::1]" || /^\d{1,3}(\.\d{1,3}){3}$/.test(name) || /^\[[0-9a-f:.]+\]$/.test(name)
+    || /^[a-z0-9-]+\.local$/.test(name);
+}
+
+/** The decoded path of a request, or null when it cannot be decoded. */
+export function pathOf(req) {
+  try { return decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { return null; }
+}
+
 /** Only this page may write: JSON content type (a cross-site form cannot send it) and, when sent, a matching Origin. */
 const allowed = (req) => req.method === "POST" && /^application\/json\b/.test(req.headers["content-type"] || "")
   && (!req.headers.origin || req.headers.origin === `http://${req.headers.host}`);
@@ -318,8 +334,9 @@ export function createProductHandler(dir, { now, page: pageHtml } = {}) {
   }
 
   async function handle(req, res) {
-    const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    const p = pathOf(req);
     if (!WRITES.has(p) && !READS.has(p)) return false;
+    if (!hostAllowed(req)) { json(res, 403, { ok: false, error: "This page answers only on this machine's own address." }); return true; }
     try {
       await ready;
       if (WRITES.has(p)) {

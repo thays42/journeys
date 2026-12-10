@@ -19,6 +19,9 @@ const useCaseNames = async (dir) => {
 };
 
 /** The text a model file is written as: 2-space JSON and a trailing newline. */
+/** An id that names one file or folder: no path separators, no "..", so a request cannot reach outside its folder. */
+export const safeId = (id) => typeof id === "string" && /^[A-Za-z0-9][\w.-]*$/.test(id) && !id.includes("..");
+
 export const toText = (doc) => JSON.stringify(doc, null, 2) + "\n";
 
 /** sha256 hex of a text. */

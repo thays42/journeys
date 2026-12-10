@@ -14,6 +14,14 @@ const unknownLimits = (m, st) => (Array.isArray(st.checks) ? st.checks : []).fil
 const indexIn = (uc, id) => mainSteps(uc).findIndex((s) => s.id === id);
 
 export function validateProduct(project, useCases) {
+  try { return checkProduct(project, useCases); } catch (e) {
+    // A wrongly-typed file (steps as a string, a null transition) stops the model being built: the schemas name it.
+    const schema = schemaErrors(project, useCases);
+    return { errors: schema.length ? [...new Set(schema)] : [`project: the model cannot be read: ${e.message}`], warnings: [] };
+  }
+}
+
+function checkProduct(project, useCases) {
   const errors = [], warnings = [];
   const m = createModel(project, useCases);
   const d = derive(project, useCases);

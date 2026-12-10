@@ -5,7 +5,7 @@ import { readFile, writeFile, readdir, rename, rm } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { writeAtomic, toText, appendHistory, readHistory, ensureIgnore } from "./workspace.js";
+import { writeAtomic, toText, appendHistory, readHistory, ensureIgnore, safeId } from "./workspace.js";
 import { readDraft } from "./drafts.js";
 
 const REQ = "requests";
@@ -46,6 +46,7 @@ export function newRequestId(now, existing = []) {
 let holds = 0;
 /** Take requests/<name> under a private name, or null when it is not there (someone else has it). */
 async function take(dir, name) {
+  if (!safeId(name)) return null;
   const held = join(reqDir(dir), `${name}.held-${process.pid}-${++holds}`);
   try { await rename(join(reqDir(dir), name), held); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
   return { held, request: await readJson(held) };
@@ -124,7 +125,7 @@ export async function claimNext(dir, { pid, now } = {}) {
 
 /** A discarded draft as History stores it (draft.json without folder), its folder removed. */
 async function discardDraft(dir, draftId) {
-  if (typeof draftId !== "string" || !/^[^./\\][^/\\]*$/.test(draftId)) return { id: draftId };
+  if (!safeId(draftId)) return { id: draftId };
   const folder = join(dir, "drafts", draftId);
   const { folder: _, ...d } = await readDraft(folder);
   await rm(folder, { recursive: true, force: true });
@@ -136,6 +137,7 @@ async function discardDraft(dir, draftId) {
  * anyway is recorded in History as discarded. On a cancelled request it is discarded and { discarded: true } returned.
  */
 export async function finish(dir, id, { pid, draft, reply, now } = {}) {
+  if (!safeId(id)) throw new Error(`No request ${id}`);
   const h = await holdClaim(dir, id, pid);
   if (h) {
     const r = { ...h.request, status: "done", finished: iso(now), ...(draft ? { draft } : {}), ...(reply != null ? { reply } : {}) };
