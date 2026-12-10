@@ -28,9 +28,6 @@ export function ucSurfaces(uc) {
   return s;
 }
 
-/** Group of a use case: its `group`, else read from the id uc-<group>-<nn>. */
-export const groupOf = (uc) => uc.group || (/^uc-(.+)-[^-]+$/.exec(uc.id || "") || [])[1];
-
 /**
  * Map<key, { key, kind, anchor, question }>, made once per use case at its first anchor.
  * Screen questions are asked once per screen (questions.js) unless perUseCaseScreens is set.
