@@ -8,6 +8,9 @@ import { UseCasesList } from "./use-cases.js";
 import { Definition } from "./definition.js";
 import { Walkthrough } from "./walkthrough.js";
 import { UseCaseMap } from "./map.js";
+import { Inbox } from "./inbox.js";
+import { Coverage } from "./coverage.js";
+import { History } from "./history.js";
 import { Empty } from "./ui.js";
 
 /** A lens that is not built yet: its name and an empty state. */
@@ -17,6 +20,9 @@ const Placeholder = ({ lens }) => html`<section>
 </section>`;
 
 const LENSES = {
+  inbox: ({ route }) => html`<${Inbox} route=${route} />`,
+  coverage: ({ route }) => html`<${Coverage} key=${JSON.stringify(route.params)} route=${route} />`,
+  history: () => html`<${History} />`,
   "use-cases": ({ route }) => html`<${UseCasesList} route=${route} />`,
   uc: ({ route }) => html`<${UseCasePage} route=${route} tabs=${{ definition: Definition, walkthrough: Walkthrough, map: UseCaseMap }} />`,
 };

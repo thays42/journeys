@@ -1,7 +1,7 @@
 // Browser tests for the product explorer (src/app/), served through plan 2's handler. Skips when Playwright is not installed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { loadPlaywright } from "../src/drift.js";
 import { startApp } from "./helpers/app.js";
@@ -289,6 +289,34 @@ test("Definition lists decisions with Review and Reopen, and edits their reason"
     await dec.getByRole("button", { name: "Reopen" }).nth(1).click();
     await t.page.getByRole("status").getByText("Reopened").waitFor();
     assert.deepEqual(Object.keys(JSON.parse(await readFile(file, "utf8")).decisions), [k1]);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
+test("a layer-0 product shows only what it has", { skip }, async () => {
+  const t = await startApp(browser, { setup: async (root, dir) => {
+    await rm(dir, { recursive: true, force: true });
+    await mkdir(join(dir, "use-cases"), { recursive: true });
+    await writeFile(join(dir, "project.json"), JSON.stringify({ project: { name: "Tip calculator" } }, null, 1));
+    await writeFile(join(dir, "use-cases", "uc-tip-01.json"), JSON.stringify({ id: "uc-tip-01", title: "Split the bill", steps: [
+      { id: "amount", action: "Type the bill" }, { id: "split", action: "Pick how many people", response: "Each share is shown" }] }, null, 1));
+    await writeFile(join(dir, "use-cases", "uc-tip-02.json"), JSON.stringify({ id: "uc-tip-02", title: "Round up the tip", steps: [
+      { id: "tip", action: "Pick a tip" }, { id: "round", action: "Round up", response: "The total is a whole number" }] }, null, 1));
+  } });
+  try {
+    await t.page.goto(t.url + "#/inbox");
+    const r = rail(t.page);
+    await r.getByRole("link", { name: /Use cases/ }).waitFor();
+    const links = await r.getByRole("link").allInnerTexts();
+    assert.deepEqual(links.map((l) => l.split("\n")[0].trim()), ["Inbox", "Coverage", "History", "Use cases"]);
+    await t.page.getByRole("heading", { name: "Inbox", level: 1 }).waitFor();
+    await t.page.goto(t.url + "#/coverage");
+    await t.page.getByRole("heading", { name: "Coverage", level: 1 }).waitFor();
+    assert.match(await t.page.getByRole("region", { name: "Coverage numbers" }).innerText(), /0[\s\S]*Open/);
+    await t.page.goto(t.url + "#/uc/uc-tip-01/map");
+    await t.page.locator('[data-map-step="split"]').waitFor();
+    await t.page.goto(t.url + "#/uc/uc-tip-01/walkthrough");
+    await t.page.getByRole("heading", { name: "Text walkthrough" }).waitFor();
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });
