@@ -32,7 +32,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below
 | `journeys init [dir] --name NAME` | Create a minimal `.journeys/project.json` and an empty `use-cases/` (the product model) |
 | `journeys status` | Journeys, gaps, screens to build |
 | `journeys validate` | Check all files. Errors name the file to fix |
-| `journeys serve [--theme css] [--port n]` | Local explorer at http://127.0.0.1:4321/ |
+| `journeys serve [--port n]` | Local explorer at http://127.0.0.1:4321/ |
 | `journeys build -o out.html` | One self-contained HTML file |
 | `journeys split journeys.json` | Old single file to `.journeys/` folder |
 | `journeys join -o journeys.json` | Folder to one file |

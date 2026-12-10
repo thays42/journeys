@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { loadPlaywright } from "../src/drift.js";
 import { startApp } from "./helpers/app.js";
+import { dwellFor, DWELL } from "../src/app/player.js";
 
 const playwright = loadPlaywright();
 const skip = playwright ? false : "playwright is not installed";
@@ -210,4 +211,13 @@ test("a step with views offers a viewer switch that shows that viewer's screen",
     await viewer.waitFor({ state: "detached" });
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
+});
+
+test("dwellFor: one short pause per step boundary, none after a step that ends on a hold, a still pause without beats", () => {
+  assert.equal(dwellFor({ beats: [{ hold: 400 }, { tap: "save" }] }), DWELL.beats);
+  assert.equal(dwellFor({ beats: [{ hold: 400 }, { tap: "save" }, { hold: 300 }] }), 0);
+  assert.equal(dwellFor({ beats: [{ hold: 400 }, { tap: "save" }, { hold: 0, label: "x" }] }), 0);
+  assert.equal(dwellFor({}), DWELL.still);
+  assert.equal(dwellFor({ beats: [] }), DWELL.still);
+  assert.ok(DWELL.beats <= 400 && DWELL.beats > 0);
 });

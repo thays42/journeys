@@ -4,6 +4,7 @@ import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
 import { EditField, Empty } from "./ui.js";
 import { markOpened } from "./use-cases.js";
+import { Comments } from "./comments.js";
 
 export const UC_TABS = [["definition", "Definition", "1"], ["walkthrough", "Walkthrough", "2"], ["map", "Map", "3"]];
 
@@ -35,5 +36,6 @@ export function UseCasePage({ route, tabs = {} }) {
       ${UC_TABS.map(([t, name, k]) => html`<a key=${t} href=${href("uc", u.id, t)} class=${t === route.tab ? "ja-tab is-here" : "ja-tab"} aria-current=${t === route.tab ? "page" : undefined}>${name}<kbd class="ja-kbd">${k}</kbd></a>`)}
     </nav>
     ${Tab ? html`<${Tab} useCase=${u} route=${route} />` : html`<${Empty} title=${label}>The ${label} of this use case is not built yet.<//>`}
+    <${Comments} key=${u.id} useCase=${u} />
   </article>`;
 }

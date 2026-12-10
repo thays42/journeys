@@ -6,15 +6,15 @@
   "license": "MIT",
   "bin": { "journeys": "cli/journeys.mjs" },
   "exports": {
-    ".": "./src/explorer.js",
+    ".": "./src/app/main.js",
     "./model": "./src/model.js",
     "./product": "./src/product/index.js",
     "./screen-client": "./src/screen-client.js",
     "./tokens.css": "./src/tokens.css",
-    "./explorer.css": "./src/explorer.css",
+    "./app.css": "./src/app/app.css",
     "./schema": "./schema/journeys.schema.json"
   },
-  "files": ["cli", "src", "schema", "themes", "index.html", "app.html"],
+  "files": ["cli", "src", "schema", "themes", "index.html"],
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test",

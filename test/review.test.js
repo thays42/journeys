@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { applyReview, importComments, cleanComment, loadReview, saveReview, reviewFile } from "../src/review.js";
 
@@ -80,27 +80,4 @@ test("CLI comments: list, import, reply --status, --all and --json", async () =>
   cli(dir, "comments", "reply", id, "ok", "--status", "resolved", "--author", "PM");
   assert.doesNotMatch(cli(dir, "comments"), new RegExp(id));
   assert.match(cli(dir, "comments", "--all"), new RegExp(`${id}\\s+resolved`));
-});
-
-test("serve /__review__ writes comments, and refuses other origins", async () => {
-  const dir = await project();
-  const port = 4700 + Math.floor(Math.random() * 200);
-  const p = spawn(process.execPath, [CLI, "serve", "--port", String(port)], { cwd: dir, stdio: ["ignore", "pipe", "pipe"] });
-  try {
-    await new Promise((res, rej) => { p.stdout.on("data", (d) => /Journeys:/.test(d) && res()); p.on("exit", rej); });
-    const u = `http://localhost:${port}/__review__`;
-    const body = JSON.stringify({ op: "add", comment: { journey: "j-a-01", step: 1, text: "From the page" } });
-    const ok = await fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body });
-    assert.equal(ok.status, 200);
-    assert.equal((await ok.json()).comments.length, 1);
-    assert.equal((await fetch(u, { method: "POST", headers: { "content-type": "text/plain" }, body })).status, 403);
-    assert.equal((await fetch(u, { method: "POST", headers: { "content-type": "application/json", origin: "http://evil.example" }, body })).status, 403);
-    // Writes in quick succession all land.
-    await Promise.all([1, 2, 3].map((n) => fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "add", comment: { journey: "j-a-01", text: "n" + n } }) })));
-    assert.equal((await loadReview(join(dir, ".journeys"))).comments.length, 4);
-    const page = await (await fetch(`http://localhost:${port}/`)).text();
-    const extras = await (await fetch(`http://localhost:${port}${JSON.parse(page.match(/window.JOURNEYS=(.*?)<\/script>/)[1]).extrasUrl}`)).json();
-    assert.equal(extras.review.writable, true);
-    assert.equal(extras.review.comments.length, 4);
-  } finally { p.kill(); }
 });

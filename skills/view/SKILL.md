@@ -14,7 +14,7 @@ Serve the Journeys explorer.
    If it reports errors, show them and stop.
 3. Start the server **in the background** (it keeps running):
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" serve [path] [--theme <css>] [--port <n>] [--root <dir>]
+   node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" serve [path] [--port <n>] [--root <dir>]
    ```
    Pass through options from `$ARGUMENTS`. If `.journeys/theme.css` exists, pass `--theme .journeys/theme.css`.
 4. Tell the user the URL (default http://127.0.0.1:4321/) and the keys: ← → steps, Space play or pause, `,` `.` beats, J play journey, [ ] journeys, 1 2 Definition or Walkthrough, S surface, ⌘K open.

@@ -1,10 +1,13 @@
 // Browser tests for the product explorer (src/app/), served through plan 2's handler. Skips when Playwright is not installed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadPlaywright } from "../src/drift.js";
-import { startApp } from "./helpers/app.js";
+import { startApp, FIXTURE } from "./helpers/app.js";
 
 const playwright = loadPlaywright();
 const skip = playwright ? false : "playwright is not installed";
@@ -319,4 +322,91 @@ test("a layer-0 product shows only what it has", { skip }, async () => {
     await t.page.getByRole("heading", { name: "Text walkthrough" }).waitFor();
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
+});
+
+// ---- the built file (journeys build): read-only, from file://, with no server
+
+const WRITE_ACTION = /^(Edit |Accept|Revise|Reject|Ask Claude|Not applicable|Make a rule|Make it a product-wide|Draft an extension|Propose|Find objects|Save|Undo|Reopen|Review$|Later$|Bring back|Mark |Decide|Set |Remove|Add |\+ |New use case|Elsewhere|Yes$|No$|Send|Cancel the request|Retry|Re-draft)/;
+
+test("the built file is read-only", { skip }, async () => {
+  const root = await mkdtemp(join(tmpdir(), "journeys-built-"));
+  const dir = join(root, ".journeys");
+  await cp(FIXTURE, dir, { recursive: true });
+  // A draft (so Accept would show if the page could write) and a preview (so the stage loads a rebased URL).
+  await mkdir(join(dir, "drafts", "d-lost"), { recursive: true });
+  await writeFile(join(dir, "drafts", "d-lost", "draft.json"), JSON.stringify({
+    id: "d-lost", created: "2026-12-10T10:00:00Z", summary: "The phone dies while paying",
+    groups: [{ label: "Extension lost-phone", ops: [{ op: "add", file: "use-cases/uc-park-01.json", path: "/extensions/-", value: {
+      id: "lost-phone", at: "pay", when: "The phone dies while paying.",
+      steps: [{ id: "lp1", action: "The screen goes dark.", response: "Nothing is charged; no session starts." }],
+      end: { outcome: "failure", text: "No session." } } }] }],
+  }, null, 1));
+  await mkdir(join(root, "screens"));
+  await writeFile(join(root, "screens", "zone.html"), `<!doctype html><meta charset="utf-8"><body><h1 id="t">Zone map</h1><script>
+    window.got = []; addEventListener("message", (e) => { if (e.data && e.data.type === "journeys:step") { window.got.push(e.data); document.getElementById("t").textContent = e.data.screen; } });
+  </script>`);
+  const p = JSON.parse(await readFile(join(dir, "project.json"), "utf8"));
+  p.screens["Zone map"].preview = "../screens/zone.html";
+  await writeFile(join(dir, "project.json"), JSON.stringify(p, null, 1));
+  await mkdir(join(dir, "review"));
+  await writeFile(join(dir, "review", "comments.json"), JSON.stringify({ comments: [{ id: "c-old1", useCase: "uc-park-01", step: null, text: "Is the zone always on the sign?", author: "Ana", created: "2026-12-09T10:00:00Z", status: "open", replies: [] }] }, null, 1));
+  const out = join(root, "site", "journeys.html");
+  const cli = fileURLToPath(new URL("../cli/journeys.mjs", import.meta.url));
+  const r = await new Promise((ok) => execFile(process.execPath, [cli, "build", root, "-o", out], (e, stdout, stderr) => ok({ code: e ? e.code : 0, stdout, stderr })));
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /Wrote /);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const errors = [], requests = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (q) => { if (!/^(file|data|about):/.test(q.url())) requests.push(q.url()); });
+  await page.addInitScript(() => { window.__copied = []; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied.push(t); } } }); });
+  const writeActions = async () => (await page.getByRole("button").allInnerTexts()).map((x) => x.replace(/\s+/g, " ").trim()).filter((x) => WRITE_ACTION.test(x));
+  try {
+    const url = pathToFileURL(out).href;
+    await page.goto(url);
+    // The Inbox renders from the data in the file.
+    await page.getByRole("heading", { name: "Inbox", level: 1 }).waitFor();
+    assert.match(page.url(), /#\/inbox$/);
+    assert.ok(await page.locator("li[data-item]").count() > 0, "Inbox rows");
+    assert.match(await page.title(), /Street parking/);
+    // No write action on any lens.
+    for (const hash of ["#/inbox", "#/coverage", "#/history", "#/use-cases", "#/uc/uc-park-01/definition", "#/uc/uc-park-01/map",
+      "#/uc/uc-park-01/walkthrough?s=draft:d-lost:lost-phone", "#/screens", "#/screen/Zone%20map", "#/objects", "#/conditions"]) {
+      await page.goto(url + hash);
+      await page.locator("main h1, main [role=region], main section").first().waitFor();
+      await page.waitForTimeout(150);
+      assert.equal(await page.getByRole("button", { name: /^Edit / }).count(), 0, `no pencil on ${hash}`);
+      assert.deepEqual(await writeActions(), [], `no write action on ${hash}`);
+      assert.equal(await page.getByRole("textbox", { name: /Ask Claude/ }).count(), 0, hash);
+    }
+    // A use case's Walkthrough plays, and the stage loads the preview at its rebased URL.
+    await page.goto(url + "#/uc/uc-park-01/walkthrough");
+    await page.locator('[aria-current="step"]').waitFor();
+    assert.match(await page.locator('[aria-current="step"]').innerText(), /^1\b/);
+    await page.getByRole("button", { name: /^Play/ }).click();
+    await page.getByRole("button", { name: /^Pause/ }).waitFor();
+    await page.waitForFunction(() => /^2\b/.test(document.querySelector('[aria-current="step"]').innerText), null, { timeout: 15000 });
+    await page.waitForFunction(() => [...document.querySelectorAll(".ja-device iframe")].some((f) => f.src.endsWith("/screens/zone.html") || f.src.includes("/screens/zone.html#")), null, { timeout: 8000 });
+    // Comments: the reader adds one, kept in this browser, and copies them for Claude.
+    const box = page.getByRole("region", { name: "Comments" });
+    await box.getByText("Is the zone always on the sign?").waitFor();
+    await box.getByRole("textbox", { name: "Your comment" }).fill("Step 2 needs the zone colour too.");
+    const on = box.getByRole("combobox", { name: "On" });
+    const labels = await on.locator("option").allInnerTexts();
+    assert.equal(labels[0], "The use case as a whole");
+    await on.selectOption({ label: labels.find((l) => /^Step 2 · /.test(l)) });
+    await box.getByRole("button", { name: "Comment", exact: true }).click();
+    await box.getByText("Step 2 needs the zone colour too.").waitFor();
+    await page.reload();
+    await page.getByRole("region", { name: "Comments" }).getByText("Step 2 needs the zone colour too.").waitFor();
+    await page.getByRole("button", { name: "Copy comments for Claude" }).click();
+    await page.getByText(/Copied\. Paste it to Claude/).waitFor();
+    const copied = JSON.parse((await page.evaluate(() => window.__copied))[0]);
+    const mine = copied.comments.find((c) => c.text === "Step 2 needs the zone colour too.");
+    assert.equal(mine.useCase, "uc-park-01");
+    assert.ok(mine.step, "anchored to a step id");
+    assert.ok(copied.comments.some((c) => c.id === "c-old1"));
+    assert.deepEqual(requests, [], "no server");
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); await rm(root, { recursive: true, force: true }); }
 });

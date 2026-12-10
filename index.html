@@ -5,36 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Journeys</title>
 <!--JE:STYLES-->
-<link rel="stylesheet" href="src/tokens.css">
-<link rel="stylesheet" href="src/explorer.css">
+<link rel="stylesheet" href="/src/tokens.css">
+<link rel="stylesheet" href="/src/app/app.css">
 <!--/JE:STYLES-->
-<style>html,body{margin:0}</style>
 </head>
 <body>
 <div id="app"></div>
+<!--JE:SETTINGS-->
 <!--JE:SCRIPT-->
 <script type="module">
-import { mount } from "./src/explorer.js";
-// Usually started by `journeys serve`. Standalone: ?data=<url of a single journeys.json (use `journeys join` for a folder)>  ?theme=<url of a CSS file overriding the tokens>
-const p = new URLSearchParams(location.search);
-const cfg = window.JOURNEYS || {};
-const src = cfg.dataUrl || p.get("data");
-const dataUrl = src ? new URL(src, location.href).href : null;
-const theme = cfg.themeUrl || p.get("theme");
-if (theme) document.head.insertAdjacentHTML("beforeend", `<link rel="stylesheet" href="${theme.replace(/"/g, "")}">`);
+import { mount } from "/src/app/main.js";
+// Started by `journeys serve` on a product folder, which sets window.JOURNEYS = { api, events, writable, base }.
+// The file `journeys build` writes sets { data, writable: false, base } and inlines the modules.
 const root = document.getElementById("app");
-try {
-  if (!dataUrl) throw new Error("no journeys file given. Run `journeys serve`, or add ?data=path/to/journeys.json");
-  const res = await fetch(dataUrl);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  const data = await res.json();
-  document.title = `${data.project && data.project.name ? data.project.name + " · " : ""}Journeys`;
-  // Extras (evidence from runs) come from `journeys serve`; standalone pages go without.
-  const extras = cfg.extrasUrl ? await fetch(cfg.extrasUrl).then((r) => (r.ok ? r.json() : {}), () => ({})) : {};
-  mount(root, { data, baseUrl: dataUrl, extras });
-} catch (e) {
-  root.innerHTML = `<p style="font-family:system-ui;padding:24px">Could not load journeys from <code>${dataUrl}</code>: ${e.message}</p>`;
-}
+const cfg = window.JOURNEYS || {};
+if (!cfg.api && !cfg.data) root.innerHTML = '<p style="font-family:system-ui;padding:24px">Start this page with <code>journeys serve</code> in a product folder, or open the file <code>journeys build</code> writes.</p>';
+else mount(root, cfg);
 </script>
 <!--/JE:SCRIPT-->
 </body>

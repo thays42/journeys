@@ -529,3 +529,15 @@ code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
 .ja-scope-set { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; border: none; }
 .ja-scope-set legend { width: 100%; margin-bottom: 4px; padding: 0; }
 .ja-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+
+/* ---- review comments (src/app/comments.js) */
+.ja-comments { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--je-border); display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
+.ja-comment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ja-comment { padding: 8px 12px; border: 1px solid var(--je-border); border-radius: var(--je-radius); background: var(--je-surface); }
+.ja-comment-text { margin: 4px 0 0; white-space: pre-wrap; }
+.ja-comment-reply { margin: 4px 0 0 16px; font-size: 14px; }
+.ja-comment-form { display: flex; flex-direction: column; gap: 8px; }
+.ja-comment-field { display: flex; align-items: center; gap: 8px; }
+.ja-comment-field .ja-input { font-size: 14px; flex: 1 1 auto; min-width: 0; }
+.ja-comment-box { width: 100%; box-sizing: border-box; font-size: 15px; resize: vertical; }
+.ja-comment-name { font-size: 14px; width: 12em; }

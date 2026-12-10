@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { compile, screenAtBeats } from "./beats.js";
 import { buildModel, colorSchemeOf, frameOf } from "./model.js";
 
-/** Height of the explorer's on-screen keyboard in px. Keep in step with KB_H in src/explorer.js. */
+/** Height of the explorer's on-screen keyboard in px. Keep in step with KB_H in src/app/player.js. */
 export const KB_H = 300;
 
 /** Path of the page that stands in for the explorer: it holds the preview iframe and collects its messages. */

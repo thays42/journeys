@@ -6,15 +6,16 @@ import { resolve, dirname, join, extname, basename, relative, sep } from "node:p
 import { fileURLToPath } from "node:url";
 import { validate, buildModel, testState } from "../src/model.js";
 import { loadReview, saveReview, applyReview, importComments, reviewFile, STATUSES } from "../src/review.js";
-import { locate, load, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
+import { locate, load, withFiles, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
 import { check as runCheck, checkReport, planCheck, planStates } from "../src/check.js";
-import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, rebaseEvidence, RUNS_DIR } from "../src/runs.js";
+import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, RUNS_DIR } from "../src/runs.js";
 import { isProductDir, loadProduct, derive, coverage as coverageOf, createModel } from "../src/product/index.js";
 import { legacyDoc, reachedStates } from "../src/product/legacy.js";
 import { numbers } from "../src/app/numbers.js";
 import { createAppServer } from "../src/product/app-server.js";
+import { buildPage } from "../src/product/build.js";
 import { validateProduct } from "../src/product/validate.js";
 import { readFiles, readHistory, ensureIgnore, toText } from "../src/product/workspace.js";
 import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
@@ -35,9 +36,9 @@ case's main scenario.
   history  [path] [--json] [-n N]        What changed: accepted and rejected drafts, edits, undos, replies
   draft check <folder>                   Check a draft folder (.journeys/drafts/<id>/) before marking a request done
   queue    list|next|done|fail|ask ...   Requests to Claude: list them, claim the next, answer one (journeys queue --help)
-  serve    [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR]
+  serve    [path] [--port 4321] [--host 127.0.0.1] [--root DIR]
   check    [path] [--use-case ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]
-  build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none]
+  build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL]   One read-only HTML file of the explorer
   export   [path] --playwright [-o DIR] [--use-case ID,...] [--force] [--no-link] [--fixme]
   results  [path] [--report FILE] [--keep 10]   Read a Playwright JSON report into runs/
   comments [path] [--all] [--json]       Review comments (open and addressed), in review/comments.json
@@ -83,16 +84,14 @@ and refuses a stale or invalid one. A request you no longer hold is refused and 
       "--dir PATH": "The product folder. Default: the current folder." }],
   validate: [["validate [path]"],
     "Checks the project and every journey. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
-  serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR]"],
-    `Starts the explorer on a local server and prints its URL. Journey files are re-read on every page load.
-Serves --root at /data/, so relative preview URLs work, and the explorer's files at /src/
-(previews can import /src/screen-client.js).
-For a product model (a .journeys folder with use-cases/) it serves the product explorer instead, with the
-model's API (edits, drafts, requests to Claude, the Inbox) at /__product__ and live updates; --port and --host apply.`,
+  serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--root DIR]"],
+    `Starts the explorer for the product model (a .journeys folder with use-cases/) on a local server and prints its
+URL: the model's API (edits, drafts, requests to Claude, the Inbox) at /__product__, live updates, the explorer's
+files at /src/ (previews can import /src/screen-client.js) and the project folder (--root) at /files/, so
+relative preview URLs work.`,
     { "--port N, -p N": "Port. Default 4321. 0 picks a free one.",
       "--host HOST": "Address to listen on. Default 127.0.0.1: this machine only. 0.0.0.0 listens on every interface, so other machines on the network can open it.",
-      "--theme FILE": "A CSS file of --je-* tokens.",
-      "--root DIR": "Folder served at /data/. Default: the current folder, or the journeys folder's parent if it is outside it." }],
+      "--root DIR": "Folder served at /files/. Default: the folder that holds .journeys." }],
   check: [["check [path] [--use-case ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]"],
     `Checks the mock previews in a headless browser, the way the explorer shows them. For every step of each
 use case's main scenario on a screen with a preview, on every frame it applies to, it loads the preview with
@@ -108,14 +107,16 @@ stops it when done. Needs the playwright package in the project or globally.`,
     { "--use-case ID,...": "Only these use cases (--journey also works).",
       "--shots DIR": "Load each screen state some scenario reaches once and write its screenshot: <screen>-<state>-<frame>.png.",
       "--timeout MS": "How long to wait for a tap's anchor to appear. Default 1000.",
-      "--root DIR": "Folder served at /data/, as for serve.",
+      "--root DIR": "Folder served at /data/ to the previews. Default: the current folder, or the journeys folder's parent if it is outside it.",
       "--json": "Print the results as JSON." }],
-  build: [["build [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none]"],
-    "Writes one self-contained HTML file.",
+  build: [["build [path] [-o journeys.html] [--theme theme.css] [--base-url URL]"],
+    `Writes one self-contained HTML file of the explorer for the product model: the model, its drafts, requests,
+History and review comments as they are now, with the explorer's code and styles inlined. It opens from file://
+with no server and is read-only: no editing, no drafts to accept, no requests. Readers can leave comments, kept
+in their browser, and copy them for Claude (journeys comments import).`,
     { "-o FILE, --out FILE": "Output file. Default journeys.html.",
       "--theme FILE": "A CSS file of --je-* tokens.",
-      "--base-url URL": "Where the previews are hosted. Without it, relative preview URLs are rewritten to work from the output file's folder.",
-      "--evidence MODE": "Live evidence (runs/): link (default), embed (screenshots and video in the file; large) or none." }],
+      "--base-url URL": "Where the previews are hosted (the URL of the .journeys folder). Without it, relative preview URLs resolve from the output file's folder to the .journeys folder." }],
   export: [["export [path] --playwright [-o DIR] [--use-case ID,...] [--force] [--no-link] [--fixme]"],
     `Writes one Playwright spec per use case, from its main scenario (an included use case's steps in place of
 the include step): one test.step per step, beats as clicks and typing, checks as assertions. A use case's
@@ -630,15 +631,6 @@ async function sendFile(res, base, rel, req) {
   } catch { res.writeHead(404).end("Not found"); }
 }
 
-/** Extra data for the explorer: evidence (latest run per journey), which journeys have a test file, review comments. */
-async function extrasFor(o, { review, writable = false } = {}) {
-  const evidence = await loadEvidence(o.loc.base);
-  evidence.tested = (await testCoverage(o)).with;
-  const out = { evidence };
-  if (review) out.review = { ...review, writable, endpoint: writable ? "/__review__" : null };
-  return out;
-}
-
 const W = (n, s) => String(s).padEnd(n);
 /** A comment's place, and the step it is on (or null): "uc-lists-01 · step 2a.1 (o1)", or the old "j-x-01 · step 2". */
 function placeOf(c, o) {
@@ -722,75 +714,33 @@ function reachableUrl(host, port) {
 }
 
 /**
- * Start the explorer's server. Used by serve and, on a free loopback port, by check.
- * Returns { server, url, dataUrl (path of the journeys data, which relative previews resolve against), root }.
+ * Start the previews' server for check, on a free loopback port: the journeys folder's root at /data/ (so relative
+ * preview URLs work) and the explorer's files at /src/ (previews import /src/screen-client.js).
+ * Returns { server, url, dataUrl (the path relative previews resolve against), root }.
  */
-async function startServer(o, { port = 4321, host = "127.0.0.1", theme, rootOpt } = {}) {
+async function startServer(o, { port = 0, host = "127.0.0.1", rootOpt } = {}) {
   const base = o.loc.base;
   const cwd = process.cwd();
   const root = resolve(rootOpt || ((base + sep).startsWith(cwd + sep) ? cwd : dirname(base)));
   if (!(base + sep).startsWith(root + sep)) die(`The journeys folder must be inside --root (${rel(root)}).`);
   const dataUrl = ("/data/" + relative(root, base).split(sep).map(encodeURIComponent).join("/") + "/__journeys__.json").replace("//", "/");
-  const extrasUrl = dataUrl.replace(/__journeys__\.json$/, "__extras__.json");
-  const themePath = theme ? resolve(theme) : null;
-  const page = (await readFile(join(ROOT, "index.html"), "utf8")).replace("<!--JE:SCRIPT-->",
-    `<script>window.JOURNEYS=${JSON.stringify({ dataUrl, extrasUrl, themeUrl: themePath ? "/_theme.css" : undefined })}</script>`)
-    .replace(/href="src\//g, 'href="/src/').replace('from "./src/', 'from "/src/');
-  let reviewQueue = Promise.resolve();
   const server = createServer(async (req, res) => {
-    const url = new URL(req.url, "http://x");
-    const p = decodeURIComponent(url.pathname);
-    if (p === "/__review__" && req.method === "POST") {
-      // Only this page may write: JSON content type (a cross-site form cannot send it without a preflight we never answer)
-      // and, when the browser sends one, an Origin that matches this server.
-      const origin = req.headers.origin;
-      if (!/^application\/json\b/.test(req.headers["content-type"] || "") || (origin && origin !== `http://${req.headers.host}`)) {
-        res.writeHead(403, { "content-type": "application/json" }); res.end(JSON.stringify({ error: "Comments can only be saved from this page." })); return;
-      }
-      let body = "";
-      req.on("data", (c) => { body += c; if (body.length > 1e6) req.destroy(); });
-      req.on("end", async () => {
-        // One write at a time, so two quick changes cannot overwrite each other.
-        reviewQueue = reviewQueue.then(async () => {
-          try {
-            const action = JSON.parse(body);
-            const next = applyReview(await loadReview(o.loc.base), action);
-            await saveReview(o.loc.base, next);
-            res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(next));
-          } catch (e) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ error: e.message })); }
-        });
-      });
-      return;
-    }
-    if (p === "/" || p === "/index.html") { res.writeHead(200, { "content-type": "text/html" }); res.end(page); }
-    else if (p.endsWith("/__journeys__.json")) {
-      const { doc, problems } = await load(o.loc);   // re-read on every load
-      if (!doc || problems.length) { res.writeHead(500, { "content-type": "text/plain" }); res.end(problems.join("\n") || "Cannot read journeys"); return; }
-      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(doc));
-    }
-    else if (p === extrasUrl) {
-      const { doc, sources, problems } = await load(o.loc);
-      if (!doc || problems.length) { res.writeHead(500).end(); return; }
-      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-      const cur = { ...o, doc, sources };
-      res.end(JSON.stringify(await extrasFor(cur, { review: await loadReview(o.loc.base), writable: true })));
-    }
-    else if (p === "/_theme.css" && themePath) { res.writeHead(200, { "content-type": "text/css", "cache-control": "no-store" }); res.end(await readFile(themePath)); }
-    else if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5), req);
+    const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (p.startsWith("/src/")) await sendFile(res, join(ROOT, "src"), p.slice(5), req);
     else if (p.startsWith("/data/")) await sendFile(res, root, p.slice(6), req);
-    else { res.writeHead(404).end("Not found"); }
+    else res.writeHead(404).end("Not found");
   });
   try {
     await new Promise((ok, no) => { server.once("error", no); server.listen(port, host, ok); });
   } catch (e) {
-    die(e.code === "EADDRINUSE" ? `Port ${port} on ${host} is in use. Pass --port.` : `Cannot listen on ${host}:${port}: ${e.message}`);
+    die(`Cannot listen on ${host}:${port}: ${e.message}`);
   }
   return { server, url: reachableUrl(host, server.address().port), dataUrl, root };
 }
 
 /** serve for a product folder: the explorer, the product API and live updates (src/product/app-server.js). */
-async function productServe(dir, { port, host }) {
-  const server = createServer(createAppServer(dir).handle);
+async function productServe(dir, { port, host, root }) {
+  const server = createServer(createAppServer(dir, root ? { root: resolve(root) } : {}).handle);
   try {
     await new Promise((ok, no) => { server.once("error", no); server.listen(port, host, ok); });
   } catch (e) {
@@ -800,20 +750,17 @@ async function productServe(dir, { port, host }) {
   console.log(`Journeys: ${reachableUrl(host, server.address().port)}  (${every ? "listening on every interface, " : ""}product model: ${rel(dir)})`);
 }
 
+const NOT_PRODUCT = "Not a product folder: run journeys init";
+
 async function serve() {
   const portOpt = opt("port", "p");
   const port = portOpt === undefined ? 4321 : Number(portOpt);
   const host = opt("host") || "127.0.0.1";
-  const theme = opt("theme");
   const rootOpt = opt("root");
   if (!Number.isInteger(port) || port < 0 || port > 65535) die("--port must be a number from 0 to 65535.");
-  const pdir = await productDir(args[0]);
-  if (pdir) return productServe(pdir, { port, host });
-  const o = await open(args[0]);
-  report(o);
-  const { url, root } = await startServer(o, { port, host, theme, rootOpt });
-  const every = host === "0.0.0.0" || host === "::";
-  console.log(`Journeys: ${url}  (${every ? "listening on every interface, " : ""}data: ${rel(o.loc.kind === "folder" ? o.loc.dir : o.loc.file)}, root: ${rel(root)})`);
+  const dir = await productDir(args[0]);
+  if (!dir) die(NOT_PRODUCT);
+  return productServe(dir, { port, host, root: rootOpt });
 }
 
 async function checkCmd() {
@@ -832,7 +779,7 @@ async function checkCmd() {
   const plan = o.product && shotsOpt
     ? [...planCheck(doc, { ids: only }).map((st) => ({ ...st, shot: false })), ...planStates(doc, reachedStates(o.product.project, o.product.useCases, { ids: only }))]
     : undefined;
-  const { server, url, dataUrl } = await startServer(o, { port: 0, host: "127.0.0.1", rootOpt });
+  const { server, url, dataUrl } = await startServer(o, { rootOpt });
   let results;
   try {
     results = await runCheck(doc, { playwright, baseUrl: new URL(dataUrl, url).href, ids: only, plan, shots: shotsOpt ? resolve(shotsOpt) : null, timeout });
@@ -846,64 +793,20 @@ async function checkCmd() {
   process.exit(results.some((r) => r.status === "failed") ? 1 : 0);
 }
 
-/** Replace evidence file paths with data: URLs. */
-async function embedEvidence(ev, base) {
-  const cache = {};
-  const data = async (p) => {
-    if (!p) return p;
-    if (!(p in cache)) {
-      try { cache[p] = `data:${p.endsWith(".webm") ? "video/webm" : "image/png"};base64,${(await readFile(resolve(base, p))).toString("base64")}`; }
-      catch { cache[p] = null; }
-    }
-    return cache[p];
-  };
-  const journeys = {};
-  for (const [id, r] of Object.entries(ev.journeys)) {
-    const steps = [];
-    for (const st of r.steps) {
-      const beats = {};
-      for (const [k, v] of Object.entries(st.beats || {})) beats[k] = await data(v);
-      steps.push({ ...st, shot: await data(st.shot), startShot: await data(st.startShot), beats });
-    }
-    journeys[id] = { ...r, video: await data(r.video), steps };
-  }
-  return { ...ev, journeys };
-}
-
 async function build() {
   const out = resolve(opt("out", "o") || "journeys.html");
   const theme = opt("theme");
   const baseUrl = opt("base-url");
-  const evMode = opt("evidence") || "link";
-  if (!["link", "embed", "none"].includes(evMode)) die("--evidence must be link, embed or none");
-  const o = await open(args[0]);
-  if (!report(o)) process.exit(1);
-  const data = { ...o.doc, screens: baseUrl ? o.doc.screens : rebasePreviews(o.doc.screens, o.loc.base, dirname(out)) };
-  const review = await loadReview(o.loc.base);
-  const extras = evMode === "none" ? await extrasFor(o, { review }).then(({ evidence, ...rest }) => rest) : await extrasFor(o, { review });
-  if (extras.evidence) {
-    if (evMode === "embed") extras.evidence = await embedEvidence(extras.evidence, o.loc.base);
-    else if (!baseUrl) extras.evidence = { ...rebaseEvidence(extras.evidence, o.loc.base, dirname(out)), tested: extras.evidence.tested };
-  }
-  const [tokens, css, beats, model, comments, explorer, html] = await Promise.all(
-    ["src/tokens.css", "src/explorer.css", "src/beats.js", "src/model.js", "src/comments.js", "src/explorer.js", "index.html"].map((f) => readFile(join(ROOT, f), "utf8")));
-  const themeCss = theme ? await readFile(resolve(theme), "utf8") : "";
-  // Bundle the modules (in dependency order) into one inline module.
-  // Each module gets its own scope; imports become destructuring.
-  const wrap = (name, src) => {
-    const names = [...src.matchAll(/^export (?:async )?(?:function|const|let|class) (\w+)/gm)].map((m) => m[1]);
-    const body = src.replace(/^import \{([^}]*)\} from "\.\/(\w+)\.js";$/gm, (_, ids, mod) => `const {${ids}} = __je_${mod};`).replace(/^export /gm, "");
-    return `const __je_${name} = (() => {\n${body}\nreturn { ${names.join(", ")} };\n})();`;
-  };
-  const js = [wrap("beats", beats), wrap("model", model), wrap("comments", comments), wrap("explorer", explorer)].join("\n") + "\nconst { mount } = __je_explorer;";
-  const safe = (s) => s.replace(/<\/(script|style)/gi, "<\\/$1");
-  const boot = `const data = ${JSON.stringify(data)};
-document.title = (data.project && data.project.name ? data.project.name + " · " : "") + "Journeys";
-const extras = ${JSON.stringify(extras)};
-mount(document.getElementById("app"), { data, extras, baseUrl: ${JSON.stringify(baseUrl || "")} || location.href });`;
-  const page = html
-    .replace(/<!--JE:STYLES-->[\s\S]*<!--\/JE:STYLES-->/, () => `<style>\n${safe(tokens)}\n${safe(css)}\n${safe(themeCss)}\n</style>`)
-    .replace(/<!--JE:SCRIPT-->[\s\S]*<!--\/JE:SCRIPT-->/, () => `<script type="module">\n${safe(js)}\n${safe(boot)}\n</script>`);
+  const dir = await productDir(args[0]);
+  if (!dir) die(NOT_PRODUCT);
+  const { project, useCases, problems } = await loadProduct(dir);
+  const { errors } = validateProduct(project, useCases);
+  for (const p of problems) console.error(`error    ${p}`);
+  for (const e of errors) console.error(`error    ${e}`);
+  if (problems.length || errors.length) die(`${rel(dir)}: ${problems.length + errors.length} error(s).`);
+  // Relative previews resolve from the page against the .journeys folder, as serve's /files/.journeys/.
+  const base = baseUrl ? baseUrl.replace(/\/?$/, "/") : `${relative(dirname(out), dir).split(sep).map(encodeURIComponent).join("/") || "."}/`;
+  const page = await buildPage(dir, { base, themeCss: theme ? await readFile(resolve(theme), "utf8") : "" });
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, page);
   console.log(`Wrote ${rel(out)}`);

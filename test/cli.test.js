@@ -49,7 +49,7 @@ test("help: every command answers --help, -h and `help <command>` with its own u
   assert.match(drift, /--no-capture +Do not save screenshots and video\. The walk is then never paced/);
   assert.match((await run(["export", "--help"])).stdout, /JOURNEYS_PACE=0/);
   // --help anywhere on the line, and it does nothing else.
-  assert.match((await run(["serve", "examples/todo", "--port", "0", "--help"])).stdout, /^Usage: journeys serve/);
+  assert.match((await run(["serve", "test/fixtures/stress/parking", "--port", "0", "--help"])).stdout, /^Usage: journeys serve/);
   // The overview lists every command and says where the detail is.
   const all = await run(["--help"]);
   assert.equal(all.code, 0);
@@ -58,8 +58,15 @@ test("help: every command answers --help, -h and `help <command>` with its own u
   assert.equal((await run(["nope"])).code, 2);
 });
 
+/** A temp copy of the parking fixture, so serve's state files stay out of the repository. */
+async function parkingCopy() {
+  const dir = await mkdtemp(join(tmpdir(), "jp-serve-"));
+  await cp(join(ROOT, "test", "fixtures", "stress", "parking"), dir, { recursive: true });
+  return dir;
+}
+
 test("serve: listens on 127.0.0.1 by default and prints the URL it answers on", async () => {
-  await withServe(["examples/todo", "--port", "0"], ROOT, async (line, url) => {
+  await withServe([await parkingCopy(), "--port", "0"], ROOT, async (line, url) => {
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
     assert.doesNotMatch(url, /:0\//, "the port printed is the one it got");
     assert.equal(await status(url), 200);
@@ -70,7 +77,7 @@ test("serve: listens on 127.0.0.1 by default and prints the URL it answers on", 
 });
 
 test("serve: --host 0.0.0.0 listens on every interface and says so", async () => {
-  await withServe(["examples/todo", "--port", "0", "--host", "0.0.0.0"], ROOT, async (line, url) => {
+  await withServe([await parkingCopy(), "--port", "0", "--host", "0.0.0.0"], ROOT, async (line, url) => {
     assert.match(url, /^http:\/\/localhost:\d+\/$/);
     assert.match(line, /listening on every interface/);
     assert.equal(await status(url.replace("localhost", "127.0.0.1")), 200);
@@ -238,4 +245,60 @@ test("check --shots on a product folder checks the main scenarios and shoots eac
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /^uc-lists-01 +phone +ok +3 steps/m);
   assert.deepEqual((await readdir(shots)).sort(), ["List-empty-phone.png", "List-full-phone.png", "List-offline-phone.png"]);
+});
+
+// ---- build and serve on the product model only; the old explorer is gone
+
+test("build and serve on an old-format folder exit 1: Not a product folder", async () => {
+  for (const c of ["build", "serve"]) {
+    const r = await run([c, "examples/todo", ...(c === "serve" ? ["--port", "0"] : ["-o", join(await mkdtemp(join(tmpdir(), "jp-old-")), "x.html")])]);
+    assert.equal(r.code, 1, c);
+    assert.match(r.stderr, /Not a product folder: run journeys init/, c);
+  }
+});
+
+test("build writes one self-contained file: an import map of the explorer's modules, the data, the base of the previews", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-build-"));
+  await cp(join(ROOT, PARKING), dir, { recursive: true });
+  const out = join(dir, "site", "journeys.html");
+  const r = await run(["build", dir, "-o", out]);
+  assert.equal(r.code, 0, r.stderr);
+  const html = await readFile(out, "utf8");
+  assert.match(html, /<script type="importmap">/);
+  assert.doesNotMatch(html, /(href|src|from )=?"\/src\//, "nothing loads from a server");
+  assert.doesNotMatch(html, /<\/script>[\s\S]*<\/script>[\s\S]*<\/script>[\s\S]*<\/script>[\s\S]*<\/script>/, "settings, import map, boot");
+  const settings = JSON.parse(/window\.JOURNEYS=(.*?)<\/script>/.exec(html)[1]);
+  assert.equal(settings.writable, false);
+  assert.equal(settings.api, undefined);
+  assert.equal(settings.base, "../.journeys/");
+  assert.equal(settings.data.useCases.length, 6);
+  assert.ok(settings.data.inbox && Array.isArray(settings.data.inbox.items));
+  // --base-url: previews are hosted elsewhere.
+  const r2 = await run(["build", dir, "-o", out, "--base-url", "https://example.com/app/.journeys/"]);
+  assert.equal(r2.code, 0, r2.stderr);
+  assert.equal(JSON.parse(/window\.JOURNEYS=(.*?)<\/script>/.exec(await readFile(out, "utf8"))[1]).base, "https://example.com/app/.journeys/");
+  // build reads the folder and writes nothing into it.
+  assert.deepEqual((await readdir(join(dir, ".journeys"))).sort(), ["project.json", "use-cases"]);
+});
+
+test("no module imports a file that does not exist; the old explorer and journey store are gone", async () => {
+  const { readdir: rd } = await import("node:fs/promises");
+  const { dirname, resolve } = await import("node:path");
+  const { existsSync } = await import("node:fs");
+  const files = [];
+  const walk = async (d) => { for (const e of await rd(d, { withFileTypes: true })) {
+    if (e.name === "node_modules" || e.name.startsWith(".")) continue;
+    const f = join(d, e.name);
+    if (e.isDirectory()) await walk(f); else if (/\.(m?js)$/.test(e.name)) files.push(f);
+  } };
+  for (const d of ["src", "cli", "test", "tools"]) await walk(join(ROOT, d)).catch(() => {});
+  const missing = [];
+  for (const f of files) {
+    const src = await readFile(f, "utf8");
+    for (const m of src.matchAll(/(?:^import\b[^"'\n]*?from\s*|^import\s*|\bimport\(\s*)["'](\.{1,2}\/[^"']+)["']/gm))
+      if (!existsSync(resolve(dirname(f), m[1]))) missing.push(`${f.slice(ROOT.length)} → ${m[1]}`);
+  }
+  assert.deepEqual(missing, []);
+  for (const gone of ["src/explorer.js", "src/explorer.css", "src/git.js", "app.html", "test/explorer.test.js"])
+    assert.equal(existsSync(join(ROOT, gone)), false, gone);
 });

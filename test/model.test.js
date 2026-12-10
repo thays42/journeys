@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
-import { validate, buildModel, triggersOf, triggerText, evidenceOf, frequencyOf, frequencyText, monthlyRate, rateText, stepScreens, pathSignature, screenUsers, colorSchemeOf } from "../src/model.js";
+import { validate, buildModel, triggersOf, triggerText, evidenceOf, frequencyOf, frequencyText, monthlyRate, rateText, stepScreens, pathSignature, colorSchemeOf } from "../src/model.js";
 import { locate, load } from "../src/store.js";
 
 const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
@@ -155,7 +155,6 @@ test("screen beats: validated, and screens, gaps and screens to build count them
   assert.equal(j.gaps, 1);
   assert.equal(j.walkable, false);
   assert.deepEqual(m.toBuild.map((t) => [t.name, t.steps]), [["Detail", 1]]);
-  assert.deepEqual(screenUsers(m, "Add").map((x) => x.id), ["j-a-01"]);
   d.journeys[0].steps[0].beats[1] = { screen: "Nowhere" };
   assert.match(validate(d).errors.join("\n"), /beats\[1\]\.screen: "Nowhere" is not in screens/);
 });

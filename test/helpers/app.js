@@ -36,6 +36,6 @@ export async function startApp(browser, { setup, page: pageOpts = {} } = {}) {
     root, dir, url, page, errors,
     stopServer: async () => { await s.stop(); s = null; },
     restartServer: async () => { s = await listen(dir, Number(new URL(url).port)); },
-    close: async () => { await page.close(); if (s) await s.stop(); await rm(root, { recursive: true, force: true }); },
+    close: async () => { await page.close(); if (s) await s.stop(); await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); },
   };
 }

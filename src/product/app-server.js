@@ -1,4 +1,4 @@
-// The served explorer for a product folder: plan 2's handler (API, live updates) with app.html at / and the browser
+// The served explorer for a product folder: plan 2's handler (API, live updates) with index.html at / and the browser
 // modules under /src/. The project's own files (the folder that holds .journeys) are under /files/, so a screen's
 // relative preview URL resolves against /files/.journeys/ (settings.base). Used by `journeys serve` and the browser tests.
 import { readFile, stat } from "node:fs/promises";
@@ -14,9 +14,9 @@ const MIME = {
   ".gif": "image/gif", ".webp": "image/webp", ".webm": "video/webm", ".mp4": "video/mp4", ".txt": "text/plain; charset=utf-8",
 };
 
-/** app.html with the page's settings: where the API and the event stream are, and that it may write. */
+/** index.html with the page's settings: where the API and the event stream are, and that it may write. */
 export async function appPage(settings = { api: "/__product__", events: "/__events__", writable: true }) {
-  const html = await readFile(resolve(ROOT, "app.html"), "utf8");
+  const html = await readFile(resolve(ROOT, "index.html"), "utf8");
   const safe = JSON.stringify(settings).replace(/</g, "\\u003c");
   return html.replace("<!--JE:SETTINGS-->", `<script>window.JOURNEYS=${safe}</script>`);
 }

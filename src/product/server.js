@@ -51,6 +51,42 @@ function readBody(req) {
 const allowed = (req) => req.method === "POST" && /^application\/json\b/.test(req.headers["content-type"] || "")
   && (!req.headers.origin || req.headers.origin === `http://${req.headers.host}`);
 
+/** The model as GET /__product__ carries it: { project, useCases, sources (relative to dir), problems, derived }. */
+async function readModel(dir) {
+  const { project, useCases, sources, problems } = await loadProduct(dir);
+  let derived = null;
+  try { derived = derive(project, useCases); } catch (e) { problems.push(`The model cannot be derived: ${e.message}`); }
+  const rel = Object.fromEntries(Object.entries(sources).map(([k, f]) => [k, relative(dir, f).split(sep).join("/")]));
+  return { project, useCases, sources: rel, problems, derived };
+}
+
+/**
+ * GET /__product__'s JSON for the .journeys folder dir, reading only (journeys build calls it too): the model, drafts
+ * with their state, requests, the worker, the newest History, the Inbox and the review comments. state: serve's state
+ * (outside changes, seen keys); without it nothing is "changed outside" and every open question counts as seen.
+ */
+export async function productData(dir, { state = { outside: [], seenKeys: null } } = {}) {
+  const m = await readModel(dir);
+  const { files } = await readFiles(dir);
+  const drafts = (await readDrafts(dir)).map((d) => {
+    const s = draftState(files, d);
+    const { folder, ...rest } = d;
+    return { ...rest, state: s.state, groupStates: s.groups };
+  });
+  const requests = await listRequests(dir);
+  const all = await readHistory(dir);
+  const later = await readLater(dir);
+  const out = {
+    ...m, drafts, requests, worker: await workerStatus(dir),
+    history: all.slice(-HISTORY_SHOWN).reverse(),
+    inbox: m.derived
+      ? inbox({ model: m, derived: m.derived, drafts, requests, history: all, later, outside: state.outside, seenKeys: state.seenKeys })
+      : null,
+  };
+  try { out.comments = JSON.parse(await readFile(join(dir, "review", "comments.json"), "utf8")); } catch { /* none */ }
+  return out;
+}
+
 /**
  * The product handler for the .journeys folder dir. handle(req, res) answers the product routes and resolves true, or
  * false for any other path. Every read and write runs on one queue, so writes happen one at a time and each sees the last.
@@ -82,13 +118,7 @@ export function createProductHandler(dir, { now, page: pageHtml } = {}) {
     return names;
   }
 
-  async function model() {
-    const { project, useCases, sources, problems } = await loadProduct(dir);
-    let derived = null;
-    try { derived = derive(project, useCases); } catch (e) { problems.push(`The model cannot be derived: ${e.message}`); }
-    const rel = Object.fromEntries(Object.entries(sources).map(([k, f]) => [k, relative(dir, f).split(sep).join("/")]));
-    return { project, useCases, sources: rel, problems, derived };
-  }
+  const model = () => readModel(dir);
 
   const ready = serial(async () => {
     const state = await refresh();
@@ -102,27 +132,8 @@ export function createProductHandler(dir, { now, page: pageHtml } = {}) {
   // ---- GET /__product__
 
   async function product() {
-    await refresh();
-    const m = await model();
-    const { files } = await readFiles(dir);
-    const drafts = (await readDrafts(dir)).map((d) => {
-      const s = draftState(files, d);
-      const { folder, ...rest } = d;
-      return { ...rest, state: s.state, groupStates: s.groups };
-    });
-    const requests = await listRequests(dir);
-    const all = await readHistory(dir);
-    const state = await loadState(dir);
-    const later = await readLater(dir);
-    const out = {
-      ...m, drafts, requests, worker: await workerStatus(dir),
-      history: all.slice(-HISTORY_SHOWN).reverse(),
-      inbox: m.derived
-        ? inbox({ model: m, derived: m.derived, drafts, requests, history: all, later, outside: state.outside, seenKeys: state.seenKeys })
-        : null,
-    };
-    try { out.comments = JSON.parse(await readFile(join(dir, "review", "comments.json"), "utf8")); } catch { /* none */ }
-    return out;
+    const state = await refresh();
+    return productData(dir, { state });
   }
 
   // ---- writes

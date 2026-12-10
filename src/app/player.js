@@ -1,4 +1,4 @@
-// The stage and its player, moved from src/explorer.js: the device frame, preview iframes driven by the
+// The stage and its player, moved from the old explorer: the device frame, preview iframes driven by the
 // screen-client.js protocol, beats through src/beats.js, the tick loop, the on-screen keyboard and tap marks.
 // Plain DOM, mounted from a Preact component (walkthrough.js): createPlayer(el, options).
 //
