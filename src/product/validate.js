@@ -87,5 +87,5 @@ export function validateProduct(project, useCases) {
     const n = all.filter((s) => s.id === undefined).length;
     if (n) warnings.push(`${u.id}: ${n === 1 ? "1 step has" : `${n} steps have`} no id (ids are written on first save; decisions on ${n === 1 ? "it" : "them"} may move)`);
   }
-  return { errors, warnings };
+  return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
 }

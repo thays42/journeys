@@ -1,6 +1,6 @@
 // Scenarios (the main path plus one per extension) and the object walk (spec: "Scenarios").
 import { normState } from "./model.js";
-import { mainSteps, extSteps, resolveAt } from "./steps.js";
+import { mainSteps, extSteps, resolveAt, insideOf } from "./steps.js";
 
 export { mainSteps, extSteps, resolveAt };
 
@@ -24,7 +24,7 @@ function followEnd(uc, ext, depth = 0) {
     return tail(uc, loc.container, loc.index + (r === "retry" ? 0 : 1), depth);
   }
   const loc = resolveAt(uc, r);
-  return loc ? tail(uc, loc.container, loc.index, depth) : [];
+  return loc && !insideOf(uc, loc, ext) ? tail(uc, loc.container, loc.index, depth) : [];
 }
 
 function prefix(uc, ext, depth = 0) {
@@ -74,7 +74,10 @@ export function screensOf(st, { views = true } = {}) {
 export function walk(model, uc, steps, onTrans) {
   const state = {};
   for (const [k, v] of Object.entries((uc.start || {}).objects || {})) state[k] = normState(v);
+  const seen = new Set();
+  let replay = false;
   for (const st of steps) {
+    if (st.id !== undefined) { if (seen.has(st.id)) replay = true; seen.add(st.id); }
     if (st._set) {
       for (const [k, v] of Object.entries(st._set)) state[k] = normState(v);
       continue;
@@ -101,7 +104,7 @@ export function walk(model, uc, steps, onTrans) {
       if ("from" in t) {
         f = normState(t.from);
         if (f === "*") f = cur;
-        else if (cur !== undefined && cur !== f) model.warnings.push(`${uc.id} ${st.id}: ${inst} is ${cur}, step says from ${f}`);
+        else if (cur !== undefined && cur !== f && !(replay && f === "none")) model.warnings.push(`${uc.id} ${st.id}: ${inst} is ${cur}, step says from ${f}`);
       } else f = cur;
       const to = normState(t.to);
       if (onTrans) onTrans(st, inst, f, to);

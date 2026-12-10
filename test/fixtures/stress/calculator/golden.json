@@ -475,6 +475,12 @@
     },
     {
      "anchor": "name",
+     "key": "edit:graph",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
+     "anchor": "name",
      "key": "input:name@name",
      "kind": "input",
      "status": "handled"

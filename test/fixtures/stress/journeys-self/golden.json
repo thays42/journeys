@@ -2337,7 +2337,6 @@
   "uc-queue-02 outside: answers extension:outside, which is not asked here",
   "uc-queue-02 sibling: answers other-draft-accepted, which is not asked here",
   "uc-queue-03 answer: request is working, step says from question",
-  "uc-queue-03 answer: request is working, step says from question",
   "uc-queue-03 dont-know: answers question-parked, which is not asked here",
   "uc-queue-04 depends: answers undo-order, which is not asked here",
   "uc-queue-04 direct: answers undo-direct, which is not asked here",

@@ -31,12 +31,12 @@ export function derive(project, useCases, { raw = false } = {}) {
       suggestions: r.suggestions,
       screenOnly: r.screenOnly,
       stale: r.stale,
-      scenarios: scenarios(u, { productExtensions: productExtensionsFor(m, u) }).map((s) => [s.id, s.steps.map((st) => (st._set ? null : st.id))]),
+      scenarios: scenarios(u, { productExtensions: productExtensionsFor(m, u, { raw }) }).map((s) => [s.id, s.steps.map((st) => (st._set ? null : st.id))]),
       layers: layersOf(m, u),
       extensions: (u.extensions || []).filter(isObj).length,
     };
   }
-  const { unreached, uncaused } = reach(m);
+  const { unreached, uncaused } = reach(m, { raw });
   return {
     useCases: out,
     screenQuestions: sq,
@@ -44,7 +44,7 @@ export function derive(project, useCases, { raw = false } = {}) {
     unreached: unreached.sort(cmp),
     uncaused: uncaused.sort(cmp),
     refErrors: refErrors(m).sort(cmp),
-    warnings: m.warnings.sort(cmp),
+    warnings: [...new Set(m.warnings)].sort(cmp),
   };
 }
 

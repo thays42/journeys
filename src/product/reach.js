@@ -1,20 +1,24 @@
 // What no scenario reaches, references that point nowhere, and a use case's layers.
 import { normState, objType, causesOf } from "./model.js";
 import { mainSteps, extSteps, resolveAt, scenarios, screensOf, walk } from "./scenarios.js";
+import { insideOf } from "./steps.js";
 import { ucSurfaces } from "./candidates.js";
 import { ruleApplies } from "./status.js";
 
-/** The product-wide extensions that apply to a use case. */
-export const productExtensionsFor = (model, uc) => model.productExtensions.filter((e) => ruleApplies(e, uc, ucSurfaces(uc)));
+/** The product-wide extensions that apply to a use case; a not-applicable decision on extension:<id> turns one off (not in raw). */
+export function productExtensionsFor(model, uc, { raw = false } = {}) {
+  const dec = raw ? {} : uc.decisions || {};
+  return model.productExtensions.filter((e) => ruleApplies(e, uc, ucSurfaces(uc)) && (dec[`extension:${e.id}`] || {}).decision !== "not-applicable");
+}
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
 /** unreached: "<screen>:<state>" no scenario shows; uncaused: "<object>:<from>><to>" actor transitions no scenario takes. */
-export function reach(model) {
+export function reach(model, { raw = false } = {}) {
   const shown = new Set(), taken = [];
   const show = (st) => { for (const [sc, ss] of screensOf(st)) shown.add(`${sc}\u0000${ss || model.defaultState(sc)}`); };
   for (const u of model.ucs.values())
-    for (const s of scenarios(u, { productExtensions: productExtensionsFor(model, u) })) {
+    for (const s of scenarios(u, { productExtensions: productExtensionsFor(model, u, { raw }) })) {
       for (const st of s.steps) show(st);
       walk(model, u, s.steps, (st, inst, f, to) => taken.push([objType(inst), f, to]));
     }
@@ -37,6 +41,15 @@ export function reach(model) {
   return { unreached, uncaused };
 }
 
+/** True when following includes from `from` leads back to `home`. */
+function includeCycle(model, from, home, seen = new Set()) {
+  if (from === home) return true;
+  if (seen.has(from)) return false;
+  seen.add(from);
+  const inc = model.ucs.get(from);
+  return !!inc && mainSteps(inc).some((st) => st.include && includeCycle(model, st.include, home, seen));
+}
+
 /** References the derivation cannot follow: at, rejoin, screens, objects, actors. */
 export function refErrors(model) {
   const errs = [];
@@ -44,14 +57,23 @@ export function refErrors(model) {
   for (const u of model.ucs.values()) {
     const exts = (u.extensions || []).filter(isObj);
     for (const e of exts) {
-      if (resolveAt(u, e.at) === null) errs.push(`${u.id} ${e.id}: at ${e.at} unknown`);
+      const refs = Array.isArray(e.at) ? e.at : typeof e.at === "string" && e.at.includes("..") ? e.at.split("..") : [e.at];
+      if (!refs.length) errs.push(`${u.id} ${e.id}: at ${e.at} unknown`);
+      for (const a of refs) if (resolveAt(u, a) === null) errs.push(`${u.id} ${e.id}: at ${a} unknown`);
       const r = (e.end || {}).rejoin;
-      if (r && !["resume", "next", "retry"].includes(r) && resolveAt(u, r) === null) errs.push(`${u.id} ${e.id}: rejoin ${r} unknown`);
+      if (r && !["resume", "next", "retry"].includes(r)) {
+        const loc = resolveAt(u, r);
+        if (loc === null) errs.push(`${u.id} ${e.id}: rejoin ${r} unknown`);
+        else if (insideOf(u, loc, e)) errs.push(`${u.id} ${e.id}: rejoin ${r} is inside its own extension`);
+      }
     }
     for (const st of [...mainSteps(u), ...exts.flatMap(extSteps)]) {
       if (hasScreens && st.screen && !(st.screen in model.screens)) errs.push(`${u.id} ${st.id}: screen ${st.screen} not declared`);
       for (const t of st.transitions || []) if (!(objType(t.object) in model.objects)) errs.push(`${u.id} ${st.id}: object ${t.object} not declared`);
       if (model.kindOf(st.actor) === "unknown") errs.push(`${u.id} ${st.id}: actor ${st.actor} unknown`);
+      for (const x of st.uses || []) if (model.kindOf(x) === "unknown") errs.push(`${u.id} ${st.id}: uses ${x} unknown`);
+      if (st.viewer && model.kindOf(st.viewer) === "unknown") errs.push(`${u.id} ${st.id}: viewer ${st.viewer} unknown`);
+      if (st.include && includeCycle(model, st.include, u.id)) errs.push(`${u.id} ${st.id}: include ${st.include} is a cycle`);
     }
   }
   return errs;

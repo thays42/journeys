@@ -22,6 +22,12 @@
     },
     {
      "anchor": "confirm",
+     "key": "edit:appointment",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
      "key": "object:appointment:within-24h",
      "kind": "object",
      "status": "handled"
@@ -236,6 +242,12 @@
   },
   "uc-booking-03": {
    "candidates": [
+    {
+     "anchor": "open",
+     "key": "edit:appointment",
+     "kind": "edit",
+     "status": "open"
+    },
     {
      "anchor": "open",
      "key": "object:appointment:cancelled",
@@ -599,6 +611,12 @@
    "candidates": [
     {
      "anchor": "two-days",
+     "key": "edit:appointment",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
+     "anchor": "two-days",
      "key": "external:sms@two-days",
      "kind": "external",
      "status": "handled"
@@ -724,6 +742,12 @@
      "anchor": "accept",
      "key": "after:appointment:cancelled",
      "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "edit:appointment",
+     "kind": "edit",
      "status": "open"
     },
     {

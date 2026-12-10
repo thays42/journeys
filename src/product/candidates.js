@@ -89,6 +89,10 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
     const type = objType(inst);
     for (const tr of objTransFrom(model, type, c)) {
       const cs = causesOf(tr);
+      if (normState(tr.to) === c) {
+        if (cs.has("actor") && !isMode(type)) add(`edit:${type}`, "edit", anchor || firstTouch.get(inst) || firstId, `they change the ${type} again`);
+        continue;
+      }
       if ((anchor !== null || isMode(type)) && !hasAny(cs, NON_ACTOR)) {
         const takers = model.takers.get(`${type}:${normState(tr.to)}`) || new Set();
         const others = [...takers].filter((a) => !(uc.personas || []).includes(a) && a !== "system" && a !== "");
@@ -96,7 +100,7 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
       }
       if (tr.surfaces && !overlaps(tr.surfaces, surfaces)) continue;
       const s = normState(tr.to);
-      if (s === c || takenHere.has(tk(inst, c, s))) continue;
+      if (takenHere.has(tk(inst, c, s))) continue;
       add(`object:${type}:${s}`, "object", anchor || firstTouch.get(inst) || firstId,
         anchor !== null ? `while held: ${type} ${c} -> ${s} (${[...cs].join("/")})` : `already moved: ${type} may be ${s}, not ${c}, at the start`);
     }

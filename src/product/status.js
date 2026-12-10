@@ -41,7 +41,7 @@ export function statusOf(model, uc, cands, { raw = false, screenKeys = new Set()
   const handle = (k, id) => { if (!handled.has(k)) handled.set(k, []); handled.get(k).push(id); };
   const unpredicted = [], suggestions = {}, screenOnly = [];
   for (const e of model.productExtensions)
-    if (ruleApplies(e, uc, surfaces)) for (const k of extAnswers(model, uc, e)) if (cands.has(k)) handle(k, e.id);
+    if (ruleApplies(e, uc, surfaces) && (dec[`extension:${e.id}`] || {}).decision !== "not-applicable") for (const k of extAnswers(model, uc, e)) if (cands.has(k)) handle(k, e.id);
   for (const e of uc.extensions || []) {
     if (!isObj(e)) continue;
     const answers = extAnswers(model, uc, e);

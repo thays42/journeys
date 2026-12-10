@@ -15,7 +15,7 @@ test("scenarios match the golden files", async () => {
     const m = createModel(project, useCases);
     const g = await readGolden(n, { raw: true });
     for (const u of m.ucs.values())
-      assert.deepEqual(scenarios(u, { productExtensions: productExtensionsFor(m, u) }).map((s) => [s.id, ids(s)]),
+      assert.deepEqual(scenarios(u, { productExtensions: productExtensionsFor(m, u, { raw: true }) }).map((s) => [s.id, ids(s)]),
         g.useCases[u.id].scenarios.map(([id, xs]) => [id, xs.filter((x) => x !== null)]), `${n} ${u.id}`);
   }
 });

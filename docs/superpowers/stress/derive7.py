@@ -19,7 +19,7 @@ import json, sys, os, glob, fnmatch, re
 def load(root):
     proj = json.load(open(os.path.join(root, 'project.json')))
     ucs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(root, 'use-cases', '*.json')))]
-    return proj, ucs
+    return proj, [u for u in ucs if isinstance(u, dict) and u.get('id')]
 
 def norm_state(s):
     return 'none' if s is None else s
@@ -142,6 +142,15 @@ def parent_of(u, e):
     loc = resolve_at(u, e.get('at'))
     return loc
 
+def inside_of(u, loc, e):
+    c, n = (loc[0] if loc else None), 0
+    while c and c != 'main' and n < 16:
+        if c.get('id') == e.get('id'):
+            return True
+        up = resolve_at(u, c.get('at'))
+        c, n = (up[0] if up else None), n + 1
+    return False
+
 def tail(u, container, idx, depth=0):
     """Steps from container[idx] to the container's end, following its end."""
     if depth > 8:
@@ -168,7 +177,7 @@ def follow_end(u, e, depth=0):
             c, i = loc
             return tail(u, c, i + 1, depth)
         loc = resolve_at(u, r)
-        if not loc:
+        if not loc or inside_of(u, loc, e):
             return []
         c, i = loc
         return tail(u, c, i, depth)
@@ -202,7 +211,8 @@ def scenarios(u, pw=()):
     return out
 
 def pw_for(m, u):
-    return [e for e in m.pw_exts if rule_applies(e, u, uc_surfaces(u))]
+    dec = {} if RAW else (u.get('decisions') or {})
+    return [e for e in m.pw_exts if rule_applies(e, u, uc_surfaces(u)) and (dec.get(f'extension:{e["id"]}') or {}).get('decision') != 'not-applicable']
 
 def screens_of(st, include_views=True):
     out = []
@@ -220,7 +230,11 @@ def screens_of(st, include_views=True):
 def walk(m, u, steps, on_trans=None, depth=0):
     """Walk steps; return final states. on_trans(step, inst, from, to)."""
     state = {k: norm_state(v) for k, v in ((u.get('start') or {}).get('objects') or {}).items()}
+    seen, replay = set(), False
     for st in steps:
+        if st.get('id') is not None:
+            replay = replay or st['id'] in seen
+            seen.add(st['id'])
         if st.get('_set'):
             state.update({k: norm_state(v) for k, v in st['_set'].items()})
             continue
@@ -245,7 +259,7 @@ def walk(m, u, steps, on_trans=None, depth=0):
                 f = norm_state(t['from'])
                 if f == '*':
                     f = cur
-                elif cur is not None and cur != f:
+                elif cur is not None and cur != f and not (replay and f == 'none'):
                     m.warn.append(f'{u["id"]} {st.get("id")}: {inst} is {cur}, step says from {f}')
             else:
                 f = cur
@@ -336,6 +350,10 @@ def candidates(m, u):
     for inst, c, anchor in held:
         typ = obj_type(inst)
         for tr in obj_trans_from(m, typ, c):
+            if norm_state(tr.get('to')) == c:
+                if 'actor' in causes(tr) and not (m.objects.get(typ) or {}).get('mode'):
+                    add(f'edit:{typ}', 'edit', anchor or first_touch.get(inst) or (sids[0] if sids else 'uc'), f'they change the {typ} again')
+                continue
             if (anchor is not None or (m.objects.get(typ) or {}).get('mode')) and not (causes(tr) & {'timer', 'external', 'derived'}):
                 others = m.takers.get((typ, norm_state(tr.get('to'))), set()) - set(u.get('personas') or []) - {'system', ''}
                 if anchor is None or (m.objects.get(typ) or {}).get('mode') or not others:
@@ -585,8 +603,8 @@ def status(m, u, cands):
     surfaces = uc_surfaces(u)
     handled = {}
     unpredicted = []
-    for e in m.pw_exts:
-        if rule_applies(e, u, surfaces):
+    for e in pw_for(m, u):
+        if True:
             for k in ext_answers(m, u, e) & set(cands):
                 handled.setdefault(k, []).append(e['id'])
     STEPK = ('silent:', 'external:', 'agent:', 'input:', 'backout@', 'permission:', 'limit:', 'race:')
@@ -692,11 +710,20 @@ def ref_errors(m):
     errs = []
     for u in m.ucs.values():
         for e in u.get('extensions', []) or []:
-            if resolve_at(u, e.get('at')) is None:
-                errs.append(f'{u["id"]} {e["id"]}: at {e.get("at")} unknown')
+            at = e.get('at')
+            refs = at if isinstance(at, list) else at.split('..') if isinstance(at, str) and '..' in at else [at]
+            if not refs:
+                errs.append(f'{u["id"]} {e["id"]}: at {at} unknown')
+            for a in refs:
+                if resolve_at(u, a) is None:
+                    errs.append(f'{u["id"]} {e["id"]}: at {a} unknown')
             r = (e.get('end') or {}).get('rejoin')
-            if r and r not in ('resume', 'next', 'retry') and resolve_at(u, r) is None:
-                errs.append(f'{u["id"]} {e["id"]}: rejoin {r} unknown')
+            if r and r not in ('resume', 'next', 'retry'):
+                loc = resolve_at(u, r)
+                if loc is None:
+                    errs.append(f'{u["id"]} {e["id"]}: rejoin {r} unknown')
+                elif inside_of(u, loc, e):
+                    errs.append(f'{u["id"]} {e["id"]}: rejoin {r} is inside its own extension')
         for st in main_steps(u) + [x for e in u.get('extensions', []) or [] for x in ext_steps(e)]:
             if m.screens and st.get('screen') and st['screen'] not in m.screens:
                 errs.append(f'{u["id"]} {st.get("id")}: screen {st["screen"]} not declared')
@@ -705,7 +732,24 @@ def ref_errors(m):
                     errs.append(f'{u["id"]} {st.get("id")}: object {t.get("object")} not declared')
             if m.kind(st.get('actor')) == 'unknown':
                 errs.append(f'{u["id"]} {st.get("id")}: actor {st.get("actor")} unknown')
+            for x in st.get('uses', []) or []:
+                if m.kind(x) == 'unknown':
+                    errs.append(f'{u["id"]} {st.get("id")}: uses {x} unknown')
+            if st.get('viewer') and m.kind(st['viewer']) == 'unknown':
+                errs.append(f'{u["id"]} {st.get("id")}: viewer {st["viewer"]} unknown')
+            if st.get('include') and include_cycle(m, st['include'], u['id']):
+                errs.append(f'{u["id"]} {st.get("id")}: include {st["include"]} is a cycle')
     return errs
+
+def include_cycle(m, frm, home, seen=None):
+    seen = set() if seen is None else seen
+    if frm == home:
+        return True
+    if frm in seen:
+        return False
+    seen.add(frm)
+    inc = m.ucs.get(frm)
+    return bool(inc) and any(st.get('include') and include_cycle(m, st['include'], home, seen) for st in main_steps(inc))
 
 def layers(m, u):
     steps = main_steps(u)
@@ -809,7 +853,7 @@ def main():
             print(f'-- {title}:'); print('\n'.join('   ' + x for x in lst))
     if '--json' in sys.argv:
         full = {'useCases': out, 'screenQuestions': dict(sorted(sq.items())), 'conditionQuestions': dict(sorted(cq.items())),
-                'unreached': sorted(unreached), 'uncaused': sorted(uncaused), 'refErrors': sorted(errs), 'warnings': sorted(m.warn)}
+                'unreached': sorted(unreached), 'uncaused': sorted(uncaused), 'refErrors': sorted(errs), 'warnings': sorted(set(m.warn))}
         json.dump(full, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1, sort_keys=True)
 
 if __name__ == '__main__':

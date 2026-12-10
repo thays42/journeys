@@ -49,6 +49,12 @@
      "status": "handled"
     },
     {
+     "anchor": "save",
+     "key": "edit:habit",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
      "anchor": "remind",
      "key": "external:notifier@remind",
      "kind": "external",
@@ -227,6 +233,12 @@
      "anchor": "see",
      "key": "backout@see",
      "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "look",
+     "key": "edit:habit",
+     "kind": "edit",
      "status": "open"
     },
     {
@@ -445,6 +457,12 @@
      "anchor": "skip",
      "key": "after:day:pending",
      "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "edit:habit",
+     "kind": "edit",
      "status": "open"
     },
     {
@@ -707,6 +725,12 @@
     },
     {
      "anchor": "fire",
+     "key": "edit:habit",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
+     "anchor": "fire",
      "key": "external:notifier@fire",
      "kind": "external",
      "status": "handled"
@@ -920,6 +944,12 @@
      "anchor": "signin",
      "key": "backout@signin",
      "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "edit:habit",
+     "kind": "edit",
      "status": "open"
     },
     {

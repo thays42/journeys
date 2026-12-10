@@ -1056,6 +1056,12 @@
      "status": "open"
     },
     {
+     "anchor": "address",
+     "key": "edit:card",
+     "kind": "edit",
+     "status": "handled"
+    },
+    {
      "anchor": "arrive",
      "key": "external:cards-proc@arrive",
      "kind": "external",
@@ -1245,7 +1251,6 @@
    "screenOnly": [
     "abroad",
     "bad-digits",
-    "not-arrived",
     "proc-down",
     "stolen",
     "subscriptions",
@@ -1262,10 +1267,6 @@
      "external:cards-proc@arrive",
      "input:last-four@arrive"
     ],
-    "not-arrived": [
-     "external:cards-proc@arrive",
-     "input:last-four@arrive"
-    ],
     "proc-down": [
      "backout@confirm",
      "external:cards-proc@confirm"
@@ -1279,7 +1280,6 @@
     "abroad",
     "back-out",
     "bad-digits",
-    "not-arrived",
     "proc-down",
     "stolen",
     "subscriptions",
@@ -2900,6 +2900,12 @@
   "uc-pay-03": {
    "candidates": [
     {
+     "anchor": "saved",
+     "key": "edit:payment",
+     "kind": "edit",
+     "status": "handled"
+    },
+    {
      "anchor": "due",
      "key": "external:fraud-engine@due",
      "kind": "external",
@@ -3156,7 +3162,6 @@
    },
    "unpredicted": [
     "cancel",
-    "edit",
     "recurring",
     "short-on-day"
    ]
@@ -3173,6 +3178,12 @@
      "anchor": "cancel",
      "key": "backout@cancel",
      "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "cancel",
+     "key": "edit:payment",
+     "kind": "edit",
      "status": "open"
     },
     {
@@ -4022,14 +4033,9 @@
  },
  "warnings": [
   "uc-access-02 trusted: device is none, step says from pending",
-  "uc-access-02 trusted: device is none, step says from pending",
-  "uc-fraud-01 yes: card is active, step says from blocked",
   "uc-fraud-01 yes: card is active, step says from blocked",
   "uc-joint-01 approve: payment is none, step says from awaiting-approval",
-  "uc-joint-01 approve: payment is none, step says from awaiting-approval",
   "uc-joint-03 accept: request is none, step says from pending",
-  "uc-joint-03 accept: request is none, step says from pending",
-  "uc-support-01 person: chat is none, step says from bot",
   "uc-support-01 person: chat is none, step says from bot"
  ]
 }

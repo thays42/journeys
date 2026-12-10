@@ -1283,18 +1283,6 @@
       "deliver2",
       "no-fit_1"
      ]
-    ],
-    [
-     "*session-expired",
-     [
-      "session-expired_1",
-      "scan1",
-      "track",
-      "ship2",
-      "deliver1",
-      "deliver2",
-      "open"
-     ]
     ]
    ],
    "screenOnly": [],
@@ -2104,16 +2092,6 @@
       "drop-off",
       "card-closed_1"
      ]
-    ],
-    [
-     "*session-expired",
-     [
-      "session-expired_1",
-      "choose",
-      "drop-off",
-      "check",
-      "open"
-     ]
     ]
    ],
    "screenOnly": [
@@ -2705,22 +2683,16 @@
  "warnings": [
   "uc-bag-01 old-bag_1: cart#guest is merged, step says from active",
   "uc-bag-01 tidy: line#dearer is in-bag, step says from price-changed",
-  "uc-bag-01 tidy: line#dearer is in-bag, step says from price-changed",
-  "uc-bag-01 tidy: line#gone is in-bag, step says from unavailable",
   "uc-bag-01 tidy: line#gone is in-bag, step says from unavailable",
   "uc-checkout-01 authorise: payment is authorized, step says from pending",
   "uc-checkout-01 pay: payment is declined, step says from none",
   "uc-checkout-01 pay: payment is pending, step says from none",
   "uc-checkout-02 approve: reward#this is expired, step says from applied",
-  "uc-checkout-02 choose: payment is declined, step says from none",
   "uc-checkout-02 timed-out: answers extension:session-expired, which is not asked here",
   "uc-orders-01 deliver1: shipment#1 is label-created, step says from in-transit",
   "uc-orders-01 deliver1: shipment#1 is lost, step says from in-transit",
   "uc-orders-01 deliver2: order is partially-cancelled, step says from shipped",
   "uc-orders-01 deliver2: shipment#2 is none, step says from label-created",
-  "uc-orders-01 scan1: shipment#1 is none, step says from label-created",
-  "uc-orders-01 ship2: order is processing, step says from partially-shipped",
-  "uc-orders-01 ship2: payment is authorized, step says from partially-captured",
   "uc-orders-02 one-shipped_1: order is placed, step says from partially-shipped",
   "uc-pickup-01 early: answers screen:Associate order lookup:not-ready, which is not asked here",
   "uc-pickup-01 handover: order is partially-cancelled, step says from ready-for-pickup",

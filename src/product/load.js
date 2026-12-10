@@ -26,11 +26,15 @@ export async function loadProduct(dir) {
   const useCases = [];
   for (const f of files) {
     const full = join(ucDir, f);
-    const u = await readJson(full);
-    if (!u) continue;
+    const before = problems.length;
+    let u = await readJson(full);
+    if (u === null && problems.length === before) u = "null";
+    if (u === null) continue;
+    if (!u || typeof u !== "object" || Array.isArray(u)) { problems.push(`${full}: not a use case (expected an object)`); continue; }
+    if (!u.id) { problems.push(`${full}: id is missing`); continue; }
     delete u.$schema;
-    if (u.id && `${u.id}.json` !== f) problems.push(`${full}: file name must be ${u.id}.json (the use case's id)`);
-    if (u.id) sources[u.id] = full;
+    if (`${u.id}.json` !== f) problems.push(`${full}: file name must be ${u.id}.json (the use case's id)`);
+    sources[u.id] = full;
     useCases.push(u);
   }
   return { project, useCases, sources, problems };

@@ -34,6 +34,12 @@
      "status": "open"
     },
     {
+     "anchor": "result",
+     "key": "edit:session",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
      "anchor": "lookup",
      "key": "external:city@lookup",
      "kind": "external",
@@ -177,6 +183,12 @@
      "anchor": "started",
      "key": "after:session:ended",
      "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "started",
+     "key": "edit:session",
+     "kind": "edit",
      "status": "open"
     },
     {
@@ -617,6 +629,12 @@
      "status": "open"
     },
     {
+     "anchor": "open",
+     "key": "edit:session",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
      "anchor": "confirm",
      "key": "external:city@confirm",
      "kind": "external",
@@ -761,6 +779,12 @@
      "anchor": "warn",
      "key": "after:session:ended",
      "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "reply",
+     "key": "edit:session",
+     "kind": "edit",
      "status": "handled"
     },
     {
@@ -970,9 +994,6 @@
      "input:plate@send",
      "input:zone@send"
     ],
-    "more": [
-     "external:carrier@warn"
-    ],
     "no-answer": [
      "external:carrier@reply",
      "external:city@reply"
@@ -999,7 +1020,6 @@
    "unpredicted": [
     "already",
     "bad-format",
-    "more",
     "no-answer",
     "no-minutes",
     "over-max",
@@ -1138,7 +1158,5 @@
    ]
   }
  },
- "warnings": [
-  "uc-pay-01 charge: payment is declined, step says from none"
- ]
+ "warnings": []
 }

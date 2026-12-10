@@ -2055,12 +2055,6 @@
       "return",
       "sim-failed-1"
      ]
-    ],
-    [
-     "*crash",
-     [
-      "crash-1"
-     ]
     ]
    ],
    "screenOnly": [

@@ -5,6 +5,16 @@ const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 export const mainSteps = (uc) => (uc.steps || []).filter(isObj);
 export const extSteps = (ext) => (ext.steps || []).filter(isObj);
 
+/** True when loc (from resolveAt) is a step of ext or of an extension nested in it. */
+export function insideOf(uc, loc, ext) {
+  for (let c = loc && loc.container, n = 0; c && c !== "main" && n < 16; n++) {
+    if (c.id === ext.id) return true;
+    const up = resolveAt(uc, c.at);
+    c = up && up.container;
+  }
+  return false;
+}
+
 /** Where `at` points: { container: "main" | extension, index } or null. */
 export function resolveAt(uc, at) {
   const main = mainSteps(uc);
