@@ -138,6 +138,24 @@ onJourneyStep(() => { document.getElementById("f").focus(); });
   } finally { await t.close(); }
 });
 
+test("a deeply nested step number fits its column and does not run into the step text", { skip }, async () => {
+  const t = await startApp(browser, { setup: async (root, dir) => {
+    const f = join(dir, "use-cases", "uc-park-01.json");
+    const uc = JSON.parse(await readFile(f, "utf8"));
+    uc.extensions.push({ id: "deep1", at: "nf1", when: "Deeper.", steps: [{ id: "d1", action: "One.", screen: "Zone map" }], end: { rejoin: "next" } });
+    uc.extensions.push({ id: "deep2", at: "d1", when: "Deeper still.", steps: [{ id: "d2", actor: "dana", action: "Two. " + "A long action that fills the whole column of the step list and wraps. ".repeat(3), screen: "Zone map" }], end: { rejoin: "next" } });
+    await writeFile(f, JSON.stringify(uc, null, 1));
+  } });
+  try {
+    await t.page.goto(t.url + "#/uc/uc-park-01/walkthrough?s=deep2");
+    await steps(t.page).getByText(/Two\./).waitFor();
+    const fit = await t.page.locator(".ja-wstep-n").evaluateAll((ns) => ns.map((n) => ({ text: n.textContent, over: n.scrollWidth > n.clientWidth })));
+    assert.ok(fit.some((x) => x.text.length >= 8), JSON.stringify(fit));
+    assert.deepEqual(fit.filter((x) => x.over), []);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
 test("the preview receives screenState with each step, and a state it does not draw is marked", { skip }, async () => {
   const t = await startApp(browser, { setup: (root, dir) => withPreview(root, dir, ["nearby"]) });
   try {

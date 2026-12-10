@@ -222,7 +222,7 @@ code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
 .ja-wstep.is-here { background: var(--je-selected); border-color: var(--je-text); box-shadow: inset 3px 0 0 var(--je-text); }
 .ja-wstep.is-ext { border-color: var(--je-rust); }
 .ja-wstep.is-draft { border: 2px dashed var(--je-claude); background: var(--je-claude-bg); }
-.ja-wstep-n { font-family: var(--je-font-mono); font-size: 12px; color: var(--je-muted); min-width: 40px; }
+.ja-wstep-n { font-family: var(--je-font-mono); font-size: 12px; color: var(--je-muted); min-width: 40px; flex: none; }
 .ja-wstep.is-ext .ja-wstep-n { color: var(--je-rust); }
 .ja-wstep.is-draft .ja-wstep-n { color: var(--je-claude-text); }
 .ja-wstep-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
