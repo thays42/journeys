@@ -342,9 +342,17 @@
         },
         "checks": {
           "type": "array",
-          "description": "What must be true after this step in the real app (export and drift).",
+          "description": "What must be true after this step: limit ids from project.json limits, and test checks for the real app (export and drift).",
           "items": {
-            "$ref": "#/$defs/check"
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A limit this step enforces: an id from project.json limits (asks limit:<id>@<step>)."
+              },
+              {
+                "$ref": "#/$defs/check"
+              }
+            ]
           }
         },
         "highlight": {

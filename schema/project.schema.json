@@ -410,6 +410,24 @@
         }
       }
     },
+    "limits": {
+      "type": "object",
+      "description": "Numbers and thresholds the product enforces (maximum stay, daily transfer limit), by id. A step lists the limits it enforces in checks; each asks limit:<id>@<step>. The value lives in the label or the product, not in the model.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What the limit is, e.g. Maximum stay in the zone."
+          },
+          "about": {
+            "type": "string",
+            "description": "What it limits: an object:, screen:, actor: or group: reference."
+          }
+        }
+      }
+    },
     "rules": {
       "type": "object",
       "additionalProperties": {
@@ -609,9 +627,17 @@
         },
         "checks": {
           "type": "array",
-          "description": "What must be true after this step in the real app (export and drift).",
+          "description": "What must be true after this step: limit ids from project.json limits, and test checks for the real app (export and drift).",
           "items": {
-            "$ref": "#/$defs/check"
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A limit this step enforces: an id from project.json limits (asks limit:<id>@<step>)."
+              },
+              {
+                "$ref": "#/$defs/check"
+              }
+            ]
           }
         },
         "highlight": {

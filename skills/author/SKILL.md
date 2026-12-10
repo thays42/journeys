@@ -20,7 +20,7 @@ Only the owner edits directly. The one exception is a brand-new model before the
 
 ```
 .journeys/
-  project.json           surfaces, personas, actors, goals, groups, screens, objects, conditions, rules,
+  project.json           surfaces, personas, actors, goals, groups, screens, objects, conditions, limits, rules,
                          product-wide extensions, screen decisions, fixtures, app
   use-cases/<id>.json    one use case per file; file name = id + ".json"
   drafts/<id>/draft.json your proposed changes
@@ -37,7 +37,7 @@ Each layer is optional. A use case's layers are read from what it has. Start at 
 |---|---|
 | L0 Sketch | `title`, `trigger`, `outcome`; steps with `action` and `response`; extensions with `at`, `when`, steps and `end` |
 | L1 Screens | `screen` and `screenState` on steps; `ends` when the step leaves the viewer on another screen |
-| L2 People and systems | more personas, `actors`, `uses`, `requires`, `inputs`, `optional`, `checks` |
+| L2 People and systems | more personas, `actors`, `uses`, `requires`, `inputs`, `optional`, `checks`; `limits` in `project.json` |
 | L3 Objects | `transitions` on steps, `start.objects` |
 | L4 Conditions and rules | `conditions` and `rules` in `project.json` |
 
@@ -91,6 +91,8 @@ Propose the next layer in a draft when the text supports it: a noun in three use
 - `viewer`: whose screen this is, when the actor is not a persona. `views`: other screens at the same moment.
 - `objects`, `transitions` (`{ "object", "from", "to" }`), `uses`, `inputs`, `requires`, `optional`, `checks`, `include` (a sub-function id, with `from` and `to`).
 - `state`, `beats`, `highlight`, `note`, `ext`: for previews (see the `beats` and `screens` skills).
+
+**Limits.** A number or threshold the product enforces (maximum stay, daily transfer limit, loans per card) is declared once in `project.json` `limits`, by id, with `label` and optional `about`: `{ "max-stay": { "label": "Maximum stay in the zone", "about": "object:session" } }`. The value lives in the label or the product, not in the model. A step that enforces it names the id in `checks`: `"checks": ["max-stay"]`. That asks `limit:<id>@<step>` ("the limit is reached"); answer it with an extension at that step that lists the key in `answers`, or a decision. `checks` also holds test checks (objects such as `{ "visible": "Saved" }`); only strings are limits. A new limit goes into the same draft, as an `add` to `project.json`; an id in `checks` that `limits` does not declare is a `validate` error.
 
 Step rules:
 - A step is one of two things: the person acts and the product responds (`action` plus `response`), or the product does something the person did not ask for (actor `system`, a timer, an outside actor).

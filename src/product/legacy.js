@@ -37,6 +37,8 @@ export function legacyDoc(project, useCases) {
   const step = (st, id) => {
     const out = { id, actor: st.actor == null ? "system" : String(st.actor), action: st.action || st.response || "" };
     for (const k of STEP_KEYS) if (st[k] !== undefined && st[k] !== null) out[k] = structuredClone(st[k]);
+    // A limit id in checks is a model fact (spec: "Limits"), not a test check.
+    if (Array.isArray(out.checks)) { out.checks = out.checks.filter(isObj); if (!out.checks.length) delete out.checks; }
     if (!actors[out.actor]) actors[out.actor] = { label: out.actor };
     for (const sc of [out.screen, out.ends && out.ends.screen]) if (sc && !screens[sc]) screens[sc] = { status: "missing" };
     // Where the step leaves the viewer, as a screen beat at its end, so a test checks the route and check loads it.

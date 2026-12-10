@@ -8,6 +8,9 @@ import { schemaErrors } from "./schema-check.js";
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 /** A not-applicable decision with no reason (spec: "Decisions": not-applicable, with reason). */
 const noReason = (dec) => isObj(dec) && dec.decision === "not-applicable" && !(typeof dec.reason === "string" && dec.reason.trim());
+/** "limit <id> unknown" for each limit id in a step's checks that project.json limits does not declare (spec: "Limits"). */
+const unknownLimits = (m, st) => (Array.isArray(st.checks) ? st.checks : []).filter((c) => typeof c === "string" && !(isObj(m.project.limits) && c in m.project.limits))
+  .map((c) => `limit ${c} unknown (declare it in project.json limits)`);
 const indexIn = (uc, id) => mainSteps(uc).findIndex((s) => s.id === id);
 
 export function validateProduct(project, useCases) {
@@ -51,6 +54,7 @@ export function validateProduct(project, useCases) {
         if (from && to && from.container === "main" && to.container === "main" && to.index < from.index) warnings.push(`${u.id} ${e.id}: rejoin ${r} goes back`);
       }
     }
+    for (const st of [...mainSteps(u), ...exts.flatMap(extSteps)]) for (const e of unknownLimits(m, st)) errors.push(`${u.id} ${st.id}: ${e}`);
     for (const [k, dec] of Object.entries(u.decisions || {}))
       if (noReason(dec)) errors.push(`${u.id}: decision ${k} is not-applicable with no reason`);
     for (const [k, dec] of Object.entries(u.decisions || {}))
@@ -58,6 +62,8 @@ export function validateProduct(project, useCases) {
     for (const rp of u.repeat || [])
       if (indexIn(u, rp.from) > indexIn(u, rp.to)) warnings.push(`${u.id}: repeat ${rp.from}..${rp.to} is in the wrong order`);
   }
+  for (const e of (isObj(project) && Array.isArray(project.extensions) ? project.extensions : []).filter(isObj))
+    for (const st of (Array.isArray(e.steps) ? e.steps : []).filter(isObj)) for (const x of unknownLimits(m, st)) errors.push(`project ${e.id} ${st.id || ""}`.trim() + `: ${x}`);
   for (const [k, dec] of Object.entries((isObj(project) && project.decisions) || {}))
     if (noReason(dec)) errors.push(`project: decision ${k} is not-applicable with no reason`);
   for (const [rid, r] of Object.entries(m.rules)) {

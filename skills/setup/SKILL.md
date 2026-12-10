@@ -14,7 +14,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below
 
 ```
 .journeys/
-  project.json          surfaces, personas, actors, goals, groups, screens, objects, conditions, rules
+  project.json          surfaces, personas, actors, goals, groups, screens, objects, conditions, limits, rules
   use-cases/
     uc-lists-01.json    one use case per file; file name = id + ".json"
   drafts/               Claude's proposed changes, waiting for the owner
@@ -66,7 +66,7 @@ A model starts light and gets heavier as the product settles. Each layer is opti
    - `objects` (L3): `{ "label", "states": { "<id>": {} }, "transitions": [{ "from", "to", "cause" }] }`. `from` may be `none` (created) or `*`; `to` may be `none` (destroyed). `cause`: `actor` (default), `timer`, `external`, or `derived` with `on`. A final state has `"final": true`.
    - `conditions` (L4): facts about the world, device or account, `{ "label" }`. Give each a scope: `surfaces`, `concerns` (`object:…`, `screen:…`, `actor:…`, `group:…`), or `"everywhere": true`. A condition with no scope is not asked. `values` makes it a setting; the first value is assumed. A condition is asked once for the product. `"ask": "per-use-case"` asks it in each use case in scope instead, where an extension with `on` answers it.
    - `rules` (L4): one sentence that decides a question for many use cases, `{ "text", "decides": "<key or pattern>", "appliesTo": { "groups": [...] } }`. `appliesTo` is optional. A condition is asked once for the product, so only a rule with no `appliesTo` answers it. A rule with no `decides` is an invariant.
-   - Limits (a quota, a maximum size) go on use case steps, not here: a name in a step's `checks` (`"checks": ["list-size"]`) asks what happens when that limit is reached.
+   - `limits` (L2): numbers and thresholds the product enforces (a quota, a maximum size, a daily limit), by id: `{ "list-size": { "label": "At most 500 tasks in a list", "about": "object:list" } }`. `label` says what the limit is; `about` (optional) is an `object:`, `screen:`, `actor:` or `group:` reference. The value lives in the label or the product, not in the model. A step that enforces a limit names it in `checks` (`"checks": ["list-size"]`); that asks `limit:<id>@<step>`: what happens when the limit is reached. `journeys validate` reports a limit id in `checks` that `limits` does not declare.
 4. Go through the condition checklist once and decide each one: add it with a scope, or leave it out.
    - offline, per surface;
    - signed out, or the session expired;
