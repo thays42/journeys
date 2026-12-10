@@ -1,0 +1,306 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json",
+  "project": {
+    "name": "Graph",
+    "description": "Sample project: a graphing calculator in the browser, for a student's homework. The app is in ../app/; the previews in ../screens/ draw its own views."
+  },
+  "app": {
+    "url": "http://localhost:4050"
+  },
+  "surfaces": {
+    "desk": {
+      "label": "Laptop browser",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    }
+  },
+  "personas": {
+    "student": {
+      "label": "Maya",
+      "description": "Secondary-school student. Graphs functions for homework on her laptop, a few times a week."
+    }
+  },
+  "actors": {
+    "clipboard": {
+      "label": "The browser's clipboard",
+      "kind": "external"
+    }
+  },
+  "goals": {
+    "understand": {
+      "title": "See how a function behaves",
+      "personas": [
+        "student"
+      ]
+    },
+    "keep": {
+      "title": "Keep my graph and show it to someone",
+      "personas": [
+        "student"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "graph",
+      "label": "Graphing"
+    },
+    {
+      "id": "keep",
+      "label": "Saved and shared graphs"
+    }
+  ],
+  "screens": {
+    "Calculator": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "route": "/",
+      "description": "Lines on the left, the graph on the right.",
+      "states": {
+        "plotted": {
+          "label": "Curves plotted",
+          "default": true
+        },
+        "blank": {
+          "label": "One empty line, with a hint"
+        },
+        "expression-error": {
+          "label": "A line has an error"
+        },
+        "no-curve-in-view": {
+          "label": "No curve in the window"
+        },
+        "tracing": {
+          "label": "Tracing a curve",
+          "ask": false
+        },
+        "point-shown": {
+          "label": "A point is labelled"
+        },
+        "unsaved": {
+          "label": "Unsaved changes",
+          "when": "object:graph:changed"
+        }
+      }
+    },
+    "Table": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "description": "A table of values for one line, beside the graph.",
+      "states": {
+        "values": {
+          "label": "Values",
+          "default": true
+        },
+        "has-undefined": {
+          "label": "Some cells undefined"
+        },
+        "bad-range": {
+          "label": "The range is marked wrong"
+        },
+        "capped": {
+          "label": "First 1,000 rows only"
+        }
+      }
+    },
+    "Save dialog": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "description": "Names the graph and saves it in this browser.",
+      "states": {
+        "name": {
+          "label": "Name the graph",
+          "default": true
+        },
+        "failed": {
+          "label": "Could not save",
+          "when": "condition:storage-full"
+        }
+      }
+    },
+    "My graphs": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "route": "/graphs",
+      "description": "The graphs saved in this browser, newest first.",
+      "states": {
+        "list": {
+          "label": "Saved graphs",
+          "default": true
+        },
+        "empty": {
+          "label": "Nothing saved in this browser"
+        }
+      }
+    },
+    "Delete graph": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "description": "Asks before a saved graph is deleted.",
+      "kind": "confirm"
+    },
+    "Share panel": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "description": "A link to a copy of the graph as it is now.",
+      "states": {
+        "link": {
+          "label": "Link ready",
+          "default": true
+        },
+        "copied": {
+          "label": "Copied"
+        },
+        "copy-blocked": {
+          "label": "Copy by hand"
+        }
+      }
+    },
+    "Shared graph": {
+      "surface": "desk",
+      "preview": "../screens/desk.html",
+      "route": "/shared",
+      "description": "What a classmate sees when they open a shared link: their own copy.",
+      "states": {
+        "view": {
+          "label": "A copy of the shared graph",
+          "default": true
+        },
+        "not-found": {
+          "label": "No graph at this link"
+        }
+      }
+    }
+  },
+  "objects": {
+    "graph": {
+      "label": "Saved graph",
+      "description": "Lines and window, saved under a name in this browser",
+      "states": {
+        "saved": {
+          "label": "Saved"
+        },
+        "changed": {
+          "label": "Unsaved changes"
+        },
+        "deleted": {
+          "label": "Deleted",
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "saved"
+        },
+        {
+          "from": "saved",
+          "to": "changed"
+        },
+        {
+          "from": "changed",
+          "to": "saved"
+        },
+        {
+          "from": "saved",
+          "to": "saved"
+        },
+        {
+          "from": "*",
+          "to": "deleted"
+        }
+      ]
+    }
+  },
+  "limits": {
+    "rows": {
+      "label": "At most 1,000 rows in a table",
+      "about": "screen:Table"
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "Offline",
+      "description": "No connection after the page has loaded.",
+      "everywhere": true
+    },
+    "storage-full": {
+      "label": "Browser storage full",
+      "description": "The browser refuses to store more for this site.",
+      "concerns": [
+        "object:graph"
+      ]
+    },
+    "other-tab": {
+      "label": "Open in another tab",
+      "description": "The same saved graph is open in a second tab of this browser.",
+      "concerns": [
+        "object:graph"
+      ]
+    },
+    "first-run": {
+      "label": "First run",
+      "description": "Nothing typed and nothing saved yet.",
+      "concerns": [
+        "screen:Calculator"
+      ]
+    }
+  },
+  "rules": {
+    "r-storage-full": {
+      "text": "When the browser will not store a graph, the Save dialog says \"Could not save: this browser's storage is full\", and the graph stays open as it is.",
+      "decides": "condition:storage-full"
+    },
+    "r-deleted-elsewhere": {
+      "text": "A graph deleted in another tab is gone from My graphs the next time the list shows; opening it from an old tab says \"This graph was deleted\" and offers to save it again.",
+      "decides": "object:graph:deleted",
+      "appliesTo": {
+        "groups": [
+          "keep"
+        ]
+      }
+    }
+  },
+  "decisions": {
+    "condition:offline": {
+      "decision": "not-applicable",
+      "reason": "Everything runs in the browser and saves to it; nothing needs a connection once the page has loaded.",
+      "by": "owner"
+    },
+    "condition:other-tab": {
+      "decision": "open",
+      "reason": "Today the last save wins. Not sure that is good enough; ask Maya's class before deciding.",
+      "by": "owner"
+    },
+    "condition:first-run": {
+      "decision": "elsewhere",
+      "useCase": "uc-graph-01",
+      "by": "owner"
+    }
+  },
+  "extensions": [
+    {
+      "id": "reload",
+      "at": "*",
+      "when": "She reloads the page or closes the tab by accident.",
+      "appliesTo": {
+        "groups": [
+          "graph"
+        ]
+      },
+      "steps": [
+        {
+          "id": "r1",
+          "action": "Open the calculator again.",
+          "response": "The lines and the window come back from the browser's storage, as she left them.",
+          "screen": "Calculator"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    }
+  ]
+}

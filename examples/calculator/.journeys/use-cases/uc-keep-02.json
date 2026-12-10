@@ -1,0 +1,202 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-keep-02",
+  "title": "Share a graph by link",
+  "goal": "keep",
+  "status": "exists",
+  "origin": "interview",
+  "trigger": "A classmate asks how she got her answer.",
+  "outcome": "The classmate sees her graph and can change their own copy.",
+  "frequency": {
+    "cadence": "monthly"
+  },
+  "start": {
+    "seed": "homework"
+  },
+  "steps": [
+    {
+      "id": "share",
+      "actor": "student",
+      "action": "Click Share.",
+      "response": "A panel shows a link to a copy of the graph as it is now. No account is needed.",
+      "surface": "desk",
+      "screen": "Calculator",
+      "ends": {
+        "screen": "Share panel"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "share",
+          "label": "click Share"
+        },
+        {
+          "screen": "Share panel",
+          "state": {
+            "share": "link"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "action": "Click Copy link and paste it into the class chat.",
+      "response": "The button says \"Copied\".",
+      "screen": "Share panel",
+      "uses": [
+        "clipboard"
+      ],
+      "ends": {
+        "screen": "Share panel",
+        "screenState": "copied"
+      },
+      "state": {
+        "share": "link"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "copy",
+          "label": "click Copy link"
+        },
+        {
+          "state": {
+            "share": "copied"
+          },
+          "label": "Copied"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "actor": "student#friend",
+      "action": "The classmate opens the link.",
+      "response": "The graph shows as it was when shared, with a note: \"A shared graph. Changes you make are yours.\"",
+      "screen": "Shared graph"
+    },
+    {
+      "id": "tinker",
+      "action": "The classmate adds a line of their own.",
+      "response": "Their copy changes; Maya's graph does not.",
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "add-line",
+          "label": "click + Add line"
+        },
+        {
+          "state": {
+            "editing": 2,
+            "draft": ""
+          }
+        },
+        {
+          "type": "y = x",
+          "ms": 110,
+          "label": "type y = x"
+        },
+        {
+          "hold": 300
+        },
+        {
+          "state": {
+            "editing": null
+          }
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "copy-blocked",
+      "at": "copy",
+      "when": "The browser refuses to write to the clipboard.",
+      "answers": [
+        "external:clipboard@copy"
+      ],
+      "steps": [
+        {
+          "id": "cb1",
+          "action": "Click Copy link.",
+          "response": "The link is selected, with \"Press Ctrl+C to copy\". It never says Copied when it was not.",
+          "screen": "Share panel",
+          "ends": {
+            "screen": "Share panel",
+            "screenState": "copy-blocked"
+          },
+          "state": {
+            "share": "link"
+          },
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "copy",
+              "label": "click Copy link"
+            },
+            {
+              "state": {
+                "share": "blocked"
+              },
+              "label": "refused: copy by hand"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "bad-link",
+      "at": "open",
+      "when": "The link was cut short when it was pasted.",
+      "steps": [
+        {
+          "id": "bk1",
+          "action": "The classmate opens the broken link.",
+          "response": "\"No graph at this link. Ask for it again.\" with a button to start a blank graph.",
+          "screen": "Shared graph",
+          "screenState": "not-found",
+          "state": {
+            "notFound": true
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The classmate does not see the graph."
+      }
+    },
+    {
+      "id": "edited-since",
+      "at": "open",
+      "when": "Maya changed her graph after she shared it.",
+      "steps": [
+        {
+          "id": "es1",
+          "action": "The classmate opens the link.",
+          "response": "They see the graph as it was when the link was made. To send the new one, Maya shares again.",
+          "screen": "Shared graph"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ],
+  "decisions": {
+    "silent:student#friend@open": {
+      "decision": "not-applicable",
+      "reason": "The link does not expire and Maya is not waiting on the app; if the classmate never opens it, there is nothing to show.",
+      "by": "owner"
+    }
+  }
+}

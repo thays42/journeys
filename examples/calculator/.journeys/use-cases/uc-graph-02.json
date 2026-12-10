@@ -1,0 +1,359 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-graph-02",
+  "title": "Read points off a curve",
+  "goal": "understand",
+  "status": "exists",
+  "origin": "interview",
+  "trigger": "The question asks for the roots, the lowest point, or where the curves cross.",
+  "outcome": "She has the coordinates she needs.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "seed": "homework"
+  },
+  "variants": {
+    "point": [
+      "root",
+      "extremum",
+      "intersection"
+    ]
+  },
+  "steps": [
+    {
+      "id": "trace",
+      "actor": "student",
+      "action": "Press on the parabola and drag along it.",
+      "response": "A dot follows the curve and shows (x, y) as it moves.",
+      "surface": "desk",
+      "screen": "Calculator",
+      "ends": {
+        "screen": "Calculator",
+        "screenState": "tracing"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": {
+            "x": 686,
+            "y": 147
+          },
+          "label": "press on the parabola"
+        },
+        {
+          "state": {
+            "trace": {
+              "line": 0,
+              "x": -3.2
+            }
+          }
+        },
+        {
+          "tween": "trace.x",
+          "from": -3.2,
+          "to": -2.08,
+          "ms": 1200,
+          "label": "drag along it"
+        }
+      ]
+    },
+    {
+      "id": "snap",
+      "action": "Let go near where the curve crosses the x-axis.",
+      "response": "The dot snaps to the root and labels it (-2, 0).",
+      "screenState": "tracing",
+      "ends": {
+        "screen": "Calculator",
+        "screenState": "point-shown"
+      },
+      "state": {
+        "trace": {
+          "line": 0,
+          "x": -2.08
+        }
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "state": {
+            "trace": null,
+            "pins": [
+              {
+                "line": 0,
+                "at": -2.08
+              }
+            ]
+          },
+          "label": "let go: it snaps to the root"
+        }
+      ]
+    },
+    {
+      "id": "pin",
+      "action": "Trace the other side and let go there too.",
+      "response": "The first label stays; the second root gets its own label, (2, 0).",
+      "screenState": "point-shown",
+      "state": {
+        "pins": [
+          {
+            "line": 0,
+            "at": -2.08
+          }
+        ]
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": {
+            "x": 947,
+            "y": 304
+          },
+          "label": "press on the other side"
+        },
+        {
+          "state": {
+            "trace": {
+              "line": 0,
+              "x": 2.6
+            }
+          }
+        },
+        {
+          "tween": "trace.x",
+          "from": 2.6,
+          "to": 2.06,
+          "ms": 800,
+          "label": "drag down to the axis"
+        },
+        {
+          "state": {
+            "trace": null,
+            "pins": [
+              {
+                "line": 0,
+                "at": -2.08
+              },
+              {
+                "line": 0,
+                "at": 2.06
+              }
+            ]
+          },
+          "label": "let go: a second label"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "extremum",
+      "at": "snap",
+      "when": "She wants the lowest or highest point.",
+      "answers": [
+        "variant:point:extremum"
+      ],
+      "steps": [
+        {
+          "id": "ex1",
+          "action": "Let go near the bottom of the parabola.",
+          "response": "The dot snaps to the minimum and labels it (0, -4).",
+          "screenState": "tracing",
+          "ends": {
+            "screen": "Calculator",
+            "screenState": "point-shown"
+          },
+          "state": {
+            "trace": {
+              "line": 0,
+              "x": -2.08
+            }
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tween": "trace.x",
+              "from": -2.08,
+              "to": -0.1,
+              "ms": 900,
+              "label": "drag to the bottom"
+            },
+            {
+              "state": {
+                "trace": null,
+                "pins": [
+                  {
+                    "line": 0,
+                    "at": -0.1
+                  }
+                ]
+              },
+              "label": "let go: the minimum"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "intersection",
+      "at": "snap",
+      "when": "She wants where two curves cross.",
+      "answers": [
+        "variant:point:intersection"
+      ],
+      "steps": [
+        {
+          "id": "in1",
+          "action": "Let go near where the line crosses the parabola.",
+          "response": "The dot snaps to the crossing and labels it (-1.449, -1.899).",
+          "screenState": "tracing",
+          "ends": {
+            "screen": "Calculator",
+            "screenState": "point-shown"
+          },
+          "state": {
+            "trace": {
+              "line": 0,
+              "x": -2.08
+            }
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tween": "trace.x",
+              "from": -2.08,
+              "to": -1.5,
+              "ms": 700,
+              "label": "drag to the crossing"
+            },
+            {
+              "state": {
+                "trace": null,
+                "pins": [
+                  {
+                    "line": 0,
+                    "at": -1.5
+                  }
+                ]
+              },
+              "label": "let go: the crossing"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "none-there",
+      "at": "snap",
+      "when": "There is no root, lowest point or crossing near where she lets go.",
+      "steps": [
+        {
+          "id": "nt1",
+          "action": "Let go far from the axis, on the side of the curve.",
+          "response": "The dot stays where she left it, with a plain (x, y); nothing is labelled as a root.",
+          "screenState": "tracing",
+          "state": {
+            "trace": {
+              "line": 0,
+              "x": -2.08
+            }
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tween": "trace.x",
+              "from": -2.08,
+              "to": -3.5,
+              "ms": 700,
+              "label": "drag up the side"
+            },
+            {
+              "state": {
+                "trace": null,
+                "pins": [
+                  {
+                    "line": 0,
+                    "at": -3.5
+                  }
+                ]
+              },
+              "label": "let go: a plain point"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No point to read; she may zoom out and try again."
+      }
+    },
+    {
+      "id": "trace-undefined",
+      "at": "trace",
+      "mode": "after",
+      "when": "She traces across a point where the function is undefined (1/x at 0).",
+      "steps": [
+        {
+          "id": "tu1",
+          "action": "Drag the dot on y = 1/x across x = 0.",
+          "response": "The dot jumps from one branch to the other; at the gap the readout says (0, undefined).",
+          "screenState": "tracing",
+          "state": {
+            "lines": [
+              "y = 1/x"
+            ],
+            "trace": {
+              "line": 0,
+              "x": -1
+            }
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tween": "trace.x",
+              "from": -1,
+              "to": 0,
+              "ms": 900,
+              "label": "drag towards x = 0"
+            },
+            {
+              "hold": 700,
+              "label": "at the gap: (0, undefined)"
+            },
+            {
+              "tween": "trace.x",
+              "from": 0,
+              "to": 1,
+              "ms": 900,
+              "label": "on to the other branch"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ],
+  "decisions": {}
+}

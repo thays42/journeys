@@ -1,0 +1,17 @@
+{
+  "id": "rq-20261210-0001",
+  "created": "2026-12-10T09:40:00Z",
+  "scope": {
+    "useCase": "uc-keep-03",
+    "step": "confirm",
+    "candidates": [
+      "object:graph:changed"
+    ]
+  },
+  "kind": "draft-extension",
+  "text": "Draft the open branch in Clear out old graphs: other way out, graph saved -> changed.",
+  "status": "question",
+  "requeues": 0,
+  "question": "Before I draft this: can she change a graph's lines straight from My graphs, or does she always open it first? If she always opens it first, that is Save a graph and come back to it, and this branch is elsewhere.",
+  "asked": "2026-12-10T09:44:00Z"
+}

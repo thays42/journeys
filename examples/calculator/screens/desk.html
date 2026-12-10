@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Graph: desk screens</title>
+<link rel="stylesheet" href="../app/app.css">
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+// The desk preview. It draws the app's own screens: the views, the stylesheet, the data and the maths all come from ../app/.
+// Nothing about how a screen looks, or how a point snaps, lives in this file.
+// One page draws every screen; the message's "screen" says which (and "screenState" which state of it), so the explorer keeps this
+// document alive across screen changes instead of reloading it.
+import { onJourneyStep } from "../../../src/screen-client.js";
+import * as D from "../app/data.js";
+import * as views from "../app/views.js";
+
+// A step's state is facts about the data, applied with the app's own functions. The data starts from the use case's
+// start.seed, as the app does with ?seed=.
+//   lines: the lines' text            editing + draft: the line being typed in and its text (draft is what "type" beats fill;
+//                                     append: more typed after it)
+//   view: { x, y, w } the window      home: true, back to the start      nearest: true, slid to the nearest curve
+//   pins: [{ line, at }] points let go of at x = at, snapped by the app's rule      trace: { line, x } the dot being dragged
+//   table: { line, start, end, step } open, with that range      own: [x] her own x values      ownDraft: the x being typed
+//   saveAs: a name saved under      changed: [lines] added after saving      resave: saved again over the same name
+//   opened: a saved graph opened by name
+//   saveName: the name typed in the Save dialog      saveFailed: the browser refused      noneSaved: nothing in this browser
+//   deleting: the graph the Delete box asks about     deleted: a graph deleted      share: "link", "copied" or "blocked"
+//   notFound: the shared link was cut short          settled: a pause in typing, so an error shows
+// The screen state (screenState, a state key of the screen in project.json) adds the facts that make it, when the step has none.
+const STATES = ["plotted", "blank", "expression-error", "no-curve-in-view", "tracing", "point-shown", "unsaved",
+  "values", "has-undefined", "bad-range", "capped", "name", "failed", "list", "empty", "link", "copied", "copy-blocked", "view", "not-found"];
+const HOMEWORK = ["y = x^2 - 4", "y = 2x + 1"];
+const BY_STATE = {
+  "expression-error": { lines: ["y = 2x +"], settled: true },
+  "blank": { lines: [""] },
+  "no-curve-in-view": { lines: HOMEWORK, view: { x: 8, y: -8, w: 4 } },
+  "tracing": { lines: HOMEWORK, trace: { line: 0, x: -1 } },
+  "point-shown": { lines: HOMEWORK, pins: [{ line: 0, at: -2 }] },
+  "unsaved": { lines: HOMEWORK, saveAs: "Homework 3", changed: ["y = -x"] },
+  "has-undefined": { lines: ["y = 1/x"], table: { line: 0 } },
+  "bad-range": { table: { line: 0 }, range: { step: 0 } },
+  "capped": { table: { line: 0, step: 0.001 } },
+  "failed": { saveFailed: true },
+  "empty": { noneSaved: true },
+  "copied": { share: "copied" },
+  "copy-blocked": { share: "blocked" },
+  "not-found": { notFound: true },
+};
+const LINK = "https://graph.example/shared#";
+
+// A screen state loaded on its own (journeys check, the Screen page) comes with no start: use data that shows the screen.
+const SEED_FOR = { "My graphs": "saved", "Delete graph": "saved" };
+
+function dataFor(st, start, screen) {
+  let d = D.seed(start && start.seed ? start.seed : SEED_FOR[screen] || "homework");
+  if (st.noneSaved) d = { ...d, saved: [] };
+  if (st.opened) d = D.openGraph(d, st.opened);
+  if (st.lines) d = { ...d, lines: st.lines.map((text) => ({ text })) };
+  const typed = typeof st.draft === "string" ? st.draft + (st.append || "") : null;
+  if (typeof st.editing === "number" && typed !== null) d = st.editing < d.lines.length ? D.setLine(d, st.editing, typed) : D.addLine(d, typed);
+  if (typeof st.saveAs === "string") d = D.saveGraph(d, st.saveAs, "Today");
+  for (const text of st.changed || []) d = D.addLine(d, text);
+  if (st.resave) d = D.saveGraph(d, undefined, "Today");
+  if (st.home) d = D.home(d);
+  if (st.view) d = { ...d, view: { ...d.view, ...st.view } };
+  if (st.nearest) d = D.toNearest(d);
+  for (const p of st.pins || []) d = D.pin(d, D.snap(d, p.line, p.at));
+  if (st.table) d = D.setRange(D.openTable(d, st.table.line ?? 0), st.table);
+  if (st.range) d = D.setRange(d, st.range);
+  for (const x of st.own || []) d = D.addOwnX(d, x);
+  if (st.deleted) d = D.deleteGraph(d, st.deleted);
+  return d;
+}
+
+// What is left only moves things on screen: the dot being dragged, the dialog's text, the share button.
+const ui = (d, st) => ({ editing: st.editing, settled: st.settled, trace: st.trace || null, own: st.ownDraft, saveName: st.saveName,
+  saveFailed: st.saveFailed, deleting: st.deleting, share: st.share, link: LINK + D.shareCode(d), notFound: st.notFound });
+const VIEWS = {
+  "Calculator": views.calculator,
+  "Table": (d, u) => views.table(d.table ? d : D.openTable(d, 0), u),
+  "Save dialog": views.saveDialog,
+  "My graphs": views.myGraphs,
+  "Delete graph": (d, u) => views.deleteConfirm(d, { ...u, deleting: u.deleting || (d.saved[d.saved.length - 1] || {}).name }),
+  "Share panel": views.sharePanel,
+  "Shared graph": views.sharedGraph,
+};
+const root = document.getElementById("root");
+const draw = (m) => {
+  const st = { ...(BY_STATE[m.screenState] || {}), ...(m.state || {}) };
+  const d = dataFor(st, m.start, m.screen);
+  root.innerHTML = (VIEWS[m.screen] || VIEWS["Calculator"])(d, ui(d, st));
+};
+onJourneyStep(draw, { states: STATES });
+// Opened on its own, outside the explorer: show the calculator with the homework. Inside it, draw nothing until the first message.
+if (window.parent === window && !root.innerHTML) draw({ screen: "Calculator", start: { seed: "homework" } });
+</script>
+</body>
+</html>

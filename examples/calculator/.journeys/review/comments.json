@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "id": "c-red1",
+      "useCase": "uc-graph-01",
+      "step": "type",
+      "source": "mock",
+      "frame": "desk",
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": {
+        "anchor": "line:0",
+        "selector": null,
+        "text": "y = x^2 - 4",
+        "rect": null
+      },
+      "point": null,
+      "text": "The first curve is red, and so is the error mark. On a line with an error I could not tell at a glance if the red was the curve or the warning. Make the first colour blue?",
+      "author": "Reviewer",
+      "created": "2026-12-09T17:05:00Z",
+      "status": "open",
+      "replies": []
+    },
+    {
+      "id": "c-brack1",
+      "useCase": "uc-graph-01",
+      "step": "be1",
+      "source": "mock",
+      "frame": "desk",
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": {
+        "anchor": "error:0",
+        "selector": null,
+        "text": "The expression ends too early: something is missing after +",
+        "rect": null
+      },
+      "point": null,
+      "text": "For a bracket, say which one: \"The bracket after sin is not closed\", not only \"A bracket is opened but not closed\".",
+      "author": "Reviewer",
+      "created": "2026-12-09T17:12:00Z",
+      "status": "open",
+      "replies": [
+        {
+          "author": "Claude",
+          "text": "The parser knows where each bracket opens, so this is possible. I can draft it as a change to step 1a.1 and a new example in its response.",
+          "at": "2026-12-09T17:20:00Z",
+          "status": null
+        }
+      ]
+    }
+  ]
+}

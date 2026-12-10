@@ -1,0 +1,121 @@
+{
+  "id": "d-rename-not-round",
+  "created": "2026-12-10T09:10:00Z",
+  "summary": "Two branches from the interview notes: renaming a saved graph (not built yet), and a root that is not a round number.",
+  "answers": [
+    "uc-keep-01:edit:graph"
+  ],
+  "groups": [
+    {
+      "label": "Extension rename in Save a graph (wanted: the app has no rename yet)",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-keep-01.json",
+          "path": "/extensions/-",
+          "refs": [
+            "#/steps/@reopen",
+            "project.json#/screens/Calculator",
+            "project.json#/objects/graph"
+          ],
+          "value": {
+            "id": "rename",
+            "at": "reopen",
+            "mode": "after",
+            "when": "She wants a better name for the graph.",
+            "status": "wanted",
+            "answers": [
+              "edit:graph"
+            ],
+            "steps": [
+              {
+                "id": "rn1",
+                "action": "Click the name in the top bar and type \"Parabolas\".",
+                "response": "The name changes in the top bar and in My graphs; nothing else changes.",
+                "screen": "Calculator",
+                "transitions": [
+                  {
+                    "object": "graph",
+                    "from": "saved",
+                    "to": "saved"
+                  }
+                ]
+              }
+            ],
+            "end": {
+              "rejoin": "next"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Extension not-round in Read points off a curve",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-graph-02.json",
+          "path": "/extensions/-",
+          "refs": [
+            "#/steps/@snap",
+            "project.json#/screens/Calculator/states/tracing",
+            "project.json#/screens/Calculator/states/point-shown"
+          ],
+          "value": {
+            "id": "not-round",
+            "at": "snap",
+            "when": "The point is not a round number (a root of y = x^2 - 2).",
+            "steps": [
+              {
+                "id": "nr1",
+                "action": "Let go near where y = x^2 - 2 crosses the axis.",
+                "response": "The label shows (1.414, 0); pointing at it shows 1.41421356. It never claims to be exact.",
+                "screenState": "tracing",
+                "ends": {
+                  "screen": "Calculator",
+                  "screenState": "point-shown"
+                },
+                "state": {
+                  "lines": [
+                    "y = x^2 - 2"
+                  ],
+                  "trace": {
+                    "line": 0,
+                    "x": 1.8
+                  }
+                },
+                "beats": [
+                  {
+                    "hold": 300
+                  },
+                  {
+                    "tween": "trace.x",
+                    "from": 1.8,
+                    "to": 1.45,
+                    "ms": 700,
+                    "label": "drag to the axis"
+                  },
+                  {
+                    "state": {
+                      "trace": null,
+                      "pins": [
+                        {
+                          "line": 0,
+                          "at": 1.45
+                        }
+                      ]
+                    },
+                    "label": "let go: (1.414, 0)"
+                  }
+                ]
+              }
+            ],
+            "end": {
+              "rejoin": "next"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

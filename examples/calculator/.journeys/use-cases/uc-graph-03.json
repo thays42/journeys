@@ -1,0 +1,270 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-graph-03",
+  "title": "See a table of values",
+  "goal": "understand",
+  "status": "exists",
+  "origin": "interview",
+  "trigger": "The worksheet asks her to fill in a table for x from -5 to 5.",
+  "outcome": "She has y for each x she was asked for.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "seed": "homework"
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "student",
+      "action": "Click Table on the line y = x^2 - 4.",
+      "response": "A table opens beside the graph: x from -5 to 5 in steps of 1, with y beside each.",
+      "surface": "desk",
+      "screen": "Calculator",
+      "ends": {
+        "screen": "Table"
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": "table:0",
+          "label": "click Table"
+        },
+        {
+          "screen": "Table",
+          "state": {
+            "table": {
+              "line": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "range",
+      "action": "Set the step to 0.5.",
+      "response": "The rows refill: -5, -4.5, -4 and on to 5.",
+      "screen": "Table",
+      "inputs": [
+        "start",
+        "end",
+        "step"
+      ],
+      "checks": [
+        "rows"
+      ],
+      "state": {
+        "table": {
+          "line": 0
+        }
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": "range-step",
+          "label": "click Step"
+        },
+        {
+          "state": {
+            "table": {
+              "line": 0,
+              "step": 0.5
+            }
+          },
+          "label": "step 0.5: the rows refill"
+        }
+      ]
+    },
+    {
+      "id": "own",
+      "action": "Type 2.25 in the empty row at the bottom.",
+      "response": "y fills in: 1.0625. The point shows on the graph.",
+      "inputs": [
+        "x"
+      ],
+      "state": {
+        "table": {
+          "line": 0,
+          "step": 0.5
+        }
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": "own-x",
+          "label": "click the empty row"
+        },
+        {
+          "type": "2.25",
+          "into": "ownDraft",
+          "ms": 120
+        },
+        {
+          "hold": 300
+        },
+        {
+          "state": {
+            "own": [
+              2.25
+            ],
+            "ownDraft": ""
+          },
+          "label": "Enter: y fills in, the point shows"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "undefined-cell",
+      "at": "open",
+      "when": "The function is undefined at one of the x values (1/x at 0).",
+      "steps": [
+        {
+          "id": "uc1",
+          "action": "Click Table on the line y = 1/x.",
+          "response": "The row for x = 0 says \"undefined\", not blank and not 0.",
+          "screen": "Calculator",
+          "ends": {
+            "screen": "Table",
+            "screenState": "has-undefined"
+          },
+          "state": {
+            "lines": [
+              "y = 1/x"
+            ]
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "table:0",
+              "label": "click Table"
+            },
+            {
+              "screen": "Table",
+              "state": {
+                "lines": [
+                  "y = 1/x"
+                ],
+                "table": {
+                  "line": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "bad-range",
+      "at": "range",
+      "when": "The step is 0 or negative, or the end is before the start.",
+      "answers": [
+        "input:start@range",
+        "input:end@range",
+        "input:step@range"
+      ],
+      "steps": [
+        {
+          "id": "br1",
+          "action": "Set the step to 0.",
+          "response": "The field is marked: \"Step must be more than 0\". The table keeps its old rows.",
+          "screen": "Table",
+          "ends": {
+            "screen": "Table",
+            "screenState": "bad-range"
+          },
+          "state": {
+            "table": {
+              "line": 0
+            }
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "range-step",
+              "label": "click Step"
+            },
+            {
+              "state": {
+                "range": {
+                  "step": 0
+                }
+              },
+              "label": "step 0: the field is marked"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "too-many",
+      "at": "range",
+      "when": "The range would make more than 1,000 rows.",
+      "answers": [
+        "limit:rows@range"
+      ],
+      "steps": [
+        {
+          "id": "tm1",
+          "action": "Set the step to 0.001.",
+          "response": "The table shows the first 1,000 rows and says \"Showing 1,000 of 10,001 rows\".",
+          "screen": "Table",
+          "ends": {
+            "screen": "Table",
+            "screenState": "capped"
+          },
+          "state": {
+            "table": {
+              "line": 0
+            }
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "range-step",
+              "label": "click Step"
+            },
+            {
+              "state": {
+                "table": {
+                  "line": 0,
+                  "step": 0.001
+                }
+              },
+              "label": "step 0.001: the first 1,000 rows"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ],
+  "decisions": {
+    "input:x@own": {
+      "decision": "open",
+      "reason": "Not sure yet: should the x cell refuse letters, or read them as an expression (pi/2)?",
+      "by": "owner"
+    }
+  }
+}

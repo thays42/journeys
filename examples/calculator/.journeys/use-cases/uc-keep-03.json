@@ -1,0 +1,196 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-keep-03",
+  "title": "Clear out old graphs",
+  "goal": "keep",
+  "status": "exists",
+  "origin": "proposal",
+  "trigger": "My graphs is long and full of graphs from last term.",
+  "outcome": "Only the graphs she still needs are left.",
+  "frequency": {
+    "cadence": "rarely"
+  },
+  "start": {
+    "seed": "saved",
+    "objects": {
+      "graph": "saved"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "student",
+      "action": "Open My graphs.",
+      "response": "Her saved graphs, newest first, each with its lines and the day it was saved.",
+      "surface": "desk",
+      "screen": "Calculator",
+      "ends": {
+        "screen": "My graphs"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "my-graphs",
+          "label": "click My graphs"
+        },
+        {
+          "screen": "My graphs",
+          "state": {}
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "action": "Click Delete on \"Quiz practice\".",
+      "response": "A box asks: \"Delete Quiz practice? This cannot be undone.\"",
+      "screen": "My graphs",
+      "ends": {
+        "screen": "Delete graph"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "delete:2",
+          "label": "Delete on Quiz practice"
+        },
+        {
+          "screen": "Delete graph",
+          "state": {
+            "deleting": "Quiz practice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "action": "Press Delete.",
+      "response": "The graph is gone from the list.",
+      "screen": "Delete graph",
+      "ends": {
+        "screen": "My graphs"
+      },
+      "transitions": [
+        {
+          "object": "graph",
+          "from": "saved",
+          "to": "deleted"
+        }
+      ],
+      "state": {
+        "deleting": "Quiz practice"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "delete-yes",
+          "label": "press Delete"
+        },
+        {
+          "screen": "My graphs",
+          "state": {
+            "deleted": "Quiz practice"
+          },
+          "label": "gone from the list"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "nothing-saved",
+      "at": "open",
+      "when": "Nothing is saved in this browser yet.",
+      "start": {
+        "objects": {
+          "graph": "none"
+        }
+      },
+      "steps": [
+        {
+          "id": "ns1",
+          "action": "Open My graphs.",
+          "response": "\"Nothing saved in this browser yet\", with a link back to the calculator.",
+          "screen": "Calculator",
+          "ends": {
+            "screen": "My graphs",
+            "screenState": "empty"
+          },
+          "state": {
+            "noneSaved": true
+          },
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "my-graphs",
+              "label": "click My graphs"
+            },
+            {
+              "screen": "My graphs",
+              "state": {
+                "noneSaved": true
+              }
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Nothing to clear out."
+      }
+    },
+    {
+      "id": "keep-it",
+      "at": "confirm",
+      "when": "She picked the wrong graph.",
+      "answers": [
+        "backout@confirm"
+      ],
+      "steps": [
+        {
+          "id": "ki1",
+          "action": "Press Cancel.",
+          "response": "The box closes; nothing is deleted.",
+          "screen": "Delete graph",
+          "ends": {
+            "screen": "My graphs"
+          },
+          "state": {
+            "deleting": "Quiz practice"
+          },
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "delete-no",
+              "label": "press Cancel"
+            },
+            {
+              "screen": "My graphs",
+              "state": {}
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "delete"
+      }
+    }
+  ],
+  "decisions": {
+    "edit:graph": {
+      "decision": "elsewhere",
+      "useCase": "uc-keep-01",
+      "by": "claude",
+      "reviewed": false
+    }
+  }
+}

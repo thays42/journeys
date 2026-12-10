@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-graph-04",
+  "title": "Explore a parameter with a slider",
+  "goal": "understand",
+  "status": "wanted",
+  "statusNote": "Not built: the app has no sliders yet. Kept as a sketch until it is planned.",
+  "origin": "interview",
+  "trigger": "The teacher asks what a does in y = a x^2.",
+  "outcome": "She has seen the curve change as a changes and can say what a does.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "steps": [
+    {
+      "id": "type",
+      "action": "Type y = a x^2.",
+      "response": "Nothing draws yet. The line offers \"add slider: a\"."
+    },
+    {
+      "id": "add",
+      "action": "Click \"add slider: a\".",
+      "response": "A slider for a appears, set to 1, from -10 to 10. The parabola draws."
+    },
+    {
+      "id": "drag",
+      "action": "Drag the slider.",
+      "response": "The parabola narrows, flattens and flips as a changes; the value shows beside the slider."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "play",
+      "at": "drag",
+      "when": "She wants to watch it move without holding the slider.",
+      "steps": [
+        {
+          "id": "pl1",
+          "action": "Press play on the slider.",
+          "response": "a runs from one end to the other and back; the curve moves with it."
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "taken-letter",
+      "at": "type",
+      "when": "The letter already means something: e, pi, x or y.",
+      "steps": [
+        {
+          "id": "tl1",
+          "action": "Type y = e x^2.",
+          "response": "No slider is offered for e; the curve draws with e = 2.718, and a hint says \"e is a constant\"."
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No slider; she picks another letter."
+      }
+    }
+  ]
+}

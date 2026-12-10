@@ -1,0 +1,12 @@
+{
+  "id": "rq-20261210-0002",
+  "created": "2026-12-10T10:20:00Z",
+  "scope": {
+    "useCase": "uc-keep-02",
+    "step": "open"
+  },
+  "kind": "draft-extension",
+  "text": "Draft an extension for: the classmate opens the link on a phone. The app is laptop-only today; what should they see?",
+  "status": "queued",
+  "requeues": 0
+}

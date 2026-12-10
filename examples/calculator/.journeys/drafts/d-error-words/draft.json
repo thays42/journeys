@@ -1,0 +1,20 @@
+{
+  "id": "d-error-words",
+  "created": "2026-12-09T16:30:00Z",
+  "summary": "Bad expression: say what is missing in plain words, not only that something is wrong.",
+  "answers": [],
+  "groups": [
+    {
+      "label": "Words of step 1a.1",
+      "ops": [
+        {
+          "op": "replace",
+          "file": "use-cases/uc-graph-01.json",
+          "path": "/extensions/@bad-expression/steps/@be1/response",
+          "base": "The line gets a warning mark. Nothing is drawn for this line; the other curves stay.",
+          "value": "After a moment the line says what is missing, in plain words: \"Something is missing after +\". The other lines keep drawing."
+        }
+      ]
+    }
+  ]
+}

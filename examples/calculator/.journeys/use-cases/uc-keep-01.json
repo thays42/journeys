@@ -1,0 +1,351 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-keep-01",
+  "title": "Save a graph and come back to it",
+  "goal": "keep",
+  "status": "exists",
+  "origin": "interview",
+  "trigger": "The homework is not finished and she wants to carry on tomorrow.",
+  "outcome": "The graph opens tomorrow as she left it.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "seed": "homework",
+    "objects": {
+      "graph": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "save",
+      "actor": "student",
+      "action": "Click Save.",
+      "response": "A box asks for a name, filled in with \"Untitled graph\".",
+      "surface": "desk",
+      "screen": "Calculator",
+      "ends": {
+        "screen": "Save dialog"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "save",
+          "label": "click Save"
+        },
+        {
+          "screen": "Save dialog",
+          "state": {
+            "saveName": "Untitled graph"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "action": "Type \"Homework 3\" and press Save.",
+      "response": "Saved. The name shows in the top bar.",
+      "screen": "Save dialog",
+      "inputs": [
+        "name"
+      ],
+      "ends": {
+        "screen": "Calculator"
+      },
+      "transitions": [
+        {
+          "object": "graph",
+          "from": "none",
+          "to": "saved"
+        }
+      ],
+      "state": {
+        "saveName": "Untitled graph"
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": "name"
+        },
+        {
+          "type": "Homework 3",
+          "into": "saveName",
+          "ms": 70,
+          "label": "type Homework 3"
+        },
+        {
+          "hold": 200
+        },
+        {
+          "tap": "confirm-save",
+          "label": "press Save"
+        },
+        {
+          "screen": "Calculator",
+          "state": {
+            "saveAs": "Homework 3"
+          },
+          "label": "saved: the name is in the top bar"
+        }
+      ]
+    },
+    {
+      "id": "reopen",
+      "action": "The next day, open My graphs and pick Homework 3.",
+      "response": "The graph opens as she left it: its lines and its window.",
+      "screen": "My graphs",
+      "ends": {
+        "screen": "Calculator"
+      },
+      "objects": [
+        "graph"
+      ],
+      "state": {
+        "saveAs": "Homework 3"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "open:0",
+          "label": "pick Homework 3"
+        },
+        {
+          "screen": "Calculator",
+          "state": {
+            "saveAs": "Homework 3",
+            "opened": "Homework 3"
+          }
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-name",
+      "at": "name",
+      "when": "She clears the name and saves.",
+      "answers": [
+        "input:name@name"
+      ],
+      "steps": [
+        {
+          "id": "nn1",
+          "action": "Clear the name and press Save.",
+          "response": "Saved as \"Untitled graph\"; a second one would be \"Untitled graph 2\".",
+          "screen": "Save dialog",
+          "ends": {
+            "screen": "Calculator"
+          },
+          "transitions": [
+            {
+              "object": "graph",
+              "from": "none",
+              "to": "saved"
+            }
+          ],
+          "state": {
+            "saveName": "Untitled graph"
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "name"
+            },
+            {
+              "state": {
+                "saveName": ""
+              },
+              "label": "clear the name"
+            },
+            {
+              "tap": "confirm-save",
+              "label": "press Save"
+            },
+            {
+              "screen": "Calculator",
+              "state": {
+                "saveAs": ""
+              },
+              "label": "saved as Untitled graph"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "storage-full",
+      "at": "name",
+      "on": "condition:storage-full",
+      "when": "The browser will not store any more.",
+      "steps": [
+        {
+          "id": "sf1",
+          "action": "Press Save.",
+          "response": "\"Could not save: this browser's storage is full. Delete an old graph in My graphs.\" The graph stays open.",
+          "screen": "Save dialog",
+          "ends": {
+            "screen": "Save dialog",
+            "screenState": "failed"
+          },
+          "state": {
+            "saveName": "Homework 3"
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "confirm-save",
+              "label": "press Save"
+            },
+            {
+              "state": {
+                "saveFailed": true
+              },
+              "label": "the browser refuses"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not saved; the graph is still open."
+      }
+    },
+    {
+      "id": "edit-after",
+      "at": "name",
+      "mode": "after",
+      "when": "She changes the graph after saving it.",
+      "steps": [
+        {
+          "id": "ea1",
+          "action": "Add a line: y = -x.",
+          "response": "The top bar shows \"Unsaved changes\" beside the name.",
+          "screen": "Calculator",
+          "ends": {
+            "screen": "Calculator",
+            "screenState": "unsaved"
+          },
+          "transitions": [
+            {
+              "object": "graph",
+              "from": "saved",
+              "to": "changed"
+            }
+          ],
+          "state": {
+            "saveAs": "Homework 3"
+          },
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "add-line",
+              "label": "click + Add line"
+            },
+            {
+              "state": {
+                "editing": 2,
+                "draft": ""
+              }
+            },
+            {
+              "type": "y = -x",
+              "ms": 100,
+              "label": "type y = -x: Unsaved changes"
+            },
+            {
+              "hold": 300
+            },
+            {
+              "state": {
+                "editing": null
+              }
+            }
+          ]
+        },
+        {
+          "id": "ea2",
+          "action": "Click Save.",
+          "response": "Saved over Homework 3, with no name box.",
+          "screenState": "unsaved",
+          "ends": {
+            "screen": "Calculator"
+          },
+          "transitions": [
+            {
+              "object": "graph",
+              "from": "changed",
+              "to": "saved"
+            }
+          ],
+          "state": {
+            "saveAs": "Homework 3",
+            "changed": [
+              "y = -x"
+            ]
+          },
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "save",
+              "label": "click Save"
+            },
+            {
+              "state": {
+                "resave": true
+              },
+              "label": "saved over Homework 3"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "other-browser",
+      "at": "reopen",
+      "when": "She opens My graphs on another computer or in another browser.",
+      "steps": [
+        {
+          "id": "ob1",
+          "action": "Open My graphs on the school laptop.",
+          "response": "\"Nothing saved in this browser yet. Graphs stay in the browser they were saved in; use Share to move one.\"",
+          "screen": "My graphs",
+          "screenState": "empty",
+          "state": {
+            "noneSaved": true
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She does not find the graph on this computer."
+      }
+    }
+  ],
+  "decisions": {
+    "after:graph:deleted": {
+      "decision": "elsewhere",
+      "useCase": "uc-keep-03",
+      "by": "owner"
+    }
+  }
+}
