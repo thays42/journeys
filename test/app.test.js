@@ -1,47 +1,19 @@
 // Browser tests for the product explorer (src/app/), served through plan 2's handler. Skips when Playwright is not installed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
-import { cp, mkdtemp, readFile, readdir, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { loadPlaywright } from "../src/drift.js";
-import { createAppServer } from "../src/product/app-server.js";
+import { startApp } from "./helpers/app.js";
 
 const playwright = loadPlaywright();
 const skip = playwright ? false : "playwright is not installed";
-const FIXTURE = fileURLToPath(new URL("./fixtures/stress/parking/.journeys", import.meta.url));
 let browser;
 
 before(async () => { if (!skip) browser = await playwright.chromium.launch(); });
 after(async () => { if (browser) await browser.close(); });
 
-/** Serve a temp copy of the parking fixture on port (0: any free one). */
-async function listen(dir, port = 0) {
-  const app = createAppServer(dir);
-  const server = createServer(app.handle);
-  await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
-  const stop = async () => { app.close(); server.closeAllConnections?.(); await new Promise((ok) => server.close(ok)); };
-  return { port: server.address().port, stop };
-}
-
-async function start() {
-  const root = await mkdtemp(join(tmpdir(), "journeys-app-"));
-  const dir = join(root, ".journeys");
-  await cp(FIXTURE, dir, { recursive: true });
-  let s = await listen(dir);
-  const url = `http://127.0.0.1:${s.port}/`;
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  return {
-    root, dir, url, page, errors,
-    stopServer: async () => { await s.stop(); s = null; },
-    restartServer: async () => { s = await listen(dir, Number(new URL(url).port)); },
-    close: async () => { await page.close(); if (s) await s.stop(); await rm(root, { recursive: true, force: true }); },
-  };
-}
+const start = () => startApp(browser);
 
 const rail = (page) => page.getByRole("navigation", { name: "Lenses" });
 

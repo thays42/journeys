@@ -1,13 +1,18 @@
 // The served explorer for a product folder: plan 2's handler (API, live updates) with app.html at / and the browser
-// modules under /src/. Used by `journeys serve` and the browser tests.
+// modules under /src/. The project's own files (the folder that holds .journeys) are under /files/, so a screen's
+// relative preview URL resolves against /files/.journeys/ (settings.base). Used by `journeys serve` and the browser tests.
 import { readFile, stat } from "node:fs/promises";
-import { extname, resolve, sep } from "node:path";
+import { dirname, extname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createProductHandler } from "./server.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SRC = resolve(ROOT, "src");
-const MIME = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const MIME = {
+  ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
+  ".woff2": "font/woff2", ".html": "text/html; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".gif": "image/gif", ".webp": "image/webp", ".webm": "video/webm", ".mp4": "video/mp4", ".txt": "text/plain; charset=utf-8",
+};
 
 /** app.html with the page's settings: where the API and the event stream are, and that it may write. */
 export async function appPage(settings = { api: "/__product__", events: "/__events__", writable: true }) {
@@ -16,9 +21,10 @@ export async function appPage(settings = { api: "/__product__", events: "/__even
   return html.replace("<!--JE:SETTINGS-->", `<script>window.JOURNEYS=${safe}</script>`);
 }
 
-async function sendSrc(res, rel) {
-  const full = resolve(SRC, "." + sep + rel);
-  if (!full.startsWith(SRC + sep)) { res.writeHead(403).end(); return; }
+/** Send the file rel inside base; a path that leaves base is refused. */
+async function sendFile(res, base, rel) {
+  const full = resolve(base, "." + sep + rel);
+  if (!full.startsWith(base + sep)) { res.writeHead(403).end(); return; }
   try {
     if (!(await stat(full)).isFile()) throw new Error("not a file");
     const body = await readFile(full);
@@ -27,14 +33,23 @@ async function sendSrc(res, rel) {
   } catch { res.writeHead(404).end("Not found"); }
 }
 
-/** { handle(req, res), close, ready } for the .journeys folder dir. handle answers every path (404 for unknown ones). */
+/**
+ * { handle(req, res), close, ready } for the .journeys folder dir. handle answers every path (404 for unknown ones).
+ * opts.root: the project folder served under /files/ (default: the folder that holds dir).
+ */
 export function createAppServer(dir, opts = {}) {
-  const product = createProductHandler(dir, { ...opts, page: () => appPage() });
+  const { root: rootOpt, ...rest } = opts;
+  const root = resolve(rootOpt || dirname(resolve(dir)));
+  const inRoot = relative(root, resolve(dir));
+  const base = inRoot.startsWith("..") ? null : `/files/${inRoot.split(sep).filter(Boolean).map(encodeURIComponent).join("/")}${inRoot ? "/" : ""}`;
+  const settings = { api: "/__product__", events: "/__events__", writable: true, ...(base ? { base } : {}) };
+  const product = createProductHandler(dir, { ...rest, page: () => appPage(settings) });
   async function handle(req, res) {
     try {
       if (await product.handle(req, res)) return;
       const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-      if (req.method === "GET" && p.startsWith("/src/")) await sendSrc(res, p.slice(5));
+      if (req.method === "GET" && p.startsWith("/src/")) await sendFile(res, SRC, p.slice(5));
+      else if (req.method === "GET" && p.startsWith("/files/")) await sendFile(res, root, p.slice(7));
       else res.writeHead(404).end("Not found");
     } catch (e) {
       if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain" });

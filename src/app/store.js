@@ -6,13 +6,15 @@ import { createContext, useContext, useEffect, useState } from "../vendor/preact
 const RETRY_MS = 1000;
 
 /**
- * createStore({ api, events, data, writable }). state: { data, connected, writable, served, error }.
+ * createStore({ api, events, data, writable, base }). state: { data, connected, writable, served, error }.
  * writable is what the page may do now: false in the built file, and while the event stream is down.
+ * store.base is the URL relative preview paths resolve against (the .journeys folder as served; the page by default).
  */
-export function createStore({ api, events, data = null, writable = false } = {}) {
+export function createStore({ api, events, data = null, writable = false, base } = {}) {
   const served = Boolean(api);
   const listeners = new Set();
   const store = { state: { data, connected: !served, writable: false, served, error: null } };
+  store.base = new URL(base || ".", typeof location === "undefined" ? "http://localhost/" : location.href).href;
   let source = null, retry = null, stopped = false, loading = null, again = false;
 
   function set(patch) {

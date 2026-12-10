@@ -2,7 +2,10 @@
 //   onJourneyStep((step) => render(step.state));
 // step = { journey, step, screen, state, fixtures, start, ext, chrome: { keyboard, theme } }:
 //   journey, step   the journey's id and the step's number in it
+//                   (product explorer: useCase and journey are the use case's id, step its display number
+//                   such as "2a.1", stepId the step's id)
 //   screen          the screen on show now (a screen beat changes it within a step)
+//   screenState     the screen state on show now (product explorer), null for the screen's default
 //   state           the state at this moment
 //   fixtures        project.json's sample data, unchanged; left out when the project has none
 //   start           the journey's start ({ params, seed, storage }), unchanged; left out when the journey has none
@@ -90,12 +93,23 @@ export function applyColorScheme(theme) {
   for (const sheet of [...document.styleSheets, ...(document.adoptedStyleSheets || [])]) walkSheet(sheet);
 }
 
-export function onJourneyStep(cb) {
-  let last = null;
+/**
+ * onJourneyStep(cb, { states }): call cb with each step message. states (optional) lists the screen states this page
+ * draws; it is sent once, answering the first message, as { type: "journeys:states", states }, so the explorer can
+ * mark a reached state the preview does not draw (spec: "Previews and screen states").
+ */
+export function onJourneyStep(cb, { states } = {}) {
+  let last = null, told = false;
+  const tell = () => {
+    if (told || !Array.isArray(states) || window.parent === window) return;
+    told = true;
+    window.parent.postMessage({ type: "journeys:states", states: states.map(String) }, "*");
+  };
   // The page's render runs outside any parse try: its errors are render errors, reported as such.
   const fire = (m) => {
     // Every message, not only a changed one: the page may have added a stylesheet since the last.
     if (m && m.chrome && m.chrome.theme) applyColorScheme(m.chrome.theme);
+    tell();
     const k = JSON.stringify(m);
     if (k === last) return;
     last = k;
