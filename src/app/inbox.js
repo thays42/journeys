@@ -3,7 +3,7 @@
 import { html, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { AskClaude, Button, Chip, Empty, showToast } from "./ui.js";
+import { AskClaude, Button, Chip, Empty, ReasonForm, showToast } from "./ui.js";
 import { DraftBox } from "./walkthrough.js";
 import { RuleForm } from "./rules.js";
 import { productQuestion } from "./coverage.js";
@@ -92,8 +92,8 @@ function RequestRow({ data, it, tail }) {
   const w = store.state.writable;
   const r = (data.requests || []).find((x) => x.id === id) || {};
   const answerIt = () => text.trim() && run(() => store.request("answer", { id, text: text.trim() }), "Answer sent").then((ok) => ok && setMode(null));
-  const decideIt = async () => {
-    const list = (it.keys || []).map((k) => ({ useCase: it.useCase, key: k, decision: "not-applicable", ...(text.trim() ? { reason: text.trim() } : {}) }));
+  const decideIt = async (reason) => {
+    const list = (it.keys || []).map((k) => ({ useCase: it.useCase, key: k, decision: "not-applicable", reason }));
     if (await run(() => store.decideMany(list), `Decided ${plural(list.length, "branch", "branches")}: not applicable`)) setMode(null);
   };
   return html`
@@ -106,17 +106,17 @@ function RequestRow({ data, it, tail }) {
       ${it.actions.includes("Cancel") ? html`<${Button} variant="quiet" onClick=${() => run(() => store.request("cancel", { id }), "Cancelled")}>Cancel<//>` : null}
       ${tail}
     </div>` : null}
-    ${mode ? html`<div class="ja-inbox-form">
-      <input class="ja-input" aria-label=${mode === "answer" ? "Your answer" : "Why it does not apply"} value=${text} autofocus
+    ${mode === "answer" ? html`<div class="ja-inbox-form">
+      <input class="ja-input" aria-label="Your answer" value=${text} autofocus
         onInput=${(e) => setText(e.currentTarget.value)}
-        onKeyDown=${(e) => { if (e.key === "Enter") (mode === "answer" ? answerIt : decideIt)(); if (e.key === "Escape") setMode(null); }} />
+        onKeyDown=${(e) => { if (e.key === "Enter") answerIt(); if (e.key === "Escape") setMode(null); }} />
       <div class="ja-row">
-        ${mode === "answer" ? html`<${Button} variant="primary" onClick=${answerIt} disabled=${!text.trim()}>Send answer<//>`
-          : html`<${Button} variant="primary" onClick=${decideIt}>Save decision<//>`}
+        <${Button} variant="primary" onClick=${answerIt} disabled=${!text.trim()}>Send answer<//>
         <${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//>
-        ${mode === "decide" ? html`<span class="ja-saves">Closes ${(it.keys || []).join(", ")}; the request stops asking about them</span>` : null}
       </div>
-    </div>` : null}`;
+    </div>` : null}
+    ${mode === "decide" ? html`<${ReasonForm} cls="ja-inbox-form" saves=${`Closes ${(it.keys || []).join(", ")}; the request stops asking about them`}
+      onSave=${decideIt} onCancel=${() => setMode(null)} />` : null}`;
 }
 
 function DraftRow({ data, it, tail }) {

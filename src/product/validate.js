@@ -6,6 +6,8 @@ import { derive } from "./index.js";
 import { schemaErrors } from "./schema-check.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+/** A not-applicable decision with no reason (spec: "Decisions": not-applicable, with reason). */
+const noReason = (dec) => isObj(dec) && dec.decision === "not-applicable" && !(typeof dec.reason === "string" && dec.reason.trim());
 const indexIn = (uc, id) => mainSteps(uc).findIndex((s) => s.id === id);
 
 export function validateProduct(project, useCases) {
@@ -50,10 +52,14 @@ export function validateProduct(project, useCases) {
       }
     }
     for (const [k, dec] of Object.entries(u.decisions || {}))
+      if (noReason(dec)) errors.push(`${u.id}: decision ${k} is not-applicable with no reason`);
+    for (const [k, dec] of Object.entries(u.decisions || {}))
       if (dec && dec.decision === "elsewhere" && dec.useCase && !ids.has(dec.useCase)) errors.push(`${u.id}: decision ${k} elsewhere ${dec.useCase} unknown`);
     for (const rp of u.repeat || [])
       if (indexIn(u, rp.from) > indexIn(u, rp.to)) warnings.push(`${u.id}: repeat ${rp.from}..${rp.to} is in the wrong order`);
   }
+  for (const [k, dec] of Object.entries((isObj(project) && project.decisions) || {}))
+    if (noReason(dec)) errors.push(`project: decision ${k} is not-applicable with no reason`);
   for (const [rid, r] of Object.entries(m.rules)) {
     const ap = r.appliesTo || {};
     for (const x of ap.useCases || []) if (!ids.has(x)) errors.push(`project: rule ${rid} appliesTo use case ${x} unknown`);

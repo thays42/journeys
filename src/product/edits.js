@@ -59,8 +59,10 @@ function decisionEdit(files, { useCase, key, decision, reason, useCaseElsewhere,
     if (current === undefined) return { error: `${key} has no decision in ${file}` };
     return { op: { op: "remove", file, path, base: current } };
   }
+  const why = typeof reason === "string" ? reason.trim() : "";
+  if (decision === "not-applicable" && !why) return { error: `Not applicable needs a reason: say why ${key} does not apply (${useCase || "project"}).` };
   const value = { decision };
-  if (reason !== undefined && reason !== null && reason !== "") value.reason = reason;
+  if (why) value.reason = why;
   if (useCaseElsewhere) value.useCase = useCaseElsewhere;
   value.by = by;
   if (by === "claude") value.reviewed = reviewed === true;

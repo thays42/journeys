@@ -5,7 +5,7 @@
 import { html, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { Button, Chip, EditField, Empty, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
+import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { RuleForm } from "./rules.js";
 import { productQuestion } from "./coverage.js";
 import { areaOf, areaLabel } from "./use-cases.js";
@@ -111,12 +111,11 @@ function ProductAnswer({ data, k, status, several }) {
   const store = useStore();
   const p = data.project || {};
   const [mode, setMode] = useState(null);   // null | "na" | "rule"
-  const [reason, setReason] = useState("");
   const dec = isObj(p.decisions) && isObj(p.decisions[k]) ? p.decisions[k] : null;
   const rule = status === "rule" ? entries(p.rules).find(([, r]) => isObj(r) && !r.appliesTo && ruleMatches(r, k)) : null;
   const pw = status === "handled" ? (Array.isArray(p.extensions) ? p.extensions : []).find((e) => isObj(e) && (e.on === k || [].concat(e.answers || []).includes(k))) : null;
   const w = store.state.writable;
-  const decideNa = () => act(() => store.decide({ key: k, decision: "not-applicable", ...(reason.trim() ? { reason: reason.trim() } : {}) }), "Decided: not applicable", store.undo).then((r) => r && setMode(null));
+  const decideNa = (reason) => act(() => store.decide({ key: k, decision: "not-applicable", reason }), "Decided: not applicable", store.undo).then((r) => r && setMode(null));
   return html`<div class="ja-cond-answer" data-key=${k}>
     <div class="ja-row ja-wrap"><code class="ja-key">${k}</code><${StatusWord} status=${status} />
       ${several ? html`<span>${productQuestion(p, k)}</span>` : null}</div>
@@ -130,11 +129,7 @@ function ProductAnswer({ data, k, status, several }) {
       <${Button} variant="claude" onClick=${() => act(() => store.request("create", { kind: "product-extension", scope: { condition: k.slice("condition:".length).split("=")[0], candidates: [k] },
         text: `Draft a product-wide extension for: ${productQuestion(p, k)}` }), "Sent to Claude")}>Make it a product-wide extension<//>
     </div>` : null}
-    ${mode === "na" ? html`<div class="ja-lane-form">
-      <input class="ja-input" aria-label="Why it does not apply" placeholder="Why it does not apply" value=${reason}
-        onInput=${(e) => setReason(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") decideNa(); if (e.key === "Escape") setMode(null); }} />
-      <div class="ja-row"><${Button} variant="primary" onClick=${decideNa}>Save decision<//><${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//></div>
-    </div>` : null}
+    ${mode === "na" ? html`<${ReasonForm} onSave=${decideNa} onCancel=${() => setMode(null)} />` : null}
     ${mode === "rule" ? html`<${RuleForm} label=${`New rule for ${k}`} decides=${k} useCases=${null} choice=${false} onDone=${() => setMode(null)} />` : null}
   </div>`;
 }

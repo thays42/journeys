@@ -31,6 +31,26 @@ export function Button({ variant = "plain", keys, children, type = "button", ...
   return html`<button type=${type} class=${`ja-btn ja-btn-${variant}`} ...${rest}>${children}${keys ? html`<kbd class="ja-kbd">${keys}</kbd>` : null}</button>`;
 }
 
+/**
+ * The reason box for Not applicable (spec: "Decisions": not-applicable, with a reason). It takes focus when it opens;
+ * Save stays disabled until a reason is typed. onSave gets the trimmed reason.
+ */
+export function ReasonForm({ label = "Why it does not apply", cap, save = "Save decision", saves, onSave, onCancel, cls = "ja-lane-form", id }) {
+  const [text, setText] = useState("");
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current) ref.current.focus(); }, []);
+  const why = text.trim();
+  const go = () => { if (why) onSave(why); };
+  return html`<div class=${cls}>
+    ${cap ? html`<label class="ja-field-cap" for=${id}>${cap}</label>` : null}
+    <input ref=${ref} id=${id} class="ja-input" aria-label=${label} placeholder=${cap ? "" : label} value=${text} aria-required="true"
+      onInput=${(e) => setText(e.currentTarget.value)}
+      onKeyDown=${(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } if (e.key === "Escape") onCancel(); }} />
+    <div class="ja-row"><${Button} variant="primary" disabled=${!why} onClick=${go}>${save}<//><${Button} variant="quiet" onClick=${onCancel}>Cancel<//>
+      <span class="ja-saves">${why ? saves || "" : "A reason is needed to save"}</span></div>
+  </div>`;
+}
+
 export function Empty({ title, children }) {
   return html`<div class="ja-empty">${title ? html`<p class="ja-empty-title">${title}</p>` : null}${children ? html`<p>${children}</p>` : null}</div>`;
 }

@@ -8,7 +8,7 @@
 import { html, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { AskClaude, Button, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
+import { AskClaude, Button, EditField, ReasonForm, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { scenarioList } from "./scenario-list.js";
 import { DraftBox } from "./walkthrough.js";
@@ -190,7 +190,6 @@ function ExtLane({ data, uc, file, nums, e, open, onToggle, sugs }) {
 function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "na" | "elsewhere"
-  const [reason, setReason] = useState("");
   const [other, setOther] = useState("");
   const kept = isObj(uc.decisions) && isObj(uc.decisions[c.key]) && uc.decisions[c.key].decision === "open" ? uc.decisions[c.key] : null;
   const writable = store.state.writable;
@@ -216,12 +215,7 @@ function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
         <${Button} onClick=${() => setMode("na")}>Not applicable…<//>
         <${Button} onClick=${() => setMode("elsewhere")}>Elsewhere…<//>
       </div>` : null}
-      ${mode === "na" ? html`<div class="ja-lane-form">
-        <input class="ja-input" aria-label="Why it does not apply" placeholder="Why it does not apply" value=${reason}
-          onInput=${(ev) => setReason(ev.currentTarget.value)} onKeyDown=${(ev) => { if (ev.key === "Escape") setMode(null); }} />
-        <div class="ja-row"><${Button} variant="primary" onClick=${() => decide({ decision: "not-applicable", reason: reason.trim() || undefined }, "Decided: not applicable")}>Save decision<//>
-          <${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//></div>
-      </div>` : null}
+      ${mode === "na" ? html`<${ReasonForm} onSave=${(why) => decide({ decision: "not-applicable", reason: why }, "Decided: not applicable")} onCancel=${() => setMode(null)} />` : null}
       ${mode === "elsewhere" ? html`<div class="ja-lane-form">
         <select class="ja-input" aria-label="The use case that answers it" value=${other} onChange=${(ev) => setOther(ev.currentTarget.value)}>
           <option value="">Pick the use case…</option>
@@ -282,9 +276,8 @@ function Lanes({ name, lanes, render }) {
 function ProductWideLane({ data, uc, nums, e }) {
   const store = useStore();
   const [asking, setAsking] = useState(false);
-  const [reason, setReason] = useState("");
   const end = endOf(data, uc, nums, e);
-  const save = () => run(() => store.decide({ useCase: uc.id, key: `extension:${e.id}`, decision: "not-applicable", reason: reason.trim() || undefined }),
+  const save = (reason) => run(() => store.decide({ useCase: uc.id, key: `extension:${e.id}`, decision: "not-applicable", reason }),
     `Saved: *${e.id} does not apply here`, store.undo).then((ok) => ok && setAsking(false));
   return html`<div class="ja-lane ja-lane-wide" data-pw=${e.id} tabindex="0" role="group" aria-label=${`Product-wide *${e.id}: ${e.when || ""}`}>
     <div class="ja-lane-h">
@@ -294,11 +287,7 @@ function ProductWideLane({ data, uc, nums, e }) {
       </div>
       ${store.state.writable && !asking ? html`<${Button} onClick=${() => setAsking(true)}>Not here…<//>` : null}
     </div>
-    ${asking ? html`<div class="ja-lane-body ja-lane-form">
-      <input class="ja-input" aria-label=${`Why *${e.id} does not apply here`} placeholder="Why it does not apply here" value=${reason}
-        onInput=${(ev) => setReason(ev.currentTarget.value)} />
-      <div class="ja-row"><${Button} variant="primary" onClick=${save}>Save decision<//><${Button} variant="quiet" onClick=${() => setAsking(false)}>Cancel<//></div>
-    </div>` : null}
+    ${asking ? html`<${ReasonForm} cls="ja-lane-body ja-lane-form" label=${`Why *${e.id} does not apply here`} onSave=${save} onCancel=${() => setAsking(false)} />` : null}
   </div>`;
 }
 

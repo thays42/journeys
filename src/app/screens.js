@@ -5,7 +5,7 @@
 import { html, useEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { Button, Chip, EditField, Empty, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
+import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { scenarioList } from "./scenario-list.js";
 import { draftedDoc } from "./drafted.js";
 import { statesDrawn, DEFAULT_VIEWPORT } from "./player.js";
@@ -228,7 +228,6 @@ function StateActions({ data, screen, k, v, question, useCases }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "draft" | "na"
   const [uc, setUc] = useState(useCases.length === 1 ? useCases[0].id : "");
-  const [reason, setReason] = useState("");
   const [refused, setRefused] = useState(null);
   const file = data.sources.project;
   const base = `/screens/${esc(screen)}/states/${esc(k)}`;
@@ -236,7 +235,7 @@ function StateActions({ data, screen, k, v, question, useCases }) {
   const key = `screen:${screen}:${k}`;
   const askDraft = () => act(() => store.request("create", { kind: "draft-extension", scope: { useCase: uc, screen, state: k, candidates: [key] },
     text: `Draft an extension in ${uc} that shows ${screen}: ${label}.` }), "Sent to Claude").then((r) => r && setMode(null));
-  const decideNa = () => act(() => store.decide({ key, decision: "not-applicable", ...(reason.trim() ? { reason: reason.trim() } : {}) }), "Decided: not applicable", store.undo)
+  const decideNa = (reason) => act(() => store.decide({ key, decision: "not-applicable", reason }), "Decided: not applicable", store.undo)
     .then((r) => r && setMode(null));
   const markMode = () => act(() => store.edit("ask" in v ? { op: "replace", file, path: `${base}/ask`, base: v.ask, value: false } : { op: "add", file, path: `${base}/ask`, value: false }),
     "Marked as a mode", store.undo);
@@ -263,12 +262,7 @@ function StateActions({ data, screen, k, v, question, useCases }) {
       </select>
       <div class="ja-row"><${Button} variant="claude" disabled=${!uc} onClick=${askDraft}>Ask Claude to draft it<//><${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//></div>
     </div>` : null}
-    ${mode === "na" ? html`<div class="ja-lane-form">
-      <input class="ja-input" aria-label="Why it does not apply" placeholder="Why it does not apply" value=${reason}
-        onInput=${(e) => setReason(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") decideNa(); if (e.key === "Escape") setMode(null); }} />
-      <div class="ja-row"><${Button} variant="primary" onClick=${decideNa}>Save decision<//><${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//>
-        <span class="ja-saves">Decided once for this screen, in .journeys/${file}</span></div>
-    </div>` : null}
+    ${mode === "na" ? html`<${ReasonForm} saves=${`Decided once for this screen, in .journeys/${file}`} onSave=${decideNa} onCancel=${() => setMode(null)} />` : null}
     ${refused ? html`<div class="ja-error" role="alert">Not removed: ${refused}
       <${Button} variant="claude" onClick=${() => act(() => store.request("create", { kind: "remove", scope: { screen, state: k },
         text: `Remove the state ${label} of ${screen} and update what refers to it.` }), "Sent to Claude")}>Ask Claude to remove it<//></div>` : null}

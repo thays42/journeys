@@ -5,7 +5,7 @@
 import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { Button, Chip, Empty, Search, StatusWord, showToast } from "./ui.js";
+import { Button, Chip, Empty, ReasonForm, Search, StatusWord, showToast } from "./ui.js";
 import { LayerChips } from "./use-cases.js";
 import { numbers } from "./numbers.js";
 import { RuleForm, decidesFor } from "./rules.js";
@@ -154,7 +154,6 @@ const askDraft = (store, rows) => {
 function Row({ r, data, selected, onSelect, showUc }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "na" | "elsewhere"
-  const [reason, setReason] = useState("");
   const [other, setOther] = useState("");
   const w = store.state.writable;
   const decide = (d, words) => run(() => store.decide({ useCase: ucOf(r), key: r.key, ...d }), words, store.undo).then((ok) => ok && setMode(null));
@@ -177,13 +176,7 @@ function Row({ r, data, selected, onSelect, showUc }) {
         <${Button} onClick=${() => setMode("na")}>Not applicable…<//>
         ${r.uc !== PROJECT ? html`<${Button} onClick=${() => setMode("elsewhere")}>Elsewhere…<//>` : null}
       </div>` : null}
-      ${mode === "na" ? html`<div class="ja-lane-form">
-        <input class="ja-input" aria-label="Why it does not apply" placeholder="Why it does not apply" value=${reason}
-          onInput=${(ev) => setReason(ev.currentTarget.value)}
-          onKeyDown=${(ev) => { if (ev.key === "Escape") setMode(null); if (ev.key === "Enter") decide({ decision: "not-applicable", reason: reason.trim() || undefined }, "Decided: not applicable"); }} />
-        <div class="ja-row"><${Button} variant="primary" onClick=${() => decide({ decision: "not-applicable", reason: reason.trim() || undefined }, "Decided: not applicable")}>Save decision<//>
-          <${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//></div>
-      </div>` : null}
+      ${mode === "na" ? html`<${ReasonForm} onSave=${(why) => decide({ decision: "not-applicable", reason: why }, "Decided: not applicable")} onCancel=${() => setMode(null)} />` : null}
       ${mode === "elsewhere" ? html`<div class="ja-lane-form">
         <select class="ja-input" aria-label="The use case that answers it" value=${other} onChange=${(ev) => setOther(ev.currentTarget.value)}>
           <option value="">Pick the use case…</option>
@@ -219,15 +212,14 @@ function Group({ title, after, children }) {
 function Selection({ data, rows, onClear }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "na" | "rule"
-  const [reason, setReason] = useState("");
   const open = rows.filter((r) => r.status === "open");
   const keys = [...new Set(rows.map((r) => r.key))];
   const ucs = [...new Set(rows.map((r) => r.uc))];
   const same = new Set(rows.map((r) => acrossKey(r.key))).size === 1;
-  async function decideAll() {
-    const list = rows.map((r) => ({ useCase: ucOf(r), key: r.key, decision: "not-applicable", ...(reason.trim() ? { reason: reason.trim() } : {}) }));
+  async function decideAll(reason) {
+    const list = rows.map((r) => ({ useCase: ucOf(r), key: r.key, decision: "not-applicable", reason }));
     const r = await run(() => store.decideMany(list), `Decided ${list.length} not applicable`);
-    if (r) { setMode(null); setReason(""); onClear(); }
+    if (r) { setMode(null); onClear(); }
   }
   return html`<section class="ja-cov-sel" aria-label="Selection">
     <div class="ja-cov-sel-bar">
@@ -239,13 +231,8 @@ function Selection({ data, rows, onClear }) {
       ${open.length ? html`<${Button} variant="claude" onClick=${() => askDraft(store, open)}>Ask Claude to draft ${open.length === 1 ? "it" : open.length === 2 ? "both" : `all ${open.length}`}<//>` : null}
       <${Button} variant="quiet" onClick=${onClear}>Clear<//>
     </div>
-    ${mode === "na" ? html`<div class="ja-cov-sel-form">
-      <label class="ja-field-cap" for="ja-cov-why">One reason for all ${rows.length}</label>
-      <input id="ja-cov-why" class="ja-input" aria-label="Why they do not apply" value=${reason} onInput=${(e) => setReason(e.currentTarget.value)}
-        onKeyDown=${(e) => { if (e.key === "Enter") decideAll(); if (e.key === "Escape") setMode(null); }} />
-      <div class="ja-row"><${Button} variant="primary" onClick=${decideAll}>Save decisions<//><${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//>
-        <span class="ja-saves">Writes each use case's file in turn</span></div>
-    </div>` : null}
+    ${mode === "na" ? html`<${ReasonForm} cls="ja-cov-sel-form" id="ja-cov-why" cap=${`One reason for all ${rows.length}`} label="Why they do not apply"
+      save="Save decisions" saves="Writes each use case's file in turn" onSave=${decideAll} onCancel=${() => setMode(null)} />` : null}
     ${mode === "rule" ? html`<${RuleForm} label="New rule from the selection" decides=${decidesFor(keys)}
       useCases=${ucs.includes(PROJECT) ? null : ucs} choice=${true} onDone=${(r) => { setMode(null); if (r) onClear(); }} />` : null}
   </section>`;
