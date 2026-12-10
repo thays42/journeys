@@ -1,0 +1,381 @@
+{
+ "id": "uc-loans-01",
+ "title": "Renew a loan",
+ "goal": "keep",
+ "trigger": "A book is due on Friday and Maya has not finished it.",
+ "outcome": "The book has a new due date.",
+ "steps": [
+  {
+   "id": "remind",
+   "action": "Three days before the due date the library reminds her.",
+   "response": "\"The Mirror and the Light is due Friday. Renew?\"",
+   "screen": "Notification",
+   "actor": "clock",
+   "viewer": "maya",
+   "uses": [
+    "notifier"
+   ]
+  },
+  {
+   "id": "open",
+   "action": "Open My loans from the reminder.",
+   "response": "Loans by due date; the book shows Renew and \"1 of 2 renewals used\".",
+   "screen": "Notification",
+   "ends": {
+    "screen": "My loans"
+   },
+   "actor": "maya"
+  },
+  {
+   "id": "renew",
+   "action": "Tap Renew.",
+   "response": "New due date three weeks on; \"2 of 2 renewals used\".",
+   "screen": "My loans",
+   "uses": [
+    "catalogue"
+   ],
+   "transitions": [
+    {
+     "object": "loan",
+     "from": "active",
+     "to": "active"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "has-hold",
+   "at": "renew",
+   "when": "Someone has a hold on the book.",
+   "steps": [
+    {
+     "id": "has-hold-1",
+     "action": "Tap Renew.",
+     "response": "Refused: \"Someone is waiting for this. Due Friday.\"",
+     "screen": "My loans",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "renew-refused"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not renewed."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "max-renewals",
+   "at": "renew",
+   "when": "It has been renewed twice already.",
+   "steps": [
+    {
+     "id": "max-renewals-1",
+     "action": "Open My loans.",
+     "response": "Renew is greyed out: \"No renewals left. Due Friday.\"",
+     "screen": "My loans",
+     "screenState": "no-renewals"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not renewed."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "overdue",
+   "at": "renew",
+   "when": "The book is already overdue.",
+   "steps": [
+    {
+     "id": "overdue-1",
+     "action": "Tap Renew.",
+     "response": "Renewed from today; the fine so far stays.",
+     "screen": "My loans",
+     "screenState": "overdue",
+     "ends": {
+      "screen": "My loans"
+     },
+     "transitions": [
+      {
+       "object": "loan",
+       "from": "overdue",
+       "to": "active"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Renewed, fine stays."
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "loan": "overdue"
+    }
+   }
+  },
+  {
+   "id": "renew-all",
+   "at": "renew",
+   "when": "She wants to renew everything.",
+   "steps": [
+    {
+     "id": "renew-all-1",
+     "action": "Tap Renew all.",
+     "response": "A result per item: renewed, or why not.",
+     "screen": "My loans",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "renew-results"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Some renewed."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "blocked",
+   "at": "renew",
+   "when": "Her fines are over the limit.",
+   "steps": [
+    {
+     "id": "blocked-1",
+     "action": "Tap Renew.",
+     "response": "\"Pay 12.40 to renew.\"",
+     "screen": "My loans",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "blocked"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-fines-01"
+   },
+   "writtenAt": 0,
+   "on": "condition:blocked"
+  },
+  {
+   "id": "renew-fails",
+   "at": "renew",
+   "when": "The catalogue system does not answer.",
+   "steps": [
+    {
+     "id": "renew-fails-1",
+     "action": "Tap Renew.",
+     "response": "\"Could not renew. Try again.\" The due date is unchanged.",
+     "screen": "My loans",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "error"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:catalogue"
+   ]
+  },
+  {
+   "id": "auto-renew",
+   "at": "remind",
+   "when": "She has automatic renewal on.",
+   "steps": [
+    {
+     "id": "auto-renew-1",
+     "action": "On the due date the system renews it.",
+     "response": "\"Renewed for you until 4 April\", or \"Could not be renewed: someone is waiting\".",
+     "screen": "Notification",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Renewed automatically."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "no-reminder",
+   "at": "remind",
+   "when": "Notifications are off.",
+   "steps": [
+    {
+     "id": "no-reminder-1",
+     "action": "The system sends email only.",
+     "response": "My loans shows a \"Due soon\" badge when she next opens the app.",
+     "screen": "My loans",
+     "screenState": "due-soon",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:notifier@remind"
+   ],
+   "on": "condition:notifications-off"
+  },
+  {
+   "id": "dvd",
+   "at": "renew",
+   "when": "It is a DVD, which cannot be renewed.",
+   "steps": [
+    {
+     "id": "dvd-1",
+     "action": "Open My loans.",
+     "response": "No Renew: \"DVDs are lent for one week\".",
+     "screen": "My loans",
+     "screenState": "no-renewals"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not renewed."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "ebook",
+   "at": "renew",
+   "when": "It is an e-book.",
+   "steps": [
+    {
+     "id": "ebook-1",
+     "action": "Tap Renew.",
+     "response": "Renewed through the lending service if nobody is waiting; otherwise \"Join the waitlist to borrow it again\".",
+     "screen": "My loans",
+     "transitions": [
+      {
+       "object": "eloan",
+       "from": "active",
+       "to": "active"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Renewed or on the waitlist."
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "eloan": "active"
+    }
+   }
+  },
+  {
+   "id": "card-expiring",
+   "at": "renew",
+   "when": "Her card expires before the new due date.",
+   "steps": [
+    {
+     "id": "card-expiring-1",
+     "action": "Tap Renew.",
+     "response": "Renewed only until the card expires, with \"Renew your membership\".",
+     "screen": "My loans"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Renewed for less."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "ignored",
+   "at": "open",
+   "when": "She ignores the reminder.",
+   "steps": [
+    {
+     "id": "ignored-1",
+     "action": "The due date passes.",
+     "response": "The loan shows Overdue and a fine starts; she is told \"Overdue: 0.30 a day\".",
+     "screen": "Notification",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "overdue"
+     },
+     "actor": "clock",
+     "viewer": "maya",
+     "transitions": [
+      {
+       "object": "loan",
+       "from": "active",
+       "to": "overdue"
+      },
+      {
+       "object": "fine",
+       "from": "none",
+       "to": "owed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Overdue; a fine accrues."
+   },
+   "writtenAt": 1,
+   "answers": [
+    "silent:maya@open",
+    "backout@open"
+   ]
+  },
+  {
+   "id": "already-returned",
+   "at": "open",
+   "when": "She returned the book after the reminder was sent.",
+   "steps": [
+    {
+     "id": "already-returned-1",
+     "action": "Open the old reminder.",
+     "response": "My loans opens without the book; nothing to renew.",
+     "actor": "maya",
+     "screen": "Notification",
+     "ends": {
+      "screen": "My loans"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to renew."
+   },
+   "writtenAt": 3,
+   "start": {
+    "objects": {
+     "loan": "returned"
+    }
+   }
+  }
+ ],
+ "start": {
+  "objects": {
+   "loan": "active"
+  }
+ },
+ "decisions": {
+  "object:loan:none": {
+   "decision": "not-applicable",
+   "by": "owner",
+   "reason": "No loan, no reminder."
+  }
+ }
+}

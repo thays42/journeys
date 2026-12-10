@@ -1,0 +1,75 @@
+use case           cands  open  hand   n/a  else  rule  exts  unpr
+uc-enforce-01          0     0     0     0     0     0     7     7
+uc-park-01             0     0     0     0     0     0    12    12
+uc-park-02             0     0     0     0     0     0     8     8
+uc-park-03             0     0     0     0     0     0     5     5
+uc-park-04             0     0     0     0     0     0    10    10
+uc-pay-01              0     0     0     0     0     0     6     6
+TOTAL candidates 0 status {} kinds {}
+extensions 48, unpredicted 48
+linked by position 0, screen-only 0
+unreached 0, uncaused 0, stale decisions 0, warnings 0, unscoped conditions 0
+screen questions (once per screen) 0: {}
+condition questions (once per product) 0: {}
+reference errors 0; layers {'sketch': 6}
+-- screen questions:
+
+-- reference errors:
+
+-- unpredicted:
+   uc-enforce-01 free: Parking in the zone is free right now.
+   uc-enforce-01 down: The parking service doesn't answer.
+   uc-enforce-01 unpaid: There is no running session for the plate (never paid, or ended early).
+   uc-enforce-01 grace: The session ran out a few minutes ago.
+   uc-enforce-01 other-zone: The plate has a session, but for another zone.
+   uc-enforce-01 just-paid: The driver pays while Omar is writing the ticket.
+   uc-enforce-01 typo: The driver mistyped one character of the plate.
+   uc-park-01 no-location: The phone can't tell where it is.
+   uc-park-01 no-signal: There is no mobile data.
+   uc-park-01 not-found: The zone number they typed doesn't exist.
+   uc-park-01 free-now: Parking in the zone is free right now (after 8pm).
+   uc-park-01 no-parking: Parking isn't allowed there right now (street cleaning, market day).
+   uc-park-01 no-vehicle: No vehicle is saved yet.
+   uc-park-01 other-car: They are in a car that isn't saved (a rental).
+   uc-park-01 already: That plate already has a running session.
+   uc-park-01 over-max: They want longer than the zone's maximum stay.
+   uc-park-01 into-free: The time they pick runs past 8pm, when parking turns free.
+   uc-park-01 city-down: The city's system doesn't confirm the session.
+   uc-park-01 wrong: They notice they picked the wrong zone or plate.
+   uc-park-02 notif-off: Notifications are turned off for the app.
+   uc-park-02 early: They want to extend before any warning (the meeting runs long).
+   uc-park-02 ignored: They don't see the warning, or ignore it.
+   uc-park-02 too-late: They open the app after the session has run out.
+   uc-park-02 at-max: The session is already at the zone's maximum stay.
+   uc-park-02 capped: They ask for more than is left to the maximum stay.
+   uc-park-02 into-free: The extra time would run past 8pm, when parking turns free.
+   uc-park-02 pay-fails: The payment fails or they give up on it.
+   uc-park-03 expired: The session has already run out.
+   uc-park-03 no-refund: The city doesn't refund unused time.
+   uc-park-03 too-small: The unused time is worth less than the smallest refund.
+   uc-park-03 keep: They decide to keep the session.
+   uc-park-03 refund-fails: The refund can't be sent.
+   uc-park-04 bad-format: The text can't be read (no plate, a typo).
+   uc-park-04 unknown-zone: The zone number doesn't exist.
+   uc-park-04 no-minutes: They leave out the minutes.
+   uc-park-04 over-max: They ask for more minutes than the zone allows.
+   uc-park-04 free: Parking is free right now.
+   uc-park-04 already: That plate already has a running session.
+   uc-park-04 no-billing: The carrier refuses the charge (no credit, paid texts blocked).
+   uc-park-04 no-answer: The confirmation text doesn't arrive.
+   uc-park-04 more: They text MORE 30.
+   uc-park-04 stop: They text STOP when they leave.
+   uc-pay-01 no-method: No card or wallet is saved.
+   uc-pay-01 other-method: They want to pay with the wallet, not the card.
+   uc-pay-01 cancel: They change their mind and close the sheet.
+   uc-pay-01 declined: The card is declined.
+   uc-pay-01 slow: The payment provider doesn't answer in time.
+   uc-pay-01 bank-check: The bank asks the driver to confirm the payment.
+-- unreached:
+
+-- uncaused:
+
+-- stale decisions:
+
+-- warnings:
+

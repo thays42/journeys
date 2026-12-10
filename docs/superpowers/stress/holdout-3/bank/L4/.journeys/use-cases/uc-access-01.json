@@ -1,0 +1,280 @@
+{
+ "id": "uc-access-01",
+ "title": "Sign in",
+ "goal": "g-know",
+ "personas": [
+  "maya",
+  "omar"
+ ],
+ "trigger": "Wants to use the bank.",
+ "outcome": "Signed in; accounts show.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open the app.",
+   "response": "The sign-in screen asks for user name and password.",
+   "surface": "phone",
+   "screen": "Sign in",
+   "actor": "maya"
+  },
+  {
+   "id": "creds",
+   "action": "Enter user name and password.",
+   "response": "The bank texts a one-time code.",
+   "screen": "Sign in",
+   "ends": {
+    "screen": "Enter code"
+   },
+   "inputs": [
+    "username",
+    "password"
+   ],
+   "uses": [
+    "messaging"
+   ]
+  },
+  {
+   "id": "code",
+   "action": "Enter the code.",
+   "response": "Signed in; the accounts list shows.",
+   "screen": "Enter code",
+   "ends": {
+    "screen": "Accounts"
+   },
+   "inputs": [
+    "code"
+   ],
+   "uses": [
+    "core"
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "biometric",
+   "at": "creds..code",
+   "when": "The device is trusted and biometrics are on.",
+   "steps": [
+    {
+     "id": "biometric.1",
+     "action": "Look at the phone or touch the sensor.",
+     "response": "Signed in without password or code.",
+     "screen": "Sign in",
+     "screenState": "biometric",
+     "ends": {
+      "screen": "Accounts"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Signed in."
+   },
+   "layer": 0
+  },
+  {
+   "id": "bio-fail",
+   "at": "biometric.1",
+   "when": "Face or fingerprint is not recognised three times.",
+   "steps": [
+    {
+     "id": "bio-fail.1",
+     "action": "",
+     "response": "Falls back to password and code.",
+     "screen": "Sign in",
+     "screenState": "biometric",
+     "ends": {
+      "screen": "Sign in"
+     },
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "creds"
+   },
+   "layer": 0
+  },
+  {
+   "id": "wrong-pass",
+   "at": "creds",
+   "when": "The password is wrong.",
+   "steps": [
+    {
+     "id": "wrong-pass.1",
+     "action": "Enter it again.",
+     "response": "\"That doesn't match. 2 tries left.\"",
+     "screen": "Sign in",
+     "screenState": "wrong",
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "locked",
+   "at": "creds",
+   "when": "The password is wrong a third time.",
+   "steps": [
+    {
+     "id": "locked.1",
+     "action": "",
+     "response": "Sign-in is locked; reset through an identity check is offered.",
+     "screen": "Sign in",
+     "screenState": "locked",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Locked out until reset."
+   },
+   "layer": 0
+  },
+  {
+   "id": "forgot",
+   "at": "creds",
+   "when": "They forgot the password.",
+   "steps": [
+    {
+     "id": "forgot.1",
+     "action": "Tap Forgot password.",
+     "response": "Identity check (ID photo and selfie).",
+     "screen": "Sign in",
+     "ends": {
+      "screen": "Identity check"
+     },
+     "actor": "maya",
+     "uses": [
+      "idcheck"
+     ]
+    },
+    {
+     "id": "forgot.2",
+     "action": "Set a new password.",
+     "response": "Other devices are signed out.",
+     "screen": "Reset password",
+     "ends": {
+      "screen": "Sign in"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "creds"
+   },
+   "layer": 0
+  },
+  {
+   "id": "no-code",
+   "at": "code",
+   "when": "The code does not arrive.",
+   "steps": [
+    {
+     "id": "no-code.1",
+     "action": "Tap Send again.",
+     "response": "A new code is sent after 30 seconds; a voice call is offered.",
+     "screen": "Enter code",
+     "ends": {
+      "screen": "Enter code",
+      "screenState": "resent"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "wrong-code",
+   "at": "code",
+   "when": "The code is wrong or older than five minutes.",
+   "steps": [
+    {
+     "id": "wrong-code.1",
+     "action": "Enter it again.",
+     "response": "\"Code not recognised\"; after five tries sign-in locks.",
+     "screen": "Enter code",
+     "screenState": "wrong",
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "new-device",
+   "at": "code",
+   "when": "This device has not been used before.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "new-device.1",
+     "action": "",
+     "response": "\"We need to confirm this device.\"",
+     "screen": "Confirm device",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-access-02"
+   },
+   "layer": 0
+  },
+  {
+   "id": "blocked",
+   "at": "code",
+   "when": "The bank has blocked access after a suspected takeover.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "blocked.1",
+     "action": "",
+     "response": "\"Call us to unlock your account.\"",
+     "screen": "Sign in",
+     "screenState": "blocked",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Cannot sign in."
+   },
+   "layer": 0
+  },
+  {
+   "id": "unknown-user",
+   "at": "creds",
+   "when": "The user name is not known.",
+   "answers": [
+    "input:username@creds"
+   ],
+   "steps": [
+    {
+     "id": "unknown-user.1",
+     "action": "",
+     "response": "The same message as a wrong password, so nobody learns which user names exist.",
+     "actor": "system",
+     "viewer": "maya",
+     "screen": "Sign in",
+     "screenState": "wrong"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 2
+  }
+ ]
+}

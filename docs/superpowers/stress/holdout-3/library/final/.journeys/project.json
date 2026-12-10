@@ -1,0 +1,779 @@
+{
+ "project": {
+  "name": "City Library"
+ },
+ "personas": {
+  "maya": {
+   "label": "Maya",
+   "description": "Adult member and parent; borrows print and e-books, mostly from her phone",
+   "roles": [
+    "member",
+    "guardian"
+   ]
+  },
+  "leo": {
+   "label": "Leo",
+   "description": "Maya's son, 9, has his own child card",
+   "roles": [
+    "member"
+   ]
+  },
+  "dana": {
+   "label": "Dana",
+   "description": "Library assistant on the desk at Central branch",
+   "roles": [
+    "staff"
+   ]
+  }
+ },
+ "goals": {
+  "find": {
+   "title": "Find something to read, watch or listen to",
+   "personas": [
+    "maya"
+   ]
+  },
+  "get": {
+   "title": "Get hold of it, now or when my turn comes",
+   "personas": [
+    "maya"
+   ]
+  },
+  "keep": {
+   "title": "Keep my loans in order and owe nothing",
+   "personas": [
+    "maya"
+   ]
+  },
+  "family": {
+   "title": "Look after my children's borrowing",
+   "personas": [
+    "maya",
+    "leo"
+   ]
+  },
+  "desk": {
+   "title": "Lend and take back items quickly and correctly",
+   "personas": [
+    "dana"
+   ]
+  }
+ },
+ "surfaces": {
+  "phone": {
+   "label": "Phone app"
+  },
+  "web": {
+   "label": "Website"
+  },
+  "desk": {
+   "label": "Staff desk client"
+  },
+  "kiosk": {
+   "label": "Self-checkout kiosk"
+  }
+ },
+ "screens": {
+  "Home": {
+   "surface": "phone"
+  },
+  "Sign in": {
+   "surface": "phone",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "wrong": {}
+   },
+   "kind": "sign-in"
+  },
+  "Search": {
+   "surface": "phone",
+   "states": {
+    "recent": {
+     "default": true
+    },
+    "offline": {},
+    "typing": {
+     "ask": false
+    }
+   }
+  },
+  "Results": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "none": {},
+    "suggestion": {},
+    "error": {},
+    "loading": {
+     "ask": false
+    },
+    "filtered": {
+     "ask": false
+    }
+   }
+  },
+  "Title": {
+   "surface": "phone",
+   "states": {
+    "available": {
+     "default": true
+    },
+    "all-out": {},
+    "signed-out": {},
+    "on-hold": {},
+    "on-loan": {},
+    "not-holdable": {},
+    "e-available": {},
+    "e-in-use": {},
+    "e-waiting": {},
+    "e-gone": {},
+    "age-restricted": {}
+   }
+  },
+  "Hold sheet": {
+   "surface": "phone",
+   "states": {
+    "branches": {
+     "default": true
+    },
+    "estimate": {},
+    "branch-closed": {},
+    "limit": {},
+    "blocked": {},
+    "card-expired": {},
+    "age-rated": {},
+    "error": {}
+   }
+  },
+  "My holds": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "empty": {},
+    "ready": {},
+    "frozen": {},
+    "partly-frozen": {},
+    "lapsed": {}
+   }
+  },
+  "Freeze sheet": {
+   "surface": "phone",
+   "states": {
+    "dates": {
+     "default": true
+    },
+    "some-ready": {},
+    "too-long": {}
+   }
+  },
+  "Notification": {
+   "surface": "phone",
+   "external": true
+  },
+  "Borrow sheet": {
+   "surface": "phone",
+   "states": {
+    "length": {
+     "default": true
+    },
+    "borrowed": {},
+    "just-taken": {},
+    "limit": {},
+    "blocked": {},
+    "error": {},
+    "open-failed": {}
+   }
+  },
+  "Lender terms": {
+   "surface": "phone",
+   "external": true
+  },
+  "Reader": {
+   "surface": "phone",
+   "external": true
+  },
+  "Player": {
+   "surface": "phone",
+   "external": true
+  },
+  "My loans": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "empty": {},
+    "due-soon": {},
+    "overdue": {},
+    "renew-refused": {},
+    "no-renewals": {},
+    "renew-results": {},
+    "blocked": {},
+    "error": {},
+    "already-ended": {},
+    "return-note": {}
+   }
+  },
+  "Return confirm": {
+   "surface": "phone",
+   "states": {
+    "ask": {
+     "default": true
+    },
+    "error": {}
+   },
+   "kind": "confirm"
+  },
+  "My account": {
+   "surface": "phone",
+   "states": {
+    "owes": {
+     "default": true
+    },
+    "nothing-owed": {},
+    "paid": {},
+    "pending": {},
+    "under-review": {},
+    "accruing": {},
+    "family": {},
+    "lost-charge": {},
+    "too-small": {},
+    "seen-by-parent": {}
+   }
+  },
+  "Payment page": {
+   "surface": "phone",
+   "external": true
+  },
+  "Family": {
+   "surface": "phone",
+   "states": {
+    "intro": {
+     "default": true
+    },
+    "children": {},
+    "pending": {}
+   }
+  },
+  "Add child": {
+   "surface": "phone",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "not-recognised": {},
+    "locked": {},
+    "adult-card": {},
+    "error": {}
+   }
+  },
+  "Register child": {
+   "surface": "phone"
+  },
+  "Family request": {
+   "surface": "phone",
+   "kind": "prompt"
+  },
+  "Child loans": {
+   "surface": "phone",
+   "states": {
+    "loans": {
+     "default": true
+    },
+    "empty": {},
+    "titles-hidden": {}
+   }
+  },
+  "Desk home": {
+   "surface": "desk",
+   "requires": "staff"
+  },
+  "Member search": {
+   "surface": "desk",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "no-match": {}
+   },
+   "requires": "staff"
+  },
+  "Member record": {
+   "surface": "desk",
+   "states": {
+    "record": {
+     "default": true
+    },
+    "blocked": {},
+    "expired": {},
+    "lost-card": {},
+    "proxy": {}
+   },
+   "requires": "staff"
+  },
+  "Checkout list": {
+   "surface": "desk",
+   "states": {
+    "items": {
+     "default": true
+    },
+    "item-refused": {}
+   },
+   "requires": "staff"
+  },
+  "Offline lending": {
+   "surface": "desk",
+   "states": {
+    "lending": {
+     "default": true
+    },
+    "returns": {}
+   },
+   "requires": "staff"
+  },
+  "Check-in": {
+   "surface": "desk",
+   "states": {
+    "scan": {
+     "default": true
+    },
+    "hold-here": {},
+    "to-shelf": {},
+    "transit": {},
+    "late": {},
+    "not-on-loan": {},
+    "unknown": {},
+    "lost-found": {}
+   },
+   "requires": "staff"
+  },
+  "Damage note": {
+   "surface": "desk",
+   "requires": "staff"
+  },
+  "Kiosk start": {
+   "surface": "kiosk",
+   "states": {
+    "ready": {
+     "default": true
+    },
+    "out-of-service": {}
+   }
+  },
+  "Kiosk PIN": {
+   "surface": "kiosk",
+   "states": {
+    "entry": {
+     "default": true
+    },
+    "wrong": {},
+    "see-staff": {}
+   }
+  },
+  "Kiosk items": {
+   "surface": "kiosk",
+   "states": {
+    "pad": {
+     "default": true
+    },
+    "listed": {},
+    "mismatch": {},
+    "item-refused": {},
+    "owes": {}
+   }
+  }
+ },
+ "actors": {
+  "catalogue": {
+   "label": "Catalogue system (the library's)",
+   "kind": "external",
+   "askOnce": true
+  },
+  "lender": {
+   "label": "E-book lending service",
+   "kind": "external"
+  },
+  "payments": {
+   "label": "Payment provider",
+   "kind": "external"
+  },
+  "notifier": {
+   "label": "Push and email delivery",
+   "kind": "external"
+  },
+  "clock": {
+   "label": "Clock",
+   "kind": "timer"
+  },
+  "partner": {
+   "label": "Maya's partner",
+   "kind": "person"
+  }
+ },
+ "objects": {
+  "hold": {
+   "label": "Hold",
+   "description": "A member's place in the queue for a title, with a pickup branch",
+   "states": {
+    "waiting": {},
+    "frozen": {},
+    "ready": {},
+    "collected": {
+     "final": true
+    },
+    "lapsed": {
+     "final": true
+    },
+    "cancelled": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "waiting"
+    },
+    {
+     "from": "waiting",
+     "to": "frozen"
+    },
+    {
+     "from": "frozen",
+     "to": "waiting",
+     "cause": [
+      "actor",
+      "timer"
+     ]
+    },
+    {
+     "from": "waiting",
+     "to": "ready"
+    },
+    {
+     "from": "ready",
+     "to": "collected"
+    },
+    {
+     "from": "ready",
+     "to": "lapsed",
+     "cause": "timer"
+    },
+    {
+     "from": "ready",
+     "to": "waiting"
+    },
+    {
+     "from": "*",
+     "to": "cancelled"
+    }
+   ]
+  },
+  "loan": {
+   "label": "Loan",
+   "description": "A physical item out to a member, with a due date",
+   "states": {
+    "active": {},
+    "overdue": {},
+    "returned": {},
+    "lost": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "overdue",
+     "cause": "timer"
+    },
+    {
+     "from": "overdue",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "returned"
+    },
+    {
+     "from": "overdue",
+     "to": "returned"
+    },
+    {
+     "from": "overdue",
+     "to": "lost",
+     "cause": "timer"
+    },
+    {
+     "from": "lost",
+     "to": "returned"
+    },
+    {
+     "from": "returned",
+     "to": "active"
+    }
+   ]
+  },
+  "eloan": {
+   "label": "E-book loan",
+   "description": "An e-book or audiobook out to a member; ends by itself on the due date",
+   "states": {
+    "active": {},
+    "ended": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "ended",
+     "cause": [
+      "actor",
+      "timer"
+     ]
+    }
+   ]
+  },
+  "licence": {
+   "label": "E-book licence",
+   "description": "One lendable copy of an e-book; allows a fixed number of loans",
+   "states": {
+    "free": {},
+    "lent": {},
+    "used-up": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "free",
+     "to": "lent"
+    },
+    {
+     "from": "lent",
+     "to": "free",
+     "cause": [
+      "actor",
+      "timer"
+     ]
+    },
+    {
+     "from": "lent",
+     "to": "used-up",
+     "cause": "derived",
+     "on": "object:eloan:ended"
+    },
+    {
+     "from": "free",
+     "to": "used-up",
+     "cause": "external"
+    }
+   ]
+  },
+  "fine": {
+   "label": "Fine",
+   "description": "Money owed for a late or lost item",
+   "states": {
+    "owed": {},
+    "pending": {},
+    "disputed": {},
+    "paid": {
+     "final": true
+    },
+    "waived": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "owed",
+     "cause": "derived",
+     "on": "object:loan:overdue"
+    },
+    {
+     "from": "owed",
+     "to": "paid"
+    },
+    {
+     "from": "owed",
+     "to": "pending",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "paid",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "owed",
+     "cause": "external"
+    },
+    {
+     "from": "owed",
+     "to": "disputed"
+    },
+    {
+     "from": "disputed",
+     "to": "waived"
+    },
+    {
+     "from": "disputed",
+     "to": "owed"
+    },
+    {
+     "from": "owed",
+     "to": "waived"
+    }
+   ]
+  },
+  "link": {
+   "label": "Family link",
+   "description": "A child's card shown on a parent's account",
+   "states": {
+    "pending": {},
+    "linked": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "linked"
+    },
+    {
+     "from": "none",
+     "to": "pending"
+    },
+    {
+     "from": "pending",
+     "to": "linked"
+    },
+    {
+     "from": "pending",
+     "to": "none",
+     "cause": [
+      "actor",
+      "timer"
+     ]
+    },
+    {
+     "from": "linked",
+     "to": "none",
+     "cause": [
+      "actor",
+      "timer"
+     ]
+    }
+   ]
+  }
+ },
+ "conditions": {
+  "offline": {
+   "label": "Phone has no connection",
+   "surfaces": [
+    "phone"
+   ]
+  },
+  "signed-out": {
+   "label": "Signed out, or the session expired",
+   "surfaces": [
+    "phone",
+    "web"
+   ]
+  },
+  "notifications-off": {
+   "label": "Notifications off or email undeliverable",
+   "concerns": [
+    "actor:notifier"
+   ]
+  },
+  "blocked": {
+   "label": "Fines over the borrowing limit",
+   "concerns": [
+    "object:hold",
+    "object:loan",
+    "object:eloan"
+   ]
+  },
+  "card-expired": {
+   "label": "Membership expired",
+   "concerns": [
+    "object:hold",
+    "object:loan",
+    "object:eloan"
+   ]
+  },
+  "card-type": {
+   "label": "Card type",
+   "values": [
+    "adult",
+    "child"
+   ],
+   "concerns": [
+    "object:hold",
+    "object:loan",
+    "object:eloan"
+   ]
+  }
+ },
+ "rules": {
+  "r-catalogue-fails": {
+   "text": "When the catalogue system does not answer, the action fails with \"Try again\"; nothing is changed and nothing is done twice.",
+   "decides": "external:catalogue*"
+  },
+  "r-blocked": {
+   "text": "A member whose fines are over the limit cannot place holds, borrow or renew, and is sent to pay. Returning, freezing, cancelling and paying always work.",
+   "decides": "condition:blocked"
+  },
+  "r-expired": {
+   "text": "An expired card cannot place holds, borrow or renew: \"Renew your membership\". Returning, freezing, cancelling and paying always work.",
+   "decides": "condition:card-expired"
+  },
+  "r-age": {
+   "text": "Age rating is checked when a hold is placed and when an item or e-book is lent, and nowhere else.",
+   "decides": "condition:card-type=child"
+  },
+  "r-notify": {
+   "text": "Everything a notification says is also shown in the app (a badge on My holds or My loans). An undelivered notification changes nothing else.",
+   "decides": [
+    "condition:notifications-off",
+    "external:notifier@*"
+   ]
+  },
+  "r-offline": {
+   "text": "Offline, the app shows what it last loaded (loans, holds, due dates) read-only, and downloaded e-books open. Anything that changes something says \"Needs a connection\".",
+   "decides": "condition:offline"
+  },
+  "r-signed-out": {
+   "text": "Signed out, the catalogue can be browsed; anything personal asks her to sign in and then returns to where she was.",
+   "decides": "condition:signed-out"
+  },
+  "r-one-licence": {
+   "text": "A licence is never lent to two members at once."
+  },
+  "r-hold-shelf": {
+   "text": "An item set aside for a hold is lent only to that member, or to someone showing their pickup code."
+  },
+  "r-renew-hold": {
+   "text": "A loan cannot be renewed while another member has a hold on the title."
+  }
+ }
+}

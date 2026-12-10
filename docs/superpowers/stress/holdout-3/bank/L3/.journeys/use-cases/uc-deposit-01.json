@@ -1,0 +1,448 @@
+{
+ "id": "uc-deposit-01",
+ "title": "Deposit a cheque by photo",
+ "goal": "g-move",
+ "personas": [
+  "omar",
+  "maya"
+ ],
+ "trigger": "A cheque in the post.",
+ "outcome": "The money is in the account without a trip to a branch.",
+ "steps": [
+  {
+   "id": "start",
+   "action": "Tap Deposit a cheque, pick the account, enter the amount.",
+   "response": "The camera opens with a frame.",
+   "surface": "phone",
+   "screen": "Cheque start",
+   "ends": {
+    "screen": "Cheque camera"
+   },
+   "actor": "omar",
+   "inputs": [
+    "amount"
+   ]
+  },
+  {
+   "id": "front",
+   "action": "Photograph the front.",
+   "response": "Checked for focus and edges.",
+   "screen": "Cheque camera"
+  },
+  {
+   "id": "back",
+   "action": "Photograph the back.",
+   "response": "Both photos shown for review.",
+   "screen": "Cheque camera",
+   "ends": {
+    "screen": "Cheque review"
+   }
+  },
+  {
+   "id": "submit",
+   "action": "Tap Deposit.",
+   "response": "The cheque-imaging service reads amount, date, payee and account.",
+   "screen": "Cheque review",
+   "uses": [
+    "imaging"
+   ],
+   "transitions": [
+    {
+     "object": "deposit",
+     "from": "none",
+     "to": "submitted"
+    }
+   ]
+  },
+  {
+   "id": "accept",
+   "action": "The bank accepts the deposit.",
+   "response": "\"Received. \u00a3250 will be available on Thursday.\" Shown as held.",
+   "screen": "Cheque status",
+   "actor": "system",
+   "uses": [
+    "core"
+   ],
+   "transitions": [
+    {
+     "object": "deposit",
+     "to": "held"
+    }
+   ]
+  },
+  {
+   "id": "clear",
+   "action": "Two working days later the cheque clears.",
+   "response": "The money is available; notification.",
+   "screen": "Notification",
+   "ends": {
+    "screen": "Cheque status",
+    "screenState": "cleared"
+   },
+   "actor": "clock",
+   "viewer": "omar",
+   "uses": [
+    "messaging"
+   ],
+   "transitions": [
+    {
+     "object": "deposit",
+     "from": "held",
+     "to": "cleared"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-camera",
+   "at": "start",
+   "when": "Camera permission is denied.",
+   "steps": [
+    {
+     "id": "no-camera.1",
+     "action": "",
+     "response": "Explains why it is needed; button to open settings.",
+     "screen": "Cheque start",
+     "screenState": "camera-denied",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "web",
+   "at": "start",
+   "when": "They are on the web.",
+   "steps": [
+    {
+     "id": "web.1",
+     "action": "",
+     "response": "\"Use the phone app to deposit a cheque.\"",
+     "screen": "Cheque on web",
+     "surface": "web",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not on web."
+   },
+   "layer": 0
+  },
+  {
+   "id": "over-limit",
+   "at": "start",
+   "when": "Above the photo-deposit limit (\u00a31,000 a day).",
+   "steps": [
+    {
+     "id": "over-limit.1",
+     "action": "",
+     "response": "Told to post it or take it to a branch.",
+     "screen": "Cheque start",
+     "screenState": "over-limit",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not deposited here."
+   },
+   "layer": 0
+  },
+  {
+   "id": "blurry",
+   "at": [
+    "front",
+    "back"
+   ],
+   "when": "The photo is blurry, cropped or dark.",
+   "steps": [
+    {
+     "id": "blurry.1",
+     "action": "",
+     "response": "\"Try again: hold steady, use a dark background.\"",
+     "screen": "Cheque camera",
+     "screenState": "retake",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "mismatch",
+   "at": "submit",
+   "when": "The amount read does not match the amount typed.",
+   "steps": [
+    {
+     "id": "mismatch.1",
+     "action": "",
+     "response": "Shows both and asks which is right.",
+     "screen": "Cheque review",
+     "screenState": "mismatch",
+     "actor": "system",
+     "viewer": "omar"
+    },
+    {
+     "id": "mismatch.2",
+     "action": "Correct the amount.",
+     "screen": "Cheque review",
+     "screenState": "mismatch",
+     "actor": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "duplicate",
+   "at": "submit",
+   "when": "This cheque was already deposited.",
+   "steps": [
+    {
+     "id": "duplicate.1",
+     "action": "",
+     "response": "\"This cheque has already been paid in.\"",
+     "screen": "Cheque status",
+     "screenState": "duplicate",
+     "actor": "system",
+     "viewer": "omar",
+     "transitions": [
+      {
+       "object": "deposit",
+       "from": "none",
+       "to": "submitted"
+      },
+      {
+       "object": "deposit",
+       "from": "submitted",
+       "to": "rejected"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Refused."
+   },
+   "layer": 0
+  },
+  {
+   "id": "imaging-down",
+   "at": "submit",
+   "when": "The imaging service does not answer.",
+   "steps": [
+    {
+     "id": "imaging-down.1",
+     "action": "",
+     "response": "\"We've saved your photos and will submit them shortly.\"",
+     "screen": "Cheque status",
+     "screenState": "submitting",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Submitted later; notified."
+   },
+   "layer": 0
+  },
+  {
+   "id": "manual",
+   "at": "submit",
+   "when": "The service cannot read it; a person reviews it.",
+   "steps": [
+    {
+     "id": "manual.1",
+     "action": "",
+     "response": "\"We're reviewing your cheque\", up to a day.",
+     "screen": "Cheque status",
+     "screenState": "manual-review",
+     "actor": "system",
+     "viewer": "omar",
+     "transitions": [
+      {
+       "object": "deposit",
+       "from": "none",
+       "to": "submitted"
+      },
+      {
+       "object": "deposit",
+       "from": "submitted",
+       "to": "manual-review"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "rejected",
+   "at": "accept",
+   "when": "Rejected: unsigned, out of date, or made out to someone else.",
+   "steps": [
+    {
+     "id": "rejected.1",
+     "action": "",
+     "response": "Notification with the reason and what to do.",
+     "screen": "Notification",
+     "ends": {
+      "screen": "Cheque status",
+      "screenState": "rejected"
+     },
+     "actor": "system",
+     "viewer": "omar",
+     "transitions": [
+      {
+       "object": "deposit",
+       "from": "submitted",
+       "to": "rejected"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not deposited."
+   },
+   "layer": 0
+  },
+  {
+   "id": "spend-held",
+   "at": "accept",
+   "when": "They try to spend the held money.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "spend-held.1",
+     "action": "",
+     "response": "Available balance leaves it out; the payment is refused as \"not enough money\".",
+     "screen": "Amount",
+     "screenState": "short",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "bounced",
+   "at": "clear",
+   "when": "The cheque bounces.",
+   "steps": [
+    {
+     "id": "bounced.1",
+     "action": "",
+     "response": "Hold removed, nothing credited; notification with the reason.",
+     "screen": "Notification",
+     "ends": {
+      "screen": "Cheque status",
+      "screenState": "bounced"
+     },
+     "actor": "system",
+     "viewer": "omar",
+     "transitions": [
+      {
+       "object": "deposit",
+       "from": "held",
+       "to": "bounced"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No money."
+   },
+   "layer": 0
+  },
+  {
+   "id": "bounced-late",
+   "at": "clear",
+   "when": "The cheque bounces after the money was made available.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "bounced-late.1",
+     "action": "",
+     "response": "The money is taken back, even if that overdraws the account; notification with the reason.",
+     "actor": "system",
+     "viewer": "omar",
+     "screen": "Notification",
+     "ends": {
+      "screen": "Cheque status",
+      "screenState": "bounced"
+     },
+     "transitions": [
+      {
+       "object": "deposit",
+       "from": "cleared",
+       "to": "bounced"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Money taken back."
+   },
+   "layer": 3
+  },
+  {
+   "id": "manual-rejected",
+   "at": "manual.1",
+   "when": "The reviewer rejects it.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "manual-rejected.1",
+     "action": "",
+     "response": "Notification with the reason.",
+     "actor": "system",
+     "viewer": "omar",
+     "screen": "Notification",
+     "ends": {
+      "screen": "Cheque status",
+      "screenState": "rejected"
+     },
+     "transitions": [
+      {
+       "object": "deposit",
+       "from": "manual-review",
+       "to": "rejected"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not deposited."
+   },
+   "layer": 3
+  }
+ ],
+ "start": {
+  "objects": {
+   "deposit": "none"
+  }
+ }
+}

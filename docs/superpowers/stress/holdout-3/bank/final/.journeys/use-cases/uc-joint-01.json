@@ -1,0 +1,432 @@
+{
+ "id": "uc-joint-01",
+ "title": "Approve a joint payment above the limit",
+ "goal": "g-joint",
+ "personas": [
+  "maya",
+  "dev"
+ ],
+ "trigger": "A big shared bill (a deposit on a flat).",
+ "outcome": "Both owners agreed before a large payment left.",
+ "steps": [
+  {
+   "id": "request",
+   "action": "Maya sets up a payment from the joint account above the approval limit and confirms it.",
+   "response": "\"Waiting for Dev to approve\"; Dev is notified.",
+   "surface": "phone",
+   "screen": "Review payment",
+   "screenState": "needs-approval",
+   "ends": {
+    "screen": "Joint request"
+   },
+   "actor": "maya",
+   "inputs": [
+    "amount"
+   ],
+   "uses": [
+    "messaging"
+   ],
+   "views": [
+    {
+     "viewer": "dev",
+     "screen": "Notification"
+    }
+   ],
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "none",
+     "to": "awaiting-approval"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "action": "Dev opens the request.",
+   "response": "Who, to whom, amount, reference, when asked.",
+   "screen": "Notification",
+   "ends": {
+    "screen": "Approve request"
+   },
+   "actor": "dev"
+  },
+  {
+   "id": "approve",
+   "action": "Dev taps Approve and confirms it is really him.",
+   "response": "Approved.",
+   "screen": "Approve request",
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "awaiting-approval",
+     "to": "processing"
+    }
+   ]
+  },
+  {
+   "id": "send",
+   "action": "The bank sends the payment.",
+   "response": "Both see \"Sent\"; both notified.",
+   "screen": "Joint request",
+   "screenState": "sent",
+   "actor": "system",
+   "viewer": "dev",
+   "uses": [
+    "network"
+   ],
+   "views": [
+    {
+     "viewer": "maya",
+     "screen": "Joint request",
+     "screenState": "sent"
+    }
+   ],
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "processing",
+     "to": "sent"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "below",
+   "at": "request",
+   "when": "The amount is at or below the limit.",
+   "steps": [
+    {
+     "id": "below.1",
+     "action": "",
+     "response": "Sent at once; Dev is notified.",
+     "screen": "Payment result",
+     "actor": "system",
+     "viewer": "maya",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "none",
+       "to": "processing"
+      },
+      {
+       "object": "payment",
+       "from": "processing",
+       "to": "sent"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Paid."
+   },
+   "layer": 0,
+   "answers": [
+    "input:amount@request",
+    "object:payment:processing"
+   ]
+  },
+  {
+   "id": "scheduled",
+   "at": "request",
+   "when": "It is a scheduled payment.",
+   "steps": [
+    {
+     "id": "scheduled.1",
+     "action": "",
+     "response": "Approval is asked when it is set up, not on the day.",
+     "screen": "Schedule",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0,
+   "mode": "alter",
+   "answers": [
+    "object:payment:scheduled"
+   ]
+  },
+  {
+   "id": "no-answer",
+   "at": "see",
+   "when": "Dev does not answer.",
+   "steps": [
+    {
+     "id": "no-answer.1",
+     "action": "",
+     "response": "Reminder after a day; the request expires after 7 days; Maya is told.",
+     "screen": "Joint request",
+     "screenState": "expired",
+     "actor": "system",
+     "viewer": "dev",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "awaiting-approval",
+       "to": "expired"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0,
+   "answers": [
+    "silent:dev@see",
+    "backout@see"
+   ]
+  },
+  {
+   "id": "withdraw",
+   "at": "see",
+   "when": "Maya cancels while waiting.",
+   "steps": [
+    {
+     "id": "withdraw.1",
+     "action": "Maya taps Cancel request.",
+     "response": "Removed; Dev's notification says \"withdrawn\".",
+     "screen": "Joint request",
+     "ends": {
+      "screen": "Joint request",
+      "screenState": "withdrawn"
+     },
+     "actor": "maya",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "awaiting-approval",
+       "to": "cancelled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "decline",
+   "at": "approve",
+   "when": "Dev declines.",
+   "steps": [
+    {
+     "id": "decline.1",
+     "action": "Tap Decline; optional reason.",
+     "response": "Maya is told, with the reason.",
+     "screen": "Approve request",
+     "ends": {
+      "screen": "Joint request",
+      "screenState": "declined"
+     },
+     "actor": "dev",
+     "views": [
+      {
+       "viewer": "maya",
+       "screen": "Joint request",
+       "screenState": "declined"
+      }
+     ],
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "awaiting-approval",
+       "to": "cancelled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0,
+   "answers": [
+    "backout@approve"
+   ]
+  },
+  {
+   "id": "expired",
+   "at": "approve",
+   "when": "Dev opens an old notification after it expired.",
+   "steps": [
+    {
+     "id": "expired.1",
+     "action": "",
+     "response": "\"This request has expired.\"",
+     "screen": "Approve request",
+     "screenState": "expired",
+     "actor": "system",
+     "viewer": "dev"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0,
+   "start": {
+    "objects": {
+     "payment": "expired"
+    }
+   }
+  },
+  {
+   "id": "short-now",
+   "at": "send",
+   "when": "The balance has dropped by the time Dev approves.",
+   "steps": [
+    {
+     "id": "short-now.1",
+     "action": "",
+     "response": "Not sent; both told.",
+     "screen": "Joint request",
+     "screenState": "not-sent",
+     "actor": "system",
+     "viewer": "dev",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "processing",
+       "to": "failed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "approve-new-device",
+   "at": "approve",
+   "when": "Dev's device was trusted less than 24 hours ago.",
+   "on": "condition:recent-device",
+   "steps": [
+    {
+     "id": "approve-new-device.1",
+     "action": "",
+     "response": "\"You can't approve from this device until tomorrow 10:20.\"",
+     "actor": "system",
+     "viewer": "dev",
+     "screen": "Approve request",
+     "screenState": "device-too-new"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not approved yet."
+   },
+   "layer": 4
+  },
+  {
+   "id": "changed-meanwhile",
+   "at": "approve",
+   "when": "Maya withdraws at the moment Dev approves.",
+   "on": "condition:other-session",
+   "steps": [
+    {
+     "id": "changed-meanwhile.1",
+     "action": "",
+     "response": "The first change wins: \"This request was withdrawn.\"",
+     "actor": "system",
+     "viewer": "dev",
+     "screen": "Approve request",
+     "screenState": "expired"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 4
+  },
+  {
+   "id": "limit-at-approval",
+   "at": "send",
+   "when": "The daily limit was used up between the request and the approval.",
+   "start": {
+    "conditions": {
+     "daily-limit": "reached"
+    }
+   },
+   "steps": [
+    {
+     "id": "limit-at-approval.1",
+     "action": "",
+     "response": "The payment counts on the day it is approved: not sent; it can be sent tomorrow without asking Dev again.",
+     "actor": "system",
+     "viewer": "dev",
+     "screen": "Joint request",
+     "screenState": "not-sent",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "processing",
+       "to": "failed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid today."
+   },
+   "layer": 4
+  }
+ ],
+ "start": {
+  "objects": {
+   "payment": "none"
+  },
+  "conditions": {
+   "account-type": "joint"
+  }
+ },
+ "decisions": {
+  "backout@request": {
+   "decision": "not-applicable",
+   "reason": "Backing out before asking changes nothing.",
+   "by": "owner"
+  },
+  "external:network@send": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-06",
+   "by": "owner"
+  },
+  "object:payment:held": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-06",
+   "by": "owner"
+  },
+  "object:payment:queued": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-06",
+   "by": "owner"
+  },
+  "object:payment:returned": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-06",
+   "by": "owner"
+  },
+  "condition:account-type=sole": {
+   "decision": "not-applicable",
+   "reason": "A sole account has no approval.",
+   "by": "owner"
+  },
+  "condition:instant-payments=unavailable": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-06",
+   "by": "owner"
+  }
+ }
+}

@@ -1,0 +1,183 @@
+{
+ "id": "uc-accounts-02",
+ "title": "Move money between my own accounts",
+ "goal": "g-move",
+ "personas": [
+  "maya"
+ ],
+ "trigger": "Savings day; or the current account is short.",
+ "outcome": "Money moved at once.",
+ "steps": [
+  {
+   "id": "start",
+   "action": "Tap Transfer, pick From and To accounts.",
+   "response": "Both balances show.",
+   "surface": "phone",
+   "screen": "Transfer",
+   "actor": "maya"
+  },
+  {
+   "id": "amount",
+   "action": "Enter the amount.",
+   "response": "Shows the balances after the move.",
+   "inputs": [
+    "amount"
+   ]
+  },
+  {
+   "id": "confirm",
+   "action": "Tap Move.",
+   "response": "Money moves at once; both balances update.",
+   "screen": "Transfer",
+   "ends": {
+    "screen": "Transfer done"
+   },
+   "uses": [
+    "core"
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "one-account",
+   "at": "start",
+   "when": "They have only one account.",
+   "steps": [
+    {
+     "id": "one-account.1",
+     "action": "",
+     "response": "Transfer is not offered; Pay someone is.",
+     "screen": "Transfer",
+     "screenState": "one-account",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Nothing to move between."
+   },
+   "layer": 0
+  },
+  {
+   "id": "short",
+   "at": "amount",
+   "when": "More than the available balance.",
+   "steps": [
+    {
+     "id": "short.1",
+     "action": "",
+     "response": "Error under the amount; Move disabled.",
+     "screen": "Transfer",
+     "screenState": "short",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "later",
+   "at": "amount",
+   "when": "They want it to happen on a later date.",
+   "steps": [
+    {
+     "id": "later.1",
+     "action": "Choose Later.",
+     "screen": "Transfer",
+     "ends": {
+      "screen": "Schedule"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-pay-03"
+   },
+   "layer": 0
+  },
+  {
+   "id": "notice",
+   "at": "confirm",
+   "when": "The From account is a notice or limited-withdrawal savings account.",
+   "steps": [
+    {
+     "id": "notice.1",
+     "action": "",
+     "response": "Warning: interest lost or notice needed; confirm or cancel.",
+     "screen": "Transfer",
+     "screenState": "notice",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "core-down",
+   "at": "confirm",
+   "when": "Core banking does not answer.",
+   "steps": [
+    {
+     "id": "core-down.1",
+     "action": "",
+     "response": "\"Couldn't move the money. Nothing has left your account.\"",
+     "screen": "Transfer done",
+     "screenState": "failed",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not moved."
+   },
+   "layer": 0
+  },
+  {
+   "id": "unsure",
+   "at": "confirm",
+   "when": "The answer is lost; they do not know if it moved.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "unsure.1",
+     "action": "Reopen the app.",
+     "response": "The transfer shows once in both accounts, or not at all.",
+     "screen": "Account",
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Knows what happened."
+   },
+   "layer": 0
+  },
+  {
+   "id": "joint-limit",
+   "at": "confirm",
+   "when": "From is the joint account and the amount is above the approval limit.",
+   "steps": [
+    {
+     "id": "joint-limit.1",
+     "action": "",
+     "response": "\"Dev needs to approve this.\"",
+     "screen": "Joint request",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-joint-01"
+   },
+   "layer": 0
+  }
+ ]
+}

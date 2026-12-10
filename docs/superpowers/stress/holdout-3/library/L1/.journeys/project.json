@@ -1,0 +1,375 @@
+{
+ "project": {
+  "name": "City Library"
+ },
+ "personas": {
+  "maya": {
+   "label": "Maya",
+   "description": "Adult member and parent; borrows print and e-books, mostly from her phone"
+  },
+  "leo": {
+   "label": "Leo",
+   "description": "Maya's son, 9, has his own child card"
+  },
+  "dana": {
+   "label": "Dana",
+   "description": "Library assistant on the desk at Central branch"
+  }
+ },
+ "goals": {
+  "find": {
+   "title": "Find something to read, watch or listen to",
+   "personas": [
+    "maya"
+   ]
+  },
+  "get": {
+   "title": "Get hold of it, now or when my turn comes",
+   "personas": [
+    "maya"
+   ]
+  },
+  "keep": {
+   "title": "Keep my loans in order and owe nothing",
+   "personas": [
+    "maya"
+   ]
+  },
+  "family": {
+   "title": "Look after my children's borrowing",
+   "personas": [
+    "maya",
+    "leo"
+   ]
+  },
+  "desk": {
+   "title": "Lend and take back items quickly and correctly",
+   "personas": [
+    "dana"
+   ]
+  }
+ },
+ "surfaces": {
+  "phone": {
+   "label": "Phone app"
+  },
+  "web": {
+   "label": "Website"
+  },
+  "desk": {
+   "label": "Staff desk client"
+  },
+  "kiosk": {
+   "label": "Self-checkout kiosk"
+  }
+ },
+ "screens": {
+  "Home": {
+   "surface": "phone"
+  },
+  "Sign in": {
+   "surface": "phone",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "wrong": {}
+   },
+   "kind": "sign-in"
+  },
+  "Search": {
+   "surface": "phone",
+   "states": {
+    "recent": {
+     "default": true
+    },
+    "offline": {},
+    "typing": {
+     "ask": false
+    }
+   }
+  },
+  "Results": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "none": {},
+    "suggestion": {},
+    "error": {},
+    "loading": {
+     "ask": false
+    },
+    "filtered": {
+     "ask": false
+    }
+   }
+  },
+  "Title": {
+   "surface": "phone",
+   "states": {
+    "available": {
+     "default": true
+    },
+    "all-out": {},
+    "signed-out": {},
+    "on-hold": {},
+    "on-loan": {},
+    "not-holdable": {},
+    "e-available": {},
+    "e-in-use": {},
+    "e-waiting": {},
+    "e-gone": {},
+    "age-restricted": {}
+   }
+  },
+  "Hold sheet": {
+   "surface": "phone",
+   "states": {
+    "branches": {
+     "default": true
+    },
+    "estimate": {},
+    "branch-closed": {},
+    "limit": {},
+    "blocked": {},
+    "card-expired": {},
+    "age-rated": {},
+    "error": {}
+   }
+  },
+  "My holds": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "empty": {},
+    "ready": {},
+    "frozen": {},
+    "partly-frozen": {},
+    "lapsed": {}
+   }
+  },
+  "Freeze sheet": {
+   "surface": "phone",
+   "states": {
+    "dates": {
+     "default": true
+    },
+    "some-ready": {},
+    "too-long": {}
+   }
+  },
+  "Notification": {
+   "surface": "phone",
+   "external": true
+  },
+  "Borrow sheet": {
+   "surface": "phone",
+   "states": {
+    "length": {
+     "default": true
+    },
+    "borrowed": {},
+    "just-taken": {},
+    "limit": {},
+    "blocked": {},
+    "error": {},
+    "open-failed": {}
+   }
+  },
+  "Lender terms": {
+   "surface": "phone",
+   "external": true
+  },
+  "Reader": {
+   "surface": "phone",
+   "external": true
+  },
+  "Player": {
+   "surface": "phone",
+   "external": true
+  },
+  "My loans": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "empty": {},
+    "due-soon": {},
+    "overdue": {},
+    "renew-refused": {},
+    "no-renewals": {},
+    "renew-results": {},
+    "blocked": {},
+    "error": {},
+    "already-ended": {},
+    "return-note": {}
+   }
+  },
+  "Return confirm": {
+   "surface": "phone",
+   "states": {
+    "ask": {
+     "default": true
+    },
+    "error": {}
+   },
+   "kind": "confirm"
+  },
+  "My account": {
+   "surface": "phone",
+   "states": {
+    "owes": {
+     "default": true
+    },
+    "nothing-owed": {},
+    "paid": {},
+    "pending": {},
+    "under-review": {},
+    "accruing": {},
+    "family": {},
+    "lost-charge": {},
+    "too-small": {},
+    "seen-by-parent": {}
+   }
+  },
+  "Payment page": {
+   "surface": "phone",
+   "external": true
+  },
+  "Family": {
+   "surface": "phone",
+   "states": {
+    "intro": {
+     "default": true
+    },
+    "children": {},
+    "pending": {}
+   }
+  },
+  "Add child": {
+   "surface": "phone",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "not-recognised": {},
+    "locked": {},
+    "adult-card": {},
+    "error": {}
+   }
+  },
+  "Register child": {
+   "surface": "phone"
+  },
+  "Family request": {
+   "surface": "phone",
+   "kind": "prompt"
+  },
+  "Child loans": {
+   "surface": "phone",
+   "states": {
+    "loans": {
+     "default": true
+    },
+    "empty": {},
+    "titles-hidden": {}
+   }
+  },
+  "Desk home": {
+   "surface": "desk"
+  },
+  "Member search": {
+   "surface": "desk",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "no-match": {}
+   }
+  },
+  "Member record": {
+   "surface": "desk",
+   "states": {
+    "record": {
+     "default": true
+    },
+    "blocked": {},
+    "expired": {},
+    "lost-card": {},
+    "proxy": {}
+   }
+  },
+  "Checkout list": {
+   "surface": "desk",
+   "states": {
+    "items": {
+     "default": true
+    },
+    "item-refused": {}
+   }
+  },
+  "Offline lending": {
+   "surface": "desk",
+   "states": {
+    "lending": {
+     "default": true
+    },
+    "returns": {}
+   }
+  },
+  "Check-in": {
+   "surface": "desk",
+   "states": {
+    "scan": {
+     "default": true
+    },
+    "hold-here": {},
+    "to-shelf": {},
+    "transit": {},
+    "late": {},
+    "not-on-loan": {},
+    "unknown": {},
+    "lost-found": {}
+   }
+  },
+  "Damage note": {
+   "surface": "desk"
+  },
+  "Kiosk start": {
+   "surface": "kiosk",
+   "states": {
+    "ready": {
+     "default": true
+    },
+    "out-of-service": {}
+   }
+  },
+  "Kiosk PIN": {
+   "surface": "kiosk",
+   "states": {
+    "entry": {
+     "default": true
+    },
+    "wrong": {},
+    "see-staff": {}
+   }
+  },
+  "Kiosk items": {
+   "surface": "kiosk",
+   "states": {
+    "pad": {
+     "default": true
+    },
+    "listed": {},
+    "mismatch": {},
+    "item-refused": {},
+    "owes": {}
+   }
+  }
+ }
+}

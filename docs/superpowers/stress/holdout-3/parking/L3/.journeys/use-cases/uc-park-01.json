@@ -1,0 +1,371 @@
+{
+ "id": "uc-park-01",
+ "title": "Start a parking session",
+ "goal": "legal",
+ "trigger": "Dana has just parked on a paid street.",
+ "outcome": "A session is running with a countdown, and the city's system knows the plate has paid.",
+ "start": {
+  "objects": {
+   "session": "none",
+   "zone": "paid"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open the app.",
+   "response": "The map shows the zones nearby, the nearest one marked.",
+   "actor": "driver",
+   "screen": "Zone map"
+  },
+  {
+   "id": "zone",
+   "action": "Pick the zone: tap it on the map or type the number on the sign.",
+   "response": "The zone's rate, hours and maximum stay are shown.",
+   "screen": "Zone map",
+   "inputs": [
+    "zone-number"
+   ],
+   "objects": [
+    "zone"
+   ],
+   "ends": {
+    "screen": "Session setup"
+   }
+  },
+  {
+   "id": "vehicle",
+   "action": "Pick the vehicle.",
+   "response": "Its plate is shown.",
+   "screen": "Session setup"
+  },
+  {
+   "id": "duration",
+   "action": "Pick how long.",
+   "response": "The price and the end time are shown.",
+   "screen": "Session setup",
+   "ends": {
+    "screen": "Pay sheet"
+   }
+  },
+  {
+   "id": "pay",
+   "action": "Pay.",
+   "include": "uc-pay-01"
+  },
+  {
+   "id": "started",
+   "action": "Start the session and tell the city's system.",
+   "response": "The countdown starts.",
+   "actor": "system",
+   "viewer": "driver",
+   "uses": [
+    "city"
+   ],
+   "screen": "Session",
+   "transitions": [
+    {
+     "object": "session",
+     "from": "none",
+     "to": "running"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-location",
+   "at": "open",
+   "when": "The phone can't tell where it is.",
+   "steps": [
+    {
+     "id": "nl1",
+     "action": "Open the app.",
+     "response": "The map shows the whole city and a field for the zone number.",
+     "screen": "Zone map",
+     "screenState": "no-location"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "no-signal",
+   "at": "open",
+   "when": "There is no mobile data.",
+   "steps": [
+    {
+     "id": "ns1",
+     "action": "Open the app.",
+     "response": "\"No connection. Text zone, plate and minutes to 12345.\"",
+     "screen": "Zone map",
+     "screenState": "offline"
+    }
+   ],
+   "end": {
+    "continues": "uc-park-04"
+   }
+  },
+  {
+   "id": "not-found",
+   "at": "zone",
+   "when": "The zone number they typed doesn't exist.",
+   "steps": [
+    {
+     "id": "nf1",
+     "action": "Type the number.",
+     "response": "\"No zone 4012. Check the sign.\"",
+     "screen": "Zone map",
+     "ends": {
+      "screen": "Zone map",
+      "screenState": "not-found"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "free-now",
+   "at": "zone",
+   "when": "Parking in the zone is free right now (after 8pm).",
+   "steps": [
+    {
+     "id": "fn1",
+     "action": "Pick the zone.",
+     "response": "\"Free until 8:00 tomorrow. Nothing to pay.\"",
+     "screen": "Zone map",
+     "ends": {
+      "screen": "Session setup",
+      "screenState": "free-now"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to pay."
+   },
+   "start": {
+    "objects": {
+     "zone": "free"
+    }
+   }
+  },
+  {
+   "id": "no-parking",
+   "at": "zone",
+   "when": "Parking isn't allowed there right now (street cleaning, market day).",
+   "steps": [
+    {
+     "id": "np1",
+     "action": "Pick the zone.",
+     "response": "\"No parking here until 14:00.\"",
+     "screen": "Zone map",
+     "ends": {
+      "screen": "Session setup",
+      "screenState": "no-parking"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No session; they must move the car."
+   },
+   "start": {
+    "objects": {
+     "zone": "no-parking"
+    }
+   }
+  },
+  {
+   "id": "no-vehicle",
+   "at": "vehicle",
+   "when": "No vehicle is saved yet.",
+   "steps": [
+    {
+     "id": "nv1",
+     "action": "Tap Add a vehicle.",
+     "response": "The plate form opens.",
+     "screen": "Session setup",
+     "screenState": "no-vehicle",
+     "ends": {
+      "screen": "Add vehicle"
+     }
+    },
+    {
+     "id": "nv2",
+     "action": "Type the plate.",
+     "response": "The vehicle is saved and picked.",
+     "screen": "Add vehicle",
+     "inputs": [
+      "plate"
+     ],
+     "ends": {
+      "screen": "Session setup"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "other-car",
+   "at": "vehicle",
+   "when": "They are in a car that isn't saved (a rental).",
+   "steps": [
+    {
+     "id": "oc1",
+     "action": "Tap Add a vehicle, type the plate.",
+     "response": "The vehicle is saved and picked.",
+     "screen": "Add vehicle",
+     "inputs": [
+      "plate"
+     ],
+     "ends": {
+      "screen": "Session setup"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "already",
+   "at": "vehicle",
+   "when": "That plate already has a running session.",
+   "steps": [
+    {
+     "id": "al1",
+     "action": "Pick the vehicle.",
+     "response": "The running session is shown, with Extend.",
+     "screen": "Session setup",
+     "ends": {
+      "screen": "Session"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-park-02"
+   },
+   "start": {
+    "objects": {
+     "session": "running"
+    }
+   }
+  },
+  {
+   "id": "over-max",
+   "at": "duration",
+   "when": "They want longer than the zone's maximum stay.",
+   "steps": [
+    {
+     "id": "ov1",
+     "action": "Pick how long.",
+     "response": "The time stops at 2 hours: \"Maximum stay here\".",
+     "screen": "Session setup",
+     "screenState": "over-max",
+     "ends": {
+      "screen": "Pay sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "into-free",
+   "at": "duration",
+   "when": "The time they pick runs past 8pm, when parking turns free.",
+   "steps": [
+    {
+     "id": "if1",
+     "action": "Pick how long.",
+     "response": "The price covers the time until 8pm only; the session is good until morning.",
+     "screen": "Session setup",
+     "screenState": "until-free",
+     "ends": {
+      "screen": "Pay sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "into-no-parking",
+   "at": "duration",
+   "when": "The time they pick runs into hours when parking is not allowed (street cleaning at 14:00).",
+   "steps": [
+    {
+     "id": "ip1",
+     "action": "Pick how long.",
+     "response": "The time stops at 14:00: \"No parking here from 14:00. Move the car by then.\"",
+     "screen": "Session setup",
+     "screenState": "over-max",
+     "ends": {
+      "screen": "Pay sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "city-down",
+   "at": "started",
+   "when": "The city's system doesn't confirm the session.",
+   "steps": [
+    {
+     "id": "cd1",
+     "action": "Start the session and keep trying the city.",
+     "response": "The countdown runs, marked \"Confirming with the city\".",
+     "actor": "system",
+     "uses": [
+      "city"
+     ],
+     "screen": "Session",
+     "screenState": "syncing",
+     "transitions": [
+      {
+       "object": "session",
+       "from": "none",
+       "to": "running"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "The session counts from the payment time."
+   }
+  },
+  {
+   "id": "wrong",
+   "at": "started",
+   "when": "They notice they picked the wrong zone or plate.",
+   "steps": [
+    {
+     "id": "wr1",
+     "action": "Tap End parking.",
+     "response": "The end sheet opens.",
+     "actor": "driver",
+     "screen": "Session",
+     "ends": {
+      "screen": "End sheet"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-park-03"
+   },
+   "mode": "after"
+  }
+ ]
+}

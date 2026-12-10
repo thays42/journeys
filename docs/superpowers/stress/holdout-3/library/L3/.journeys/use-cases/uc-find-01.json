@@ -1,0 +1,262 @@
+{
+ "id": "uc-find-01",
+ "title": "Search the catalogue and see what is available",
+ "goal": "find",
+ "trigger": "Maya heard about a book and wants to know if the library has it.",
+ "outcome": "She knows which formats exist, where copies are, and how long the wait is.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open the app and tap Search.",
+   "response": "A search box with her recent searches.",
+   "screen": "Home",
+   "ends": {
+    "screen": "Search"
+   },
+   "actor": "maya"
+  },
+  {
+   "id": "query",
+   "action": "Type a title, author or keyword.",
+   "response": "Results: one row per title, with format icons (book, e-book, audiobook, DVD) and availability.",
+   "screen": "Search",
+   "ends": {
+    "screen": "Results"
+   },
+   "uses": [
+    "catalogue"
+   ],
+   "inputs": [
+    "query"
+   ]
+  },
+  {
+   "id": "filter",
+   "action": "Filter by format and branch.",
+   "response": "The list narrows.",
+   "screen": "Results",
+   "optional": true
+  },
+  {
+   "id": "title",
+   "action": "Open a title.",
+   "response": "The title page: each format, copies per branch, people waiting, and Place hold or Borrow.",
+   "screen": "Results",
+   "ends": {
+    "screen": "Title"
+   },
+   "uses": [
+    "catalogue"
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-results",
+   "at": "query",
+   "when": "Nothing matches.",
+   "steps": [
+    {
+     "id": "no-results-1",
+     "action": "Type the query.",
+     "response": "No results; spelling suggestions and \"Suggest a purchase\".",
+     "screen": "Search",
+     "ends": {
+      "screen": "Results",
+      "screenState": "none"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not in the catalogue."
+   },
+   "writtenAt": 0,
+   "answers": [
+    "input:query@query"
+   ]
+  },
+  {
+   "id": "typo",
+   "at": "query",
+   "when": "The query is misspelt.",
+   "steps": [
+    {
+     "id": "typo-1",
+     "action": "Type \"Hilary Mantle\".",
+     "response": "\"Did you mean Hilary Mantel?\" above the corrected results.",
+     "screen": "Search",
+     "ends": {
+      "screen": "Results",
+      "screenState": "suggestion"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "input:query@query"
+   ]
+  },
+  {
+   "id": "catalogue-down",
+   "at": "query",
+   "when": "The catalogue system does not answer.",
+   "steps": [
+    {
+     "id": "catalogue-down-1",
+     "action": "Type the query.",
+     "response": "\"The catalogue is not answering. Try again.\"",
+     "screen": "Search",
+     "ends": {
+      "screen": "Results",
+      "screenState": "error"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:catalogue"
+   ]
+  },
+  {
+   "id": "scan",
+   "at": "query",
+   "when": "She is in a bookshop and scans the barcode instead of typing.",
+   "steps": [
+    {
+     "id": "scan-1",
+     "action": "Tap the camera and scan the ISBN.",
+     "response": "The title page opens directly.",
+     "screen": "Search",
+     "ends": {
+      "screen": "Title"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "title"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "all-out",
+   "at": "title",
+   "when": "Every copy is on loan.",
+   "steps": [
+    {
+     "id": "all-out-1",
+     "action": "Open the title.",
+     "response": "Shows \"All copies out, 3 people waiting, about 6 weeks\" and Place hold.",
+     "screen": "Results",
+     "ends": {
+      "screen": "Title",
+      "screenState": "all-out"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-holds-01"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "signed-out",
+   "at": "title",
+   "when": "She is browsing without signing in.",
+   "steps": [
+    {
+     "id": "signed-out-1",
+     "action": "Open the title.",
+     "response": "Availability shows; Place hold and Borrow ask her to sign in first.",
+     "screen": "Results",
+     "ends": {
+      "screen": "Title",
+      "screenState": "signed-out"
+     }
+    },
+    {
+     "id": "signed-out-2",
+     "action": "Sign in with card number and PIN.",
+     "response": "Back on the title page, signed in.",
+     "screen": "Sign in",
+     "ends": {
+      "screen": "Title"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "child-card",
+   "at": "query",
+   "when": "The search is on a child's card.",
+   "steps": [
+    {
+     "id": "child-card-1",
+     "action": "Type the query.",
+     "response": "Adult-rated DVDs and books are left out of the results.",
+     "screen": "Search",
+     "ends": {
+      "screen": "Results"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "offline",
+   "at": "open",
+   "when": "The phone has no connection.",
+   "steps": [
+    {
+     "id": "offline-1",
+     "action": "Tap Search.",
+     "response": "Recent searches show; searching says \"Needs a connection\".",
+     "screen": "Home",
+     "ends": {
+      "screen": "Search",
+      "screenState": "offline"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Cannot search."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "wrong-sign-in",
+   "at": "signed-out-2",
+   "when": "The card number or PIN is wrong.",
+   "steps": [
+    {
+     "id": "wrong-sign-in-1",
+     "action": "Sign in.",
+     "response": "\"Card number or PIN not recognised\", with \"Forgot your PIN?\".",
+     "screen": "Sign in",
+     "ends": {
+      "screen": "Sign in",
+      "screenState": "wrong"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 1
+  }
+ ]
+}

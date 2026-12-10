@@ -1,0 +1,246 @@
+{
+ "id": "uc-desk-01",
+ "title": "Check out items for a member at the desk",
+ "goal": "desk",
+ "trigger": "A member comes to the desk with items to borrow.",
+ "outcome": "The items are on loan to the member, with due dates.",
+ "steps": [
+  {
+   "id": "card",
+   "action": "Dana scans the member's card or the barcode in their app.",
+   "response": "The member's record: name, loans, fines and alerts."
+  },
+  {
+   "id": "items",
+   "action": "Scan each item.",
+   "response": "Each is listed with its due date."
+  },
+  {
+   "id": "finish",
+   "action": "Tap Finish.",
+   "response": "A receipt is printed or emailed; the loans are on the member's account."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-card",
+   "at": "card",
+   "when": "The member has no card with them.",
+   "steps": [
+    {
+     "id": "no-card-1",
+     "action": "Look the member up by name and check ID.",
+     "response": "The record opens."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "blocked",
+   "at": "card",
+   "when": "The member's fines are over the limit.",
+   "steps": [
+    {
+     "id": "blocked-1",
+     "action": "Scan the card.",
+     "response": "An alert: \"Owes 12.40: cannot borrow\"."
+    },
+    {
+     "id": "blocked-2",
+     "action": "Take payment by cash or card, or a supervisor overrides with a reason.",
+     "response": "The block is lifted."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "expired",
+   "at": "card",
+   "when": "The member's card has expired.",
+   "steps": [
+    {
+     "id": "expired-1",
+     "action": "Scan the card.",
+     "response": "An alert: \"Expired\"."
+    },
+    {
+     "id": "expired-2",
+     "action": "Check the address and renew the membership.",
+     "response": "Renewed for a year."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "lost-card",
+   "at": "card",
+   "when": "The card was reported lost.",
+   "steps": [
+    {
+     "id": "lost-card-1",
+     "action": "Scan the card.",
+     "response": "An alert: \"Reported lost. Check ID.\""
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not checked out until ID is shown."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "held-for-other",
+   "at": "items",
+   "when": "An item is on hold for someone else.",
+   "steps": [
+    {
+     "id": "held-for-other-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"On hold for another member. Put on the hold shelf.\""
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "own-hold",
+   "at": "items",
+   "when": "The item is this member's ready hold.",
+   "steps": [
+    {
+     "id": "own-hold-1",
+     "action": "Scan the item.",
+     "response": "Listed; the hold is marked collected."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "loan-limit",
+   "at": "items",
+   "when": "The member is at the loan limit of 20.",
+   "steps": [
+    {
+     "id": "loan-limit-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"Loan limit reached\"."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "reference",
+   "at": "items",
+   "when": "The item is reference-only.",
+   "steps": [
+    {
+     "id": "reference-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"Not for loan\"."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "wont-scan",
+   "at": "items",
+   "when": "The barcode will not scan.",
+   "steps": [
+    {
+     "id": "wont-scan-1",
+     "action": "Type the item number.",
+     "response": "Listed."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "age-rated",
+   "at": "items",
+   "when": "An adult-rated DVD on a child's card.",
+   "steps": [
+    {
+     "id": "age-rated-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"Needs an adult card\", unless a parent is present and Dana overrides."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "catalogue-down",
+   "at": "card",
+   "when": "The catalogue system is down.",
+   "steps": [
+    {
+     "id": "catalogue-down-1",
+     "action": "Switch to offline lending.",
+     "response": "Card and item numbers are recorded on the desk computer and sent when the system is back."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Lent offline."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "proxy",
+   "at": "card",
+   "when": "Someone collects another member's hold with a pickup code.",
+   "steps": [
+    {
+     "id": "proxy-1",
+     "action": "Enter the pickup code.",
+     "response": "The absent member's record opens, limited to that hold."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "wrong-item",
+   "at": "finish",
+   "when": "An item was scanned by mistake.",
+   "steps": [
+    {
+     "id": "wrong-item-1",
+     "action": "Remove it from the list.",
+     "response": "It is not lent."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0
+  }
+ ]
+}

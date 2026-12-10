@@ -1,0 +1,184 @@
+{
+ "project": {
+  "name": "Street parking"
+ },
+ "personas": {
+  "driver": {
+   "label": "Dana",
+   "description": "Driver who has just parked on a paid street"
+  },
+  "officer": {
+   "label": "Omar",
+   "description": "Enforcement officer walking the street for the city"
+  }
+ },
+ "goals": {
+  "legal": {
+   "title": "Park without a ticket and pay only for the time I use",
+   "personas": [
+    "driver"
+   ]
+  },
+  "enforce": {
+   "title": "Know at once whether a parked car has paid",
+   "personas": [
+    "officer"
+   ]
+  }
+ },
+ "surfaces": {
+  "app": {
+   "label": "Phone app"
+  },
+  "sms": {
+   "label": "Text messages"
+  },
+  "handheld": {
+   "label": "Officer's handheld (city's)"
+  }
+ },
+ "screens": {
+  "Zone map": {
+   "surface": "app",
+   "states": {
+    "nearby": {
+     "label": "Zones nearby",
+     "default": true
+    },
+    "no-location": {
+     "label": "No position, type the zone number"
+    },
+    "not-found": {
+     "label": "Zone number not found"
+    },
+    "offline": {
+     "label": "No connection, shows the text number"
+    }
+   }
+  },
+  "Session setup": {
+   "surface": "app",
+   "states": {
+    "ready": {
+     "label": "Zone, vehicle, duration, price",
+     "default": true
+    },
+    "free-now": {
+     "label": "Free right now"
+    },
+    "no-parking": {
+     "label": "No parking right now"
+    },
+    "no-vehicle": {
+     "label": "No vehicle saved"
+    },
+    "over-max": {
+     "label": "Capped at the maximum stay"
+    },
+    "until-free": {
+     "label": "Pay only until parking turns free"
+    }
+   }
+  },
+  "Add vehicle": {
+   "surface": "app"
+  },
+  "Pay sheet": {
+   "surface": "app",
+   "kind": "confirm",
+   "states": {
+    "review": {
+     "label": "Price and method",
+     "default": true
+    },
+    "no-method": {
+     "label": "No payment method"
+    },
+    "declined": {
+     "label": "Declined"
+    },
+    "checking": {
+     "label": "Checking the payment"
+    }
+   }
+  },
+  "Add card": {
+   "surface": "app"
+  },
+  "Bank check": {
+   "surface": "app",
+   "external": true
+  },
+  "Session": {
+   "surface": "app",
+   "states": {
+    "running": {
+     "label": "Countdown",
+     "default": true
+    },
+    "syncing": {
+     "label": "Not yet confirmed by the city"
+    },
+    "at-max": {
+     "label": "At the maximum stay, Extend off"
+    },
+    "expired": {
+     "label": "Expired"
+    },
+    "ended": {
+     "label": "Ended early"
+    }
+   }
+  },
+  "Extend sheet": {
+   "surface": "app",
+   "states": {
+    "pick": {
+     "label": "Pick extra time",
+     "default": true
+    },
+    "capped": {
+     "label": "Only the time left to the maximum"
+    }
+   }
+  },
+  "End sheet": {
+   "surface": "app",
+   "kind": "confirm",
+   "states": {
+    "refund": {
+     "label": "Unused time and refund",
+     "default": true
+    },
+    "no-refund": {
+     "label": "No refund in this city"
+    },
+    "too-small": {
+     "label": "Too little left to refund"
+    }
+   }
+  },
+  "Receipt": {
+   "surface": "app",
+   "states": {
+    "paid": {
+     "label": "Paid",
+     "default": true
+    },
+    "refund-pending": {
+     "label": "Refund pending"
+    }
+   }
+  },
+  "Notification": {
+   "surface": "app"
+  },
+  "Text thread": {
+   "surface": "sms"
+  },
+  "Handheld": {
+   "surface": "handheld",
+   "external": true
+  }
+ }
+}

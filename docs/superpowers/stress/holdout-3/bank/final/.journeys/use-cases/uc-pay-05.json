@@ -1,0 +1,175 @@
+{
+ "id": "uc-pay-05",
+ "title": "Pay a bill",
+ "goal": "g-move",
+ "personas": [
+  "maya",
+  "omar"
+ ],
+ "trigger": "A paper or emailed bill from a utility or the council.",
+ "outcome": "Bill paid with the right reference.",
+ "steps": [
+  {
+   "id": "biller",
+   "action": "Tap Pay a bill, search for the company.",
+   "response": "Found, with its logo; asks for the customer reference.",
+   "surface": "phone",
+   "screen": "Bills",
+   "ends": {
+    "screen": "Bill reference"
+   },
+   "actor": "maya"
+  },
+  {
+   "id": "ref",
+   "action": "Enter the reference from the bill.",
+   "response": "The format is checked.",
+   "screen": "Bill reference",
+   "inputs": [
+    "reference"
+   ]
+  },
+  {
+   "id": "pay",
+   "action": "Send the payment.",
+   "include": "uc-pay-06"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "not-found",
+   "at": "biller",
+   "when": "The company is not in the list.",
+   "steps": [
+    {
+     "id": "not-found.1",
+     "action": "",
+     "response": "\"Pay with their bank details instead.\"",
+     "screen": "Bills",
+     "screenState": "not-found",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-pay-01"
+   },
+   "layer": 0
+  },
+  {
+   "id": "known",
+   "at": "biller",
+   "when": "They paid this company before.",
+   "steps": [
+    {
+     "id": "known.1",
+     "action": "Pick it under Recent.",
+     "response": "Reference remembered.",
+     "screen": "Bills",
+     "screenState": "recent",
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "pay"
+   },
+   "layer": 0
+  },
+  {
+   "id": "bad-ref",
+   "at": "ref",
+   "when": "The reference fails the company's format check.",
+   "steps": [
+    {
+     "id": "bad-ref.1",
+     "action": "",
+     "response": "\"That doesn't look like a Northern Water reference.\"",
+     "screen": "Bill reference",
+     "screenState": "invalid",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0,
+   "answers": [
+    "input:reference@ref"
+   ]
+  },
+  {
+   "id": "scan",
+   "at": "ref",
+   "when": "They would rather scan the bill.",
+   "steps": [
+    {
+     "id": "scan.1",
+     "action": "Scan the code on the bill.",
+     "response": "Company, reference and amount filled in.",
+     "screen": "Bill reference",
+     "screenState": "scan",
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "late",
+   "at": "pay",
+   "when": "Due today and the company only takes next-day payments.",
+   "steps": [
+    {
+     "id": "late.1",
+     "action": "",
+     "response": "Warns it may arrive late.",
+     "screen": "Amount",
+     "screenState": "next-day",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "regular",
+   "at": "pay",
+   "when": "They want to pay it every month.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "regular.1",
+     "action": "Tap Make this regular.",
+     "screen": "Payment result",
+     "ends": {
+      "screen": "Schedule"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-pay-03"
+   },
+   "layer": 0
+  }
+ ],
+ "start": {
+  "objects": {
+   "payment": "none",
+   "payee": "established"
+  }
+ },
+ "decisions": {
+  "object:payee:new": {
+   "decision": "not-applicable",
+   "reason": "Companies from the directory are not new payees; no first-day cap.",
+   "by": "owner"
+  }
+ }
+}

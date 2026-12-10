@@ -1,0 +1,292 @@
+{
+ "id": "uc-fines-01",
+ "title": "See and pay fines",
+ "goal": "keep",
+ "trigger": "Maya is told she cannot borrow until she pays what she owes.",
+ "outcome": "She owes nothing and can borrow again.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open My account.",
+   "response": "\"You owe 4.20\", with each fine: the item, days late and amount.",
+   "screen": "Home",
+   "ends": {
+    "screen": "My account"
+   },
+   "actor": "maya"
+  },
+  {
+   "id": "pay",
+   "action": "Tap Pay all.",
+   "response": "The payment provider's page.",
+   "screen": "My account",
+   "ends": {
+    "screen": "Payment page"
+   }
+  },
+  {
+   "id": "enter",
+   "action": "Enter card details and confirm.",
+   "response": "The payment goes through.",
+   "screen": "Payment page",
+   "inputs": [
+    "card"
+   ],
+   "uses": [
+    "payments"
+   ]
+  },
+  {
+   "id": "done",
+   "action": "The system clears the fines.",
+   "response": "\"Paid. Thank you\", a receipt by email, and the borrowing block is lifted.",
+   "screen": "My account",
+   "screenState": "paid",
+   "actor": "system",
+   "viewer": "maya"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "declined",
+   "at": "enter",
+   "when": "The card is declined.",
+   "steps": [
+    {
+     "id": "declined-1",
+     "action": "Confirm.",
+     "response": "\"Payment declined. Try another card.\"",
+     "screen": "Payment page"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "input:card@enter",
+    "external:payments@enter"
+   ]
+  },
+  {
+   "id": "abandon",
+   "at": "enter",
+   "when": "She closes the payment page.",
+   "steps": [
+    {
+     "id": "abandon-1",
+     "action": "Close the page.",
+     "response": "Back on My account; still owes 4.20.",
+     "screen": "Payment page",
+     "ends": {
+      "screen": "My account"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "writtenAt": 0,
+   "answers": [
+    "backout@enter"
+   ]
+  },
+  {
+   "id": "pay-one",
+   "at": "pay",
+   "when": "She wants to pay only one fine.",
+   "steps": [
+    {
+     "id": "pay-one-1",
+     "action": "Tick one fine and tap Pay selected.",
+     "response": "The payment page for that amount.",
+     "screen": "My account",
+     "ends": {
+      "screen": "Payment page"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "dispute",
+   "at": "open",
+   "when": "She thinks a fine is wrong.",
+   "steps": [
+    {
+     "id": "dispute-1",
+     "action": "Tap Query this fine and say why.",
+     "response": "Sent to staff; the fine shows \"Under review\" and does not block her meanwhile.",
+     "screen": "My account",
+     "ends": {
+      "screen": "My account",
+      "screenState": "under-review"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Sent to staff."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "still-out",
+   "at": "open",
+   "when": "One overdue item is still out.",
+   "steps": [
+    {
+     "id": "still-out-1",
+     "action": "Open My account.",
+     "response": "That fine shows \"so far\" and grows daily; it can be paid only once the item is back.",
+     "screen": "Home",
+     "ends": {
+      "screen": "My account",
+      "screenState": "accruing"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "nothing-owed",
+   "at": "open",
+   "when": "She owes nothing.",
+   "steps": [
+    {
+     "id": "nothing-owed-1",
+     "action": "Open My account.",
+     "response": "\"Nothing owed.\"",
+     "screen": "Home",
+     "ends": {
+      "screen": "My account",
+      "screenState": "nothing-owed"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to pay."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "no-answer",
+   "at": "enter",
+   "when": "The payment provider does not answer.",
+   "steps": [
+    {
+     "id": "no-answer-1",
+     "action": "Confirm.",
+     "response": "\"We are checking your payment.\" The fines show as pending, and she is not charged twice.",
+     "screen": "Payment page",
+     "ends": {
+      "screen": "My account",
+      "screenState": "pending"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Pending; settled later."
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:payments@enter"
+   ]
+  },
+  {
+   "id": "paid-at-desk",
+   "at": "pay",
+   "when": "The fines were paid at the desk a moment ago.",
+   "steps": [
+    {
+     "id": "paid-at-desk-1",
+     "action": "Tap Pay all.",
+     "response": "The balance refreshes: \"Nothing owed\".",
+     "screen": "My account",
+     "ends": {
+      "screen": "My account",
+      "screenState": "nothing-owed"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Already paid."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "childs-fines",
+   "at": "open",
+   "when": "Some fines are on her child's card.",
+   "steps": [
+    {
+     "id": "childs-fines-1",
+     "action": "Open My account.",
+     "response": "Leo's fines are listed under his name and can be paid in the same payment.",
+     "screen": "Home",
+     "ends": {
+      "screen": "My account",
+      "screenState": "family"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "lost-item",
+   "at": "open",
+   "when": "An item was declared lost and its replacement cost charged.",
+   "steps": [
+    {
+     "id": "lost-item-1",
+     "action": "Open My account.",
+     "response": "Shows the charge and \"Refunded if you return it within 6 months\".",
+     "screen": "Home",
+     "ends": {
+      "screen": "My account",
+      "screenState": "lost-charge"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "too-small",
+   "at": "pay",
+   "when": "The amount is under the card minimum.",
+   "steps": [
+    {
+     "id": "too-small-1",
+     "action": "Tap Pay all.",
+     "response": "\"Amounts under 1.00 are paid at a desk or kiosk.\"",
+     "screen": "My account",
+     "ends": {
+      "screen": "My account",
+      "screenState": "too-small"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid online."
+   },
+   "writtenAt": 0
+  }
+ ]
+}

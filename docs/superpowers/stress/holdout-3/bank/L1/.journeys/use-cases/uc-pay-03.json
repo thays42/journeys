@@ -1,0 +1,182 @@
+{
+ "id": "uc-pay-03",
+ "title": "Schedule a future payment",
+ "goal": "g-move",
+ "personas": [
+  "maya"
+ ],
+ "trigger": "Rent is due on the 1st.",
+ "outcome": "The payment leaves on the date without her doing anything.",
+ "steps": [
+  {
+   "id": "setup",
+   "action": "Pick a payee and amount; choose Later and a date.",
+   "response": "Shows the date it will leave.",
+   "surface": "phone",
+   "screen": "Schedule"
+  },
+  {
+   "id": "sca",
+   "action": "Confirm it is really them.",
+   "include": "uc-access-03"
+  },
+  {
+   "id": "saved",
+   "action": "The bank saves it.",
+   "response": "It is under Scheduled with its date.",
+   "screen": "Scheduled"
+  },
+  {
+   "id": "due",
+   "action": "On the date, the bank sends it.",
+   "response": "Notification: \"Paid \u00a3600 to Landlord\".",
+   "screen": "Notification"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "weekend",
+   "at": "setup",
+   "when": "The date is a weekend or bank holiday.",
+   "steps": [
+    {
+     "id": "weekend.1",
+     "action": "",
+     "response": "Says it will leave the next working day.",
+     "screen": "Schedule",
+     "screenState": "non-working-day"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "recurring",
+   "at": "setup",
+   "when": "It should repeat (rent every month).",
+   "steps": [
+    {
+     "id": "recurring.1",
+     "action": "Choose Repeat monthly; optional end date.",
+     "response": "Summary of the standing order.",
+     "screen": "Schedule",
+     "screenState": "repeat"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "edit",
+   "at": "saved",
+   "when": "They want to change the amount or date before it runs.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "edit.1",
+     "action": "Open it, Edit.",
+     "response": "Saved; a higher amount needs confirming again.",
+     "screen": "Scheduled payment",
+     "screenState": "edit"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Changed."
+   },
+   "layer": 0
+  },
+  {
+   "id": "cancel",
+   "at": "saved",
+   "when": "They no longer want it.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "cancel.1",
+     "action": "Open it.",
+     "screen": "Scheduled payment"
+    }
+   ],
+   "end": {
+    "continues": "uc-pay-04"
+   },
+   "layer": 0
+  },
+  {
+   "id": "short-on-day",
+   "at": "due",
+   "when": "Not enough money on the day.",
+   "steps": [
+    {
+     "id": "short-on-day.1",
+     "action": "",
+     "response": "Notification in the morning: \"Add money by 3pm\"; the bank tries again at 3pm."
+    },
+    {
+     "id": "short-on-day.2",
+     "action": "",
+     "response": "Still short: the payment fails; a repeating one tries again next time."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "limit-on-day",
+   "at": "due",
+   "when": "It would pass the daily limit on the day.",
+   "steps": [
+    {
+     "id": "limit-on-day.1",
+     "action": "",
+     "response": "Scheduled payments count first; later manual payments are the ones refused."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "held-on-day",
+   "at": "due",
+   "when": "The fraud engine holds it.",
+   "steps": [
+    {
+     "id": "held-on-day.1",
+     "action": "",
+     "response": "Alert sent."
+    }
+   ],
+   "end": {
+    "continues": "uc-fraud-01"
+   },
+   "layer": 0
+  },
+  {
+   "id": "net-down-day",
+   "at": "due",
+   "when": "The payments network is down on the day.",
+   "steps": [
+    {
+     "id": "net-down-day.1",
+     "action": "",
+     "response": "Retried through the day; notification if it will be late."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Paid late."
+   },
+   "layer": 0
+  }
+ ]
+}

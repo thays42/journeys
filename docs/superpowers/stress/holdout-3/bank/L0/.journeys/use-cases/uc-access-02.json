@@ -1,0 +1,172 @@
+{
+ "id": "uc-access-02",
+ "title": "Set up a new device",
+ "goal": "g-safe",
+ "personas": [
+  "maya"
+ ],
+ "trigger": "New phone.",
+ "outcome": "The new phone is trusted and signs in with biometrics.",
+ "steps": [
+  {
+   "id": "signin",
+   "action": "Sign in on the new phone with password and code.",
+   "response": "The bank says the device is new and must be confirmed."
+  },
+  {
+   "id": "approve",
+   "action": "Approve the new device from the old phone.",
+   "response": "The old phone shows \"New device: approve?\"; after approval the new phone carries on."
+  },
+  {
+   "id": "bio",
+   "action": "Turn on face or fingerprint sign-in.",
+   "response": "Stored for this device."
+  },
+  {
+   "id": "trusted",
+   "action": "The bank marks the device trusted.",
+   "response": "Device list shows both phones; payment limits are lower on the new device for 24 hours."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-old",
+   "at": "approve",
+   "when": "The old phone is lost, broken or wiped.",
+   "steps": [
+    {
+     "id": "no-old.1",
+     "action": "Choose \"I don't have my old device\".",
+     "response": "Asks for a photo of ID and a selfie."
+    },
+    {
+     "id": "no-old.2",
+     "action": "Take the photos.",
+     "response": "The identity check passes."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "id-fail",
+   "at": "no-old.2",
+   "when": "The identity check does not pass.",
+   "steps": [
+    {
+     "id": "id-fail.1",
+     "action": "",
+     "response": "\"We couldn't confirm it's you.\" Told to call or visit a branch."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Device not trusted."
+   },
+   "layer": 0
+  },
+  {
+   "id": "id-review",
+   "at": "no-old.2",
+   "when": "The identity check needs a manual review.",
+   "steps": [
+    {
+     "id": "id-review.1",
+     "action": "",
+     "response": "\"This can take up to a day. We'll notify you.\""
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Set up finishes when the review passes."
+   },
+   "layer": 0
+  },
+  {
+   "id": "not-me",
+   "at": "approve",
+   "when": "Someone taps \"This wasn't me\" on the old phone.",
+   "steps": [
+    {
+     "id": "not-me.1",
+     "action": "",
+     "response": "New device blocked, all sessions ended, password must be changed."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Device blocked."
+   },
+   "layer": 0
+  },
+  {
+   "id": "no-answer",
+   "at": "approve",
+   "when": "Nobody answers on the old phone within ten minutes.",
+   "steps": [
+    {
+     "id": "no-answer.1",
+     "action": "",
+     "response": "Request expires; send again or use the ID check."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "skip-bio",
+   "at": "bio",
+   "when": "They do not want biometrics, or the phone has none.",
+   "steps": [
+    {
+     "id": "skip-bio.1",
+     "action": "Tap Not now.",
+     "response": "Sign-in will need password and code each time."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "too-many",
+   "at": "trusted",
+   "when": "Five devices are already trusted.",
+   "steps": [
+    {
+     "id": "too-many.1",
+     "action": "Pick one to remove.",
+     "response": "Removed; the new one is added."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "remove-old",
+   "at": "trusted",
+   "when": "They want the old phone removed.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "remove-old.1",
+     "action": "Tap Remove on the old device.",
+     "response": "It is signed out and forgotten."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Only the new phone is trusted."
+   },
+   "layer": 0
+  }
+ ]
+}

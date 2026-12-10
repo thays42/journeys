@@ -1,0 +1,324 @@
+{
+ "id": "uc-park-04",
+ "title": "Start a session by text message",
+ "goal": "legal",
+ "trigger": "Dana has no app (or no data); the sign says \"Text zone, plate and minutes to 12345\".",
+ "outcome": "A session is running, charged to the phone bill, and a text confirms it.",
+ "start": {
+  "objects": {
+   "session": "none",
+   "zone": "paid",
+   "payment": "none"
+  }
+ },
+ "steps": [
+  {
+   "id": "send",
+   "action": "Text \"4021 ABC123 60\" to the number on the sign.",
+   "response": "The text is read: zone, plate, minutes.",
+   "actor": "driver",
+   "surface": "sms",
+   "screen": "Text thread",
+   "inputs": [
+    "zone",
+    "plate",
+    "minutes"
+   ],
+   "uses": [
+    "carrier"
+   ],
+   "objects": [
+    "zone"
+   ]
+  },
+  {
+   "id": "charge",
+   "action": "Charge the price to the phone bill.",
+   "response": "The carrier accepts the charge.",
+   "actor": "system",
+   "viewer": "driver",
+   "uses": [
+    "carrier"
+   ],
+   "screen": "Text thread",
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "none",
+     "to": "charged"
+    }
+   ]
+  },
+  {
+   "id": "reply",
+   "action": "Start the session, tell the city's system, and answer.",
+   "response": "\"Parking in zone 4021 for ABC123 until 14:35. Cost 2.40. Text MORE 30 to extend, STOP to end.\"",
+   "actor": "system",
+   "uses": [
+    "carrier",
+    "city"
+   ],
+   "screen": "Text thread",
+   "transitions": [
+    {
+     "object": "session",
+     "from": "none",
+     "to": "running"
+    }
+   ]
+  },
+  {
+   "id": "warn",
+   "action": "Ten minutes before the end, send a warning text.",
+   "response": "\"Parking for ABC123 ends at 14:35. Text MORE 30 to extend.\"",
+   "actor": "clock",
+   "viewer": "driver",
+   "uses": [
+    "carrier"
+   ],
+   "screen": "Text thread"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "bad-format",
+   "at": "send",
+   "when": "The text can't be read (no plate, a typo).",
+   "steps": [
+    {
+     "id": "bf1",
+     "action": "Answer with the format.",
+     "response": "\"Sorry, we could not read that. Text: zone plate minutes, like 4021 ABC123 60.\"",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "unknown-zone",
+   "at": "send",
+   "when": "The zone number doesn't exist.",
+   "steps": [
+    {
+     "id": "uz1",
+     "action": "Answer.",
+     "response": "\"There is no zone 4012. Check the sign.\"",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "no-minutes",
+   "at": "send",
+   "when": "They leave out the minutes.",
+   "steps": [
+    {
+     "id": "nm1",
+     "action": "Take one hour.",
+     "response": "The session is priced for 60 minutes.",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "mode": "alter"
+  },
+  {
+   "id": "over-max",
+   "at": "send",
+   "when": "They ask for more minutes than the zone allows.",
+   "steps": [
+    {
+     "id": "om1",
+     "action": "Cut the time to the maximum stay.",
+     "response": "The session is priced for 2 hours; the answer will say so.",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "mode": "alter"
+  },
+  {
+   "id": "free",
+   "at": "send",
+   "when": "Parking is free right now.",
+   "steps": [
+    {
+     "id": "fr1",
+     "action": "Answer.",
+     "response": "\"Parking in zone 4021 is free until 8:00. You were not charged.\"",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to pay."
+   },
+   "start": {
+    "objects": {
+     "zone": "free"
+    }
+   }
+  },
+  {
+   "id": "no-parking",
+   "at": "send",
+   "when": "Parking is not allowed there right now.",
+   "steps": [
+    {
+     "id": "zp1",
+     "action": "Answer.",
+     "response": "\"No parking in zone 4021 until 14:00. You were not charged.\"",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No session."
+   },
+   "start": {
+    "objects": {
+     "zone": "no-parking"
+    }
+   }
+  },
+  {
+   "id": "already",
+   "at": "send",
+   "when": "That plate already has a running session.",
+   "steps": [
+    {
+     "id": "ar1",
+     "action": "Answer.",
+     "response": "\"ABC123 is already paid until 14:35. Text MORE 30 to extend.\"",
+     "actor": "system",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Already paid."
+   },
+   "start": {
+    "objects": {
+     "session": "running"
+    }
+   }
+  },
+  {
+   "id": "no-billing",
+   "at": "charge",
+   "when": "The carrier refuses the charge (no credit, paid texts blocked).",
+   "steps": [
+    {
+     "id": "nb1",
+     "action": "Answer.",
+     "response": "\"We could not charge your phone bill. No parking was started.\"",
+     "actor": "system",
+     "screen": "Text thread",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "none",
+       "to": "declined"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No session."
+   },
+   "answers": [
+    "external:carrier@charge"
+   ]
+  },
+  {
+   "id": "no-answer",
+   "at": "reply",
+   "when": "The confirmation text doesn't arrive.",
+   "steps": [
+    {
+     "id": "na1",
+     "action": "Send the same text again.",
+     "response": "\"ABC123 is already paid until 14:35.\"",
+     "actor": "driver",
+     "screen": "Text thread"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Paid once."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "more",
+   "at": "warn",
+   "when": "They text MORE 30.",
+   "steps": [
+    {
+     "id": "mo1",
+     "action": "Text MORE 30.",
+     "response": "\"Extended until 15:05. Cost 1.20.\"",
+     "actor": "driver",
+     "screen": "Text thread",
+     "inputs": [
+      "minutes"
+     ],
+     "transitions": [
+      {
+       "object": "session",
+       "from": "running",
+       "to": "running"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Extended."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "stop",
+   "at": "warn",
+   "when": "They text STOP when they leave.",
+   "steps": [
+    {
+     "id": "sp1",
+     "action": "Text STOP.",
+     "response": "\"Parking ended at 13:50.\" Unused time is refunded where the city allows.",
+     "actor": "driver",
+     "screen": "Text thread",
+     "transitions": [
+      {
+       "object": "session",
+       "from": "running",
+       "to": "ended"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Ended."
+   }
+  }
+ ]
+}

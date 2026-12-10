@@ -1,0 +1,52 @@
+{
+ "project": {
+  "name": "City Library"
+ },
+ "personas": {
+  "maya": {
+   "label": "Maya",
+   "description": "Adult member and parent; borrows print and e-books, mostly from her phone"
+  },
+  "leo": {
+   "label": "Leo",
+   "description": "Maya's son, 9, has his own child card"
+  },
+  "dana": {
+   "label": "Dana",
+   "description": "Library assistant on the desk at Central branch"
+  }
+ },
+ "goals": {
+  "find": {
+   "title": "Find something to read, watch or listen to",
+   "personas": [
+    "maya"
+   ]
+  },
+  "get": {
+   "title": "Get hold of it, now or when my turn comes",
+   "personas": [
+    "maya"
+   ]
+  },
+  "keep": {
+   "title": "Keep my loans in order and owe nothing",
+   "personas": [
+    "maya"
+   ]
+  },
+  "family": {
+   "title": "Look after my children's borrowing",
+   "personas": [
+    "maya",
+    "leo"
+   ]
+  },
+  "desk": {
+   "title": "Lend and take back items quickly and correctly",
+   "personas": [
+    "dana"
+   ]
+  }
+ }
+}

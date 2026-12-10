@@ -1,0 +1,306 @@
+{
+ "id": "uc-desk-02",
+ "title": "Check out at the self-checkout kiosk",
+ "goal": "get",
+ "trigger": "Maya has picked books from the shelves and the desk has a queue.",
+ "outcome": "The books are on loan to her.",
+ "steps": [
+  {
+   "id": "scan-card",
+   "action": "Scan her card, or the barcode in the app, at the kiosk.",
+   "response": "Asks for her PIN.",
+   "screen": "Kiosk start",
+   "ends": {
+    "screen": "Kiosk PIN"
+   },
+   "actor": "maya",
+   "uses": [
+    "catalogue"
+   ]
+  },
+  {
+   "id": "pin",
+   "action": "Enter her PIN.",
+   "response": "\"Hello Maya. Place your items on the pad.\"",
+   "screen": "Kiosk PIN",
+   "ends": {
+    "screen": "Kiosk items"
+   },
+   "inputs": [
+    "pin"
+   ]
+  },
+  {
+   "id": "items",
+   "action": "Place the items on the pad.",
+   "response": "Each is listed with its due date.",
+   "screen": "Kiosk items",
+   "ends": {
+    "screen": "Kiosk items",
+    "screenState": "listed"
+   },
+   "transitions": [
+    {
+     "object": "loan",
+     "from": "none",
+     "to": "active"
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "action": "Tap Finish and choose a receipt: print, email or none.",
+   "response": "She is signed out of the kiosk.",
+   "screen": "Kiosk items",
+   "screenState": "listed",
+   "ends": {
+    "screen": "Kiosk start"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "wrong-pin",
+   "at": "pin",
+   "when": "The PIN is wrong.",
+   "steps": [
+    {
+     "id": "wrong-pin-1",
+     "action": "Enter the PIN.",
+     "response": "\"Wrong PIN.\" After 3 tries: \"Please see staff\".",
+     "screen": "Kiosk PIN",
+     "ends": {
+      "screen": "Kiosk PIN",
+      "screenState": "wrong"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "input:pin@pin"
+   ]
+  },
+  {
+   "id": "blocked",
+   "at": "pin",
+   "when": "Her fines are over the limit.",
+   "steps": [
+    {
+     "id": "blocked-1",
+     "action": "Enter the PIN.",
+     "response": "\"You owe 12.40.\" Pay by card at the kiosk, or see staff.",
+     "screen": "Kiosk PIN",
+     "ends": {
+      "screen": "Kiosk items",
+      "screenState": "owes"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "on": "condition:blocked"
+  },
+  {
+   "id": "unread",
+   "at": "items",
+   "when": "An item is not detected.",
+   "steps": [
+    {
+     "id": "unread-1",
+     "action": "Place the items.",
+     "response": "Three placed, two listed: \"Check the list. Take anything missing to the desk.\"",
+     "screen": "Kiosk items",
+     "ends": {
+      "screen": "Kiosk items",
+      "screenState": "mismatch"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "held-for-other",
+   "at": "items",
+   "when": "An item is on hold for someone else.",
+   "steps": [
+    {
+     "id": "held-for-other-1",
+     "action": "Place the items.",
+     "response": "That item shows in red: \"Cannot be borrowed. Please hand it to staff.\"",
+     "screen": "Kiosk items",
+     "ends": {
+      "screen": "Kiosk items",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "hold#other": "ready"
+    }
+   }
+  },
+  {
+   "id": "walks-away",
+   "at": "finish",
+   "when": "She leaves without tapping Finish.",
+   "steps": [
+    {
+     "id": "walks-away-1",
+     "action": "Walk away.",
+     "response": "After 30 seconds the kiosk signs her out; items already listed are on loan.",
+     "screen": "Kiosk items",
+     "screenState": "listed",
+     "ends": {
+      "screen": "Kiosk start"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Lent."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "loan-limit",
+   "at": "items",
+   "when": "She reaches the loan limit.",
+   "steps": [
+    {
+     "id": "loan-limit-1",
+     "action": "Place the items.",
+     "response": "Items beyond the limit show \"Limit reached\".",
+     "screen": "Kiosk items",
+     "ends": {
+      "screen": "Kiosk items",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "dvd",
+   "at": "items",
+   "when": "One item is a DVD in a locked case.",
+   "steps": [
+    {
+     "id": "dvd-1",
+     "action": "Place the DVD.",
+     "response": "Lent; \"Unlock the case at the station beside the kiosk\".",
+     "screen": "Kiosk items",
+     "ends": {
+      "screen": "Kiosk items",
+      "screenState": "listed"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "out-of-service",
+   "at": "scan-card",
+   "when": "The kiosk cannot reach the catalogue system.",
+   "steps": [
+    {
+     "id": "out-of-service-1",
+     "action": "Walk up to the kiosk.",
+     "response": "\"Out of service. Please go to the desk.\"",
+     "screen": "Kiosk start",
+     "screenState": "out-of-service"
+    }
+   ],
+   "end": {
+    "continues": "uc-desk-01"
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:catalogue"
+   ]
+  },
+  {
+   "id": "gate-alarm",
+   "at": "finish",
+   "when": "An item that was not lent sets off the gate.",
+   "steps": [
+    {
+     "id": "gate-alarm-1",
+     "action": "Walk through the gate.",
+     "response": "The alarm sounds; staff check the receipt against the bag."
+    }
+   ],
+   "end": {
+    "continues": "uc-desk-01"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "expired",
+   "at": "pin",
+   "when": "Her card has expired.",
+   "steps": [
+    {
+     "id": "expired-1",
+     "action": "Enter the PIN.",
+     "response": "\"Your card has expired. Please see staff.\"",
+     "screen": "Kiosk PIN",
+     "ends": {
+      "screen": "Kiosk PIN",
+      "screenState": "see-staff"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-desk-01"
+   },
+   "writtenAt": 0,
+   "on": "condition:card-expired"
+  },
+  {
+   "id": "age-rated",
+   "at": "items",
+   "when": "An adult-rated DVD on a child's card.",
+   "steps": [
+    {
+     "id": "age-rated-1",
+     "action": "Place the items.",
+     "response": "The DVD shows in red: \"Needs an adult card. Please see staff.\"",
+     "screen": "Kiosk items",
+     "ends": {
+      "screen": "Kiosk items",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 4,
+   "on": "condition:card-type=child"
+  }
+ ],
+ "start": {
+  "objects": {
+   "loan": "none"
+  }
+ }
+}

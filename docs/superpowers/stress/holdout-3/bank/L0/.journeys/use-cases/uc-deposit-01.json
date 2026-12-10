@@ -1,0 +1,235 @@
+{
+ "id": "uc-deposit-01",
+ "title": "Deposit a cheque by photo",
+ "goal": "g-move",
+ "personas": [
+  "omar",
+  "maya"
+ ],
+ "trigger": "A cheque in the post.",
+ "outcome": "The money is in the account without a trip to a branch.",
+ "steps": [
+  {
+   "id": "start",
+   "action": "Tap Deposit a cheque, pick the account, enter the amount.",
+   "response": "The camera opens with a frame."
+  },
+  {
+   "id": "front",
+   "action": "Photograph the front.",
+   "response": "Checked for focus and edges."
+  },
+  {
+   "id": "back",
+   "action": "Photograph the back.",
+   "response": "Both photos shown for review."
+  },
+  {
+   "id": "submit",
+   "action": "Tap Deposit.",
+   "response": "The cheque-imaging service reads amount, date, payee and account."
+  },
+  {
+   "id": "accept",
+   "action": "The bank accepts the deposit.",
+   "response": "\"Received. \u00a3250 will be available on Thursday.\" Shown as held."
+  },
+  {
+   "id": "clear",
+   "action": "Two working days later the cheque clears.",
+   "response": "The money is available; notification."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-camera",
+   "at": "start",
+   "when": "Camera permission is denied.",
+   "steps": [
+    {
+     "id": "no-camera.1",
+     "action": "",
+     "response": "Explains why it is needed; button to open settings."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "web",
+   "at": "start",
+   "when": "They are on the web.",
+   "steps": [
+    {
+     "id": "web.1",
+     "action": "",
+     "response": "\"Use the phone app to deposit a cheque.\""
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not on web."
+   },
+   "layer": 0
+  },
+  {
+   "id": "over-limit",
+   "at": "start",
+   "when": "Above the photo-deposit limit (\u00a31,000 a day).",
+   "steps": [
+    {
+     "id": "over-limit.1",
+     "action": "",
+     "response": "Told to post it or take it to a branch."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not deposited here."
+   },
+   "layer": 0
+  },
+  {
+   "id": "blurry",
+   "at": [
+    "front",
+    "back"
+   ],
+   "when": "The photo is blurry, cropped or dark.",
+   "steps": [
+    {
+     "id": "blurry.1",
+     "action": "",
+     "response": "\"Try again: hold steady, use a dark background.\""
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "mismatch",
+   "at": "submit",
+   "when": "The amount read does not match the amount typed.",
+   "steps": [
+    {
+     "id": "mismatch.1",
+     "action": "",
+     "response": "Shows both and asks which is right."
+    },
+    {
+     "id": "mismatch.2",
+     "action": "Correct the amount."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "duplicate",
+   "at": "submit",
+   "when": "This cheque was already deposited.",
+   "steps": [
+    {
+     "id": "duplicate.1",
+     "action": "",
+     "response": "\"This cheque has already been paid in.\""
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Refused."
+   },
+   "layer": 0
+  },
+  {
+   "id": "imaging-down",
+   "at": "submit",
+   "when": "The imaging service does not answer.",
+   "steps": [
+    {
+     "id": "imaging-down.1",
+     "action": "",
+     "response": "\"We've saved your photos and will submit them shortly.\""
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Submitted later; notified."
+   },
+   "layer": 0
+  },
+  {
+   "id": "manual",
+   "at": "submit",
+   "when": "The service cannot read it; a person reviews it.",
+   "steps": [
+    {
+     "id": "manual.1",
+     "action": "",
+     "response": "\"We're reviewing your cheque\", up to a day."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "rejected",
+   "at": "accept",
+   "when": "Rejected: unsigned, out of date, or made out to someone else.",
+   "steps": [
+    {
+     "id": "rejected.1",
+     "action": "",
+     "response": "Notification with the reason and what to do."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not deposited."
+   },
+   "layer": 0
+  },
+  {
+   "id": "spend-held",
+   "at": "accept",
+   "when": "They try to spend the held money.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "spend-held.1",
+     "action": "",
+     "response": "Available balance leaves it out; the payment is refused as \"not enough money\"."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "bounced",
+   "at": "clear",
+   "when": "The cheque bounces.",
+   "steps": [
+    {
+     "id": "bounced.1",
+     "action": "",
+     "response": "Hold removed, nothing credited; notification with the reason."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No money."
+   },
+   "layer": 0
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+{
+ "id": "uc-cards-01",
+ "title": "Freeze and unfreeze a card",
+ "goal": "g-safe",
+ "personas": [
+  "maya",
+  "omar"
+ ],
+ "trigger": "Cannot find the card; not sure it is lost.",
+ "outcome": "Nobody can use the card while it is missing; it works again when found.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open Cards, tap the card.",
+   "response": "Card details with a Freeze switch.",
+   "surface": "phone",
+   "screen": "Card",
+   "actor": "maya"
+  },
+  {
+   "id": "freeze",
+   "action": "Turn Freeze on.",
+   "response": "The card processor blocks new payments; the card shows Frozen.",
+   "screen": "Card",
+   "ends": {
+    "screen": "Card",
+    "screenState": "frozen"
+   },
+   "uses": [
+    "cards-proc"
+   ]
+  },
+  {
+   "id": "unfreeze",
+   "action": "Later, having found the card, turn Freeze off.",
+   "response": "The card works again at once.",
+   "screen": "Card",
+   "screenState": "frozen",
+   "ends": {
+    "screen": "Card"
+   },
+   "uses": [
+    "cards-proc"
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "bank-blocked",
+   "at": "open",
+   "when": "The bank blocked the card after a fraud alert.",
+   "steps": [
+    {
+     "id": "bank-blocked.1",
+     "action": "",
+     "response": "No switch: \"Blocked for your protection\", with a link to the alert.",
+     "screen": "Card",
+     "screenState": "blocked",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-fraud-01"
+   },
+   "layer": 0
+  },
+  {
+   "id": "gone",
+   "at": "open",
+   "when": "The card is expired or cancelled.",
+   "steps": [
+    {
+     "id": "gone.1",
+     "action": "",
+     "response": "No switch; replacement status shown.",
+     "screen": "Card",
+     "screenState": "gone",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Nothing to freeze."
+   },
+   "layer": 0
+  },
+  {
+   "id": "proc-down",
+   "at": "freeze",
+   "when": "The card processor does not answer.",
+   "steps": [
+    {
+     "id": "proc-down.1",
+     "action": "",
+     "response": "\"Couldn't freeze your card. Try again or call us.\" The switch flips back.",
+     "screen": "Card",
+     "screenState": "proc-error",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not frozen."
+   },
+   "layer": 0
+  },
+  {
+   "id": "what",
+   "at": "freeze",
+   "when": "They ask what still works.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "what.1",
+     "action": "Tap \"What does freezing do?\".",
+     "response": "Card, cash machine and online payments are blocked; direct debits and refunds are not; subscriptions are their choice.",
+     "screen": "Card",
+     "screenState": "frozen",
+     "ends": {
+      "screen": "Card",
+      "screenState": "freeze-info"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "declined",
+   "at": "unfreeze",
+   "when": "A payment is tried while frozen.",
+   "steps": [
+    {
+     "id": "declined.1",
+     "action": "",
+     "response": "Declined; notification \"Declined: your card is frozen.\"",
+     "screen": "Notification",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "still-frozen",
+   "at": "unfreeze",
+   "when": "They forget it is frozen.",
+   "steps": [
+    {
+     "id": "still-frozen.1",
+     "action": "",
+     "response": "Reminder after 7 days: \"Your card is still frozen.\"",
+     "screen": "Notification",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "never-found",
+   "at": "unfreeze",
+   "when": "They do not find the card.",
+   "steps": [
+    {
+     "id": "never-found.1",
+     "action": "Tap Lost or stolen.",
+     "screen": "Card",
+     "screenState": "frozen",
+     "ends": {
+      "screen": "Lost card"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "continues": "uc-cards-02"
+   },
+   "layer": 0
+  },
+  {
+   "id": "unfreeze-fail",
+   "at": "unfreeze",
+   "when": "The card processor does not answer when unfreezing.",
+   "answers": [
+    "external:cards-proc@unfreeze"
+   ],
+   "steps": [
+    {
+     "id": "unfreeze-fail.1",
+     "action": "",
+     "response": "\"Couldn't unfreeze your card.\" It stays frozen; try again or call.",
+     "actor": "system",
+     "viewer": "maya",
+     "screen": "Card",
+     "screenState": "unfreeze-error"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 2
+  }
+ ]
+}

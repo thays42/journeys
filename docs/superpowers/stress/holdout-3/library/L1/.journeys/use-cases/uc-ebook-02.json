@@ -1,0 +1,206 @@
+{
+ "id": "uc-ebook-02",
+ "title": "Return an e-book early",
+ "goal": "keep",
+ "trigger": "Maya finished the book and others are waiting.",
+ "outcome": "The loan is gone and the licence is free for the next person.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open My loans.",
+   "response": "Loans with due dates; e-books have Return early.",
+   "screen": "Home",
+   "ends": {
+    "screen": "My loans"
+   }
+  },
+  {
+   "id": "ret",
+   "action": "Tap Return early on the book.",
+   "response": "\"You will lose access now.\"",
+   "screen": "My loans",
+   "ends": {
+    "screen": "Return confirm"
+   }
+  },
+  {
+   "id": "confirm",
+   "action": "Confirm.",
+   "response": "The loan is removed; the next person on the waitlist is offered it.",
+   "screen": "Return confirm",
+   "ends": {
+    "screen": "My loans"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "cancel",
+   "at": "confirm",
+   "when": "She changes her mind.",
+   "steps": [
+    {
+     "id": "cancel-1",
+     "action": "Tap Keep it.",
+     "response": "Back to My loans; nothing changed.",
+     "screen": "Return confirm",
+     "ends": {
+      "screen": "My loans"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Kept."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "service-fails",
+   "at": "confirm",
+   "when": "The lending service does not confirm the return.",
+   "steps": [
+    {
+     "id": "service-fails-1",
+     "action": "Confirm.",
+     "response": "Still on loan: \"Could not return. Try again.\"",
+     "screen": "Return confirm",
+     "ends": {
+      "screen": "Return confirm",
+      "screenState": "error"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "on-other-device",
+   "at": "confirm",
+   "when": "The book is also downloaded on her e-reader.",
+   "steps": [
+    {
+     "id": "on-other-device-1",
+     "action": "Confirm.",
+     "response": "Returned; a note says the copy on the e-reader stops opening at its next sync.",
+     "screen": "Return confirm",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "return-note"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Returned."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "by-mistake",
+   "at": "confirm",
+   "when": "She returned the wrong book.",
+   "steps": [
+    {
+     "id": "by-mistake-1",
+     "action": "Open the title and tap Borrow again.",
+     "response": "Borrowed again if a licence is still free; otherwise she joins the waitlist.",
+     "screen": "Title",
+     "screenState": "e-available",
+     "ends": {
+      "screen": "Borrow sheet"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-ebook-01"
+   },
+   "writtenAt": 0,
+   "mode": "after"
+  },
+  {
+   "id": "last-loan",
+   "at": "confirm",
+   "when": "This was the licence's last permitted loan.",
+   "steps": [
+    {
+     "id": "last-loan-1",
+     "action": "Confirm.",
+     "response": "Returned. The e-book leaves the catalogue; people waiting are told.",
+     "screen": "Return confirm",
+     "ends": {
+      "screen": "My loans"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Returned."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "already-ended",
+   "at": "ret",
+   "when": "The loan ended by itself a moment ago.",
+   "steps": [
+    {
+     "id": "already-ended-1",
+     "action": "Tap Return early.",
+     "response": "\"This loan has already ended.\"",
+     "screen": "My loans",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "already-ended"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to do."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "want-longer",
+   "at": "ret",
+   "when": "She wants more time, not less.",
+   "steps": [
+    {
+     "id": "want-longer-1",
+     "action": "Tap Renew.",
+     "response": "Goes to renewing.",
+     "screen": "My loans"
+    }
+   ],
+   "end": {
+    "continues": "uc-loans-01"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "no-loans",
+   "at": "open",
+   "when": "She has nothing on loan.",
+   "steps": [
+    {
+     "id": "no-loans-1",
+     "action": "Open My loans.",
+     "response": "\"Nothing on loan\", with a link to Search.",
+     "screen": "Home",
+     "ends": {
+      "screen": "My loans",
+      "screenState": "empty"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to return."
+   },
+   "writtenAt": 1
+  }
+ ]
+}

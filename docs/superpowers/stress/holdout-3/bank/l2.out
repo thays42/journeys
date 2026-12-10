@@ -1,0 +1,91 @@
+use case           cands  open  hand   n/a  else  rule  exts  unpr
+uc-access-01           5     0     5     0     0     0     9     2
+uc-access-02           5     2     3     0     0     0     8     4
+uc-access-03           3     1     2     0     0     0     6     0
+uc-accounts-01         1     0     1     0     0     0     8     6
+uc-accounts-02         2     0     2     0     0     0     7     1
+uc-cards-01            2     0     2     0     0     0     7     2
+uc-cards-02            4     0     4     0     0     0    11     4
+uc-cards-03            5     2     3     0     0     0    11     7
+uc-deposit-01          5     0     5     0     0     0    11     1
+uc-fraud-01            6     0     6     0     0     0     8     0
+uc-joint-01            7     0     7     0     0     0     7     0
+uc-joint-02            4     0     4     0     0     0     7     1
+uc-joint-03            8     0     8     0     0     0     7     0
+uc-pay-01              4     0     4     0     0     0     6     1
+uc-pay-02              0     0     0     0     0     0     5     5
+uc-pay-03              6     0     6     0     0     0     8     2
+uc-pay-04              1     0     1     0     0     0     6     2
+uc-pay-05              1     0     1     0     0     0     6     4
+uc-pay-06              6     0     6     0     0     0    14     2
+uc-support-01          2     0     2     0     0     0    12     7
+TOTAL candidates 77 status {'handled': 72, 'open': 5} kinds {'external': 29, 'input': 24, 'backout': 18, 'silent': 4, 'permission': 1, 'agent': 1}
+extensions 164, unpredicted 51
+linked by position 113, screen-only 32
+unreached 0, uncaused 0, stale decisions 0, warnings 0, unscoped conditions 0
+screen questions (once per screen) 97: {'handled': 97}
+condition questions (once per product) 0: {}
+reference errors 0; layers {'screens+people': 19, 'screens': 1}
+-- screen questions:
+-- reference errors:
+
+-- unpredicted:
+   uc-access-01 biometric: The device is trusted and biometrics are on.
+   uc-access-01 bio-fail: Face or fingerprint is not recognised three times.
+   uc-access-02 id-fail: The identity check does not pass.
+   uc-access-02 id-review: The identity check needs a manual review.
+   uc-access-02 too-many: Five devices are already trusted.
+   uc-access-02 remove-old: They want the old phone removed.
+   uc-accounts-01 pending-changed: A pending amount changes or drops off (fuel, hotel hold).
+   uc-accounts-01 empty: A new account with no transactions.
+   uc-accounts-01 search: Looking for one transaction.
+   uc-accounts-01 statement: Needs a statement.
+   uc-accounts-01 unknown: They do not recognise the transaction.
+   uc-accounts-01 no-results: Nothing matches.
+   uc-accounts-02 one-account: They have only one account.
+   uc-cards-01 bank-blocked: The bank blocked the card after a fraud alert.
+   uc-cards-01 gone: The card is expired or cancelled.
+   uc-cards-02 stolen: Stolen, not lost.
+   uc-cards-02 wrong-address: The address on file is out of date.
+   uc-cards-02 abroad: They are abroad.
+   uc-cards-02 wallet: They need to pay before the card arrives.
+   uc-cards-03 pending: The transaction is still pending.
+   uc-cards-03 too-old: Older than 120 days.
+   uc-cards-03 already: Already disputed.
+   uc-cards-03 transfer: It is a bank transfer, not a card payment (a scam).
+   uc-cards-03 fraud: They choose "I didn't make this".
+   uc-cards-03 merchant-first: They have not contacted the merchant.
+   uc-cards-03 no-reply: They do not answer in 10 days.
+   uc-deposit-01 blurry: The photo is blurry, cropped or dark.
+   uc-joint-02 remove-owner: One wants to remove the other, or close the account.
+   uc-pay-01 no-match-stop: They stop.
+   uc-pay-02 none: No saved payees.
+   uc-pay-02 repeat: They want to repeat a past payment.
+   uc-pay-02 changed: The payee has a new account number.
+   uc-pay-02 delete: They want to remove the payee.
+   uc-pay-02 still-new: The payee was added less than 24 hours ago.
+   uc-pay-03 edit: They want to change the amount or date before it runs.
+   uc-pay-03 cancel: They no longer want it.
+   uc-pay-04 direct-debit: It is a direct debit the company collects, not her own payment.
+   uc-pay-04 joint-other: The other joint owner set it up.
+   uc-pay-05 not-found: The company is not in the list.
+   uc-pay-05 known: They paid this company before.
+   uc-pay-05 late: Due today and the company only takes next-day payments.
+   uc-pay-05 regular: They want to pay it every month.
+   uc-pay-06 scam: The reason is a known scam pattern ("asked to move money to a safe account").
+   uc-pay-06 small: Small payment to an established payee.
+   uc-support-01 signed-out: They cannot sign in at all.
+   uc-support-01 closed: Out of hours: no advisers.
+   uc-support-01 leaves: The wait is long and they leave the chat.
+   uc-support-01 verify: The adviser must change something on the account.
+   uc-support-01 transfer: A specialist is needed (disputes, bereavement).
+   uc-support-01 drop: The connection drops mid-chat.
+   uc-support-01 complaint: They are unhappy with the answer.
+-- unreached:
+
+-- uncaused:
+
+-- stale decisions:
+
+-- warnings:
+

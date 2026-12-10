@@ -1,0 +1,99 @@
+{
+ "project": {
+  "name": "Harbour Bank (retail online bank)"
+ },
+ "surfaces": {
+  "phone": {
+   "label": "Phone app"
+  },
+  "web": {
+   "label": "Web"
+  }
+ },
+ "personas": {
+  "maya": {
+   "label": "Maya",
+   "description": "Salaried, 31, banks only on her phone; shares a joint account with Dev"
+  },
+  "dev": {
+   "label": "Dev",
+   "description": "Maya's partner, second owner of the joint account; checks money weekly, mostly on the web"
+  },
+  "omar": {
+   "label": "Omar",
+   "description": "68, careful, worried about scams; still gets paper cheques"
+  }
+ },
+ "goals": {
+  "g-know": {
+   "title": "Know where my money is",
+   "personas": [
+    "maya",
+    "dev",
+    "omar"
+   ]
+  },
+  "g-move": {
+   "title": "Pay people and bills without mistakes",
+   "personas": [
+    "maya",
+    "omar"
+   ]
+  },
+  "g-safe": {
+   "title": "Keep my money and cards safe",
+   "personas": [
+    "omar",
+    "maya"
+   ]
+  },
+  "g-joint": {
+   "title": "Run shared money together",
+   "personas": [
+    "maya",
+    "dev"
+   ]
+  },
+  "g-help": {
+   "title": "Get help when I am stuck",
+   "personas": [
+    "omar",
+    "maya"
+   ]
+  }
+ },
+ "extensions": [
+  {
+   "id": "session-expired",
+   "at": "*",
+   "when": "Left idle for five minutes.",
+   "steps": [
+    {
+     "id": "session-expired.1",
+     "action": "",
+     "response": "Hidden behind the sign-in screen; after signing in they are back where they were; an unsent payment is not sent."
+    }
+   ],
+   "end": {
+    "rejoin": "resume"
+   },
+   "layer": 0
+  },
+  {
+   "id": "offline",
+   "at": "*",
+   "when": "There is no connection.",
+   "steps": [
+    {
+     "id": "offline.1",
+     "action": "",
+     "response": "Banner \"No connection\"; last known balances greyed with their time; money actions disabled."
+    }
+   ],
+   "end": {
+    "rejoin": "resume"
+   },
+   "layer": 0
+  }
+ ]
+}

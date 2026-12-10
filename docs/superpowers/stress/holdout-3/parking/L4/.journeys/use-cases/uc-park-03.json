@@ -1,0 +1,228 @@
+{
+ "id": "uc-park-03",
+ "title": "End a session early",
+ "goal": "legal",
+ "trigger": "Dana is back at the car sooner than planned.",
+ "outcome": "The session is ended; where the city allows, the unused time is refunded.",
+ "start": {
+  "objects": {
+   "session": "running",
+   "payment": "charged"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open the app.",
+   "response": "The running session is shown.",
+   "actor": "driver",
+   "screen": "Session",
+   "objects": [
+    "session"
+   ]
+  },
+  {
+   "id": "end",
+   "action": "Tap End parking.",
+   "response": "The unused time and the refund are shown.",
+   "screen": "Session",
+   "ends": {
+    "screen": "End sheet"
+   }
+  },
+  {
+   "id": "confirm",
+   "action": "Confirm.",
+   "response": "The session ends; the city's system is told.",
+   "screen": "End sheet",
+   "uses": [
+    "city"
+   ],
+   "ends": {
+    "screen": "Session",
+    "screenState": "ended"
+   },
+   "transitions": [
+    {
+     "object": "session",
+     "from": "running",
+     "to": "ended"
+    }
+   ]
+  },
+  {
+   "id": "refund",
+   "action": "Refund the unused time.",
+   "response": "The receipt shows the refund.",
+   "actor": "system",
+   "viewer": "driver",
+   "uses": [
+    "payments"
+   ],
+   "screen": "Receipt",
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "charged",
+     "to": "refunded"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "expired",
+   "at": "open",
+   "when": "The session has already run out.",
+   "steps": [
+    {
+     "id": "ex1",
+     "action": "Open the app.",
+     "response": "The session shows as expired; there is nothing to end.",
+     "screen": "Session",
+     "screenState": "expired"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to end."
+   },
+   "start": {
+    "objects": {
+     "session": "expired"
+    }
+   }
+  },
+  {
+   "id": "no-refund",
+   "at": "end",
+   "when": "The city doesn't refund unused time.",
+   "steps": [
+    {
+     "id": "nr1",
+     "action": "Tap End parking.",
+     "response": "\"No refund in this city. End anyway?\"",
+     "screen": "Session",
+     "ends": {
+      "screen": "End sheet",
+      "screenState": "no-refund"
+     }
+    },
+    {
+     "id": "nr2",
+     "action": "Confirm.",
+     "response": "The session ends.",
+     "screen": "End sheet",
+     "screenState": "no-refund",
+     "uses": [
+      "city"
+     ],
+     "ends": {
+      "screen": "Session",
+      "screenState": "ended"
+     },
+     "transitions": [
+      {
+       "object": "session",
+       "from": "running",
+       "to": "ended"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Ended; no refund."
+   },
+   "start": {
+    "conditions": {
+     "refunds": "none"
+    }
+   }
+  },
+  {
+   "id": "too-small",
+   "at": "end",
+   "when": "The unused time is worth less than the smallest refund.",
+   "steps": [
+    {
+     "id": "ts1",
+     "action": "Tap End parking.",
+     "response": "\"Too little time left to refund.\"",
+     "screen": "Session",
+     "ends": {
+      "screen": "End sheet",
+      "screenState": "too-small"
+     }
+    },
+    {
+     "id": "ts2",
+     "action": "Confirm.",
+     "response": "The session ends.",
+     "screen": "End sheet",
+     "screenState": "too-small",
+     "uses": [
+      "city"
+     ],
+     "ends": {
+      "screen": "Session",
+      "screenState": "ended"
+     },
+     "transitions": [
+      {
+       "object": "session",
+       "from": "running",
+       "to": "ended"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Ended; no refund."
+   }
+  },
+  {
+   "id": "keep",
+   "at": "confirm",
+   "when": "They decide to keep the session.",
+   "steps": [
+    {
+     "id": "ke1",
+     "action": "Tap Cancel.",
+     "response": "The session keeps running.",
+     "screen": "End sheet",
+     "ends": {
+      "screen": "Session"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Still parked."
+   }
+  },
+  {
+   "id": "refund-fails",
+   "at": "refund",
+   "when": "The refund can't be sent.",
+   "steps": [
+    {
+     "id": "rf1",
+     "action": "Try the refund again later.",
+     "response": "The receipt says \"Refund pending\".",
+     "actor": "system",
+     "uses": [
+      "payments"
+     ],
+     "screen": "Receipt",
+     "screenState": "refund-pending"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Ended; the refund is still owed."
+   }
+  }
+ ]
+}

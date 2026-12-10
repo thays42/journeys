@@ -1,0 +1,151 @@
+{
+ "id": "uc-joint-03",
+ "title": "Add a second owner to an account",
+ "goal": "g-joint",
+ "personas": [
+  "maya",
+  "dev"
+ ],
+ "trigger": "Moving in together.",
+ "outcome": "The account belongs to both.",
+ "steps": [
+  {
+   "id": "invite",
+   "action": "Maya opens account settings, taps Make joint, enters Dev's name, email and date of birth.",
+   "response": "Explains joint ownership (both can spend, both are liable); invite sent."
+  },
+  {
+   "id": "accept",
+   "action": "Dev opens the invite and accepts.",
+   "response": "The bank checks who Dev is."
+  },
+  {
+   "id": "check",
+   "action": "The identity check passes."
+  },
+  {
+   "id": "done",
+   "action": "The bank makes the account joint.",
+   "response": "Both see the account; default approval limit \u00a3500; Dev can order a card."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "already-joint",
+   "at": "invite",
+   "when": "The account already has two owners.",
+   "steps": [
+    {
+     "id": "already-joint.1",
+     "action": "",
+     "response": "Make joint is not offered."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Two owners at most."
+   },
+   "layer": 0
+  },
+  {
+   "id": "overdraft",
+   "at": "invite",
+   "when": "The account has an overdraft.",
+   "steps": [
+    {
+     "id": "overdraft.1",
+     "action": "",
+     "response": "Dev will need a credit check; says so before inviting."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "not-customer",
+   "at": "accept",
+   "when": "Dev is not a customer yet.",
+   "steps": [
+    {
+     "id": "not-customer.1",
+     "action": "Dev installs the app and signs up.",
+     "response": "ID photo and selfie."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "decline",
+   "at": "accept",
+   "when": "Dev declines.",
+   "steps": [
+    {
+     "id": "decline.1",
+     "action": "Tap Decline.",
+     "response": "Maya told."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Stays sole."
+   },
+   "layer": 0
+  },
+  {
+   "id": "no-answer",
+   "at": "accept",
+   "when": "Dev does not answer in 14 days.",
+   "steps": [
+    {
+     "id": "no-answer.1",
+     "action": "",
+     "response": "Invite expires; Maya told."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Stays sole."
+   },
+   "layer": 0
+  },
+  {
+   "id": "withdraw",
+   "at": "accept",
+   "when": "Maya withdraws the invite.",
+   "steps": [
+    {
+     "id": "withdraw.1",
+     "action": "Maya taps Cancel invite.",
+     "response": "Dev's invite says \"withdrawn\"."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Stays sole."
+   },
+   "layer": 0
+  },
+  {
+   "id": "id-fail",
+   "at": "check",
+   "when": "The identity check fails.",
+   "steps": [
+    {
+     "id": "id-fail.1",
+     "action": "",
+     "response": "Dev is told to visit a branch; Maya is told only \"not completed\"."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Stays sole."
+   },
+   "layer": 0
+  }
+ ]
+}

@@ -1,0 +1,379 @@
+{
+ "id": "uc-desk-03",
+ "title": "Check in a returned item",
+ "goal": "desk",
+ "trigger": "An item comes back over the desk or through the returns slot.",
+ "outcome": "The loan is closed and the item goes to the right place: here, the hold shelf, for the next person waiting.",
+ "steps": [
+  {
+   "id": "scan",
+   "action": "Dana scans the returned item.",
+   "response": "The loan is closed. The screen says where the item goes: \"Hold for a member, pickup here\".",
+   "screen": "Check-in",
+   "ends": {
+    "screen": "Check-in",
+    "screenState": "hold-here"
+   },
+   "actor": "dana",
+   "uses": [
+    "catalogue"
+   ],
+   "transitions": [
+    {
+     "object": "loan",
+     "from": "active",
+     "to": "returned"
+    }
+   ]
+  },
+  {
+   "id": "shelve",
+   "action": "Print the hold slip and put the item on the hold shelf.",
+   "response": "The hold is ready; the member is told and has 7 days.",
+   "screen": "Check-in",
+   "screenState": "hold-here",
+   "uses": [
+    "notifier"
+   ],
+   "transitions": [
+    {
+     "object": "hold",
+     "from": "waiting",
+     "to": "ready"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-hold",
+   "at": "shelve",
+   "when": "Nobody is waiting for it.",
+   "steps": [
+    {
+     "id": "no-hold-1",
+     "action": "Scan the item.",
+     "response": "\"Return to shelf: Fiction MAN\".",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "to-shelf"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Back on the shelf."
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "hold": "none"
+    }
+   }
+  },
+  {
+   "id": "other-branch",
+   "at": "shelve",
+   "when": "The hold is for pickup at another branch.",
+   "steps": [
+    {
+     "id": "other-branch-1",
+     "action": "Scan the item.",
+     "response": "\"In transit to Northside\": it goes in the crate.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "transit"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Sent on."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "late",
+   "at": "scan",
+   "when": "The item is overdue.",
+   "steps": [
+    {
+     "id": "late-1",
+     "action": "Scan the item.",
+     "response": "Closed, and a fine is added to the member's account; the member is told.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "late"
+     },
+     "transitions": [
+      {
+       "object": "loan",
+       "from": "overdue",
+       "to": "returned"
+      },
+      {
+       "object": "fine",
+       "from": "none",
+       "to": "owed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "loan": "overdue"
+    }
+   }
+  },
+  {
+   "id": "damaged",
+   "at": "scan",
+   "when": "The item is damaged.",
+   "steps": [
+    {
+     "id": "damaged-1",
+     "action": "Mark it damaged and note what is wrong.",
+     "response": "It is withdrawn; a charge is proposed for a supervisor to approve.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Damage note"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Withdrawn."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "not-on-loan",
+   "at": "scan",
+   "when": "The item was not on loan.",
+   "steps": [
+    {
+     "id": "not-on-loan-1",
+     "action": "Scan the item.",
+     "response": "\"Not on loan\": it was used in the library; return to shelf.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "not-on-loan"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Back on the shelf."
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "loan": "none"
+    }
+   }
+  },
+  {
+   "id": "not-ours",
+   "at": "scan",
+   "when": "The item belongs to another library.",
+   "steps": [
+    {
+     "id": "not-ours-1",
+     "action": "Scan the item.",
+     "response": "\"Unknown item\". It is set aside to send back.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "unknown"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Set aside."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "next-frozen",
+   "at": "shelve",
+   "when": "The next person in the queue has frozen their hold.",
+   "steps": [
+    {
+     "id": "next-frozen-1",
+     "action": "Scan the item.",
+     "response": "The slip is for the next active person; the frozen one keeps their place.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "hold-here"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "hold#first": "frozen"
+    }
+   }
+  },
+  {
+   "id": "parts-missing",
+   "at": "scan",
+   "when": "A DVD case comes back empty.",
+   "steps": [
+    {
+     "id": "parts-missing-1",
+     "action": "Open the case.",
+     "response": "Dana does not check it in; the member is messaged \"The disc was missing\".",
+     "screen": "Check-in"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Still on loan."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "by-mistake",
+   "at": "scan",
+   "when": "Dana checked in an item the member is keeping.",
+   "steps": [
+    {
+     "id": "by-mistake-1",
+     "action": "Tap Undo check-in.",
+     "response": "The loan is back with its old due date.",
+     "screen": "Check-in",
+     "screenState": "hold-here",
+     "ends": {
+      "screen": "Check-in"
+     },
+     "transitions": [
+      {
+       "object": "loan",
+       "from": "returned",
+       "to": "active"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Undone."
+   },
+   "writtenAt": 0,
+   "mode": "after"
+  },
+  {
+   "id": "found-after-lost",
+   "at": "scan",
+   "when": "The item was declared lost and paid for.",
+   "steps": [
+    {
+     "id": "found-after-lost-1",
+     "action": "Scan the item.",
+     "response": "\"Lost item found\": the replacement charge is refunded.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Check-in",
+      "screenState": "lost-found"
+     },
+     "transitions": [
+      {
+       "object": "loan",
+       "from": "lost",
+       "to": "returned"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "loan": "lost"
+    }
+   }
+  },
+  {
+   "id": "catalogue-down",
+   "at": "scan",
+   "when": "The catalogue system is down.",
+   "steps": [
+    {
+     "id": "catalogue-down-1",
+     "action": "Switch to offline returns.",
+     "response": "Item numbers are recorded and sent later; nothing is routed until then.",
+     "screen": "Check-in",
+     "ends": {
+      "screen": "Offline lending",
+      "screenState": "returns"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Recorded offline."
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:catalogue"
+   ]
+  },
+  {
+   "id": "never-collected",
+   "at": "shelve",
+   "when": "The member never collects it.",
+   "steps": [
+    {
+     "id": "never-collected-1",
+     "action": "After 7 days the hold lapses.",
+     "response": "The item appears on the morning \"Clear the hold shelf\" list.",
+     "actor": "clock",
+     "viewer": "dana",
+     "screen": "Check-in",
+     "transitions": [
+      {
+       "object": "hold",
+       "from": "ready",
+       "to": "lapsed"
+      }
+     ]
+    },
+    {
+     "id": "never-collected-2",
+     "action": "Dana takes it off the hold shelf and scans it again.",
+     "response": "It is routed to the next person waiting, or back to the shelf.",
+     "actor": "dana",
+     "screen": "Check-in"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Shelf cleared."
+   },
+   "writtenAt": 3,
+   "mode": "after"
+  }
+ ],
+ "start": {
+  "objects": {
+   "loan": "active",
+   "hold": "waiting"
+  }
+ }
+}

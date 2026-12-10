@@ -1,0 +1,392 @@
+{
+ "id": "uc-desk-01",
+ "title": "Check out items for a member at the desk",
+ "goal": "desk",
+ "trigger": "A member comes to the desk with items to borrow.",
+ "outcome": "The items are on loan to the member, with due dates.",
+ "steps": [
+  {
+   "id": "card",
+   "action": "Dana scans the member's card or the barcode in their app.",
+   "response": "The member's record: name, loans, fines and alerts.",
+   "screen": "Desk home",
+   "ends": {
+    "screen": "Member record"
+   },
+   "actor": "dana",
+   "uses": [
+    "catalogue"
+   ]
+  },
+  {
+   "id": "items",
+   "action": "Scan each item.",
+   "response": "Each is listed with its due date.",
+   "screen": "Member record",
+   "ends": {
+    "screen": "Checkout list"
+   },
+   "transitions": [
+    {
+     "object": "loan",
+     "from": "none",
+     "to": "active"
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "action": "Tap Finish.",
+   "response": "A receipt is printed or emailed; the loans are on the member's account.",
+   "screen": "Checkout list",
+   "ends": {
+    "screen": "Desk home"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-card",
+   "at": "card",
+   "when": "The member has no card with them.",
+   "steps": [
+    {
+     "id": "no-card-1",
+     "action": "Look the member up by name and check ID.",
+     "response": "The record opens.",
+     "screen": "Member search",
+     "ends": {
+      "screen": "Member record"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "blocked",
+   "at": "card",
+   "when": "The member's fines are over the limit.",
+   "steps": [
+    {
+     "id": "blocked-1",
+     "action": "Scan the card.",
+     "response": "An alert: \"Owes 12.40: cannot borrow\".",
+     "screen": "Desk home",
+     "ends": {
+      "screen": "Member record",
+      "screenState": "blocked"
+     }
+    },
+    {
+     "id": "blocked-2",
+     "action": "Take payment by cash or card, or a supervisor overrides with a reason.",
+     "response": "The block is lifted.",
+     "screen": "Member record",
+     "screenState": "blocked",
+     "ends": {
+      "screen": "Member record"
+     },
+     "requires": "supervisor"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "on": "condition:blocked"
+  },
+  {
+   "id": "expired",
+   "at": "card",
+   "when": "The member's card has expired.",
+   "steps": [
+    {
+     "id": "expired-1",
+     "action": "Scan the card.",
+     "response": "An alert: \"Expired\".",
+     "screen": "Desk home",
+     "ends": {
+      "screen": "Member record",
+      "screenState": "expired"
+     }
+    },
+    {
+     "id": "expired-2",
+     "action": "Check the address and renew the membership.",
+     "response": "Renewed for a year.",
+     "screen": "Member record",
+     "screenState": "expired",
+     "ends": {
+      "screen": "Member record"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "on": "condition:card-expired"
+  },
+  {
+   "id": "lost-card",
+   "at": "card",
+   "when": "The card was reported lost.",
+   "steps": [
+    {
+     "id": "lost-card-1",
+     "action": "Scan the card.",
+     "response": "An alert: \"Reported lost. Check ID.\"",
+     "screen": "Desk home",
+     "ends": {
+      "screen": "Member record",
+      "screenState": "lost-card"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not checked out until ID is shown."
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "held-for-other",
+   "at": "items",
+   "when": "An item is on hold for someone else.",
+   "steps": [
+    {
+     "id": "held-for-other-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"On hold for another member. Put on the hold shelf.\"",
+     "screen": "Member record",
+     "ends": {
+      "screen": "Checkout list",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "hold#other": "ready"
+    }
+   }
+  },
+  {
+   "id": "own-hold",
+   "at": "items",
+   "when": "The item is this member's ready hold.",
+   "steps": [
+    {
+     "id": "own-hold-1",
+     "action": "Scan the item.",
+     "response": "Listed; the hold is marked collected.",
+     "screen": "Member record",
+     "ends": {
+      "screen": "Checkout list"
+     },
+     "transitions": [
+      {
+       "object": "loan",
+       "from": "none",
+       "to": "active"
+      },
+      {
+       "object": "hold",
+       "from": "ready",
+       "to": "collected"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "start": {
+    "objects": {
+     "hold": "ready"
+    }
+   }
+  },
+  {
+   "id": "loan-limit",
+   "at": "items",
+   "when": "The member is at the loan limit of 20.",
+   "steps": [
+    {
+     "id": "loan-limit-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"Loan limit reached\".",
+     "screen": "Member record",
+     "ends": {
+      "screen": "Checkout list",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "reference",
+   "at": "items",
+   "when": "The item is reference-only.",
+   "steps": [
+    {
+     "id": "reference-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"Not for loan\".",
+     "screen": "Member record",
+     "ends": {
+      "screen": "Checkout list",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "wont-scan",
+   "at": "items",
+   "when": "The barcode will not scan.",
+   "steps": [
+    {
+     "id": "wont-scan-1",
+     "action": "Type the item number.",
+     "response": "Listed.",
+     "screen": "Member record",
+     "ends": {
+      "screen": "Checkout list"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "age-rated",
+   "at": "items",
+   "when": "An adult-rated DVD on a child's card.",
+   "steps": [
+    {
+     "id": "age-rated-1",
+     "action": "Scan the item.",
+     "response": "Refused: \"Needs an adult card\", unless a parent is present and Dana overrides.",
+     "screen": "Member record",
+     "ends": {
+      "screen": "Checkout list",
+      "screenState": "item-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0,
+   "on": "condition:card-type=child"
+  },
+  {
+   "id": "catalogue-down",
+   "at": "card",
+   "when": "The catalogue system is down.",
+   "steps": [
+    {
+     "id": "catalogue-down-1",
+     "action": "Switch to offline lending.",
+     "response": "Card and item numbers are recorded on the desk computer and sent when the system is back.",
+     "screen": "Desk home",
+     "ends": {
+      "screen": "Offline lending"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Lent offline."
+   },
+   "writtenAt": 0,
+   "answers": [
+    "external:catalogue"
+   ]
+  },
+  {
+   "id": "proxy",
+   "at": "card",
+   "when": "Someone collects another member's hold with a pickup code.",
+   "steps": [
+    {
+     "id": "proxy-1",
+     "action": "Enter the pickup code.",
+     "response": "The absent member's record opens, limited to that hold.",
+     "screen": "Desk home",
+     "ends": {
+      "screen": "Member record",
+      "screenState": "proxy"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "wrong-item",
+   "at": "finish",
+   "when": "An item was scanned by mistake.",
+   "steps": [
+    {
+     "id": "wrong-item-1",
+     "action": "Remove it from the list.",
+     "response": "It is not lent.",
+     "screen": "Checkout list"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "writtenAt": 0
+  },
+  {
+   "id": "not-found",
+   "at": "no-card-1",
+   "when": "No member matches the name.",
+   "steps": [
+    {
+     "id": "not-found-1",
+     "action": "Search by name.",
+     "response": "\"No member found.\" Dana offers to register them.",
+     "screen": "Member search",
+     "ends": {
+      "screen": "Member search",
+      "screenState": "no-match"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not lent."
+   },
+   "writtenAt": 1
+  }
+ ],
+ "start": {
+  "objects": {
+   "loan": "none"
+  }
+ }
+}

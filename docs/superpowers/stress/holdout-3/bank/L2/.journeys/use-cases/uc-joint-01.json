@@ -1,0 +1,229 @@
+{
+ "id": "uc-joint-01",
+ "title": "Approve a joint payment above the limit",
+ "goal": "g-joint",
+ "personas": [
+  "maya",
+  "dev"
+ ],
+ "trigger": "A big shared bill (a deposit on a flat).",
+ "outcome": "Both owners agreed before a large payment left.",
+ "steps": [
+  {
+   "id": "request",
+   "action": "Maya sets up a payment from the joint account above the approval limit and confirms it.",
+   "response": "\"Waiting for Dev to approve\"; Dev is notified.",
+   "surface": "phone",
+   "screen": "Review payment",
+   "screenState": "needs-approval",
+   "ends": {
+    "screen": "Joint request"
+   },
+   "actor": "maya",
+   "inputs": [
+    "amount"
+   ],
+   "uses": [
+    "messaging"
+   ],
+   "views": [
+    {
+     "viewer": "dev",
+     "screen": "Notification"
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "action": "Dev opens the request.",
+   "response": "Who, to whom, amount, reference, when asked.",
+   "screen": "Notification",
+   "ends": {
+    "screen": "Approve request"
+   },
+   "actor": "dev"
+  },
+  {
+   "id": "approve",
+   "action": "Dev taps Approve and confirms it is really him.",
+   "response": "Approved.",
+   "screen": "Approve request"
+  },
+  {
+   "id": "send",
+   "action": "The bank sends the payment.",
+   "response": "Both see \"Sent\"; both notified.",
+   "screen": "Joint request",
+   "screenState": "sent",
+   "actor": "system",
+   "viewer": "dev",
+   "uses": [
+    "network"
+   ],
+   "views": [
+    {
+     "viewer": "maya",
+     "screen": "Joint request",
+     "screenState": "sent"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "below",
+   "at": "request",
+   "when": "The amount is at or below the limit.",
+   "steps": [
+    {
+     "id": "below.1",
+     "action": "",
+     "response": "Sent at once; Dev is notified.",
+     "screen": "Payment result",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "scheduled",
+   "at": "request",
+   "when": "It is a scheduled payment.",
+   "steps": [
+    {
+     "id": "scheduled.1",
+     "action": "",
+     "response": "Approval is asked when it is set up, not on the day.",
+     "screen": "Schedule",
+     "actor": "system",
+     "viewer": "maya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "no-answer",
+   "at": "see",
+   "when": "Dev does not answer.",
+   "steps": [
+    {
+     "id": "no-answer.1",
+     "action": "",
+     "response": "Reminder after a day; the request expires after 7 days; Maya is told.",
+     "screen": "Joint request",
+     "screenState": "expired",
+     "actor": "system",
+     "viewer": "dev"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "withdraw",
+   "at": "see",
+   "when": "Maya cancels while waiting.",
+   "steps": [
+    {
+     "id": "withdraw.1",
+     "action": "Maya taps Cancel request.",
+     "response": "Removed; Dev's notification says \"withdrawn\".",
+     "screen": "Joint request",
+     "ends": {
+      "screen": "Joint request",
+      "screenState": "withdrawn"
+     },
+     "actor": "maya"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "decline",
+   "at": "approve",
+   "when": "Dev declines.",
+   "steps": [
+    {
+     "id": "decline.1",
+     "action": "Tap Decline; optional reason.",
+     "response": "Maya is told, with the reason.",
+     "screen": "Approve request",
+     "ends": {
+      "screen": "Joint request",
+      "screenState": "declined"
+     },
+     "actor": "dev",
+     "views": [
+      {
+       "viewer": "maya",
+       "screen": "Joint request",
+       "screenState": "declined"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "expired",
+   "at": "approve",
+   "when": "Dev opens an old notification after it expired.",
+   "steps": [
+    {
+     "id": "expired.1",
+     "action": "",
+     "response": "\"This request has expired.\"",
+     "screen": "Approve request",
+     "screenState": "expired",
+     "actor": "system",
+     "viewer": "dev"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  },
+  {
+   "id": "short-now",
+   "at": "send",
+   "when": "The balance has dropped by the time Dev approves.",
+   "steps": [
+    {
+     "id": "short-now.1",
+     "action": "",
+     "response": "Not sent; both told.",
+     "screen": "Joint request",
+     "screenState": "not-sent",
+     "actor": "system",
+     "viewer": "dev"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   },
+   "layer": 0
+  }
+ ]
+}

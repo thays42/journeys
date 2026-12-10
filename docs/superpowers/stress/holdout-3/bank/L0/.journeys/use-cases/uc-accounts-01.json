@@ -1,0 +1,147 @@
+{
+ "id": "uc-accounts-01",
+ "title": "Check balance and transactions",
+ "goal": "g-know",
+ "personas": [
+  "maya",
+  "dev",
+  "omar"
+ ],
+ "trigger": "Wants to know what has come in and gone out.",
+ "outcome": "Knows the balance and what is pending.",
+ "steps": [
+  {
+   "id": "list",
+   "action": "Open the accounts list.",
+   "response": "Each account shows balance and available balance."
+  },
+  {
+   "id": "open",
+   "action": "Tap an account.",
+   "response": "Transactions: pending ones first, marked Pending; then posted ones by date."
+  },
+  {
+   "id": "detail",
+   "action": "Tap a transaction.",
+   "response": "Merchant, date, amount, status, card used."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "stale",
+   "at": "list",
+   "when": "The core banking system does not answer.",
+   "steps": [
+    {
+     "id": "stale.1",
+     "action": "",
+     "response": "Last known balances, labelled \"as of 09:14\", with Retry."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Sees old balances, labelled."
+   },
+   "layer": 0
+  },
+  {
+   "id": "differs",
+   "at": "list",
+   "when": "Balance and available balance differ.",
+   "steps": [
+    {
+     "id": "differs.1",
+     "action": "Tap the info icon.",
+     "response": "Breakdown: pending card payments, held cheque deposits."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "pending-changed",
+   "at": "open",
+   "when": "A pending amount changes or drops off (fuel, hotel hold).",
+   "steps": [
+    {
+     "id": "pending-changed.1",
+     "action": "Open it.",
+     "response": "Explains that pending amounts can change; shows the hold released."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "empty",
+   "at": "open",
+   "when": "A new account with no transactions.",
+   "steps": [
+    {
+     "id": "empty.1",
+     "action": "",
+     "response": "Empty state: how to pay money in."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to see yet."
+   },
+   "layer": 0
+  },
+  {
+   "id": "search",
+   "at": "open",
+   "when": "Looking for one transaction.",
+   "steps": [
+    {
+     "id": "search.1",
+     "action": "Search by name or amount.",
+     "response": "Matching transactions, or \"No results\"."
+    }
+   ],
+   "end": {
+    "rejoin": "detail"
+   },
+   "layer": 0
+  },
+  {
+   "id": "statement",
+   "at": "open",
+   "when": "Needs a statement.",
+   "steps": [
+    {
+     "id": "statement.1",
+     "action": "Tap Statements, pick a month.",
+     "response": "PDF downloads."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Has the statement."
+   },
+   "layer": 0
+  },
+  {
+   "id": "unknown",
+   "at": "detail",
+   "when": "They do not recognise the transaction.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "unknown.1",
+     "action": "Tap \"I don't recognise this\".",
+     "response": "Shows the merchant's trading name and a map; offers to dispute."
+    }
+   ],
+   "end": {
+    "continues": "uc-cards-03"
+   },
+   "layer": 0
+  }
+ ]
+}

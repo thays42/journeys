@@ -1,0 +1,148 @@
+{
+ "id": "uc-joint-02",
+ "title": "Change the joint approval limit",
+ "goal": "g-joint",
+ "personas": [
+  "maya",
+  "dev"
+ ],
+ "trigger": "\u00a3500 is too low for the monthly bills.",
+ "outcome": "Both agreed a new limit.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Maya opens the joint account's settings.",
+   "response": "Both owners and the approval limit (\u00a3500)."
+  },
+  {
+   "id": "propose",
+   "action": "Maya sets a higher limit.",
+   "response": "\"Dev must agree\"; Dev is notified."
+  },
+  {
+   "id": "agree",
+   "action": "Dev agrees.",
+   "response": "The new limit applies; both notified."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "remove-owner",
+   "at": "open",
+   "when": "One wants to remove the other, or close the account.",
+   "steps": [
+    {
+     "id": "remove-owner.1",
+     "action": "",
+     "response": "Not in the app: both must agree, through support."
+    }
+   ],
+   "end": {
+    "continues": "uc-support-01"
+   },
+   "layer": 0
+  },
+  {
+   "id": "lower",
+   "at": "propose",
+   "when": "The new limit is lower.",
+   "steps": [
+    {
+     "id": "lower.1",
+     "action": "",
+     "response": "Applies at once; Dev is notified."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Lowered."
+   },
+   "layer": 0
+  },
+  {
+   "id": "max",
+   "at": "propose",
+   "when": "Above the bank's maximum.",
+   "steps": [
+    {
+     "id": "max.1",
+     "action": "",
+     "response": "Error with the maximum."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "layer": 0
+  },
+  {
+   "id": "both-sign",
+   "at": "propose",
+   "when": "The relationship is breaking down; one owner wants every payment to need both.",
+   "steps": [
+    {
+     "id": "both-sign.1",
+     "action": "Turn on \"Both must approve everything\".",
+     "response": "Applies at once; either can turn it on, both are needed to turn it off."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Account restricted."
+   },
+   "layer": 0
+  },
+  {
+   "id": "decline",
+   "at": "agree",
+   "when": "Dev declines.",
+   "steps": [
+    {
+     "id": "decline.1",
+     "action": "Tap Decline.",
+     "response": "Limit unchanged; Maya told."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Unchanged."
+   },
+   "layer": 0
+  },
+  {
+   "id": "no-answer",
+   "at": "agree",
+   "when": "Dev does not answer in 7 days.",
+   "steps": [
+    {
+     "id": "no-answer.1",
+     "action": "",
+     "response": "Request expires; Maya told."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Unchanged."
+   },
+   "layer": 0
+  },
+  {
+   "id": "pending",
+   "at": "agree",
+   "when": "A payment is waiting for approval when the limit rises.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "pending.1",
+     "action": "",
+     "response": "Waiting payments still need approval."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Limit changed."
+   },
+   "layer": 0
+  }
+ ]
+}
