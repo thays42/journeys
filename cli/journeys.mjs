@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { validate, buildModel, testState, diffDocs, diffSteps } from "../src/model.js";
 import { resolveBase, loadAtRef, refUrl, showFile, listFiles } from "../src/git.js";
 import { loadReview, saveReview, applyReview, importComments, reviewFile, STATUSES } from "../src/review.js";
-import { locate, load, writeFolder, writeFile1, starterProject, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
+import { locate, load, writeFolder, writeFile1, withFiles, rebasePreviews, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
 import { check as runCheck, checkReport } from "../src/check.js";
@@ -15,7 +15,7 @@ import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo
 import { isProductDir, loadProduct, derive, coverage as coverageOf } from "../src/product/index.js";
 import { createProductHandler } from "../src/product/server.js";
 import { validateProduct } from "../src/product/validate.js";
-import { readFiles } from "../src/product/workspace.js";
+import { readFiles, readHistory, ensureIgnore, toText } from "../src/product/workspace.js";
 import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
 import { listRequests, claimNext, finish, fail, ask, sweep, startHeartbeat } from "../src/product/queue.js";
 
@@ -26,10 +26,11 @@ path is a journeys folder (.journeys/, or any folder with project.json), a
 journeys.json file, or a project folder that contains one. Default: the current
 folder, looking for .journeys/, then journeys/, then journeys.json.
 
-  init     [dir] [--name NAME]           Create .journeys/project.json, journeys/ and notes/
+  init     [dir] [--name NAME]           Create .journeys/project.json and use-cases/ (the product model)
   status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
   coverage [path] [use case] [--raw] [--json]  Open questions and unpredicted extensions (product model)
+  history  [path] [--json] [-n N]        What changed: accepted and rejected drafts, edits, undos, replies
   draft check <folder>                   Check a draft folder (.journeys/drafts/<id>/) before marking a request done
   queue    list|next|done|fail|ask ...   Requests to Claude: list them, claim the next, answer one (journeys queue --help)
   serve    [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
@@ -50,8 +51,12 @@ journeys <command> --help (or journeys help <command>) explains one command and 
 // Per-command help: [usage lines, what it does, options]. Printed by --help, -h and "journeys help <command>".
 const HELP = {
   init: [["init [dir] [--name NAME]"],
-    "Creates .journeys/ in dir (default: the current folder) with a starter project.json, journeys/ and notes/.",
+    "Creates .journeys/ in dir (default: the current folder) with a minimal project.json, an empty use-cases/\nand a .gitignore for what serve and the queue write.",
     { "--name NAME": "Project name. Default: the folder's name." }],
+  history: [["history [path] [--json] [-n N]"],
+    "Prints the product model's History (.journeys/history.jsonl), newest first, one line each: accepted,\nrejected and undone drafts, direct edits, replies read and discarded drafts.",
+    { "--json": "Print the entries as JSON.",
+      "-n N": "Show the newest N entries. Default 20." }],
   status: [["status [path]"],
     "Prints every journey by group with its status, frequency, gaps and test result, then test coverage and the\nscreens to build, ranked by how often the journeys that need them happen.", {}],
   coverage: [["coverage [path] [use case] [--raw] [--json]"],
@@ -405,13 +410,44 @@ async function queueCmd() {
 async function init() {
   const nameOpt = opt("name");
   const dir = resolve(args[0] || ".", ".journeys");
-  if (await stat(join(dir, "project.json")).then(() => true, () => false)) die(`${rel(dir)}/project.json already exists.`);
+  if (await exists(join(dir, "project.json"))) die(`${rel(dir)}/project.json already exists.`);
   const name = nameOpt || basename(resolve(args[0] || "."));
-  await writeFolder(starterProject(name), dir);
-  await mkdir(join(dir, "notes"), { recursive: true });
-  await writeFile(join(dir, ".gitignore"), `# Captured test evidence (screenshots, video). Remove this line to commit it.\n${RUNS_DIR}/\n`);
-  console.log(`Created ${rel(join(dir, "project.json"))}, ${rel(join(dir, "journeys"))}/ and ${rel(join(dir, "notes"))}/ (interview notes).
-Next: set surfaces, actors and groups in project.json, then add journeys/<id>.json files.`);
+  await mkdir(join(dir, "use-cases"), { recursive: true });
+  await writeFile(join(dir, "project.json"), toText({ project: { name } }));
+  await ensureIgnore(dir);
+  console.log(`Created ${rel(join(dir, "project.json"))} and ${rel(join(dir, "use-cases"))}/.
+Next: add personas and goals to project.json, then use cases in use-cases/<id>.json (or ask Claude for a draft).`);
+}
+
+/** One History line's "what". */
+function historyWhat(e) {
+  const draftId = (d) => (d && typeof d === "object" ? d.id : d) || "?";
+  switch (e.type) {
+    case "edit": return `edit ${e.file || e.op?.file || "?"} ${e.op?.path || ""}`.trimEnd();
+    case "accept": return `accept draft ${draftId(e.draft)} (${(e.writes || []).length} files)`;
+    case "reject": return `reject draft ${draftId(e.draft)}${e.reason ? `: ${e.reason}` : ""}`;
+    case "undo": return `undo ${e.of}`;
+    case "reply": return `reply ${e.request}`;
+    case "discard": return `discard ${e.request}`;
+    default: return e.type || "?";
+  }
+}
+
+async function historyCmd() {
+  const json = flag("json");
+  const nOpt = opt("n", "n");
+  const n = nOpt === undefined ? 20 : Number(nOpt);
+  if (!Number.isInteger(n) || n < 1) die(`-n needs a count, not ${nOpt}.`);
+  const dir = await productDir(args[0]);
+  if (!dir) die("journeys history needs the product model: a .journeys folder with use-cases/.");
+  const entries = (await readHistory(dir)).reverse().slice(0, n);
+  if (json) { console.log(JSON.stringify(entries, null, 2)); return; }
+  if (!entries.length) { console.log("No history yet."); return; }
+  const pad = (x) => String(x).padStart(2, "0");
+  const when = (at) => { const d = new Date(at);
+    return Number.isNaN(d.getTime()) ? "?".padEnd(16) : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const w = Math.max(...entries.map((e) => (e.type || "?").length));
+  for (const e of entries) console.log(`${when(e.at)}  ${(e.type || "?").padEnd(w)}  ${historyWhat(e)}`);
 }
 
 async function status() {
@@ -971,6 +1007,7 @@ switch (cmd) {
     const o = await open(args[0]); process.exit(report(o) ? 0 : 1);
   }
   case "coverage": await coverageCmd(); break;
+  case "history": await historyCmd(); break;
   case "draft": await draftCmd(); break;
   case "queue": await queueCmd(); break;
   case "serve": await serve(); break;

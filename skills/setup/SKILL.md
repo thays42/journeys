@@ -29,7 +29,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below
 
 | Command | Does |
 |---|---|
-| `journeys init [dir] --name NAME` | Create `.journeys/project.json` and `journeys/` |
+| `journeys init [dir] --name NAME` | Create a minimal `.journeys/project.json` and an empty `use-cases/` (the product model) |
 | `journeys status` | Journeys, gaps, screens to build |
 | `journeys validate` | Check all files. Errors name the file to fix |
 | `journeys serve [--theme css] [--port n]` | Local explorer at http://127.0.0.1:4321/ |
@@ -42,7 +42,7 @@ With no path, commands look in the current folder for `.journeys/`, then `journe
 ## Steps
 
 1. If `.journeys/` or `journeys.json` already exists, run `journeys status` and stop here unless the user wants changes. If only `journeys.json` exists, offer `journeys split journeys.json` (it rewrites relative preview paths), then delete the old file after the user agrees.
-2. Run `journeys init --name "<project>"`. It writes a starter `project.json` with actors user/agent/system and surfaces phone (390×844) and desk (1440×900).
+2. Run `journeys init --name "<project>"`. It writes a minimal `project.json` (`{ "project": { "name": … } }`) and an empty `use-cases/`; add surfaces, personas and the rest yourself.
 3. Edit `.journeys/project.json` to fit the product:
    - `project`: `name`, `subject` (the person the journeys are about), `description`.
    - `actors`: who acts in steps. Keys are ids, each `{ "label": "..." }`.

@@ -95,7 +95,7 @@ default (`rg --hidden` finds it); the skills use explicit paths. A visible
 
 ```bash
 J="node path/to/journeys/cli/journeys.mjs"
-$J init --name "My app"            # .journeys/project.json + journeys/
+$J init --name "My app"            # .journeys/project.json + use-cases/ (the product model)
 $J status                          # journeys, gaps, screens to build
 $J validate                        # errors name the file to fix
 $J serve [--theme theme.css]       # http://127.0.0.1:4321/
@@ -560,6 +560,24 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
 `journeys batch` prints the batch. `journeys build --compare` writes a shareable page with Before and After;
 `--evidence embed` puts screenshots and video in it. A shared page keeps comments in the reader's browser:
 "Copy comments for Claude", then `journeys comments import <file>`.
+
+## Working with Claude
+
+For the product model (`.journeys/project.json` and `.journeys/use-cases/<id>.json`; `journeys init` writes a minimal one), `journeys serve` is where the owner edits and Claude proposes.
+
+- **Edit directly.** Titles, steps, reasons and decisions save from the explorer, one file per edit. A save whose target changed on disk since the page loaded is refused and shows both values. Every edit goes to History (`.journeys/history.jsonl`) and can be undone there.
+- **Ask Claude.** New use cases, extensions, answers to open branches and anything typed into Ask become requests in `.journeys/requests/`. In a Claude Code session, `/journeys:work` (the `work` skill) works the queue: `journeys queue next --wait --pid $PPID` claims the next request and keeps a heartbeat, so the explorer shows that Claude is listening; if that session closes, the request goes back to the queue.
+- **Drafts.** Claude answers with a draft in `.journeys/drafts/<id>/draft.json`: groups of changes addressed by id, each change carrying the value it expects to replace. `journeys draft check <folder>` checks it before `journeys queue done <id> --draft <folder>`. In the explorer, Accept applies it (or only the groups that still apply), Reject records a reason, and Undo reverses an accept. Claude never writes the model directly while working the queue, and nothing commits.
+- **History.** `journeys history` prints what changed, newest first.
+
+```bash
+$J init --name "My app"            # .journeys/project.json + use-cases/
+$J serve                           # explorer and API; live updates as files change
+$J queue list                      # requests, their status and age
+$J history                         # accepted, rejected and undone drafts, edits, replies
+```
+
+`requests/`, `history.jsonl`, `.serve-state.json` and `runs/` are git-ignored; drafts and `later.json` are not.
 
 ## Theming
 

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, cp } from "node:fs/promises";
+import { mkdtemp, cp, readFile, readdir } from "node:fs/promises";
 import { tmpdir, networkInterfaces } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,7 +32,7 @@ async function withServe(args, cwd, fn) {
 const status = (url) => new Promise((ok) => { get(url, (res) => { res.resume(); ok(res.statusCode); }).on("error", (e) => ok(e.code)); });
 
 test("help: every command answers --help, -h and `help <command>` with its own usage", async () => {
-  for (const c of ["init", "status", "validate", "coverage", "serve", "check", "build", "split", "join", "export", "results", "batch", "comments", "drift"]) {
+  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "check", "build", "split", "join", "export", "results", "batch", "comments", "drift"]) {
     const r = await run([c, "--help"]);
     assert.equal(r.code, 0, c);
     assert.match(r.stdout, new RegExp(`^Usage: journeys ${c}\\b`), c);
@@ -136,4 +136,48 @@ test("status lists every use case with layers and counts", async () => {
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.stdout, /uc-park-02 .* ext \d+ +open \d+ +unpredicted \d+/);
   assert.match(r.stdout, /^Total: \d+ extensions, \d+ open, \d+ dismissed, \d+ unpredicted$/m);
+});
+
+test("init in an empty folder writes a minimal product model that validates", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-init-"));
+  const r = await run(["init", "--name", "Street parking"], dir);
+  assert.equal(r.code, 0, r.stderr);
+  const project = JSON.parse(await readFile(join(dir, ".journeys", "project.json"), "utf8"));
+  assert.deepEqual(project, { project: { name: "Street parking" } });
+  assert.deepEqual(await readdir(join(dir, ".journeys", "use-cases")), []);
+  assert.match(await readFile(join(dir, ".journeys", ".gitignore"), "utf8"), /^requests\/$/m);
+  const v = await run(["validate"], dir);
+  assert.equal(v.code, 0, v.stderr);
+  assert.match(v.stdout, /^0 use cases, 0 errors/m);
+  assert.equal((await run(["init"], dir)).code, 1, "a second init refuses");
+});
+
+test("history prints entries newest first, one line each", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-hist-"));
+  await cp(join(ROOT, PARKING), dir, { recursive: true });
+  const lines = [
+    { type: "edit", file: "use-cases/uc-park-02.json", op: { op: "replace", file: "use-cases/uc-park-02.json", path: "/title" }, id: "h-1", at: "2026-12-10T10:00:00.000Z" },
+    { type: "accept", draft: { id: "d-1" }, groups: [0], writes: ["project.json", "use-cases/uc-park-01.json"], id: "h-2", at: "2026-12-10T10:01:00.000Z" },
+    { type: "reject", draft: { id: "d-2" }, reason: "not now", id: "h-3", at: "2026-12-10T10:02:00.000Z" },
+    { type: "undo", of: "h-2", id: "h-4", at: "2026-12-10T10:03:00.000Z" },
+    { type: "reply", request: "rq-20261210-0001", id: "h-5", at: "2026-12-10T10:04:00.000Z" },
+    { type: "discard", request: "rq-20261210-0002", id: "h-6", at: "2026-12-10T10:05:00.000Z" },
+  ];
+  await writeFile(join(dir, ".journeys", "history.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+  const r = await run(["history"], dir);
+  assert.equal(r.code, 0, r.stderr);
+  const out = r.stdout.trim().split("\n");
+  assert.equal(out.length, 6);
+  assert.match(out[0], /^\d{4}-\d\d-\d\d \d\d:\d\d +discard +discard rq-20261210-0002$/);
+  assert.match(out[1], /reply rq-20261210-0001$/);
+  assert.match(out[2], /undo h-2$/);
+  assert.match(out[3], /reject draft d-2: not now$/);
+  assert.match(out[4], /accept draft d-1 \(2 files\)$/);
+  assert.match(out[5], /edit use-cases\/uc-park-02\.json \/title$/);
+  assert.equal((await run(["history", "-n", "2"], dir)).stdout.trim().split("\n").length, 2);
+  const json = JSON.parse((await run(["history", "--json"], dir)).stdout);
+  assert.deepEqual(json.map((e) => e.id), ["h-6", "h-5", "h-4", "h-3", "h-2", "h-1"]);
+  const empty = await mkdtemp(join(tmpdir(), "jp-hist-"));
+  await run(["init"], empty);
+  assert.match((await run(["history"], empty)).stdout, /^No history yet\./);
 });

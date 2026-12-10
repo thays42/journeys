@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { locate, load, writeFolder, rebasePreviews, withFiles } from "../src/store.js";
+import { locate, load, writeFolder, starterProject, rebasePreviews, withFiles } from "../src/store.js";
 import { validate } from "../src/model.js";
 
 const CLI = fileURLToPath(new URL("../cli/journeys.mjs", import.meta.url));
@@ -45,7 +45,7 @@ test("split then join round-trips, with previews rebased", async () => {
 
 test("file name must match id, and errors name the file", async () => {
   const dir = await mkdtemp(join(tmpdir(), "journeys-"));
-  cli(dir, "init", "--name", "T");
+  await writeFolder(starterProject("T"), join(dir, ".journeys"));
   await writeFile(join(dir, ".journeys/journeys/j-a-01.json"), JSON.stringify({ id: "j-a-02", title: "x", status: "wanted", trigger: "t", outcome: "o", frequency: { cadence: "daily" }, steps: [{ actor: "ghost", action: "a", surface: "phone" }] }));
   const { doc, sources, problems } = await load(await locate(dir));
   assert.ok(problems[0].includes("file name must be j-a-02.json"));

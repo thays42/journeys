@@ -296,7 +296,7 @@ export function createProductHandler(dir, { now } = {}) {
 
   async function page(res) {
     const { project } = await loadProduct(dir);
-    const name = project.title || project.name || "This product";
+    const name = project.project?.name || project.title || project.name || "This product";
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     res.end(`<!doctype html><meta charset="utf-8"><title>${html(name)}</title>
 <h1>${html(name)}</h1>
