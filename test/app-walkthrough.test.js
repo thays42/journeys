@@ -92,6 +92,27 @@ test("arrow keys step through the scenario; Play advances steps; with reduced mo
   } finally { await t.close(); }
 });
 
+test("choosing another scenario while playing stops the player, and Play then plays the new one", { skip }, async () => {
+  const t = await startApp(browser, { page: { reducedMotion: "reduce" } });
+  try {
+    await t.page.goto(t.url + "#/uc/uc-park-01/walkthrough");
+    await current(t.page).waitFor();
+    await t.page.getByRole("button", { name: /^Play/ }).click();
+    await t.page.getByRole("button", { name: /^Pause/ }).waitFor();
+    await scenarioSwitch(t.page).getByRole("button", { name: /^2a / }).click();
+    await t.page.waitForURL(/\?s=not-found/);
+    await t.page.getByRole("button", { name: /^Play/ }).waitFor();
+    // The player is stopped too: the step does not move on its own.
+    const first = await current(t.page).innerText();
+    await t.page.waitForTimeout(2500);
+    assert.equal(await current(t.page).innerText(), first);
+    await t.page.getByRole("button", { name: /^Play/ }).click();
+    await t.page.getByRole("button", { name: /^Pause/ }).waitFor();
+    await t.page.waitForFunction((f) => document.querySelector('[aria-current="step"]').innerText !== f, first, { timeout: 6000 });
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
 test("the preview receives screenState with each step, and a state it does not draw is marked", { skip }, async () => {
   const t = await startApp(browser, { setup: (root, dir) => withPreview(root, dir, ["nearby"]) });
   try {

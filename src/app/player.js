@@ -378,6 +378,7 @@ export function createPlayer(el, opts = {}) {
       const s = P.steps[i];
       if (i === P.i && s && JSON.stringify(s) === P.key) return;
       show(i, P.run);
+      changed();
     },
     go(i) { if (i === P.i && P.key && cur() && JSON.stringify(cur()) === P.key) return; show(i); changed(); },
     play() {

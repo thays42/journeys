@@ -290,7 +290,8 @@ export function Walkthrough({ useCase: u, route }) {
     return () => removeEventListener("keydown", on);
   }, []);
 
-  const choose = (x) => { setPlaying(false); navigate(href("uc", u.id, "walkthrough", x.id === "main" ? null : { s: x.id })); };
+  // Another scenario stops the player too, so the button and the player agree (Play then plays the new one).
+  const choose = (x) => { setPlaying(false); if (player()) player().pause(); navigate(href("uc", u.id, "walkthrough", x.id === "main" ? null : { s: x.id })); };
   const cur = sc.steps[at];
   const views = cur && Array.isArray(cur.st.views) ? cur.st.views.filter(isObj) : [];
   const p = data.project || {};
