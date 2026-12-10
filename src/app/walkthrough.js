@@ -6,7 +6,7 @@
 import { html, useEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
-import { AskClaude, Button, StatusWord, showToast } from "./ui.js";
+import { AskClaude, Button, Chip, StatusWord, showToast } from "./ui.js";
 import { scenarioList } from "./scenario-list.js";
 import { createPlayer, DWELL } from "./player.js";
 
@@ -80,10 +80,41 @@ function EndBox({ sc }) {
   return html`<div class=${`ja-walk-end is-${e.tone}`}><strong>${e.link ? html`<a href=${href("uc", e.link, "walkthrough")}>${e.text}</a>` : e.text}</strong>${e.detail ? html` · ${e.detail}` : null}</div>`;
 }
 
+/** "A", "A and B", "A, B and C". */
+const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+/**
+ * A draft's groups (spec: "Drafts": groups can be accepted one by one): those accepted already, then each waiting
+ * group with its state and its own Accept, or Accept these together when it uses what another group adds.
+ */
+function DraftGroups({ draft, writable, onAccept }) {
+  const gs = draft.groupStates || [];
+  const accepted = Array.isArray(draft.accepted) ? draft.accepted : [];
+  if (gs.length < 2 && !accepted.length) return null;
+  const labelOf = (i) => (gs[i] || {}).label || `group ${i + 1}`;
+  return html`<ul class="ja-draft-groups" aria-label="Groups in this draft">
+    ${accepted.map((a, i) => html`<li key=${`a${i}`} class="ja-draft-group is-accepted">
+      <span class="ja-draft-group-label">${a.label}</span><${Chip} tone="ok">Accepted<//></li>`)}
+    ${gs.map((g, i) => {
+      const others = (g.with || []).filter((j) => j !== i);
+      return html`<li key=${i} class="ja-draft-group" data-group=${i}>
+        <span class="ja-draft-group-label">${g.label}</span>
+        ${!g.ok ? html`<${Chip} tone="stale">Stale<//>` : !g.with ? html`<${Chip} tone="open">Cannot be accepted<//>`
+          : others.length ? html`<${Chip}>Needs ${andList(others.map(labelOf))}<//>` : html`<${Chip} tone="draft">Ready<//>`}
+        ${writable && g.with ? html`<${Button} onClick=${() => onAccept(g.with)}>${others.length ? "Accept these together" : "Accept"}<//>` : null}
+        ${!g.ok ? html`<span class="ja-draft-group-why">No longer applies: ${(g.reasons || []).join("; ")}</span>`
+          : !g.with ? html`<span class="ja-draft-group-why">${(g.errors || []).join("; ")}</span>`
+          : others.length ? html`<span class="ja-draft-group-why">It uses what ${andList(others.map(labelOf))} adds: accept them together.</span>` : null}
+      </li>`;
+    })}
+  </ul>`;
+}
+
 /** Claude's draft: Accept (with a confirmation of what it writes), Revise (a request), Reject (with a reason). */
 export function DraftBox({ draft, useCase }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "confirm" | "revise" | "reject"
+  const [chosen, setChosen] = useState(null);   // the group indices being accepted; null: the whole draft (or the rest)
   const [preview, setPreview] = useState(null);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -93,18 +124,21 @@ export function DraftBox({ draft, useCase }) {
   const stale = draft.state === "stale";
   const bad = (draft.groupStates || []).filter((g) => !g.ok);
 
-  async function openAccept() {
+  const gs = draft.groupStates || [];
+  const names = (idx) => andList(idx.map((i) => (gs[i] || {}).label || `group ${i + 1}`));
+  async function openAccept(groups = null) {
     setBusy(true); setError(null);
     try {
-      const r = await store.draft("preview", draft.id, stale ? { groups: (draft.groupStates || []).map((g, i) => (g.ok ? i : -1)).filter((i) => i >= 0) } : {});
-      setPreview(r); setMode("confirm");
+      const r = await store.draft("preview", draft.id, groups ? { groups } : stale ? { groups: gs.map((g, i) => (g.ok ? i : -1)).filter((i) => i >= 0) } : {});
+      setChosen(groups); setPreview(r); setMode("confirm");
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   async function accept() {
     setBusy(true); setError(null);
     try {
-      const r = await store.draft("accept", draft.id, stale ? { rest: true } : {});
-      if (r.ok) { showToast({ text: `Accepted ${draft.summary || draft.id}`, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null }); setMode(null); }
+      const r = await store.draft("accept", draft.id, chosen ? { groups: chosen } : stale ? { rest: true } : {});
+      const what = chosen ? names(chosen) : draft.summary || draft.id;
+      if (r.ok) { showToast({ text: `Accepted ${what}`, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null }); setMode(null); setChosen(null); }
       else setError((r.errors || [r.error]).filter(Boolean).join("; ") || "Not accepted");
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
@@ -122,20 +156,24 @@ export function DraftBox({ draft, useCase }) {
     <div class="ja-walk-draft-head"><span class="ja-walk-draft-cap">Claude's draft · not in the spec yet</span>
       <${StatusWord} status=${stale ? "stale" : "draft"} /></div>
     ${draft.summary ? html`<p class="ja-walk-draft-sum">${draft.summary}</p>` : null}
-    ${stale && bad.length ? html`<p class="ja-warn">No longer applies: ${bad.map((g) => `${g.label} (${(g.reasons || []).join("; ")})`).join(", ")}</p>` : null}
+    ${stale && bad.length && gs.length < 2 ? html`<p class="ja-warn">No longer applies: ${bad.map((g) => `${g.label} (${(g.reasons || []).join("; ")})`).join(", ")}</p>` : null}
+    <${DraftGroups} draft=${draft} writable=${writable && !mode} onAccept=${openAccept} />
     ${writable && !mode ? html`<div class="ja-row">
-      <${Button} variant="primary" onClick=${openAccept} disabled=${busy}>${stale ? "Accept the rest…" : "Accept…"}<//>
+      <${Button} variant="primary" onClick=${() => openAccept()} disabled=${busy}>${stale ? "Accept the rest…" : gs.length > 1 ? "Accept all…" : "Accept…"}<//>
       <${Button} variant="claude" onClick=${() => setMode("revise")}>Revise<//>
       <${Button} onClick=${() => setMode("reject")}>Reject<//>
     </div>` : null}
-    ${mode === "confirm" && preview ? html`<div class="ja-walk-confirm" role="group" aria-label="Accept this draft">
+    ${mode === "confirm" && preview ? html`<div class="ja-walk-confirm" role="group" aria-label=${chosen ? `Accept ${names(chosen)}` : "Accept this draft"}>
+      <strong>${chosen ? `Accept ${names(chosen)}?` : stale ? "Accept the groups that still apply?" : "Accept this draft?"}</strong>
+      ${!chosen && gs.length > 1 ? html`<p class="ja-muted">Groups: ${names(gs.map((g, i) => (g.ok ? i : -1)).filter((i) => i >= 0))}${bad.length ? `; not ${names(gs.map((g, i) => (g.ok ? -1 : i)).filter((i) => i >= 0))}, which no longer ${bad.length === 1 ? "applies" : "apply"}` : ""}.</p>` : null}
+      ${chosen && chosen.length < gs.length ? html`<p class="ja-muted">The other groups stay a draft.</p>` : null}
       ${preview.ok === false && (preview.errors || []).length ? html`<p class="ja-error" role="alert">Cannot accept: ${preview.errors.join("; ")}</p>` : html`
         <p>Writes ${(preview.writes || []).map((w, i) => html`${i ? ", " : ""}<code>.journeys/${w}</code>`)}.</p>
         ${(preview.closes || []).length ? html`<p>Closes ${preview.closes.length} open ${preview.closes.length === 1 ? "item" : "items"}.</p>` : html`<p class="ja-muted">Nothing left to close.</p>`}
         ${counts && counts.before && counts.after ? html`<p class="ja-muted">Open: ${counts.before.open} → ${counts.after.open} · Extensions: ${counts.before.extensions} → ${counts.after.extensions}</p>` : null}`}
       <div class="ja-row">
         <${Button} variant="primary" onClick=${accept} disabled=${busy || preview.ok === false}>Accept<//>
-        <${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//>
+        <${Button} variant="quiet" onClick=${() => { setMode(null); setChosen(null); }}>Cancel<//>
       </div>
     </div>` : null}
     ${mode === "revise" ? html`<div class="ja-walk-confirm">

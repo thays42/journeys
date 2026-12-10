@@ -6,7 +6,7 @@ import { join, relative, sep } from "node:path";
 import { loadProduct } from "./load.js";
 import { derive } from "./index.js";
 import { applyEdit, decide, decideMany, review, undoEntry } from "./edits.js";
-import { readDrafts, draftState, previewAccept, acceptDraft, rejectDraft, undoAccept } from "./drafts.js";
+import { readDrafts, draftState, groupPlan, previewAccept, acceptDraft, rejectDraft, undoAccept } from "./drafts.js";
 import { listRequests, createRequest, cancel, answer, retry, markRead, sweep, workerStatus } from "./queue.js";
 import { inbox, openKeys } from "./inbox.js";
 import {
@@ -70,8 +70,9 @@ export async function productData(dir, { state = { outside: [], seenKeys: null }
   const { files } = await readFiles(dir);
   const drafts = (await readDrafts(dir)).map((d) => {
     const s = draftState(files, d);
+    const plan = groupPlan(files, d);
     const { folder, ...rest } = d;
-    return { ...rest, state: s.state, groupStates: s.groups };
+    return { ...rest, state: s.state, groupStates: s.groups.map((g, i) => ({ ...g, ...(plan[i] || {}) })) };
   });
   const requests = await listRequests(dir);
   const all = await readHistory(dir);

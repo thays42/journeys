@@ -5,6 +5,7 @@ import { join, basename } from "node:path";
 import { applyOps, checkOp, applyOp, same } from "./ops.js";
 import { addedErrors, undoEntry } from "./edits.js";
 import { derive, coverage } from "./index.js";
+import { validateProduct } from "./validate.js";
 import {
   readFiles, toModel, writeFiles, toText, writeAtomic, appendHistory, readHistory, loadState, saveState, markWritten, ensureIgnore,
 } from "./workspace.js";
@@ -74,6 +75,49 @@ export function draftState(files, draft) {
     return { label: labelOf(g, i), ok: true, reasons: [] };
   });
   return { state: groups.every((g) => g.ok) ? "ready" : "stale", groups };
+}
+
+const errorsOf = (fs) => { const { project, useCases } = toModel(fs); return validateProduct(project, useCases).errors; };
+
+/**
+ * For each group, what accepting it takes (spec: "Drafts": groups can be accepted one by one). with: the groups to
+ * accept together, itself included ([i] when it goes alone): grown from [i] by the ready group that removes the most
+ * errors, then shrunk while it stays acceptable. null when the group no longer applies, or when no ready group helps
+ * (errors say why).
+ */
+export function groupPlan(files, draft) {
+  if (draft.state === "invalid") return [];
+  const st = draftState(files, draft);
+  const ready = st.groups.map((g, i) => (g.ok ? i : -1)).filter((i) => i >= 0);
+  if (draft.groups.length === 1) return st.groups.map((g) => ({ with: g.ok ? [0] : null, errors: [] }));
+  const base = new Set(errorsOf(files));
+  const memo = new Map();
+  /** { n, errors } for accepting idx in draft order: n errors added, Infinity when an op does not apply. */
+  const tryIdx = (set) => {
+    const idx = [...set].sort((a, b) => a - b), k = idx.join(",");
+    if (!memo.has(k)) {
+      let cur = files, r;
+      try {
+        for (const i of idx) cur = applyOps(cur, draft.groups[i].ops).files;
+        const errors = errorsOf(cur).filter((e) => !base.has(e));
+        r = { n: errors.length, errors };
+      } catch (e) { r = { n: Infinity, errors: [`${labelOf(draft.groups[idx[0]], idx[0])}: ${e.message}`] }; }
+      memo.set(k, r);
+    }
+    return memo.get(k);
+  };
+  return st.groups.map((g, i) => {
+    if (!g.ok) return { with: null, errors: [] };
+    let set = [i];
+    while (tryIdx(set).n) {
+      let best = null;
+      for (const j of ready) if (!set.includes(j) && tryIdx([...set, j]).n < (best ? best.n : tryIdx(set).n)) best = { j, n: tryIdx([...set, j]).n };
+      if (!best) return { with: null, errors: tryIdx(set).errors };
+      set = [...set, best.j];
+    }
+    for (const j of [...set].reverse()) if (j !== i && !tryIdx(set.filter((x) => x !== j)).n) set = set.filter((x) => x !== j);
+    return { with: set.sort((a, b) => a - b), errors: [] };
+  });
 }
 
 /** Coverage totals of a file map, plus its scenario count. */
@@ -159,9 +203,11 @@ export async function acceptDraft(dir, draftId, { groups, rest = false } = {}) {
   const writes = await writeModel(dir, files, p.files);
   const draft = stored(d);
   const left = d.groups.filter((_, i) => !chosen.includes(i));
-  if (left.length) await writeDraftJson(dir, { ...draft, groups: left });
-  else await rm(d.folder, { recursive: true, force: true });
   const historyEntry = await appendHistory(dir, { type: "accept", draft, groups: chosen, inverses: p.inverses, writes });
+  // What is left stays a draft; it lists the groups accepted so far, with their History entry.
+  const accepted = [...(Array.isArray(d.accepted) ? d.accepted : []), ...chosen.map((i) => ({ label: labelOf(d.groups[i], i), history: historyEntry.id }))];
+  if (left.length) await writeDraftJson(dir, { ...draft, groups: left, accepted });
+  else await rm(d.folder, { recursive: true, force: true });
   return { ok: true, writes, closes: p.closes, counts: p.counts, historyEntry };
 }
 
@@ -185,7 +231,10 @@ async function restoreDraft(dir, entry) {
   const waiting = now && now.state !== "invalid" ? now.groups : [];
   const groups = draft.groups.filter((g, i) => back.has(i) || waiting.some((w) => same(w, g)));
   for (const w of waiting) if (!groups.some((g) => same(g, w))) groups.push(w);
-  await writeDraftJson(dir, { ...draft, groups });
+  const was = now && now.state !== "invalid" ? now.accepted : draft.accepted;
+  const accepted = (Array.isArray(was) ? was : []).filter((a) => !(isObj(a) && a.history === entry.id));
+  const { accepted: _, ...rest } = draft;
+  await writeDraftJson(dir, { ...rest, groups, ...(accepted.length ? { accepted } : {}) });
 }
 
 /** Undo an accept from History: its inverses, if they still apply and add no validation error; the draft comes back ready. */

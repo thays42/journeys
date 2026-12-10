@@ -62,7 +62,7 @@ test("GET /__product__ returns the model, derived data, drafts with their state 
     assert.ok(body.derived.useCases["uc-a-01"].candidates.some((c) => c.key === "input:name@open"));
     assert.equal(body.drafts.length, 1);
     assert.equal(body.drafts[0].state, "ready");
-    assert.deepEqual(body.drafts[0].groupStates, [{ label: "Extension x", ok: true, reasons: [] }]);
+    assert.deepEqual(body.drafts[0].groupStates, [{ label: "Extension x", ok: true, reasons: [], with: [0], errors: [] }]);
     assert.equal(body.drafts[0].folder, undefined);
     assert.deepEqual(body.requests, []);
     assert.equal(body.worker.listening, false);
