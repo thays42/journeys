@@ -1,0 +1,396 @@
+{
+  "id": "uc-plan-03",
+  "title": "Lay out a day from places on the map",
+  "goal": "plan-together",
+  "personas": [
+    "ana"
+  ],
+  "group": "plan",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Ana has a list of things friends told her to see in Alfama.",
+  "outcome": "Day 2 has five places in a sensible order with travel times between them.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "id": "search",
+      "actor": "ana",
+      "action": "Search Alfama on the map and tap a pin.",
+      "response": "The place sheet: hours, rating, photos.",
+      "surface": "phone",
+      "screen": "Map",
+      "screenState": "pins",
+      "ends": {
+        "screen": "Place sheet",
+        "screenState": "details"
+      },
+      "uses": [
+        "maps"
+      ]
+    },
+    {
+      "id": "add",
+      "actor": "ana",
+      "action": "Tap Add to Day 2.",
+      "response": "The pin gets a number; the place is last on Day 2.",
+      "surface": "phone",
+      "screen": "Place sheet",
+      "screenState": "details",
+      "objects": [
+        "item"
+      ],
+      "transitions": [
+        {
+          "object": "item",
+          "from": "none",
+          "to": "scheduled"
+        }
+      ],
+      "ends": {
+        "screen": "Map",
+        "screenState": "pins"
+      }
+    },
+    {
+      "id": "order",
+      "actor": "ana",
+      "action": "Open Day 2 and drag the places into order.",
+      "response": "A travel time between each pair; 1 h 50 walking in all.",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "item",
+        "route"
+      ],
+      "transitions": [
+        {
+          "object": "route",
+          "from": "none",
+          "to": "computed"
+        }
+      ],
+      "ends": {
+        "screen": "Optimize route",
+        "screenState": "suggestion"
+      },
+      "uses": [
+        "maps"
+      ]
+    },
+    {
+      "id": "optimize",
+      "actor": "ana",
+      "action": "Tap Optimize route and accept the suggestion.",
+      "response": "A new order that saves 40 minutes.",
+      "surface": "phone",
+      "screen": "Optimize route",
+      "screenState": "suggestion",
+      "objects": [
+        "route"
+      ],
+      "transitions": [
+        {
+          "object": "route",
+          "from": "computed",
+          "to": "optimized"
+        }
+      ],
+      "uses": [
+        "maps"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "search-down",
+      "at": "search",
+      "when": "The search provider does not answer.",
+      "steps": [
+        {
+          "id": "search-down_1",
+          "actor": "ana",
+          "action": "Search Alfama.",
+          "response": "After 10 s: \"Search isn't working right now.\" Pins already on the trip still show.",
+          "surface": "phone",
+          "screen": "Map",
+          "screenState": "pins",
+          "ends": {
+            "screen": "Map",
+            "screenState": "search-failed"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing added."
+      },
+      "answers": [
+        "external:maps@search"
+      ]
+    },
+    {
+      "id": "closed",
+      "at": "add",
+      "when": "The place is closed on the day she picks.",
+      "steps": [
+        {
+          "id": "closed_1",
+          "actor": "ana",
+          "action": "Tap Add to Day 2.",
+          "response": "\"Closed on Mondays. Add anyway?\"",
+          "surface": "phone",
+          "screen": "Place sheet",
+          "screenState": "details",
+          "ends": {
+            "screen": "Place sheet",
+            "screenState": "closed-that-day"
+          }
+        },
+        {
+          "id": "closed_2",
+          "actor": "ana",
+          "action": "Add anyway.",
+          "response": "Added, with a Closed tag.",
+          "surface": "phone",
+          "screen": "Place sheet",
+          "screenState": "closed-that-day",
+          "objects": [
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": "none",
+              "to": "scheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "order"
+      }
+    },
+    {
+      "id": "already-added",
+      "at": "add",
+      "when": "Ben already added this place to Day 4.",
+      "steps": [
+        {
+          "id": "already-added_1",
+          "actor": "ana",
+          "action": "Tap Add to Day 2.",
+          "response": "\"Already on Day 4 (Ben). Move it, or add it again?\"",
+          "surface": "phone",
+          "screen": "Place sheet",
+          "screenState": "details",
+          "objects": [
+            "item"
+          ],
+          "ends": {
+            "screen": "Place sheet",
+            "screenState": "already-on-trip"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "order"
+      }
+    },
+    {
+      "id": "no-day",
+      "at": "add",
+      "when": "She does not know which day yet.",
+      "steps": [
+        {
+          "id": "no-day_1",
+          "actor": "ana",
+          "action": "Tap Save to trip.",
+          "response": "It goes on the Places to visit list, with a grey pin.",
+          "surface": "phone",
+          "screen": "Place sheet",
+          "screenState": "details",
+          "objects": [
+            "item"
+          ],
+          "transitions": [
+            {
+              "object": "item",
+              "from": "none",
+              "to": "unscheduled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "order"
+      }
+    },
+    {
+      "id": "no-route",
+      "at": "order",
+      "when": "There is no walking route between two of the places.",
+      "steps": [
+        {
+          "id": "no-route_1",
+          "actor": "ana",
+          "action": "Drag the places into order.",
+          "response": "One gap shows a dash, not a time; the total says \"at least 1 h 10\".",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "route"
+          ],
+          "transitions": [
+            {
+              "object": "route",
+              "from": "none",
+              "to": "unavailable"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "optimize"
+      }
+    },
+    {
+      "id": "free-plan",
+      "at": "optimize",
+      "when": "Ana is on the free plan.",
+      "steps": [
+        {
+          "id": "free-plan_1",
+          "actor": "ana",
+          "action": "Tap Optimize route.",
+          "response": "\"Route optimisation is part of Pro.\"",
+          "surface": "phone",
+          "screen": "Optimize route",
+          "screenState": "suggestion",
+          "ends": {
+            "screen": "Optimize route",
+            "screenState": "paywall"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The day keeps her own order."
+      },
+      "on": "condition:plan=free"
+    },
+    {
+      "id": "no-change",
+      "at": "optimize",
+      "when": "Her order is already the shortest.",
+      "steps": [
+        {
+          "id": "no-change_1",
+          "actor": "ana",
+          "action": "Tap Optimize route.",
+          "response": "\"Your route is already the shortest.\"",
+          "surface": "phone",
+          "screen": "Optimize route",
+          "screenState": "suggestion",
+          "ends": {
+            "screen": "Optimize route",
+            "screenState": "no-change"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Nothing changes."
+      }
+    },
+    {
+      "id": "fixed-lunch",
+      "at": "optimize",
+      "when": "Day 2 holds a lunch booked for 13:00.",
+      "steps": [
+        {
+          "id": "fixed-lunch_1",
+          "actor": "ana",
+          "action": "Tap Optimize route.",
+          "response": "\"We kept Lunch at Ramiro at 13:00 and ordered the rest around it.\"",
+          "surface": "phone",
+          "screen": "Optimize route",
+          "screenState": "suggestion",
+          "objects": [
+            "route",
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "route",
+              "from": "computed",
+              "to": "optimized"
+            }
+          ],
+          "ends": {
+            "screen": "Optimize route",
+            "screenState": "fixed-items"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Saves 15 minutes, not 40."
+      }
+    },
+    {
+      "id": "ben-reorders",
+      "at": "optimize",
+      "when": "Ben reorders Day 2 while the suggestion is on Ana's screen.",
+      "steps": [
+        {
+          "id": "ben-reorders_1",
+          "actor": "ana",
+          "action": "Tap Accept.",
+          "response": "\"This day changed. Here is a new suggestion.\"",
+          "surface": "phone",
+          "screen": "Optimize route",
+          "screenState": "suggestion",
+          "objects": [
+            "route"
+          ],
+          "transitions": [
+            {
+              "object": "route",
+              "from": "computed",
+              "to": "stale"
+            },
+            {
+              "object": "route",
+              "from": "stale",
+              "to": "computed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "optimize"
+      },
+      "on": "condition:other-editor"
+    }
+  ],
+  "decisions": {},
+  "start": {
+    "objects": {
+      "item": "none",
+      "route": "none"
+    }
+  },
+  "repeat": [
+    {
+      "from": "search",
+      "to": "add",
+      "until": "Five places are on Day 2."
+    }
+  ]
+}

@@ -1,0 +1,973 @@
+{
+  "project": "Wanderlist (a Wanderlog-like trip planner)",
+  "surfaces": {
+    "phone": {
+      "label": "Phone app",
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    "desk": {
+      "label": "Web app",
+      "viewport": [
+        1280,
+        800
+      ]
+    },
+    "email": {
+      "label": "Email",
+      "frame": "phone"
+    },
+    "public": {
+      "label": "Public web page (no account)",
+      "viewport": [
+        1280,
+        800
+      ]
+    }
+  },
+  "personas": {
+    "ana": {
+      "label": "Ana",
+      "description": "Organises the trip at her desk for weeks, then lives by it on her phone while travelling.",
+      "roles": [
+        "owner",
+        "editor"
+      ]
+    },
+    "ben": {
+      "label": "Ben",
+      "description": "Ana's friend on the trip. Edits now and then, pays for things, mostly on his phone.",
+      "roles": [
+        "editor"
+      ]
+    },
+    "rui": {
+      "label": "Rui",
+      "description": "A stranger who finds Ana's guide by link. No account.",
+      "roles": []
+    }
+  },
+  "goals": {
+    "plan-together": {
+      "title": "Plan the trip together without a group-chat mess",
+      "personas": [
+        "ana",
+        "ben"
+      ]
+    },
+    "one-place": {
+      "title": "Have every booking in one place, and trust it",
+      "personas": [
+        "ana"
+      ]
+    },
+    "on-the-road": {
+      "title": "Know where to be next while travelling, with or without signal",
+      "personas": [
+        "ana",
+        "ben"
+      ]
+    },
+    "fair-money": {
+      "title": "Split what we spent fairly",
+      "personas": [
+        "ana",
+        "ben"
+      ]
+    },
+    "share-guide": {
+      "title": "Pass the trip on as a guide",
+      "personas": [
+        "ana",
+        "rui"
+      ]
+    }
+  },
+  "groups": {
+    "plan": "Planning",
+    "res": "Reservations",
+    "road": "On the road",
+    "money": "Budget",
+    "guide": "Guides"
+  },
+  "screens": {
+    "Trips": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "list": {
+          "label": "List",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "offline": {
+          "label": "Offline",
+          "when": "condition:offline"
+        }
+      }
+    },
+    "New trip": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "dates-invalid": {
+          "label": "Dates invalid"
+        }
+      }
+    },
+    "Itinerary": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "days": {
+          "label": "Days",
+          "default": true
+        },
+        "empty-day": {
+          "label": "Empty day"
+        },
+        "read-only": {
+          "label": "Read only",
+          "when": "object:membership:viewer"
+        },
+        "offline": {
+          "label": "Offline",
+          "when": "condition:offline"
+        },
+        "conflict-banner": {
+          "label": "Conflict banner"
+        },
+        "changed-by-other": {
+          "label": "Changed by other"
+        },
+        "time-clash": {
+          "label": "Time clash"
+        },
+        "reservation-changed": {
+          "label": "Reservation changed",
+          "when": "object:reservation:changed"
+        }
+      }
+    },
+    "Map": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "pins": {
+          "label": "Pins",
+          "default": true
+        },
+        "route": {
+          "label": "Route",
+          "when": "object:route:computed"
+        },
+        "no-route": {
+          "label": "No route",
+          "when": "object:route:unavailable"
+        },
+        "offline-no-tiles": {
+          "label": "Offline no tiles",
+          "when": "object:offline-copy:none"
+        },
+        "search-failed": {
+          "label": "Search failed"
+        }
+      }
+    },
+    "Place sheet": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "details": {
+          "label": "Details",
+          "default": true
+        },
+        "closed-that-day": {
+          "label": "Closed that day"
+        },
+        "already-on-trip": {
+          "label": "Already on trip"
+        },
+        "offline-no-details": {
+          "label": "Offline no details",
+          "when": "condition:offline"
+        }
+      }
+    },
+    "Invite sheet": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "link": {
+          "label": "Link",
+          "default": true
+        },
+        "sent": {
+          "label": "Sent",
+          "when": "object:membership:invited"
+        }
+      }
+    },
+    "Join trip": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "preview": {
+          "label": "Preview",
+          "default": true
+        },
+        "sign-up": {
+          "label": "Sign up",
+          "when": "condition:account=signed-out"
+        },
+        "expired-link": {
+          "label": "Expired link",
+          "when": "object:membership:expired"
+        },
+        "already-member": {
+          "label": "Already member"
+        }
+      }
+    },
+    "Import inbox": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "instructions": {
+          "label": "Instructions",
+          "default": true
+        },
+        "processing": {
+          "label": "Processing",
+          "when": "object:reservation:received"
+        },
+        "needs-review": {
+          "label": "Needs review",
+          "when": "object:reservation:needs-review"
+        },
+        "parse-failed": {
+          "label": "Parse failed",
+          "when": "object:reservation:failed"
+        },
+        "duplicate": {
+          "label": "Duplicate"
+        }
+      }
+    },
+    "Reservation": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "details": {
+          "label": "Details",
+          "default": true
+        },
+        "changed": {
+          "label": "Changed",
+          "when": "object:reservation:changed"
+        },
+        "cancelled": {
+          "label": "Cancelled",
+          "when": "object:reservation:cancelled"
+        },
+        "two-time-zones": {
+          "label": "Two time zones"
+        }
+      }
+    },
+    "Offline download": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "prompt": {
+          "label": "Prompt",
+          "default": true
+        },
+        "downloading": {
+          "label": "Downloading",
+          "when": "object:offline-copy:downloading"
+        },
+        "done": {
+          "label": "Done",
+          "when": "object:offline-copy:fresh"
+        },
+        "no-space": {
+          "label": "No space"
+        },
+        "paywall": {
+          "label": "Paywall",
+          "when": "condition:plan=free"
+        }
+      }
+    },
+    "Sync conflicts": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "list": {
+          "label": "List",
+          "default": true
+        },
+        "orphan-note": {
+          "label": "Orphan note"
+        }
+      }
+    },
+    "Budget": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "summary": {
+          "label": "Summary",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "over-budget": {
+          "label": "Over budget"
+        },
+        "mixed-currencies": {
+          "label": "Mixed currencies"
+        }
+      }
+    },
+    "Expense form": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "custom-split": {
+          "label": "Custom split"
+        },
+        "split-mismatch": {
+          "label": "Split mismatch"
+        },
+        "offline-rate": {
+          "label": "Offline rate",
+          "when": "condition:offline"
+        }
+      }
+    },
+    "Settle up": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "balances": {
+          "label": "Balances",
+          "default": true
+        },
+        "all-settled": {
+          "label": "All settled",
+          "when": "object:expense:settled"
+        },
+        "member-left": {
+          "label": "Member left",
+          "when": "object:membership:left"
+        }
+      }
+    },
+    "Optimize route": {
+      "status": "missing",
+      "surface": "phone",
+      "states": {
+        "suggestion": {
+          "label": "Suggestion",
+          "default": true
+        },
+        "paywall": {
+          "label": "Paywall",
+          "when": "condition:plan=free"
+        },
+        "no-change": {
+          "label": "No change"
+        },
+        "fixed-items": {
+          "label": "Fixed items"
+        }
+      }
+    },
+    "Publish guide": {
+      "status": "missing",
+      "surface": "desk",
+      "states": {
+        "options": {
+          "label": "Options",
+          "default": true
+        },
+        "has-private": {
+          "label": "Has private"
+        },
+        "published": {
+          "label": "Published",
+          "when": "object:guide:published"
+        }
+      },
+      "requires": "owner"
+    },
+    "Guide": {
+      "status": "missing",
+      "surface": "public",
+      "states": {
+        "view": {
+          "label": "View",
+          "default": true
+        },
+        "removed": {
+          "label": "Removed",
+          "when": "object:guide:unpublished"
+        },
+        "copy-sign-up": {
+          "label": "Copy sign up",
+          "when": "condition:account=signed-out"
+        },
+        "updated-since-copy": {
+          "label": "Updated since copy"
+        }
+      }
+    },
+    "Email": {
+      "status": "missing",
+      "surface": "email",
+      "states": {
+        "invite": {
+          "label": "Invite",
+          "default": true,
+          "when": "object:membership:invited"
+        },
+        "import-confirmed": {
+          "label": "Import confirmed",
+          "when": "object:reservation:confirmed"
+        },
+        "import-failed": {
+          "label": "Import failed",
+          "when": "object:reservation:failed"
+        },
+        "reservation-changed": {
+          "label": "Reservation changed",
+          "when": "object:reservation:changed"
+        }
+      }
+    },
+    "Mail app": {
+      "surface": "email",
+      "external": true,
+      "states": {
+        "message": {
+          "label": "A message in Ana's own mail app",
+          "default": true
+        }
+      }
+    }
+  },
+  "objects": {
+    "trip": {
+      "label": "Trip",
+      "description": "Dates, days, members and everything on them; lives from first idea to long after the trip",
+      "states": {
+        "planning": {},
+        "in-progress": {},
+        "past": {},
+        "archived": {},
+        "deleted": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "planning"
+        },
+        {
+          "from": "planning",
+          "to": "in-progress",
+          "cause": "timer"
+        },
+        {
+          "from": "in-progress",
+          "to": "past",
+          "cause": "timer"
+        },
+        {
+          "from": "in-progress",
+          "to": "planning"
+        },
+        {
+          "from": "past",
+          "to": "archived"
+        },
+        {
+          "from": "*",
+          "to": "deleted",
+          "except": [
+            "in-progress",
+            "archived"
+          ]
+        }
+      ]
+    },
+    "item": {
+      "label": "Itinerary item",
+      "description": "A place or note on a day (or on the unscheduled list)",
+      "states": {
+        "unscheduled": {},
+        "scheduled": {},
+        "visited": {},
+        "skipped": {},
+        "removed": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "unscheduled"
+        },
+        {
+          "from": "none",
+          "to": "scheduled"
+        },
+        {
+          "from": "unscheduled",
+          "to": "scheduled"
+        },
+        {
+          "from": "scheduled",
+          "to": "unscheduled"
+        },
+        {
+          "from": "scheduled",
+          "to": "visited"
+        },
+        {
+          "from": "visited",
+          "to": "scheduled"
+        },
+        {
+          "from": "scheduled",
+          "to": "skipped"
+        },
+        {
+          "from": "skipped",
+          "to": "scheduled"
+        },
+        {
+          "from": "scheduled",
+          "to": "removed"
+        },
+        {
+          "from": "unscheduled",
+          "to": "removed"
+        },
+        {
+          "from": "removed",
+          "to": "scheduled"
+        }
+      ]
+    },
+    "reservation": {
+      "label": "Reservation",
+      "description": "A flight, stay, car or ticket, typed in or read from a forwarded email",
+      "states": {
+        "received": {},
+        "parsed": {},
+        "needs-review": {},
+        "failed": {},
+        "confirmed": {},
+        "changed": {},
+        "cancelled": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "received"
+        },
+        {
+          "from": "none",
+          "to": "confirmed"
+        },
+        {
+          "from": "received",
+          "to": "parsed"
+        },
+        {
+          "from": "received",
+          "to": "needs-review"
+        },
+        {
+          "from": "received",
+          "to": "failed"
+        },
+        {
+          "from": "parsed",
+          "to": "confirmed"
+        },
+        {
+          "from": "needs-review",
+          "to": "confirmed"
+        },
+        {
+          "from": "failed",
+          "to": "confirmed"
+        },
+        {
+          "from": "confirmed",
+          "to": "changed",
+          "cause": "external"
+        },
+        {
+          "from": "changed",
+          "to": "confirmed"
+        },
+        {
+          "from": "confirmed",
+          "to": "cancelled",
+          "cause": "external"
+        }
+      ]
+    },
+    "membership": {
+      "label": "Membership",
+      "description": "One person's place on one trip",
+      "states": {
+        "invited": {},
+        "editor": {},
+        "viewer": {},
+        "left": {
+          "final": true
+        },
+        "removed": {
+          "final": true
+        },
+        "expired": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "invited"
+        },
+        {
+          "from": "invited",
+          "to": "editor"
+        },
+        {
+          "from": "invited",
+          "to": "viewer"
+        },
+        {
+          "from": "invited",
+          "to": "expired",
+          "cause": "timer"
+        },
+        {
+          "from": "editor",
+          "to": "viewer"
+        },
+        {
+          "from": "viewer",
+          "to": "editor"
+        },
+        {
+          "from": "editor",
+          "to": "left"
+        },
+        {
+          "from": "editor",
+          "to": "removed"
+        },
+        {
+          "from": "viewer",
+          "to": "removed"
+        }
+      ]
+    },
+    "expense": {
+      "label": "Expense",
+      "description": "Something one member paid, split among some members",
+      "states": {
+        "pending-sync": {},
+        "logged": {},
+        "settled": {},
+        "reopened": {},
+        "deleted": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "logged"
+        },
+        {
+          "from": "none",
+          "to": "pending-sync"
+        },
+        {
+          "from": "pending-sync",
+          "to": "logged"
+        },
+        {
+          "from": "logged",
+          "to": "settled"
+        },
+        {
+          "from": "settled",
+          "to": "reopened"
+        },
+        {
+          "from": "reopened",
+          "to": "settled"
+        },
+        {
+          "from": "logged",
+          "to": "deleted"
+        }
+      ]
+    },
+    "offline-copy": {
+      "label": "Offline copy",
+      "description": "One phone's downloaded copy of one trip",
+      "states": {
+        "downloading": {},
+        "fresh": {},
+        "stale": {},
+        "pending-changes": {},
+        "conflicted": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "downloading"
+        },
+        {
+          "from": "downloading",
+          "to": "fresh"
+        },
+        {
+          "from": "downloading",
+          "to": "none"
+        },
+        {
+          "from": "fresh",
+          "to": "stale",
+          "cause": "external"
+        },
+        {
+          "from": "stale",
+          "to": "fresh"
+        },
+        {
+          "from": "fresh",
+          "to": "pending-changes"
+        },
+        {
+          "from": "stale",
+          "to": "pending-changes"
+        },
+        {
+          "from": "pending-changes",
+          "to": "fresh"
+        },
+        {
+          "from": "pending-changes",
+          "to": "conflicted"
+        },
+        {
+          "from": "conflicted",
+          "to": "fresh"
+        },
+        {
+          "from": "*",
+          "to": "none"
+        }
+      ]
+    },
+    "route": {
+      "label": "Day route",
+      "description": "Travel times and the line between one day's places",
+      "states": {
+        "computed": {},
+        "optimized": {},
+        "stale": {},
+        "unavailable": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "computed"
+        },
+        {
+          "from": "none",
+          "to": "unavailable",
+          "cause": "external"
+        },
+        {
+          "from": "computed",
+          "to": "optimized"
+        },
+        {
+          "from": "computed",
+          "to": "stale"
+        },
+        {
+          "from": "optimized",
+          "to": "stale"
+        },
+        {
+          "from": "stale",
+          "to": "computed"
+        }
+      ]
+    },
+    "guide": {
+      "label": "Guide",
+      "description": "A public, read-only copy of a trip",
+      "states": {
+        "published": {},
+        "out-of-date": {},
+        "unpublished": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "published"
+        },
+        {
+          "from": "published",
+          "to": "out-of-date"
+        },
+        {
+          "from": "out-of-date",
+          "to": "published"
+        },
+        {
+          "from": "published",
+          "to": "unpublished"
+        },
+        {
+          "from": "unpublished",
+          "to": "published"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "Offline",
+      "surfaces": [
+        "phone",
+        "desk"
+      ]
+    },
+    "weak-signal": {
+      "label": "Weak, on-and-off signal",
+      "surfaces": [
+        "phone"
+      ],
+      "concerns": [
+        "object:offline-copy"
+      ]
+    },
+    "other-editor": {
+      "label": "Someone else is editing the trip at the same moment",
+      "surfaces": [
+        "phone",
+        "desk"
+      ],
+      "concerns": [
+        "object:item",
+        "object:expense",
+        "object:reservation"
+      ]
+    },
+    "device-tz-differs": {
+      "label": "The device's time zone is not the place's",
+      "concerns": [
+        "object:reservation",
+        "screen:Itinerary",
+        "screen:Reservation"
+      ]
+    },
+    "notifications-off": {
+      "label": "Notifications off",
+      "concerns": [
+        "actor:push"
+      ]
+    },
+    "plan": {
+      "label": "Plan",
+      "values": [
+        "paid",
+        "free"
+      ],
+      "concerns": [
+        "screen:Optimize route",
+        "screen:Offline download"
+      ]
+    },
+    "account": {
+      "label": "Has an account and is signed in",
+      "values": [
+        "signed-in",
+        "signed-out"
+      ],
+      "concerns": [
+        "screen:Join trip",
+        "screen:Guide"
+      ]
+    }
+  },
+  "rules": {
+    "r-last-write": {
+      "text": "When two people change the same field, the later save wins; the other person sees \"changed by …\" on that item.",
+      "decides": "condition:other-editor",
+      "appliesTo": {
+        "groups": [
+          "plan",
+          "res"
+        ]
+      }
+    },
+    "r-place-time": {
+      "text": "Every time is shown in the time zone of the place it happens in, never the device's. \"Today\" is today where the trip is.",
+      "decides": "condition:device-tz-differs"
+    },
+    "r-removed-member": {
+      "text": "A removed member keeps nothing: the trip leaves their list, and their offline copy is wiped at the next sync.",
+      "decides": "object:membership:removed"
+    },
+    "r-deleted-trip": {
+      "text": "Deleting a trip unpublishes its guide and removes the trip for every member.",
+      "decides": "object:trip:deleted"
+    }
+  },
+  "actors": {
+    "reader": {
+      "label": "Email reader (reads forwarded bookings)",
+      "kind": "agent"
+    },
+    "airline": {
+      "label": "Airline (sends booking and change emails)",
+      "kind": "external"
+    },
+    "push": {
+      "label": "Push notification service",
+      "kind": "external"
+    },
+    "maps": {
+      "label": "Map, search and routes provider",
+      "kind": "external"
+    }
+  }
+}

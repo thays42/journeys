@@ -1,0 +1,353 @@
+{
+  "id": "uc-bag-01",
+  "title": "Come back to a bag after a few days",
+  "goal": "pay-least",
+  "personas": [
+    "jordan"
+  ],
+  "group": "bag",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Jordan filled a bag on Sunday, waiting for the mid-week sale.",
+  "outcome": "The bag holds only what can still be bought, at today's prices, and Jordan knows what changed.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "bag-5-days-old",
+    "note": "Guest bag of 4 lines in this browser; account bag of 2 lines from the phone.",
+    "objects": {
+      "cart#guest": "active",
+      "cart#account": "active",
+      "line#gone": "in-bag",
+      "line#dearer": "in-bag",
+      "line#kept": "in-bag"
+    }
+  },
+  "steps": [
+    {
+      "id": "signin",
+      "actor": "jordan",
+      "action": "Open the site on the laptop and sign in.",
+      "response": "Signed in. The 4 lines from this browser join the 2 on the account: the bag shows 6.",
+      "surface": "desk",
+      "screen": "Sign in",
+      "screenState": "prompt",
+      "objects": [
+        "cart"
+      ],
+      "transitions": [
+        {
+          "object": "cart#guest",
+          "from": "active",
+          "to": "merged"
+        }
+      ],
+      "ends": {
+        "screen": "Cart",
+        "screenState": "merged-notice"
+      },
+      "inputs": [
+        "email",
+        "password"
+      ]
+    },
+    {
+      "id": "open",
+      "actor": "jordan",
+      "action": "Open the bag.",
+      "response": "Six lines: one says Sold out, one \"Price dropped $10\", one \"Sale ended, now $59.95\", three unchanged.",
+      "surface": "desk",
+      "screen": "Cart",
+      "screenState": "merged-notice",
+      "objects": [
+        "cart",
+        "line"
+      ],
+      "transitions": [
+        {
+          "object": "line#gone",
+          "from": "in-bag",
+          "to": "unavailable"
+        },
+        {
+          "object": "line#dearer",
+          "from": "in-bag",
+          "to": "price-changed"
+        }
+      ],
+      "note": "The bag is in three states at once (merged-notice, has-unavailable, has-price-change). A step takes one screenState. The transitions are on three different lines; the step cannot say which.",
+      "ends": {
+        "screen": "Cart",
+        "screenState": "has-unavailable"
+      }
+    },
+    {
+      "id": "tidy",
+      "actor": "jordan",
+      "action": "Remove the sold-out line and save the dearer one for later.",
+      "response": "Four lines; the total updates.",
+      "surface": "desk",
+      "screen": "Cart",
+      "screenState": "has-unavailable",
+      "objects": [
+        "line"
+      ],
+      "transitions": [
+        {
+          "object": "line#gone",
+          "from": "unavailable",
+          "to": "removed"
+        },
+        {
+          "object": "line#dearer",
+          "from": "price-changed",
+          "to": "in-bag"
+        },
+        {
+          "object": "line#dearer",
+          "from": "in-bag",
+          "to": "saved-for-later"
+        }
+      ],
+      "ends": {
+        "screen": "Cart",
+        "screenState": "filled"
+      }
+    },
+    {
+      "id": "checkout",
+      "actor": "jordan",
+      "action": "Tap Checkout.",
+      "response": "Checkout opens. Continues in uc-checkout-02.",
+      "surface": "desk",
+      "screen": "Cart",
+      "screenState": "filled",
+      "objects": [
+        "cart"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "wrong-password",
+      "at": "signin",
+      "when": "Wrong password.",
+      "steps": [
+        {
+          "id": "wrong-password_1",
+          "actor": "jordan",
+          "action": "Sign in.",
+          "response": "\"That email and password don't match.\"",
+          "surface": "desk",
+          "screen": "Sign in",
+          "screenState": "prompt",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "wrong-password"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "signin"
+      },
+      "answers": [
+        "input:password@signin"
+      ]
+    },
+    {
+      "id": "locked",
+      "at": "wrong-password_1",
+      "when": "It is the fifth wrong try.",
+      "steps": [
+        {
+          "id": "locked_1",
+          "actor": "jordan",
+          "action": "Sign in.",
+          "response": "\"Too many tries. Reset your password or try in 30 minutes.\"",
+          "surface": "desk",
+          "screen": "Sign in",
+          "screenState": "prompt",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "locked"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Locked out; the guest bag is still in the browser."
+      },
+      "note": "A loop with a count. The model has no way to say 'on the fifth pass'."
+    },
+    {
+      "id": "same-variant",
+      "at": "signin",
+      "when": "The same variant is in both bags.",
+      "steps": [
+        {
+          "id": "same-variant_1",
+          "actor": "jordan",
+          "action": "Sign in.",
+          "response": "The quantities add up: 2 of the same jeans.",
+          "surface": "desk",
+          "screen": "Sign in",
+          "screenState": "prompt",
+          "objects": [
+            "cart",
+            "line"
+          ],
+          "transitions": [
+            {
+              "object": "cart#guest",
+              "from": "active",
+              "to": "merged"
+            }
+          ],
+          "ends": {
+            "screen": "Cart",
+            "screenState": "merged-notice"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "tidy"
+      }
+    },
+    {
+      "id": "old-bag",
+      "at": "open",
+      "when": "The guest bag is older than 30 days.",
+      "steps": [
+        {
+          "id": "old-bag_1",
+          "actor": "jordan",
+          "action": "Open the bag.",
+          "response": "Only the 2 account lines; nothing says the others were dropped.",
+          "surface": "desk",
+          "screen": "Cart",
+          "screenState": "filled",
+          "objects": [
+            "cart"
+          ],
+          "transitions": [
+            {
+              "object": "cart#guest",
+              "from": "active",
+              "to": "abandoned"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "checkout"
+      }
+    },
+    {
+      "id": "all-sold-out",
+      "at": "open",
+      "when": "Every line is sold out.",
+      "steps": [
+        {
+          "id": "all-sold-out_1",
+          "actor": "jordan",
+          "action": "Open the bag.",
+          "response": "Six greyed lines; Checkout is disabled.",
+          "surface": "desk",
+          "screen": "Cart",
+          "screenState": "has-unavailable",
+          "objects": [
+            "line"
+          ],
+          "transitions": [
+            {
+              "object": "line#kept",
+              "from": "in-bag",
+              "to": "unavailable"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing to buy."
+      }
+    },
+    {
+      "id": "fewer-left",
+      "at": "open",
+      "when": "Jordan had 3 of one tee; only 1 is left.",
+      "steps": [
+        {
+          "id": "fewer-left_1",
+          "actor": "jordan",
+          "action": "Open the bag.",
+          "response": "\"Only 1 left: we changed the quantity.\"",
+          "surface": "desk",
+          "screen": "Cart",
+          "screenState": "has-unavailable",
+          "objects": [
+            "line"
+          ],
+          "transitions": [
+            {
+              "object": "line#kept",
+              "from": "in-bag",
+              "to": "quantity-reduced"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "tidy"
+      }
+    },
+    {
+      "id": "notify-me",
+      "at": "tidy",
+      "when": "Jordan wants the sold-out item when it returns.",
+      "steps": [
+        {
+          "id": "notify-me_1",
+          "actor": "jordan",
+          "action": "Tap Notify me on the sold-out line.",
+          "response": "The alert sheet, email filled in.",
+          "surface": "desk",
+          "screen": "Back-in-stock sheet",
+          "screenState": "subscribed"
+        }
+      ],
+      "end": {
+        "rejoin": "checkout"
+      }
+    },
+    {
+      "id": "never-signs-in",
+      "at": "signin",
+      "when": "Maya never signs in.",
+      "steps": [
+        {
+          "id": "never-signs-in_1",
+          "actor": "maya",
+          "action": "Open the site on her laptop; the bag was filled on her phone.",
+          "response": "The bag is empty. Nothing says why.",
+          "surface": "desk",
+          "screen": "Cart",
+          "screenState": "empty",
+          "objects": [
+            "cart"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She starts again or gives up."
+      },
+      "note": "A different persona and a different start, not a branch at step 1.",
+      "on": "condition:account=guest"
+    }
+  ],
+  "decisions": {}
+}

@@ -1,0 +1,418 @@
+{
+  "id": "uc-res-01",
+  "title": "Forward a flight confirmation and see it on the trip",
+  "goal": "one-place",
+  "personas": [
+    "ana"
+  ],
+  "group": "res",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "The airline's confirmation lands in Ana's inbox.",
+  "outcome": "The flight is on the right day of the right trip, at the right local times, without typing.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "confirmed": false
+  },
+  "steps": [
+    {
+      "id": "forward",
+      "actor": "ana",
+      "action": "Forward the airline's email to plans@wanderlist.example.",
+      "response": "",
+      "surface": "email",
+      "objects": [
+        "reservation"
+      ],
+      "transitions": [
+        {
+          "object": "reservation",
+          "from": "none",
+          "to": "received"
+        }
+      ],
+      "note": "Done in Ana's own mail app, an external screen.",
+      "screen": "Mail app"
+    },
+    {
+      "id": "read",
+      "actor": "reader",
+      "action": "Read the email: TP1351, Newark to Lisbon, leaves 11 May 23:10. Match it to the Lisbon trip by its dates.",
+      "response": "",
+      "surface": null,
+      "objects": [
+        "reservation",
+        "trip"
+      ],
+      "transitions": [
+        {
+          "object": "reservation",
+          "from": "received",
+          "to": "parsed"
+        },
+        {
+          "object": "reservation",
+          "from": "parsed",
+          "to": "confirmed"
+        }
+      ]
+    },
+    {
+      "id": "confirm-email",
+      "actor": "system",
+      "action": "Send \"We added your flight to Lisbon\".",
+      "response": "",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "import-confirmed",
+      "objects": [
+        "reservation"
+      ],
+      "viewer": "ana"
+    },
+    {
+      "id": "open",
+      "actor": "ana",
+      "action": "Open the trip.",
+      "response": "The flight is at the top of Day 1: \"Lands 11:05 Lisbon time (left 23:10 New York time, the day before)\".",
+      "surface": "phone",
+      "screen": "Itinerary",
+      "screenState": "days",
+      "objects": [
+        "reservation"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "work-address",
+      "at": "forward",
+      "when": "She forwards from her work address, which is not on her account.",
+      "steps": [
+        {
+          "id": "work-address_1",
+          "actor": "system",
+          "action": "No account matches the sender.",
+          "response": "A reply: \"We don't recognise this address. Add it in Settings.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "import-failed",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "none",
+              "to": "received"
+            },
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "failed"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing imported."
+      }
+    },
+    {
+      "id": "pdf",
+      "at": "read",
+      "when": "The details are in a PDF the reader cannot parse.",
+      "steps": [
+        {
+          "id": "pdf_1",
+          "actor": "reader",
+          "action": "Reading fails.",
+          "response": "\"We couldn't read this one. Add it by hand?\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "import-failed",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "failed"
+            }
+          ],
+          "viewer": "ana"
+        },
+        {
+          "id": "pdf_2",
+          "actor": "ana",
+          "action": "Open the link and type the flight in.",
+          "response": "The flight is on Day 1.",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "parse-failed",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "failed",
+              "to": "confirmed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "open"
+      },
+      "answers": [
+        "agent:reader@read"
+      ]
+    },
+    {
+      "id": "ambiguous-date",
+      "at": "read",
+      "when": "The date reads 05/12 and could be 12 May or 5 December.",
+      "steps": [
+        {
+          "id": "ambiguous-date_1",
+          "actor": "reader",
+          "action": "Hold the flight for review.",
+          "response": "\"Check your flight: we weren't sure of the date.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "import-confirmed",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "needs-review"
+            }
+          ],
+          "viewer": "ana"
+        },
+        {
+          "id": "ambiguous-date_2",
+          "actor": "ana",
+          "action": "Open the inbox in the app and pick 12 May.",
+          "response": "The flight is on Day 1.",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "needs-review",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "needs-review",
+              "to": "confirmed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "open"
+      },
+      "answers": [
+        "agent:reader@read"
+      ]
+    },
+    {
+      "id": "two-trips",
+      "at": "read",
+      "when": "Two of Ana's trips cover that date.",
+      "steps": [
+        {
+          "id": "two-trips_1",
+          "actor": "reader",
+          "action": "Hold the flight: which trip?",
+          "response": "\"Which trip is this for?\"",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "needs-review",
+          "objects": [
+            "reservation",
+            "trip"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "needs-review"
+            }
+          ],
+          "viewer": "ana"
+        },
+        {
+          "id": "two-trips_2",
+          "actor": "ana",
+          "action": "Pick Lisbon.",
+          "response": "The flight is on Day 1.",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "needs-review",
+          "objects": [
+            "reservation"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "needs-review",
+              "to": "confirmed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "open"
+      },
+      "answers": [
+        "agent:reader@read"
+      ]
+    },
+    {
+      "id": "duplicate",
+      "at": "read",
+      "when": "Ben already forwarded the same booking.",
+      "steps": [
+        {
+          "id": "duplicate_1",
+          "actor": "system",
+          "action": "The booking reference matches one on the trip.",
+          "response": "\"Already on your trip (added by Ben).\"",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "duplicate",
+          "objects": [
+            "reservation"
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "One flight on the trip, not two."
+      }
+    },
+    {
+      "id": "queue-slow",
+      "at": "read",
+      "when": "The reading queue is 20 minutes behind.",
+      "steps": [
+        {
+          "id": "queue-slow_1",
+          "actor": "ana",
+          "action": "Open the trip a minute after forwarding.",
+          "response": "No flight. The inbox says \"1 email being read\".",
+          "surface": "phone",
+          "screen": "Import inbox",
+          "screenState": "processing",
+          "objects": [
+            "reservation"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "read"
+      },
+      "note": "The external reader is slow. No condition covers it; it is found only because the screen has a state for it.",
+      "answers": [
+        "agent:reader@read"
+      ]
+    },
+    {
+      "id": "many-bookings",
+      "at": "read",
+      "when": "The email holds four flight legs and a hotel.",
+      "steps": [
+        {
+          "id": "many-bookings_1",
+          "actor": "reader",
+          "action": "Read five bookings from one email.",
+          "response": "\"We added 5 bookings to Lisbon.\" Two legs fall before the trip's first day.",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "import-confirmed",
+          "objects": [
+            "reservation",
+            "trip"
+          ],
+          "transitions": [
+            {
+              "object": "reservation",
+              "from": "received",
+              "to": "parsed"
+            },
+            {
+              "object": "reservation",
+              "from": "parsed",
+              "to": "confirmed"
+            }
+          ],
+          "viewer": "ana"
+        }
+      ],
+      "end": {
+        "rejoin": "open"
+      },
+      "note": "One received email becomes five reservations, each of which could be in a different state.",
+      "answers": [
+        "agent:reader@read"
+      ]
+    },
+    {
+      "id": "day-zero",
+      "at": "open",
+      "when": "The flight leaves the evening before Day 1.",
+      "steps": [
+        {
+          "id": "day-zero_1",
+          "actor": "ana",
+          "action": "Open the trip.",
+          "response": "\"Your flight leaves on 11 May, before the trip starts. Start the trip on 11 May?\"",
+          "surface": "phone",
+          "screen": "Itinerary",
+          "screenState": "days",
+          "objects": [
+            "reservation",
+            "trip"
+          ],
+          "ends": {
+            "screen": "Reservation",
+            "screenState": "two-time-zones"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The trip gets a Day 0."
+      }
+    }
+  ],
+  "decisions": {
+    "object:reservation:changed": {
+      "decision": "elsewhere",
+      "useCase": "uc-res-02",
+      "by": "owner"
+    },
+    "object:reservation:cancelled": {
+      "decision": "elsewhere",
+      "useCase": "uc-res-02",
+      "by": "owner"
+    }
+  },
+  "start": {
+    "objects": {
+      "reservation": "none",
+      "trip": "planning"
+    }
+  }
+}
