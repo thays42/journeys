@@ -699,7 +699,7 @@ def layers(m, u):
     L = ['sketch']
     if any(st.get('screen') for st in steps):
         L.append('screens')
-    if len(u.get('personas') or []) > 1 or any(m.kind(st.get('actor')) not in ('persona', 'system') or st.get('uses') or st.get('requires') or st.get('inputs') for st in steps):
+    if len(u.get('personas') or []) > 1 or any(m.kind(st.get('actor')) not in ('persona', 'system') or st.get('uses') or st.get('requires') or st.get('inputs') or st.get('optional') or st.get('checks') for st in steps):
         L.append('people')
     if any(st.get('transitions') for st in steps) or (u.get('start') or {}).get('objects'):
         L.append('objects')

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/explorer.js",
     "./model": "./src/model.js",
+    "./product": "./src/product/index.js",
     "./screen-client": "./src/screen-client.js",
     "./tokens.css": "./src/tokens.css",
     "./explorer.css": "./src/explorer.css",
