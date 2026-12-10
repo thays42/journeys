@@ -1,4 +1,4 @@
-// The stress fixtures and their golden files, written by docs/superpowers/stress/derive7.py (tools/golden.sh).
+// The stress fixtures and their golden files, written by tools/derive7.py (tools/golden.sh).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FIXTURES, readFixture, readGolden } from "./helpers/golden.js";

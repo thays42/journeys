@@ -1,8 +1,0 @@
-{
-  "id": "uc-stats-01",
-  "title": "See how many books I read this year",
-  "steps": [
-    { "action": "Tap the Year tab.", "response": "\"14 books in 2026\", then the titles by month with their stars.",
-      "screen": "Library", "ends": { "screen": "Year" } }
-  ]
-}

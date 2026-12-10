@@ -1,9 +1,0 @@
-{
-  "id": "uc-data-01",
-  "title": "Export my log to a CSV file",
-  "steps": [
-    { "action": "Open Settings, tap Export to CSV.", "response": "The phone's share sheet opens with reading-log.csv.",
-      "screen": "Settings", "ends": { "screen": "Share sheet" } },
-    { "action": "Choose Save to Files.", "response": "Saved. Back in Settings.", "ends": { "screen": "Settings" } }
-  ]
-}
