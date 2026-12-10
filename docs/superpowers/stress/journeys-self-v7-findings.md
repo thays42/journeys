@@ -3,6 +3,7 @@
 Spec: `docs/superpowers/specs/2026-12-09-product-model-design.md`, revision 7.
 Model: `.journeys/` at the repo root. Starting point: `docs/superpowers/stress/journeys-self-v3/.journeys/`.
 Pinned by `test/self-model.test.js`: `journeys validate .` has 0 errors, every screen with a `route` names a hash route `parseRoute` accepts, and every lens in `LENSES` has a screen.
+Since the gap fixes it is also example 3 (`examples/journeys/README.md`): every explorer screen has a preview that draws the real explorer on a frozen sample, the main use cases have beats, and `test/example-journeys.test.js` pins the counts in the last column below.
 
 How it was written: `journeys init`, then everything else through drafts accepted with `POST /__draft__` on `journeys serve`, as the explorer sends it:
 
@@ -13,23 +14,25 @@ How it was written: `journeys init`, then everything else through drafts accepte
 
 ## Counts
 
-| | v3 (derive3, 12 decisions) | v7 before decisions | v7 now |
-|---|---|---|---|
-| Personas / actors / goals | 2 / 4 / 6 | 2 / 3 / 4 | same |
-| Screens / objects / conditions / rules | 15 / 10 / 3 / 4 | 17 / 7 / 4 / 3 | same |
-| Use cases (sub-functions) | 13 (1) | 15 (1) | 15 (1) |
-| Extensions in use cases | 72 | 46 | 46 |
-| Product-wide extensions | 2 | 1 | 1 |
-| Candidates (per use case) | 249 | 68 (+3 per-use-case condition keys later) | 68 |
-| Open | 181 (191 before decisions) | 48, plus 2 product condition questions | 6 |
-| Handled / rule / not applicable / elsewhere | 50 / 7 / 7 / 4 | 17 / 0 / 0 / 0 | 17 / 0 / 29 / 16 |
-| Unpredicted | 21 (29%) | 29 (63%) | 29 (63%) |
-| Unreached states / uncaused transitions | 13 / 6 | 4 / 6 (after step 2) | 0 / 6 |
-| Screen questions / condition questions | – | 10 (all handled) / 2 open | 10 handled / 0 open (`condition:read-only` closed by a rule) |
+| | v3 (derive3, 12 decisions) | v7 before decisions | v7 after decisions | v7 after the gap fixes (now) |
+|---|---|---|---|---|
+| Personas / actors / goals | 2 / 4 / 6 | 2 / 3 / 4 | same | same |
+| Screens / objects / conditions / rules | 15 / 10 / 3 / 4 | 17 / 7 / 4 / 3 | same | same; 15 screens with a preview, 0 missing (2 external) |
+| Use cases (sub-functions) | 13 (1) | 15 (1) | 15 (1) | 15 (1) |
+| Extensions in use cases | 72 | 46 | 46 | 48 (+`no-reason`, +`one-group`; `some-only` no longer wanted) |
+| Product-wide extensions | 2 | 1 | 1 | 1 |
+| Candidates (per use case) | 249 | 68 (+3 per-use-case condition keys later) | 68 | 68 |
+| Open | 181 (191 before decisions) | 48, plus 2 product condition questions | 6 | 5 |
+| Handled / rule / not applicable / elsewhere | 50 / 7 / 7 / 4 | 17 / 0 / 0 / 0 | 17 / 0 / 29 / 16 | 17 / 0 / 30 / 16 |
+| Unpredicted | 21 (29%) | 29 (63%) | 29 (63%) | 30 (63%) |
+| Unreached states / uncaused transitions | 13 / 6 | 4 / 6 (after step 2) | 0 / 6 | 0 / 6 |
+| Screen questions / condition questions | – | 10 (all handled) / 2 open | 10 handled / 0 open (`condition:read-only` closed by a rule) | same |
 
 By kind (now): object 32, after 8, backout 6, condition 6, input 4, silent 4, agent 3, reverse 2, edit 2, external 1.
 
 Candidates fell from 249 to 68 mostly from revision 7's rule, not from a smaller model: screen questions are asked once per screen (10, not per step), conditions once per product, and `"mode": true` on the worker. The 6 left open are real questions I could not answer from the code: an empty reason on Not applicable (B1), clearing a field in place, a model file that no longer parses while serve runs, whether a done request that carried a draft is ever "read", a reader who never comments, and resolving a comment nobody addressed.
+
+After the gap fixes, 5 are open. `input:reason@pick` is handled by the new extension `no-reason` (Save decision stays off until there is a reason, and serve refuses one without). `some-only` in uc-model-01 now plays the per-group Accept in the Inbox, so it no longer answers `object:draft:ready` at the review step; that key moved to `look`, where the stale warning cannot show (A7), and is decided Not applicable with that reason. Unpredicted is 30 (one more): `some-only` now answers no question, so it counts as unpredicted; `no-reason` answers `input:reason@pick`, and the new `one-group` (uc-review-01) is not counted as unpredicted.
 
 Unpredicted rose to 63%. Almost all are alternative actions on the same screen at the same step: Elsewhere…, Keep open here, Make a rule…, the bulk bar, Draft an extension (uc-decide-01, 7 of 9); Press 3 instead of 2, no screens, nothing matches (uc-walk-01). The rule asks about objects, inputs and people, never "another button here". The spec expects these from the interview's "what else might this person want to do here?" (spec, "CLI and skills"), so this is the question working, but the Unpredicted tab of a UI-heavy product is mostly noise.
 
@@ -41,7 +44,7 @@ A2. **Derived transitions are still not walked.** `use-case: none → new` is `c
 
 A3. **Persistent chrome.** The worker status sits in the header on every page. A step is on one screen, so Header states are reached only through `views` (uc-queue-01 `claim`) or by making the Header the step's screen (uc-queue-02, the `disconnected` extension). The Header, Go to anything and the toast have no route and no lens; the router has no idea of them. Spec, "Use case file" (`views`) and "Navigation".
 
-A4. **A built screen with no preview is "missing".** All 15 explorer screens exist, but none has a preview page, so the Screens lens says "15 to build" and the rail "15 missing". Spec, "Defaults" (screen status derived: missing when it has no preview) and "Terms" (Missing). A model written after the product is built has no way to say "built, no mock" except the legacy `status: built`, which the explorer ignores.
+A4. **A built screen with no preview is "missing".** All 15 explorer screens exist, but none has a preview page, so the Screens lens says "15 to build" and the rail "15 missing". Spec, "Defaults" (screen status derived: missing when it has no preview) and "Terms" (Missing). A model written after the product is built has no way to say "built, no mock" except the legacy `status: built`, which the explorer ignores. Resolved for this model by previews: `examples/journeys/screens/explorer.html` mounts the real explorer on a frozen sample for every browser screen, so Screens says 0 missing.
 
 A5. **A product-wide extension that interrupts a step should retry it.** The spec's example ends `crash` with `rejoin: "resume"` (= next). With `mode: instead`, the interrupted step is skipped: the walk then warned "uc-queue-01 claim: request is none, step says from queued", because the disconnect replaced `ask`. Changed `disconnected` to `rejoin: "retry"`. Spec, "project.json", product-wide extensions. Fixed in the author skill.
 
@@ -59,9 +62,9 @@ A10. **The built file.** It is the same explorer, read-only, with comments kept 
 
 A Playwright pass over 17 routes of this model (every lens, three use cases on all tabs, two objects, two screens) had no page errors and no console errors.
 
-B1. **Not applicable saves with no reason** (not fixed: larger). The spec's Decisions say `not-applicable` has a reason. coverage.js (row and bulk), map.js (open branch and "Not here…"), conditions.js, screens.js and inbox.js send the reason only when typed, and `decisionEdit` in src/product/edits.js accepts none. Fixing it means a server refusal plus a disabled Save in six places. Left open in the model as `input:reason@pick` in uc-decide-01.
+B1. **Not applicable saves with no reason** (fixed since). The spec's Decisions say `not-applicable` has a reason. coverage.js (row and bulk), map.js (open branch and "Not here…"), conditions.js, screens.js and inbox.js send the reason only when typed, and `decisionEdit` in src/product/edits.js accepts none. Fixing it means a server refusal plus a disabled Save in six places. Was left open in the model as `input:reason@pick` in uc-decide-01. Fixed: every Not applicable form has a required reason and serve refuses an empty one; the model answers the key with the extension `no-reason`.
 
-B2. **No per-group Accept in the explorer** (not fixed: larger). The Walkthrough's Accept… takes the whole draft, or "the rest" when stale. Groups can be accepted one by one only through `POST /__draft__` with `groups`. Spec, "Drafts": "Groups can be accepted one by one at any time." Modelled as the wanted extension `some-only` in uc-model-01.
+B2. **No per-group Accept in the explorer** (fixed since). The Walkthrough's Accept… takes the whole draft, or "the rest" when stale. Groups can be accepted one by one only through `POST /__draft__` with `groups`. Spec, "Drafts": "Groups can be accepted one by one at any time." Was modelled as the wanted extension `some-only` in uc-model-01. Fixed: each group of a draft has its own Accept ("Accept these together" when it needs another group), in the Walkthrough and the Inbox. `some-only` now exists and plays it; uc-review-01 has the new extension `one-group`.
 
 ## C. Skills
 

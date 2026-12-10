@@ -1,0 +1,15 @@
+{
+  "id": "rq-20261210-0001",
+  "created": "2026-12-10T09:30:00Z",
+  "scope": {
+    "useCase": "uc-share-01",
+    "step": "open",
+    "candidates": [
+      "silent:reader@open"
+    ]
+  },
+  "kind": "draft-extension",
+  "text": "Draft an extension for: the reader opens the file and never comments.",
+  "status": "queued",
+  "requeues": 0
+}

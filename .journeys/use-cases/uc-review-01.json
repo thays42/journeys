@@ -22,7 +22,25 @@
       "ends": {
         "screen": "Map",
         "screenState": "draft-lane"
-      }
+      },
+      "state": {
+        "kind": "drafts"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "review-on-map",
+          "label": "Review on the map"
+        },
+        {
+          "screen": "Map",
+          "state": {
+            "uc": "uc-tasks-02"
+          }
+        }
+      ]
     },
     {
       "id": "play",
@@ -34,7 +52,37 @@
       "ends": {
         "screen": "Walkthrough",
         "screenState": "draft"
-      }
+      },
+      "state": {
+        "uc": "uc-tasks-02"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "tab:walkthrough",
+          "label": "press 2"
+        },
+        {
+          "screen": "Walkthrough",
+          "state": {
+            "uc": "uc-tasks-02"
+          }
+        },
+        {
+          "hold": 500
+        },
+        {
+          "tap": "scenario:draft",
+          "label": "pick Draft 2b"
+        },
+        {
+          "state": {
+            "scenario": "draft:d-due-gaps:done-meanwhile"
+          }
+        }
+      ]
     },
     {
       "id": "confirm",
@@ -46,7 +94,23 @@
       "ends": {
         "screen": "Walkthrough",
         "screenState": "confirm"
-      }
+      },
+      "state": {
+        "uc": "uc-tasks-02",
+        "scenario": "draft:d-due-gaps:done-meanwhile"
+      },
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "accept-open",
+          "label": "Accept all…"
+        },
+        {
+          "screen": "Walkthrough"
+        }
+      ]
     },
     {
       "id": "accept",
@@ -64,6 +128,27 @@
           "object": "draft",
           "from": "ready",
           "to": "accepted"
+        }
+      ],
+      "state": {
+        "uc": "uc-tasks-02",
+        "scenario": "draft:d-due-gaps:done-meanwhile"
+      },
+      "beats": [
+        {
+          "hold": 800
+        },
+        {
+          "tap": "accept",
+          "label": "Accept"
+        },
+        {
+          "screen": "Walkthrough",
+          "state": {
+            "sample": "accepted",
+            "uc": "uc-tasks-02",
+            "scenario": "done-meanwhile"
+          }
         }
       ]
     }
@@ -89,6 +174,9 @@
           "ends": {
             "screen": "Map",
             "screenState": "stale-lane"
+          },
+          "state": {
+            "kind": "drafts"
           }
         },
         {
@@ -108,12 +196,93 @@
               "from": "stale",
               "to": "accepted"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-reminders-01"
+          }
         }
       ],
       "end": {
         "outcome": "success",
         "text": "The groups that still apply are in the spec."
+      }
+    },
+    {
+      "id": "one-group",
+      "at": "confirm",
+      "when": "Only some of the draft's groups are right.",
+      "steps": [
+        {
+          "id": "g1",
+          "actor": "owner",
+          "action": "Click Accept on one group.",
+          "response": "The confirm names that group, and any group it needs, and says the other groups stay a draft.",
+          "screen": "Walkthrough",
+          "screenState": "draft",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "confirm"
+          },
+          "state": {
+            "uc": "uc-tasks-02",
+            "scenario": "draft:d-due-gaps:done-meanwhile"
+          },
+          "beats": [
+            {
+              "hold": 600
+            },
+            {
+              "tap": "group:2",
+              "label": "Accept on deleted-meanwhile"
+            },
+            {
+              "screen": "Walkthrough",
+              "state": {
+                "uc": "uc-tasks-02",
+                "scenario": "draft:d-due-gaps:done-meanwhile",
+                "group": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "actor": "owner",
+          "action": "Click Accept.",
+          "response": "Only that group is written. The draft stays in the Inbox with the groups not yet accepted.",
+          "screen": "Walkthrough",
+          "screenState": "confirm",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "draft"
+          },
+          "state": {
+            "uc": "uc-tasks-02",
+            "scenario": "draft:d-due-gaps:done-meanwhile",
+            "group": 2
+          },
+          "beats": [
+            {
+              "hold": 800
+            },
+            {
+              "tap": "accept",
+              "label": "Accept"
+            },
+            {
+              "screen": "Walkthrough",
+              "state": {
+                "sample": "one-group",
+                "uc": "uc-tasks-02",
+                "scenario": "draft:d-due-gaps:done-meanwhile"
+              }
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Part of the draft is in the spec; the rest waits as a draft."
       }
     },
     {
@@ -137,7 +306,13 @@
               "from": "ready",
               "to": "rejected"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-tasks-02",
+            "scenario": "draft:d-due-gaps:done-meanwhile",
+            "form": "reject",
+            "typed": "Alex cannot delete a task Sam has open."
+          }
         }
       ],
       "end": {
@@ -166,7 +341,13 @@
               "from": "none",
               "to": "queued"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-tasks-02",
+            "scenario": "draft:d-due-gaps:done-meanwhile",
+            "form": "revise",
+            "typed": "Say who finished it: Alex, by name."
+          }
         }
       ],
       "end": {
@@ -215,7 +396,12 @@
               "from": "accepted",
               "to": "ready"
             }
-          ]
+          ],
+          "state": {
+            "sample": "accepted",
+            "uc": "uc-tasks-02",
+            "scenario": "done-meanwhile"
+          }
         }
       ],
       "end": {

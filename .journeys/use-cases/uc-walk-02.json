@@ -18,7 +18,19 @@
       "ends": {
         "screen": "Screens",
         "screenState": "list"
-      }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "rail:screens",
+          "label": "Screens"
+        },
+        {
+          "screen": "Screens"
+        }
+      ]
     },
     {
       "id": "open",
@@ -30,7 +42,22 @@
       "ends": {
         "screen": "Screen",
         "screenState": "tiles"
-      }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "screen:Today",
+          "label": "Today"
+        },
+        {
+          "screen": "Screen",
+          "state": {
+            "name": "Today"
+          }
+        }
+      ]
     },
     {
       "id": "tile",

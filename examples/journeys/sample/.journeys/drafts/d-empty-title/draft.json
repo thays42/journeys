@@ -1,0 +1,48 @@
+{
+  "id": "d-empty-title",
+  "created": "2026-12-10T09:00:00Z",
+  "summary": "Saving with nothing typed: Add task stays off until there is text.",
+  "answers": [
+    "uc-tasks-01:input:title@type"
+  ],
+  "groups": [
+    {
+      "label": "Extension empty-title",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-tasks-01.json",
+          "path": "/extensions/-",
+          "refs": [
+            "#/steps/@save",
+            "project.json#/screens/Quick add/states/empty-title"
+          ],
+          "value": {
+            "id": "empty-title",
+            "at": "save",
+            "when": "Nothing is typed.",
+            "answers": [
+              "input:title@type"
+            ],
+            "steps": [
+              {
+                "id": "et1",
+                "action": "Tap Add task with the field empty.",
+                "response": "Add task stays off and the field says \"Type a task first\".",
+                "screen": "Quick add",
+                "screenState": "empty-title",
+                "state": {
+                  "sheet": 1,
+                  "draft": ""
+                }
+              }
+            ],
+            "end": {
+              "rejoin": "retry"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

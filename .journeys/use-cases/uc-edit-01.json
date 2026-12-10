@@ -23,12 +23,31 @@
       "ends": {
         "screen": "Definition",
         "screenState": "editing"
-      }
+      },
+      "state": {
+        "uc": "uc-tasks-03"
+      },
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "pencil:tick",
+          "label": "pencil on step 2"
+        },
+        {
+          "screen": "Definition",
+          "state": {
+            "uc": "uc-tasks-03",
+            "typed": "Tick off each task as it gets done."
+          }
+        }
+      ]
     },
     {
       "id": "save",
       "actor": "owner",
-      "action": "Type and press Enter.",
+      "action": "Type and click Save, or press Enter.",
       "response": "Written; the page shows the new text.",
       "screen": "Definition",
       "screenState": "editing",
@@ -44,6 +63,35 @@
           "object": "use-case",
           "from": "seen",
           "to": "seen"
+        }
+      ],
+      "state": {
+        "uc": "uc-tasks-03",
+        "typed": ""
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "type": "Tick off each task as soon as it is done.",
+          "into": "typed",
+          "ms": 30,
+          "label": "type"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "tap": "save",
+          "label": "Save"
+        },
+        {
+          "screen": "Definition",
+          "state": {
+            "sample": "edited",
+            "uc": "uc-tasks-03"
+          }
         }
       ]
     }
@@ -65,6 +113,9 @@
           "ends": {
             "screen": "Definition",
             "screenState": "conflict"
+          },
+          "state": {
+            "uc": "uc-tasks-03"
           }
         }
       ],
@@ -130,6 +181,10 @@
           "ends": {
             "screen": "History",
             "screenState": "list"
+          },
+          "state": {
+            "sample": "edited",
+            "uc": "uc-tasks-03"
           }
         }
       ],

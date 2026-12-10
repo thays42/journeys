@@ -18,7 +18,22 @@
       "ends": {
         "screen": "Conditions",
         "screenState": "no-scope"
-      }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "condition-row",
+          "label": "Set scope"
+        },
+        {
+          "screen": "Conditions",
+          "state": {
+            "c": "storage-full"
+          }
+        }
+      ]
     },
     {
       "id": "scope",
@@ -30,6 +45,9 @@
       "ends": {
         "screen": "Conditions",
         "screenState": "list"
+      },
+      "state": {
+        "c": "storage-full"
       }
     }
   ],

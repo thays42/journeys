@@ -1,0 +1,32 @@
+{
+  "id": "d-edit-words",
+  "created": "2026-12-09T16:40:00Z",
+  "summary": "Say where an edit in place is saved, in the words the page uses.",
+  "answers": [],
+  "groups": [
+    {
+      "label": "Step save action",
+      "ops": [
+        {
+          "op": "replace",
+          "file": "use-cases/uc-edit-01.json",
+          "path": "/steps/@save/action",
+          "base": "Type and press Enter.",
+          "value": "Type the new words and press Enter."
+        }
+      ]
+    },
+    {
+      "label": "Step pencil response",
+      "ops": [
+        {
+          "op": "replace",
+          "file": "use-cases/uc-edit-01.json",
+          "path": "/steps/@pencil/response",
+          "base": "The field opens and says Saves to .journeys/use-cases/<id>.json.",
+          "value": "The field opens in place, with Save and Cancel, and says Saves to .journeys/use-cases/<id>.json."
+        }
+      ]
+    }
+  ]
+}

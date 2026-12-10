@@ -42,6 +42,10 @@
       "ends": {
         "screen": "Object",
         "screenState": "lifecycle"
+      },
+      "state": {
+        "object": "list",
+        "transition": "private>archived"
       }
     }
   ],

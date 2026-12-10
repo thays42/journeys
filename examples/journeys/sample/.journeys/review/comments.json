@@ -1,0 +1,45 @@
+{
+  "comments": [
+    {
+      "id": "c-4ww12k",
+      "useCase": "uc-lists-01",
+      "step": "pick",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Does Alex see who sent the invite, or only the list name?",
+      "author": "Jordan",
+      "created": "2026-12-09T18:02:00.000Z",
+      "status": "addressed",
+      "replies": [
+        {
+          "author": "Claude",
+          "text": "Yes: the invite says \"Sam shared Groceries with you\". Step 2's response now says so.",
+          "at": "2026-12-10T08:15:00.000Z",
+          "status": "addressed"
+        }
+      ]
+    },
+    {
+      "id": "c-ws2eju",
+      "useCase": "uc-lists-01",
+      "step": "o1",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Offline: can Sam still see who the list is shared with?",
+      "author": "Jordan",
+      "created": "2026-12-09T18:05:00.000Z",
+      "status": "open",
+      "replies": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+/* The app's one stylesheet. The journey previews link it too, so a preview and the app cannot differ in style. */
+/* Dark follows the system (prefers-color-scheme). In a journey preview it follows the surface's colorScheme. */
+:root { color-scheme: light dark; --bg: #FFFFFF; --text: #16181D; --muted: #6A707C; --line: #ECEEF2; --soft: #F1F3F6; --accent: #3B6CF6; --ok: #1F8A4C; --ok-bg: #E8F7EE; --panel: #FFFFFF; --desk: #F7F8FA; --lift: #E4EBFF; --warn: #C2410C; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15171B; --text: #E9EBEF; --muted: #9AA0AB; --line: #2A2E35; --soft: #2A2E35; --ok: #6FD39A; --ok-bg: #1C3326; --panel: #1B1E23; --desk: #111317; --lift: #2F4A8A; --warn: #FB923C; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+
+/* Phone */
+.phone { position: relative; height: 100vh; overflow: hidden; }
+.phone .safe { height: 54px; }
+.phone header { padding: 8px 20px 12px; }
+.phone header small { color: var(--muted); font-size: 13px; }
+.phone header h1 { margin: 2px 0 0; font-size: 30px; }
+.phone ul { list-style: none; margin: 0; padding: 0 16px; }
+.phone li { display: flex; align-items: center; gap: 12px; height: 56px; border-bottom: 1px solid var(--line); font-size: 16px; cursor: pointer; }
+.phone li .box { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9AA0AB; flex: none; }
+.phone li.done .box { background: var(--accent); border-color: var(--accent); }
+.phone li.done span { color: #9AA0AB; text-decoration: line-through; }
+.phone li.new { background: rgba(59, 108, 246, var(--flash, 0)); border-radius: 10px; padding: 0 8px; }
+.phone .none { margin: 48px 20px; color: var(--muted); font-size: 16px; text-align: center; }
+.phone li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
+.phone .fab { position: absolute; right: 20px; bottom: 96px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #FFF; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.phone nav { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding-top: 12px; font-size: 12px; color: var(--muted); }
+.phone nav b { color: var(--accent); }
+.phone .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); }
+.phone .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--panel); border-radius: 16px 16px 0 0; padding: 20px; }
+.phone .sheet .input { height: 48px; border: 2px solid var(--accent); border-radius: 10px; padding: 12px; font-size: 17px; }
+.phone .sheet .caret { color: var(--accent); }
+.phone .sheet .row { display: flex; gap: 8px; margin-top: 12px; }
+.phone .sheet .pill { padding: 6px 12px; border-radius: 16px; background: var(--soft); font-size: 13px; }
+.phone .sheet .save { margin-top: 16px; height: 44px; border-radius: 10px; background: var(--accent); color: #FFF; display: flex; align-items: center; justify-content: center; font-weight: 600; cursor: pointer; }
+.phone .detail { padding: 8px 20px; }
+.phone .detail .back { color: var(--accent); cursor: pointer; }
+.phone .detail h2 { font-size: 24px; margin: 8px 0 20px; }
+.phone .field { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.phone .field span:last-child { color: var(--muted); }
+.phone .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.phone .empty .tick { width: 88px; height: 88px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 44px; display: flex; align-items: center; justify-content: center; }
+.phone .empty h2 { margin: 8px 0 0; font-size: 24px; }
+.phone .empty p { margin: 0; color: var(--muted); }
+
+/* Desk: the week planner */
+.desk { min-height: 100vh; background: var(--desk); }
+.desk .top { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.desk .top h1 { font-size: 22px; margin: 0; }
+.desk .btn { padding: 10px 16px; border-radius: 8px; background: var(--accent); color: #FFF; font-weight: 600; cursor: pointer; }
+.desk .btn.ok { background: #1F8A4C; }
+.desk .week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 48px 24px 24px; }
+.desk .day { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-height: 600px; padding: 12px; }
+.desk .day h2 { font-size: 14px; margin: 0 0 10px; display: flex; justify-content: space-between; }
+.desk .day h2 span { color: var(--muted); font-weight: 400; }
+.desk .day.over h2 span { color: var(--warn); font-weight: 600; }
+.desk .card { padding: 10px; border-radius: 8px; background: var(--soft); margin-bottom: 8px; font-size: 14px; cursor: grab; }
+.desk .card.lift { background: var(--lift); box-shadow: 0 6px 16px rgba(0, 0, 0, .18); transform: rotate(-2deg); }

@@ -1,0 +1,67 @@
+{
+  "id": "uc-lists-02",
+  "title": "Archive a finished list",
+  "goal": "household",
+  "personas": [
+    "sam"
+  ],
+  "status": "wanted",
+  "trigger": "The trip is over and the packing list is done.",
+  "outcome": "The list is out of the way but can still be found.",
+  "frequency": {
+    "cadence": "rarely"
+  },
+  "start": {
+    "objects": {
+      "list": "shared"
+    }
+  },
+  "steps": [
+    {
+      "id": "archive",
+      "actor": "sam",
+      "action": "Open the finished list, tap Archive.",
+      "response": "The list moves to Archived for both of them; Alex sees \"Sam archived this list\".",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "list",
+      "ends": {
+        "screen": "List",
+        "screenState": "archived"
+      },
+      "transitions": [
+        {
+          "object": "list",
+          "from": "shared",
+          "to": "archived"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "open-tasks",
+      "at": "archive",
+      "when": "The list still has open tasks.",
+      "steps": [
+        {
+          "id": "ot1",
+          "action": "Tap Archive.",
+          "response": "Todo asks: archive with 2 open tasks, or move them to Inbox first?",
+          "screen": "List",
+          "screenState": "list"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    }
+  ],
+  "decisions": {
+    "object:list:private": {
+      "decision": "not-applicable",
+      "reason": "Stopping sharing is its own choice, in the share sheet; archiving does not offer it.",
+      "by": "owner"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "rq-20261210-0002",
+  "created": "2026-12-10T09:40:00Z",
+  "scope": {
+    "useCase": "uc-queue-01",
+    "step": "review",
+    "candidates": [
+      "after:request:read"
+    ]
+  },
+  "kind": "draft-extension",
+  "text": "Draft an extension for: a done request that carried a draft is marked read.",
+  "status": "question",
+  "requeues": 0,
+  "question": "When you accept the draft a request carried, is the request read then, or does it stay in the Inbox until Mark read?",
+  "asked": "2026-12-10T09:44:00Z"
+}

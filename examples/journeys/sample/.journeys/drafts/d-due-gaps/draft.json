@@ -1,0 +1,77 @@
+{
+  "id": "d-due-gaps",
+  "request": "rq-20261210-0004",
+  "created": "2026-12-10T10:12:00Z",
+  "summary": "The task changes while Sam picks a date: Alex finished it, or deleted it.",
+  "answers": [
+    "uc-tasks-02:object:task:done",
+    "uc-tasks-02:object:task:deleted"
+  ],
+  "groups": [
+    {
+      "label": "Screen state Task detail: finished by someone else",
+      "ops": [
+        {
+          "op": "add",
+          "file": "project.json",
+          "path": "/screens/Task detail/states/finished-elsewhere",
+          "value": { "label": "Finished by Alex" }
+        }
+      ]
+    },
+    {
+      "label": "Extension done-meanwhile",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-tasks-02.json",
+          "path": "/extensions/-",
+          "refs": ["#/steps/@pick", "project.json#/screens/Task detail/states/finished-elsewhere"],
+          "value": {
+            "id": "done-meanwhile",
+            "at": "pick",
+            "when": "Alex ticks the task off while Sam picks a date.",
+            "start": { "objects": { "task": "done" } },
+            "steps": [
+              {
+                "id": "dm1",
+                "action": "Pick a date.",
+                "response": "The picker closes. The task shows \"Finished by Alex\" and keeps no date.",
+                "screen": "Task detail",
+                "screenState": "finished-elsewhere"
+              }
+            ],
+            "end": { "outcome": "success", "text": "Nothing left to schedule." }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Extension deleted-meanwhile",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-tasks-02.json",
+          "path": "/extensions/-",
+          "refs": ["#/steps/@pick"],
+          "value": {
+            "id": "deleted-meanwhile",
+            "at": "pick",
+            "when": "Alex deletes the task while Sam picks a date.",
+            "start": { "objects": { "task": "deleted" } },
+            "steps": [
+              {
+                "id": "dl1",
+                "action": "Pick a date.",
+                "response": "\"Alex deleted this task.\" The picker closes and Today shows without it.",
+                "screen": "Today",
+                "screenState": "list"
+              }
+            ],
+            "end": { "outcome": "failure", "text": "No date set: the task is gone." }
+          }
+        }
+      ]
+    }
+  ]
+}

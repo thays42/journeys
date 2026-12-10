@@ -21,7 +21,31 @@
       "ends": {
         "screen": "Go to anything",
         "screenState": "results"
-      }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "goto",
+          "label": "⌘K"
+        },
+        {
+          "screen": "Go to anything",
+          "state": {
+            "typed": ""
+          }
+        },
+        {
+          "hold": 300
+        },
+        {
+          "type": "capture",
+          "into": "typed",
+          "ms": 70,
+          "label": "type capture"
+        }
+      ]
     },
     {
       "id": "pick",
@@ -33,7 +57,25 @@
       "ends": {
         "screen": "Definition",
         "screenState": "read"
-      }
+      },
+      "state": {
+        "typed": "capture"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "palette:first",
+          "label": "Enter"
+        },
+        {
+          "screen": "Definition",
+          "state": {
+            "uc": "uc-tasks-01"
+          }
+        }
+      ]
     },
     {
       "id": "walk",
@@ -45,7 +87,25 @@
       "ends": {
         "screen": "Walkthrough",
         "screenState": "main"
-      }
+      },
+      "state": {
+        "uc": "uc-tasks-01"
+      },
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "tab:walkthrough",
+          "label": "press 2"
+        },
+        {
+          "screen": "Walkthrough",
+          "state": {
+            "uc": "uc-tasks-01"
+          }
+        }
+      ]
     },
     {
       "id": "step",
@@ -53,7 +113,24 @@
       "action": "Press → or Space through the steps.",
       "response": "Each step plays on its screen; the step list follows.",
       "screen": "Walkthrough",
-      "screenState": "main"
+      "screenState": "main",
+      "state": {
+        "uc": "uc-tasks-01"
+      },
+      "beats": [
+        {
+          "hold": 700
+        },
+        {
+          "tap": "next",
+          "label": "→"
+        },
+        {
+          "state": {
+            "at": 1
+          }
+        }
+      ]
     },
     {
       "id": "branch",
@@ -65,7 +142,27 @@
       "ends": {
         "screen": "Walkthrough",
         "screenState": "extension"
-      }
+      },
+      "state": {
+        "uc": "uc-tasks-01",
+        "at": 1
+      },
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "scenario:ext",
+          "label": "pick 1a"
+        },
+        {
+          "screen": "Walkthrough",
+          "state": {
+            "uc": "uc-tasks-01",
+            "scenario": "other-list"
+          }
+        }
+      ]
     }
   ],
   "extensions": [
@@ -84,6 +181,9 @@
           "ends": {
             "screen": "Go to anything",
             "screenState": "nothing"
+          },
+          "state": {
+            "typed": "zebra"
           }
         }
       ],
@@ -106,6 +206,9 @@
           "ends": {
             "screen": "Walkthrough",
             "screenState": "text"
+          },
+          "state": {
+            "uc": "uc-lists-03"
           }
         }
       ],
@@ -128,6 +231,9 @@
           "ends": {
             "screen": "Walkthrough",
             "screenState": "missing"
+          },
+          "state": {
+            "uc": "uc-tasks-02"
           }
         }
       ],
@@ -150,6 +256,9 @@
           "ends": {
             "screen": "Map",
             "screenState": "lanes"
+          },
+          "state": {
+            "uc": "uc-lists-01"
           }
         }
       ],

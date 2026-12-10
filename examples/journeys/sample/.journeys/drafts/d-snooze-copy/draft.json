@@ -1,0 +1,48 @@
+{
+  "id": "d-snooze-copy",
+  "created": "2026-12-09T16:40:00Z",
+  "summary": "Snooze says until when, and a reminder for a task deleted meanwhile.",
+  "answers": [
+    "uc-reminders-01:object:task:deleted"
+  ],
+  "groups": [
+    {
+      "label": "Step snooze response",
+      "ops": [
+        {
+          "op": "replace",
+          "file": "use-cases/uc-reminders-01.json",
+          "path": "/steps/@snooze/response",
+          "base": "The reminder goes away for an hour.",
+          "value": "The reminder goes away and says \"Until 7 pm\"."
+        }
+      ]
+    },
+    {
+      "label": "Extension deleted-before",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-reminders-01.json",
+          "path": "/extensions/-",
+          "refs": ["#/steps/@snooze"],
+          "value": {
+            "id": "deleted-before",
+            "at": "snooze",
+            "when": "Alex deleted the task after the reminder showed.",
+            "start": { "objects": { "task": "deleted" } },
+            "steps": [
+              {
+                "id": "db1",
+                "action": "Tap Snooze.",
+                "response": "The reminder closes: \"This task was deleted\".",
+                "screen": "Notification"
+              }
+            ],
+            "end": { "outcome": "failure", "text": "Nothing to snooze." }
+          }
+        }
+      ]
+    }
+  ]
+}

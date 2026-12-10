@@ -1,0 +1,232 @@
+{
+  "id": "uc-lists-01",
+  "title": "Share a list with Alex",
+  "goal": "household",
+  "personas": [
+    "sam",
+    "alex"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Alex keeps asking what we need from the shop.",
+  "outcome": "Both see the list; ticks on one phone show on the other.",
+  "frequency": {
+    "cadence": "rarely"
+  },
+  "start": {
+    "seed": "today",
+    "objects": {
+      "list": "private",
+      "person": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "sam",
+      "action": "Open the list, tap Share.",
+      "response": "The share sheet opens.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "list",
+      "objects": [
+        "list"
+      ],
+      "ends": {
+        "screen": "Share sheet",
+        "screenState": "contacts"
+      }
+    },
+    {
+      "id": "pick",
+      "action": "Pick Alex.",
+      "response": "Alex gets an invite: \"Sam shared Groceries with you\".",
+      "screen": "Share sheet",
+      "screenState": "contacts",
+      "requires": "owner",
+      "uses": [
+        "push"
+      ],
+      "transitions": [
+        {
+          "object": "person",
+          "from": "none",
+          "to": "invited"
+        }
+      ],
+      "views": [
+        {
+          "viewer": "alex",
+          "surface": "phone",
+          "screen": "Invite"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "actor": "alex",
+      "action": "Accept the invite.",
+      "response": "The list is on both phones.",
+      "screen": "Invite",
+      "ends": {
+        "screen": "List",
+        "screenState": "list"
+      },
+      "transitions": [
+        {
+          "object": "person",
+          "from": "invited",
+          "to": "member"
+        },
+        {
+          "object": "list",
+          "from": "private",
+          "to": "shared"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "offline",
+      "at": "open",
+      "when": "There is no connection.",
+      "on": "condition:offline",
+      "steps": [
+        {
+          "id": "o1",
+          "action": "Tap Share.",
+          "response": "Share is greyed out: needs a connection.",
+          "screen": "List",
+          "screenState": "list",
+          "ends": {
+            "screen": "Share sheet",
+            "screenState": "offline"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared."
+      }
+    },
+    {
+      "id": "no-account",
+      "at": "pick",
+      "when": "Alex has no Todo account.",
+      "steps": [
+        {
+          "id": "na1",
+          "action": "Pick Alex.",
+          "response": "The sheet says Alex is not on Todo and offers to send a link.",
+          "screen": "Share sheet",
+          "screenState": "not-on-todo"
+        },
+        {
+          "id": "na2",
+          "action": "Send the link.",
+          "response": "Alex gets a text with a link to join.",
+          "screen": "Share sheet",
+          "screenState": "not-on-todo",
+          "transitions": [
+            {
+              "object": "person",
+              "from": "none",
+              "to": "invited"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "already",
+      "at": "open",
+      "when": "The list is already shared with Alex.",
+      "start": {
+        "objects": {
+          "list": "shared",
+          "person": "member"
+        }
+      },
+      "steps": [
+        {
+          "id": "al1",
+          "action": "Tap Share.",
+          "response": "The sheet shows Alex as a member, with Stop sharing.",
+          "screen": "List",
+          "screenState": "list",
+          "ends": {
+            "screen": "Share sheet",
+            "screenState": "already-shared"
+          }
+        },
+        {
+          "id": "al2",
+          "action": "Tap Stop sharing.",
+          "response": "The list is Sam's alone again; Alex sees \"Sam stopped sharing this list\".",
+          "screen": "Share sheet",
+          "screenState": "already-shared",
+          "optional": true,
+          "transitions": [
+            {
+              "object": "list",
+              "from": "shared",
+              "to": "private"
+            }
+          ],
+          "ends": {
+            "screen": "List",
+            "screenState": "list"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Shared already; Sam may stop sharing."
+      }
+    },
+    {
+      "id": "no-answer",
+      "at": "accept",
+      "when": "Alex doesn't answer the invite.",
+      "answers": [
+        "silent:alex@accept"
+      ],
+      "steps": [
+        {
+          "id": "nw1",
+          "actor": "sam",
+          "action": "Open the share sheet again.",
+          "response": "It says \"Invite sent 3 days ago\", with Resend and Cancel.",
+          "screen": "Share sheet",
+          "screenState": "contacts"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared yet."
+      }
+    }
+  ],
+  "decisions": {
+    "permission:owner@pick": {
+      "decision": "not-applicable",
+      "reason": "Sam picks; Alex only accepts.",
+      "by": "owner"
+    },
+    "object:list:archived": {
+      "decision": "elsewhere",
+      "useCase": "uc-lists-02",
+      "by": "owner"
+    },
+    "external:push@pick": {
+      "decision": "not-applicable",
+      "reason": "The invite also shows in the app; push is a nicety.",
+      "by": "claude",
+      "reviewed": false
+    }
+  }
+}

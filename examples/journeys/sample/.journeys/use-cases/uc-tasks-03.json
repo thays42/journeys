@@ -1,0 +1,175 @@
+{
+  "id": "uc-tasks-03",
+  "title": "Clear today's list",
+  "goal": "promises",
+  "status": "exists",
+  "trigger": "Working through the day.",
+  "outcome": "Every task due today is done or moved.",
+  "frequency": {
+    "cadence": "daily"
+  },
+  "start": {
+    "seed": "today",
+    "objects": {
+      "task": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "tick",
+      "actor": "sam",
+      "action": "Tick off each task as it gets done.",
+      "response": "Each one is struck through; when the last one goes, Today gives way to the all-done screen.",
+      "surface": "phone",
+      "screen": "Today",
+      "screenState": "list",
+      "state": {},
+      "ends": {
+        "screen": "All done"
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "done"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "check:0"
+        },
+        {
+          "state": {
+            "done": [
+              0
+            ]
+          },
+          "label": "tick Reply to Jo"
+        },
+        {
+          "hold": 700
+        },
+        {
+          "tap": "check:1"
+        },
+        {
+          "state": {
+            "done": [
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "hold": 250
+        },
+        {
+          "tap": "check:2"
+        },
+        {
+          "state": {
+            "done": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        {
+          "hold": 250
+        },
+        {
+          "tap": "check:3"
+        },
+        {
+          "state": {
+            "done": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "hold": 500
+        },
+        {
+          "screen": "All done",
+          "state": {
+            "reveal": 0
+          }
+        },
+        {
+          "tween": "reveal",
+          "from": 0,
+          "to": 1,
+          "ms": 450,
+          "label": "all-done fades in"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "mistake",
+      "at": "tick",
+      "mode": "after",
+      "when": "Sam ticked the wrong task.",
+      "steps": [
+        {
+          "id": "mi1",
+          "action": "Tap the tick again.",
+          "response": "The task is open again.",
+          "screen": "Today",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "task",
+              "from": "done",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "not-needed",
+      "at": "tick",
+      "when": "A task is no longer needed.",
+      "steps": [
+        {
+          "id": "nn1",
+          "action": "Swipe the task left and tap Delete.",
+          "response": "The task leaves Today.",
+          "screen": "Today",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "task",
+              "from": "open",
+              "to": "deleted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "One less to do."
+      }
+    }
+  ],
+  "decisions": {
+    "object:task:done": {
+      "decision": "not-applicable",
+      "reason": "Ticking a ticked task unticks it; the mistake extension covers that.",
+      "by": "owner"
+    }
+  }
+}

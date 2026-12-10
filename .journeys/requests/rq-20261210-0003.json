@@ -1,0 +1,13 @@
+{
+  "id": "rq-20261210-0003",
+  "created": "2026-12-10T10:02:00Z",
+  "scope": {
+    "useCase": "uc-queue-01"
+  },
+  "kind": "ask",
+  "text": "Cancel also shows on a request Claude asked about and on a failed one. Draft those.",
+  "status": "done",
+  "requeues": 0,
+  "draft": "d-cancel-any",
+  "finished": "2026-12-10T10:12:00Z"
+}

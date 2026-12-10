@@ -1,0 +1,13 @@
+{
+  "id": "rq-20261210-0004",
+  "created": "2026-12-10T10:05:00Z",
+  "scope": {
+    "useCase": "uc-tasks-02"
+  },
+  "kind": "ask",
+  "text": "Alex can tick off or delete the task while Sam picks a date. Draft what Sam sees then.",
+  "status": "done",
+  "requeues": 0,
+  "draft": "d-due-gaps",
+  "finished": "2026-12-10T10:12:00Z"
+}

@@ -38,7 +38,10 @@
           "from": "unreviewed",
           "to": "made"
         }
-      ]
+      ],
+      "state": {
+        "uc": "uc-reminders-01"
+      }
     }
   ],
   "extensions": [
@@ -60,7 +63,10 @@
               "from": "unreviewed",
               "to": "none"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-reminders-01"
+          }
         }
       ],
       "end": {

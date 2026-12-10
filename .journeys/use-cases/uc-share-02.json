@@ -54,7 +54,10 @@
       "action": "Open the use case.",
       "response": "Each comment shows Addressed and Claude's reply.",
       "screen": "Definition",
-      "screenState": "comments"
+      "screenState": "comments",
+      "state": {
+        "uc": "uc-lists-01"
+      }
     },
     {
       "id": "resolve",

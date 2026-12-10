@@ -1,0 +1,67 @@
+{
+  "id": "d-cancel-any",
+  "request": "rq-20261210-0003",
+  "created": "2026-12-10T10:12:00Z",
+  "summary": "Cancel a request Claude asked about, or one that failed.",
+  "answers": [],
+  "groups": [
+    {
+      "label": "Extension cancel-question",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-queue-01.json",
+          "path": "/extensions/-",
+          "refs": ["#/steps/@draft"],
+          "value": {
+            "id": "cancel-question",
+            "at": "draft",
+            "when": "Claude asked a question, and the owner would rather drop the request.",
+            "start": { "objects": { "request": "question" } },
+            "steps": [
+              {
+                "id": "cq1",
+                "actor": "owner",
+                "action": "Click Cancel on the question in the Inbox.",
+                "response": "Cancelled; the question leaves the Inbox and the lane is open again.",
+                "screen": "Inbox",
+                "screenState": "question",
+                "transitions": [{ "object": "request", "from": "question", "to": "cancelled" }]
+              }
+            ],
+            "end": { "outcome": "failure", "text": "Nothing changes." }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Extension cancel-failed",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-queue-01.json",
+          "path": "/extensions/-",
+          "refs": ["#/steps/@draft"],
+          "value": {
+            "id": "cancel-failed",
+            "at": "draft",
+            "when": "Claude failed it, and the owner lets it go instead of Retry.",
+            "start": { "objects": { "request": "failed" } },
+            "steps": [
+              {
+                "id": "cf1",
+                "actor": "owner",
+                "action": "Click Cancel on the failed request in the Inbox.",
+                "response": "Cancelled; the row leaves the Inbox.",
+                "screen": "Inbox",
+                "screenState": "rows",
+                "transitions": [{ "object": "request", "from": "failed", "to": "cancelled" }]
+              }
+            ],
+            "end": { "outcome": "failure", "text": "Nothing changes." }
+          }
+        }
+      ]
+    }
+  ]
+}

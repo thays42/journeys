@@ -44,6 +44,9 @@
       "ends": {
         "screen": "Inbox",
         "screenState": "rows"
+      },
+      "state": {
+        "sample": "interview-draft"
       }
     },
     {
@@ -76,7 +79,10 @@
           "from": "new",
           "to": "seen"
         }
-      ]
+      ],
+      "state": {
+        "sample": "interviewed"
+      }
     }
   ],
   "extensions": [
@@ -118,15 +124,30 @@
       "id": "some-only",
       "at": "review",
       "when": "The owner wants only some of the new use cases.",
-      "status": "wanted",
       "steps": [
         {
           "id": "p1",
           "actor": "owner",
-          "action": "Accept the use cases one at a time.",
-          "response": "The page accepts the whole draft; picking groups is only in the server API.",
-          "screen": "Walkthrough",
-          "screenState": "draft"
+          "action": "Click Accept on the Project group, then Accept.",
+          "response": "Only project.json is written. Each use case stays in the draft with its own Accept.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "state": {
+            "sample": "interview-draft",
+            "kind": "drafts"
+          }
+        },
+        {
+          "id": "p2",
+          "actor": "owner",
+          "action": "Accept the use cases that are right, one at a time; Revise the others.",
+          "response": "Each Accept writes one use case file.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "state": {
+            "sample": "interview-project",
+            "kind": "drafts"
+          }
         }
       ],
       "end": {
@@ -148,6 +169,9 @@
           "ends": {
             "screen": "Use cases",
             "screenState": "empty"
+          },
+          "state": {
+            "sample": "first-run"
           }
         }
       ],
@@ -180,6 +204,11 @@
     "object:draft:discarded": {
       "decision": "not-applicable",
       "reason": "An interview draft has no request, so nothing can cancel it.",
+      "by": "owner"
+    },
+    "object:draft:ready": {
+      "decision": "not-applicable",
+      "reason": "The stale warning shows only while a field the draft changes is being edited; looking edits nothing.",
       "by": "owner"
     },
     "object:draft:stale": {

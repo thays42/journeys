@@ -47,6 +47,9 @@
           "ends": {
             "screen": "Inbox",
             "screenState": "outside"
+          },
+          "state": {
+            "sample": "outside-git"
           }
         }
       ],

@@ -23,13 +23,28 @@
       "ends": {
         "screen": "Coverage",
         "screenState": "open"
-      }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "rail:coverage",
+          "label": "Coverage"
+        },
+        {
+          "screen": "Coverage",
+          "state": {
+            "uc": "uc-lists-01"
+          }
+        }
+      ]
     },
     {
       "id": "pick",
       "actor": "owner",
       "action": "Click Not applicable… on a row and type why.",
-      "response": "A reason field opens on the row.",
+      "response": "A reason field opens on the row; Save decision is off until it has text.",
       "screen": "Coverage",
       "screenState": "open",
       "ends": {
@@ -38,6 +53,34 @@
       },
       "inputs": [
         "reason"
+      ],
+      "state": {
+        "uc": "uc-lists-01"
+      },
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "row:na",
+          "label": "Not applicable…"
+        },
+        {
+          "screen": "Coverage",
+          "state": {
+            "uc": "uc-lists-01",
+            "typed": ""
+          }
+        },
+        {
+          "hold": 300
+        },
+        {
+          "type": "Sam can only pick people already on Todo; others get a link.",
+          "into": "typed",
+          "ms": 25,
+          "label": "type why"
+        }
       ]
     },
     {
@@ -57,10 +100,55 @@
           "from": "none",
           "to": "made"
         }
+      ],
+      "state": {
+        "uc": "uc-lists-01",
+        "typed": "Sam can only pick people already on Todo; others get a link."
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "save-decision",
+          "label": "Save decision"
+        },
+        {
+          "screen": "Coverage",
+          "state": {
+            "sample": "decided-one",
+            "uc": "uc-lists-01"
+          }
+        }
       ]
     }
   ],
   "extensions": [
+    {
+      "id": "no-reason",
+      "at": "pick",
+      "when": "The owner gives no reason.",
+      "answers": [
+        "input:reason@pick"
+      ],
+      "steps": [
+        {
+          "id": "nr1",
+          "actor": "owner",
+          "action": "Click Not applicable… and leave the reason empty.",
+          "response": "Save decision stays off and says A reason is needed to save. serve refuses a Not applicable with no reason too.",
+          "screen": "Coverage",
+          "screenState": "reason",
+          "state": {
+            "uc": "uc-lists-01",
+            "typed": ""
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
     {
       "id": "elsewhere",
       "at": "pick",
@@ -72,7 +160,12 @@
           "action": "Click Elsewhere… and pick the use case.",
           "response": "A list of the use cases opens on the row.",
           "screen": "Coverage",
-          "screenState": "open"
+          "screenState": "open",
+          "state": {
+            "uc": "uc-lists-01",
+            "form": "elsewhere",
+            "elsewhere": "uc-lists-03"
+          }
         }
       ],
       "end": {
@@ -202,7 +295,10 @@
               "from": "none",
               "to": "queued"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-lists-01"
+          }
         }
       ],
       "end": {
@@ -251,7 +347,11 @@
           "action": "Click Save decision.",
           "response": "The save is refused; the page loads the file again.",
           "screen": "Coverage",
-          "screenState": "reason"
+          "screenState": "reason",
+          "state": {
+            "uc": "uc-lists-01",
+            "typed": "Sam can only pick people already on Todo; others get a link."
+          }
         }
       ],
       "end": {

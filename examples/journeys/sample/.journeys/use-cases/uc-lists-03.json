@@ -1,0 +1,14 @@
+{
+  "id": "uc-lists-03",
+  "title": "Merge two lists",
+  "goal": "household",
+  "trigger": "Sam and Alex both kept a shopping list.",
+  "outcome": "One list with every task once.",
+  "steps": [
+    { "id": "pick", "actor": "sam", "action": "Open one list and choose Merge with…, then the other list.", "response": "Todo shows the tasks both lists have and asks which name to keep." },
+    { "id": "name", "action": "Keep the name Groceries.", "response": "One list is left; tasks in both are kept once." }
+  ],
+  "extensions": [
+    { "id": "shared", "at": "pick", "when": "The other list is shared with someone else.", "steps": [ { "id": "sh1", "action": "Choose the shared list.", "response": "Todo says the merged list keeps the sharing of the one kept." } ], "end": { "rejoin": "next" } }
+  ]
+}

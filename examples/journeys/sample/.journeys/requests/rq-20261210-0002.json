@@ -1,0 +1,17 @@
+{
+  "id": "rq-20261210-0002",
+  "created": "2026-12-10T09:40:00Z",
+  "scope": {
+    "useCase": "uc-lists-01",
+    "step": "accept",
+    "candidates": [
+      "reverse:list:shared>private"
+    ]
+  },
+  "kind": "draft-extension",
+  "text": "Draft an extension for: Sam stops sharing the list.",
+  "status": "question",
+  "requeues": 0,
+  "question": "When Sam stops sharing, does Alex keep a copy of the list, or does it go from Alex's phone at once?",
+  "asked": "2026-12-10T09:44:00Z"
+}

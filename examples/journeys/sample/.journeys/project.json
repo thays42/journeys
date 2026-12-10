@@ -1,0 +1,379 @@
+{
+  "project": {
+    "name": "Todo",
+    "description": "A frozen copy of the todo example: the sample data the Journeys previews draw. The app is in ../app/; its previews in ../screens/."
+  },
+  "surfaces": {
+    "phone": {
+      "label": "Phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "watch": {
+      "label": "Watch",
+      "frame": "phone"
+    },
+    "desk": {
+      "label": "Desk",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "colorScheme": "dark"
+    }
+  },
+  "personas": {
+    "sam": {
+      "label": "Sam",
+      "description": "Keeps the lists; owner of the shared ones",
+      "roles": [
+        "owner"
+      ]
+    },
+    "alex": {
+      "label": "Alex",
+      "description": "Sam's partner, edits the lists Sam shares"
+    }
+  },
+  "actors": {
+    "push": {
+      "label": "Push service",
+      "kind": "external"
+    },
+    "clock": {
+      "label": "Clock",
+      "kind": "timer"
+    }
+  },
+  "goals": {
+    "promises": {
+      "title": "Stay on top of what I've promised people",
+      "personas": [
+        "sam"
+      ]
+    },
+    "household": {
+      "title": "Run the household together",
+      "personas": [
+        "sam",
+        "alex"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "tasks",
+      "label": "Tasks"
+    },
+    {
+      "id": "reminders",
+      "label": "Reminders"
+    },
+    {
+      "id": "lists",
+      "label": "Lists"
+    }
+  ],
+  "screens": {
+    "Today": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "route": "/",
+      "description": "Today's tasks, grouped by list.",
+      "states": {
+        "list": {
+          "label": "Today's tasks",
+          "default": true
+        },
+        "empty": {
+          "label": "No tasks yet",
+          "when": "condition:first-run"
+        },
+        "offline": {
+          "label": "Offline banner",
+          "when": "condition:offline"
+        }
+      }
+    },
+    "Quick add": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Bottom sheet for adding a task in one line.",
+      "states": {
+        "typing": {
+          "label": "Typing",
+          "default": true
+        },
+        "empty-title": {
+          "label": "Nothing typed: Add task is off"
+        }
+      }
+    },
+    "Task detail": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "route": "/tasks/:id",
+      "description": "One task: its list, due time and reminder.",
+      "states": {
+        "detail": {
+          "label": "Task",
+          "default": true
+        },
+        "snoozed": {
+          "label": "Reminder snoozed"
+        }
+      }
+    },
+    "All done": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Empty state when today is cleared."
+    },
+    "Date picker": {
+      "surface": "phone"
+    },
+    "Notification": {
+      "surface": "watch",
+      "external": true,
+      "description": "System notification. Built by the OS, no preview."
+    },
+    "List": {
+      "surface": "phone",
+      "description": "One list and its tasks.",
+      "states": {
+        "list": {
+          "label": "Tasks on the list",
+          "default": true
+        },
+        "archived": {
+          "label": "Archived, read-only",
+          "when": "object:list:archived"
+        }
+      }
+    },
+    "Share sheet": {
+      "surface": "phone",
+      "states": {
+        "contacts": {
+          "label": "Contacts",
+          "default": true
+        },
+        "not-on-todo": {
+          "label": "Person not on Todo"
+        },
+        "offline": {
+          "label": "Offline",
+          "when": "condition:offline"
+        },
+        "already-shared": {
+          "label": "Already shared",
+          "when": "object:list:shared"
+        },
+        "searching": {
+          "label": "Searching",
+          "ask": false
+        }
+      }
+    },
+    "Invite": {
+      "surface": "phone",
+      "description": "Alex's invite to a shared list."
+    },
+    "Week planner": {
+      "surface": "desk",
+      "preview": "../screens/planner.html",
+      "route": "/planner",
+      "description": "The week's tasks by day, on the desk. Shown in the dark scheme.",
+      "states": {
+        "plan": {
+          "label": "The week as drafted",
+          "default": true
+        },
+        "confirmed": {
+          "label": "Plan confirmed"
+        }
+      }
+    }
+  },
+  "objects": {
+    "task": {
+      "label": "Task",
+      "description": "One thing to do, on a list",
+      "states": {
+        "open": {
+          "label": "Open"
+        },
+        "done": {
+          "label": "Done"
+        },
+        "deleted": {
+          "label": "Deleted",
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "to": "done"
+        },
+        {
+          "from": "done",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "to": "open"
+        },
+        {
+          "from": "*",
+          "to": "deleted"
+        }
+      ]
+    },
+    "list": {
+      "label": "List",
+      "description": "A named set of tasks; can be shared",
+      "states": {
+        "private": {
+          "label": "Private"
+        },
+        "shared": {
+          "label": "Shared"
+        },
+        "archived": {
+          "label": "Archived"
+        },
+        "deleted": {
+          "label": "Deleted",
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "private",
+          "to": "shared"
+        },
+        {
+          "from": "shared",
+          "to": "private"
+        },
+        {
+          "from": "private",
+          "to": "archived"
+        },
+        {
+          "from": "shared",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": "private"
+        },
+        {
+          "from": "archived",
+          "to": "deleted",
+          "cause": "timer"
+        }
+      ]
+    },
+    "person": {
+      "label": "Person",
+      "description": "Someone Sam shares a list with",
+      "states": {
+        "invited": {
+          "label": "Invited"
+        },
+        "member": {
+          "label": "Member"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "invited"
+        },
+        {
+          "from": "invited",
+          "to": "member"
+        },
+        {
+          "from": "invited",
+          "to": "none",
+          "cause": "timer"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "Offline",
+      "description": "No connection on the phone or the desk.",
+      "surfaces": [
+        "phone",
+        "desk"
+      ]
+    },
+    "first-run": {
+      "label": "First run",
+      "description": "The app is new: no lists and no tasks yet.",
+      "concerns": [
+        "screen:Today"
+      ]
+    },
+    "notifications-off": {
+      "label": "Notifications off",
+      "description": "The phone does not let Todo show notifications.",
+      "concerns": [
+        "actor:push"
+      ],
+      "ask": "per-use-case"
+    },
+    "storage-full": {
+      "label": "Phone storage is full"
+    }
+  },
+  "rules": {
+    "r-offline": {
+      "text": "Offline, everything stays usable; changes are kept on the device and sent when the connection is back.",
+      "decides": "condition:offline"
+    },
+    "r-task-exists": {
+      "text": "A task that no longer exists has no page: a link to it opens Today with \"That task was deleted\".",
+      "decides": "object:task:none"
+    },
+    "r-push": {
+      "text": "Push is best effort: whatever push says also shows in the app the next time it opens.",
+      "decides": "external:push@*"
+    }
+  },
+  "extensions": [
+    {
+      "id": "crash",
+      "at": "*",
+      "when": "The app crashes.",
+      "appliesTo": {
+        "surfaces": [
+          "phone"
+        ]
+      },
+      "steps": [
+        {
+          "id": "c1",
+          "actor": "system",
+          "action": "Restart the app.",
+          "response": "It opens where Sam was; unsaved text is restored.",
+          "screen": "Today"
+        }
+      ],
+      "end": {
+        "rejoin": "resume"
+      }
+    }
+  ]
+}

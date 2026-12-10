@@ -35,6 +35,40 @@
           "from": "none",
           "to": "queued"
         }
+      ],
+      "state": {
+        "sample": "before-ask",
+        "uc": "uc-tasks-02",
+        "typed": ""
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "ask-box",
+          "label": "the Ask box"
+        },
+        {
+          "type": "Alex can tick off or delete the task while Sam picks a date. Draft what Sam sees then.",
+          "into": "typed",
+          "ms": 20,
+          "label": "type the ask"
+        },
+        {
+          "hold": 300
+        },
+        {
+          "tap": "ask-send",
+          "label": "Ask Claude"
+        },
+        {
+          "screen": "Map",
+          "state": {
+            "sample": "asked",
+            "uc": "uc-tasks-02"
+          }
+        }
       ]
     },
     {
@@ -62,7 +96,10 @@
           "from": "listening",
           "to": "working"
         }
-      ]
+      ],
+      "state": {
+        "uc": "uc-tasks-02"
+      }
     },
     {
       "id": "draft",
@@ -87,7 +124,10 @@
           "from": "working",
           "to": "listening"
         }
-      ]
+      ],
+      "state": {
+        "uc": "uc-tasks-02"
+      }
     },
     {
       "id": "review",
@@ -146,7 +186,8 @@
               "from": "working",
               "to": "listening"
             }
-          ]
+          ],
+          "state": {}
         },
         {
           "id": "q2",
@@ -164,7 +205,11 @@
               "from": "question",
               "to": "queued"
             }
-          ]
+          ],
+          "state": {
+            "answering": true,
+            "typed": "No: it goes from Alex's phone at once."
+          }
         }
       ],
       "end": {
@@ -179,7 +224,7 @@
         {
           "id": "f1",
           "actor": "claude",
-          "response": "Claude fails it with a message; the lane says Failed, with Retry.",
+          "response": "Claude fails it with a message; the Map's Ask box and the Inbox say Failed, with the reason.",
           "viewer": "owner",
           "screen": "Map",
           "screenState": "failed",
@@ -194,22 +239,29 @@
               "from": "working",
               "to": "listening"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-tasks-02"
+          }
         },
         {
           "id": "f2",
           "actor": "owner",
-          "action": "Click Retry.",
+          "action": "Click Retry on the request in the Inbox.",
           "response": "Queued again.",
-          "screen": "Map",
-          "screenState": "failed",
+          "screen": "Inbox",
+          "screenState": "rows",
           "transitions": [
             {
               "object": "request",
               "from": "failed",
               "to": "queued"
             }
-          ]
+          ],
+          "state": {
+            "sample": "failed",
+            "kind": "requests"
+          }
         }
       ],
       "end": {
@@ -234,7 +286,8 @@
               "from": "working",
               "to": "done"
             }
-          ]
+          ],
+          "state": {}
         },
         {
           "id": "r2",
@@ -306,7 +359,10 @@
               "from": "working",
               "to": "absent"
             }
-          ]
+          ],
+          "state": {
+            "uc": "uc-tasks-02"
+          }
         }
       ],
       "end": {

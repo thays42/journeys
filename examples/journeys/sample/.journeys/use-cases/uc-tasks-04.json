@@ -1,0 +1,162 @@
+{
+  "id": "uc-tasks-04",
+  "title": "Plan the week",
+  "goal": "promises",
+  "status": "wanted",
+  "trigger": "Sunday evening.",
+  "outcome": "Each day has a realistic set of tasks.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "steps": [
+    {
+      "id": "spread",
+      "actor": "system",
+      "viewer": "sam",
+      "response": "A spread of the week's tasks by effort is ready when the planner opens."
+    },
+    {
+      "id": "plan",
+      "actor": "sam",
+      "action": "Open the planner, drag tasks off Monday and confirm the plan.",
+      "response": "Each day's count follows the cards as they land, and the button turns to Plan confirmed.",
+      "surface": "desk",
+      "screen": "Week planner",
+      "screenState": "plan",
+      "ends": {
+        "screen": "Week planner",
+        "screenState": "confirmed"
+      },
+      "highlight": {
+        "x": 24,
+        "y": 120,
+        "w": 230,
+        "h": 600,
+        "text": "Monday is over capacity: show it."
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "card:Book the dentist",
+          "label": "pick up Book the dentist"
+        },
+        {
+          "state": {
+            "lift": "Book the dentist"
+          },
+          "label": "card lifts"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "state": {
+            "lift": null,
+            "moves": [
+              {
+                "task": "Book the dentist",
+                "to": "Thu"
+              }
+            ]
+          },
+          "label": "drop on Thursday"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "tap": "card:Fix the bike",
+          "label": "pick up Fix the bike"
+        },
+        {
+          "state": {
+            "lift": "Fix the bike"
+          },
+          "label": "card lifts"
+        },
+        {
+          "hold": 400
+        },
+        {
+          "state": {
+            "lift": null,
+            "moves": [
+              {
+                "task": "Book the dentist",
+                "to": "Thu"
+              },
+              {
+                "task": "Fix the bike",
+                "to": "Fri"
+              }
+            ]
+          },
+          "label": "drop on Friday"
+        },
+        {
+          "hold": 600
+        },
+        {
+          "tap": "confirm"
+        },
+        {
+          "state": {
+            "confirmed": true
+          },
+          "label": "plan confirmed"
+        }
+      ]
+    },
+    {
+      "id": "monday",
+      "action": "Monday morning, open Today on the phone.",
+      "response": "It shows only Monday's share of the plan.",
+      "surface": "phone",
+      "screen": "Today",
+      "screenState": "list",
+      "state": {
+        "done": []
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "too-much",
+      "at": "plan",
+      "when": "The week has more tasks than days can hold.",
+      "steps": [
+        {
+          "id": "tm1",
+          "action": "Try to confirm with Monday still over capacity.",
+          "response": "Monday is marked red; Confirm asks to move two tasks first.",
+          "surface": "desk",
+          "screen": "Week planner",
+          "screenState": "plan"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "empty-week",
+      "at": "plan",
+      "when": "Nothing is due this week.",
+      "steps": [
+        {
+          "id": "ew1",
+          "action": "Open the planner.",
+          "response": "Every day is empty. The planner says \"Nothing planned yet\" and offers last week's leftovers.",
+          "screen": "Week planner"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Nothing to spread."
+      }
+    }
+  ],
+  "decisions": {}
+}

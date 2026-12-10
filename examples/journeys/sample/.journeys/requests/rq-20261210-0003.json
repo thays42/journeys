@@ -1,0 +1,11 @@
+{
+  "id": "rq-20261210-0003",
+  "created": "2026-12-10T09:50:00Z",
+  "scope": {},
+  "kind": "ask",
+  "text": "Why is first run still open?",
+  "status": "done",
+  "requeues": 0,
+  "reply": "No decision, rule or product-wide extension says what the app shows with no tasks yet. Today has an empty state, but no scenario shows it. A rule such as \"With no tasks, Today shows a short hint and the + button\" would close it.",
+  "finished": "2026-12-10T09:53:00Z"
+}

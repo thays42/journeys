@@ -134,7 +134,8 @@
           "label": "Disconnected from serve; read-only until it is back",
           "when": "condition:serve-stopped"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Go to anything": {
       "surface": "browser",
@@ -147,7 +148,8 @@
         "nothing": {
           "label": "Nothing matches."
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Inbox": {
       "surface": "browser",
@@ -179,7 +181,8 @@
           "label": "Unreviewed decisions",
           "when": "object:decision:unreviewed"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Coverage": {
       "surface": "browser",
@@ -215,7 +218,8 @@
         "empty": {
           "label": "Nothing open"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "History": {
       "surface": "browser",
@@ -231,7 +235,8 @@
         "refused": {
           "label": "Undo refused, with Ask Claude to undo it"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Use cases": {
       "surface": "browser",
@@ -253,7 +258,8 @@
           "label": "No use cases",
           "when": "condition:first-run"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Definition": {
       "surface": "browser",
@@ -283,7 +289,8 @@
           "label": "Comments, with Claude's replies",
           "when": "object:comment:addressed"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Walkthrough": {
       "surface": "browser",
@@ -318,7 +325,8 @@
         "missing": {
           "label": "Missing screen: no preview yet"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Map": {
       "surface": "browser",
@@ -352,7 +360,8 @@
           "label": "Stale draft lane",
           "when": "object:draft:stale"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Screens": {
       "surface": "browser",
@@ -362,7 +371,8 @@
           "label": "Missing first, ranked to build",
           "default": true
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Screen": {
       "surface": "browser",
@@ -378,7 +388,8 @@
         "not-drawn": {
           "label": "Not drawn by the preview"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Objects": {
       "surface": "browser",
@@ -388,7 +399,8 @@
           "label": "Objects with uncaused counts",
           "default": true
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Object": {
       "surface": "browser",
@@ -405,7 +417,8 @@
           "label": "Set its cause",
           "ask": false
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Conditions": {
       "surface": "browser",
@@ -422,7 +435,8 @@
           "label": "Edit scope",
           "ask": false
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     },
     "Built file": {
       "surface": "browser",
@@ -440,7 +454,8 @@
         "copied": {
           "label": "Copied. Paste it to Claude"
         }
-      }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     }
   },
   "objects": {

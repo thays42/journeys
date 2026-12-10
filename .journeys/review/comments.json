@@ -1,0 +1,45 @@
+{
+  "comments": [
+    {
+      "id": "c-eeutlu",
+      "useCase": "uc-walk-01",
+      "step": "walk",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Step 3: does Press 2 keep the step I was on in the Definition, or start at step 1?",
+      "author": "Jordan",
+      "created": "2026-12-10T11:02:00.000Z",
+      "status": "open",
+      "replies": []
+    },
+    {
+      "id": "c-r6cza0",
+      "useCase": "uc-review-01",
+      "step": "g1",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Per-group Accept: does the confirm say which groups stay a draft, by name?",
+      "author": "Jordan",
+      "created": "2026-12-10T11:06:00.000Z",
+      "status": "addressed",
+      "replies": [
+        {
+          "author": "Claude",
+          "text": "No names: it says The other groups stay a draft. The group rows above it still list them, each with its own Accept. Step g1's response now says so.",
+          "at": "2026-12-10T11:30:00.000Z",
+          "status": "addressed"
+        }
+      ]
+    }
+  ]
+}
