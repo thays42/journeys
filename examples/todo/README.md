@@ -53,12 +53,12 @@ as that person. For example: `http://127.0.0.1:4040/lists/groceries?seed=shared&
 3. **Change the shopping list while Alex is in it → Walkthrough** (`uc-together-01`). Press **Play**. Step 1 taps
    the title of *Buy oat milk* on Sam's phone; step 2 types *Oat milk (2 litres)*; on Alex's phone (switch the
    viewer at step 2) the row lights up with Sam's face; step 3 is Alex ticking it in the shop. Then pick scenario
-   **2a**: both change the title at the same moment, and the second save shows both titles with *Keep mine* and
-   *Keep Alex's*. The dashed **Draft Main** is Claude's draft, which is now stale (stop 7).
+   **2a**: both change the title at the same moment, and the second save shows both titles in two boxes, *Yours* and
+   *Alex's*. Sam taps his own, and the scenario goes on to step 3 with that title. The dashed **Draft Main** is Claude's draft, which is now stale (stop 7).
 
 4. **Shop with no signal → Walkthrough** (`uc-together-05`). The List screen in state *offline*: Alex's ticks wait
    on the phone ("Offline · 2 changes waiting to be sent"), then *synced*, and on Sam's phone they arrive. Scenario **2a** is the hard
-   one: Sam deleted *Bin bags* while Alex was offline, so that tick cannot be sent and Alex is told which.
+   one: Sam deleted *Eggs* while Alex was offline, so that tick cannot be sent and Alex is told which.
 
 5. **Share a list with Alex → Map**. The main scenario down the left, the branches of each step beside it.
    Look for: *1b* ends in success; *2a* (send a link instead) rejoins step 4; *2c* (mistyped address) tries step 2

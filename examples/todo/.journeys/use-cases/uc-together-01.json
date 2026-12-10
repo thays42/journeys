@@ -207,8 +207,8 @@
         },
         {
           "id": "cl2",
-          "action": "Tap Alex's version.",
-          "response": "The title is Oat milk, barista on both phones.",
+          "action": "Tap your version.",
+          "response": "The title is Oat milk (2 litres) on both phones; Alex's change is dropped.",
           "screen": "Task detail",
           "screenState": "conflict",
           "state": {
@@ -226,8 +226,8 @@
               "hold": 400
             },
             {
-              "tap": "keepTheirs",
-              "label": "tap Alex's"
+              "tap": "keepMine",
+              "label": "tap Yours"
             },
             {
               "state": {
@@ -236,8 +236,8 @@
                 "settled": null,
                 "renamed": {
                   "task": 3,
-                  "title": "Oat milk, barista",
-                  "by": "alex"
+                  "title": "Oat milk (2 litres)",
+                  "by": "sam"
                 }
               }
             }

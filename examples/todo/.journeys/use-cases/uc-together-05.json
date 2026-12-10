@@ -120,7 +120,7 @@
     {
       "id": "deleted",
       "at": "back",
-      "when": "Sam deleted Bin bags while Alex was offline, and Alex had ticked it.",
+      "when": "Sam deleted Eggs while Alex was offline, and Alex had ticked it.",
       "start": {
         "objects": {
           "task": "deleted"
@@ -131,7 +131,7 @@
           "id": "dl1",
           "actor": "system",
           "viewer": "alex",
-          "response": "The other changes are sent. The list says Bin bags was deleted by Sam before the tick was sent; nothing to do.",
+          "response": "The tick on Buy oat milk is sent. The list says Eggs was deleted by Sam before the tick was sent; nothing to do.",
           "screen": "List",
           "screenState": "lost",
           "transitions": [
