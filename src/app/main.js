@@ -1,0 +1,30 @@
+// The product explorer: mount(root, { api, events, data, writable }) renders the shell and the lens the hash names.
+import { html, render } from "../vendor/preact-htm.js";
+import { createStore, StoreContext } from "./store.js";
+import { useRoute } from "./router.js";
+import { Shell, LENS_LABEL } from "./shell.js";
+import { UseCasePage } from "./use-case.js";
+import { Empty } from "./ui.js";
+
+/** A lens that is not built yet: its name and an empty state. */
+const Placeholder = ({ lens }) => html`<section>
+  <h1 class="ja-h1">${LENS_LABEL[lens]}</h1>
+  <${Empty} title="Nothing to show here yet">The ${LENS_LABEL[lens]} lens is not built yet.<//>
+</section>`;
+
+const LENSES = {
+  uc: ({ route }) => html`<${UseCasePage} route=${route} />`,
+};
+
+function App() {
+  const route = useRoute();
+  const Lens = LENSES[route.lens];
+  return html`<${Shell}>${Lens ? html`<${Lens} route=${route} />` : html`<${Placeholder} lens=${route.lens} />`}<//>`;
+}
+
+export function mount(root, { api, events, data, writable = false } = {}) {
+  const store = createStore({ api, events, data, writable });
+  if (!location.hash || location.hash === "#" || location.hash === "#/") history.replaceState(null, "", "#/inbox");
+  render(html`<${StoreContext.Provider} value=${store}><${App} /><//>`, root);
+  return store;
+}

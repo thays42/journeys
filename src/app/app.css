@@ -1,0 +1,113 @@
+/* The product explorer. Colours and fonts come from tokens.css. Prefix: ja- */
+html, body { margin: 0; }
+body { background: var(--je-bg); color: var(--je-text); font-family: var(--je-font); font-size: 14px; line-height: 1.45; }
+a { color: var(--je-accent); }
+code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
+:focus-visible { outline: 2px solid var(--je-text); outline-offset: 2px; }
+.ja-input:focus-visible { outline: 1px solid var(--je-field); outline-offset: 1px; }
+
+.ja-muted { color: var(--je-muted); }
+.ja-cap { font-size: 12px; font-weight: 600; color: var(--je-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ja-grow { flex: 1; }
+.ja-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ja-h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; line-height: 1.2; }
+
+/* ---- header and rail: they stay in place while the page scrolls */
+.ja-header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  padding: 12px 24px; border-bottom: 1px solid var(--je-border); background: var(--je-surface); }
+.ja-crumbs { flex: 1 1 240px; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--je-muted); }
+.ja-crumbs > a, .ja-crumbs > span:not([aria-hidden]) { max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ja-crumbs a { color: var(--je-muted); text-decoration: none; }
+.ja-crumbs a:hover { text-decoration: underline; }
+.ja-crumbs .ja-crumb-home { color: var(--je-text); font-weight: 600; }
+.ja-crumbs [aria-current] { color: var(--je-text); }
+.ja-worker-off { display: inline-flex; align-items: center; gap: 6px; color: var(--je-muted); }
+.ja-body { display: flex; flex-wrap: wrap; }
+.ja-rail { flex: 1 0 200px; max-width: 240px; padding: 20px 12px; border-right: 1px solid var(--je-border); box-sizing: border-box; }
+@media (min-width: 900px) {
+  .ja-rail { position: sticky; top: var(--ja-head, 61px); align-self: flex-start; max-height: calc(100vh - var(--ja-head, 61px)); overflow-y: auto; }
+}
+@media (max-width: 899px) {
+  .ja-rail { flex-basis: 100%; max-width: none; border-right: none; border-bottom: 1px solid var(--je-border); display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 12px; }
+}
+.ja-rail-cap { padding: 0 12px 8px; }
+.ja-rail-group + .ja-rail-group .ja-rail-cap { padding-top: 16px; }
+@media (max-width: 899px) { .ja-rail-group + .ja-rail-group .ja-rail-cap { padding-top: 0; } }
+.ja-rail-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--je-radius);
+  color: var(--je-text); text-decoration: none; }
+.ja-rail-item:hover { background: var(--je-selected); }
+.ja-rail-item.is-here { background: var(--je-selected); font-weight: 600; }
+.ja-rail-count { color: var(--je-muted); font-weight: 400; font-size: 13px; }
+.ja-main { flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; }
+@media (max-width: 599px) { .ja-main { padding: 20px 16px 40px; } .ja-header { padding: 10px 16px; } }
+
+.ja-banner { position: sticky; top: var(--ja-head, 61px); z-index: 19; padding: 10px 24px; font-weight: 600; border-bottom: 2px dashed currentColor; }
+
+/* ---- chips and status words: each tone also has a word */
+.ja-chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; border: 1px solid transparent; }
+.ja-tone-muted { background: var(--je-selected); color: var(--je-muted); }
+.ja-tone-open { background: var(--je-open-bg); color: var(--je-open); border: 1px dashed var(--je-open); font-weight: 600; }
+.ja-tone-alert { background: var(--je-open-bg); color: var(--je-open); font-weight: 600; }
+.ja-tone-draft { background: var(--je-claude-bg); color: var(--je-claude-text); border: 1px dashed var(--je-claude); font-weight: 600; }
+.ja-tone-stale { background: var(--je-stale-bg); color: var(--je-stale); border-color: var(--je-stale); }
+.ja-chip.ja-tone-stale { border: 1px solid var(--je-stale); }
+.ja-tone-rust { background: var(--je-rust-bg); color: var(--je-rust); border: 1px solid var(--je-rust); }
+.ja-tone-ok { background: var(--je-ok-bg); color: var(--je-ok); }
+
+/* ---- buttons */
+.ja-btn { height: 34px; padding: 0 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: transparent;
+  font: inherit; font-size: 13px; color: var(--je-text); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.ja-btn:hover { background: var(--je-selected); }
+.ja-btn:disabled { opacity: .5; cursor: default; }
+.ja-btn-primary { background: var(--je-primary); color: var(--je-on-primary); border-color: var(--je-primary); }
+.ja-btn-primary:hover { background: var(--je-primary); opacity: .9; }
+.ja-btn-claude { border-color: var(--je-claude); color: var(--je-claude-text); }
+.ja-btn-quiet { border-color: var(--je-border); color: var(--je-muted); }
+.ja-kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--je-border); border-radius: 4px; font-size: 11px; color: var(--je-muted); line-height: 16px; }
+.ja-btn-primary .ja-kbd { color: inherit; border-color: currentColor; opacity: .8; }
+
+/* ---- the owner's edit field: 2 px solid dark border, no tint */
+.ja-field { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; }
+.ja-field-editing { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; font-size: 14px; font-weight: 400; }
+.ja-pen { width: 28px; height: 28px; padding: 0; border: none; background: transparent; color: var(--je-muted); display: inline-flex;
+  align-items: center; justify-content: center; border-radius: 6px; vertical-align: middle; cursor: pointer; flex: none; align-self: center; }
+.ja-pen:hover { background: var(--je-selected); color: var(--je-text); }
+.ja-input { font: inherit; font-size: 16px; color: var(--je-text); background: var(--je-surface); border: 2px solid var(--je-field); border-radius: 6px;
+  padding: 6px 10px; width: 100%; box-sizing: border-box; }
+.ja-h1 .ja-input { font-size: 24px; font-weight: 700; }
+.ja-saves { font-size: 12px; color: var(--je-muted); }
+.ja-conflict { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 2px solid var(--je-stale); border-radius: var(--je-radius); background: var(--je-stale-bg); }
+.ja-conflict strong { color: var(--je-stale); }
+.ja-conflict-row { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: baseline; }
+.ja-warn { font-size: 13px; color: var(--je-stale); }
+.ja-error { font-size: 13px; color: var(--je-open); }
+
+/* ---- empty states */
+.ja-empty { margin: 20px 0; padding: 24px; border: 1px dashed var(--je-border-strong); border-radius: var(--je-radius); color: var(--je-muted); max-width: 640px; }
+.ja-empty p { margin: 0; }
+.ja-empty .ja-empty-title { color: var(--je-text); font-weight: 600; margin-bottom: 4px; }
+
+/* ---- use case frame */
+.ja-id { margin: 0 0 16px; font-family: var(--je-font-mono); font-size: 12px; }
+.ja-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--je-border); margin-bottom: 20px; }
+.ja-tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--je-muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ja-tab.is-here { color: var(--je-text); font-weight: 600; border-bottom-color: var(--je-text); }
+
+/* ---- Go to anything */
+.ja-scrim { position: fixed; inset: 0; z-index: 50; background: rgba(28, 28, 26, .35); display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; }
+.ja-palette { width: min(640px, calc(100vw - 32px)); background: var(--je-surface); border: 1px solid var(--je-border-strong); border-radius: 12px; box-shadow: var(--je-shadow); overflow: hidden; }
+.ja-palette-field { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--je-border); color: var(--je-muted); }
+.ja-palette-field input { flex: 1; border: none; background: transparent; font: inherit; font-size: 16px; color: var(--je-text); outline: none; }
+.ja-palette-list { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow-y: auto; }
+.ja-palette-list li { display: grid; grid-template-columns: 90px 1fr auto; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.ja-palette-list li.is-at { background: var(--je-selected); }
+.ja-palette-list .ja-pal-none { display: block; cursor: default; }
+.ja-pal-label { color: var(--je-text); }
+
+/* ---- toasts */
+.ja-toasts { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ja-toast { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: var(--je-radius); background: var(--je-primary); color: var(--je-on-primary); box-shadow: var(--je-shadow); }
+.ja-toast .ja-btn { color: var(--je-on-primary); border-color: currentColor; height: 28px; }
+.ja-toast-x { border: none; background: transparent; color: inherit; font-size: 18px; cursor: pointer; width: 28px; height: 28px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; } }

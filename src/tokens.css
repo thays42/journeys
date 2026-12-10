@@ -27,6 +27,17 @@
   --je-highlight: #2F6FDE;   /* review callouts */
   --je-on-highlight: #FFFFFF;
 
+  --je-claude: #2F6FDE;      /* Claude only: drafts, requests, replies, unreviewed (dashed) */
+  --je-claude-bg: #E8EFFC;
+  --je-claude-text: #1F4FA8;
+  --je-open: #A1251B;        /* open, needs a decision (red dashed) */
+  --je-open-bg: #FBE6E2;
+  --je-rust: #9C4322;        /* an extension in the spec */
+  --je-rust-bg: #F5E6DC;
+  --je-stale: #8A5A00;       /* stale or stalled (amber) */
+  --je-stale-bg: #FBEFD5;
+  --je-field: #1C1C1A;       /* the owner's edit field: 2 px solid */
+
   --je-radius: 8px;
   --je-radius-device: 26px;
   --je-shadow: 0 16px 48px rgba(28, 28, 26, 0.18);
@@ -51,5 +62,15 @@
   --je-ok-bg: #1F3324;
   --je-highlight: #7FA8F5;
   --je-on-highlight: #111214;
+  --je-claude: #7FA8F5;
+  --je-claude-bg: #1C2A45;
+  --je-claude-text: #A9C4FA;
+  --je-open: #FF8F84;
+  --je-open-bg: #3B201D;
+  --je-rust: #E8946A;
+  --je-rust-bg: #3A2519;
+  --je-stale: #E9B65C;
+  --je-stale-bg: #3A2E14;
+  --je-field: #ECEAE4;
   --je-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
 }

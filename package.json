@@ -14,7 +14,7 @@
     "./explorer.css": "./src/explorer.css",
     "./schema": "./schema/journeys.schema.json"
   },
-  "files": ["cli", "src", "schema", "themes", "index.html"],
+  "files": ["cli", "src", "schema", "themes", "index.html", "app.html"],
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test",

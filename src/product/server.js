@@ -54,8 +54,9 @@ const allowed = (req) => req.method === "POST" && /^application\/json\b/.test(re
 /**
  * The product handler for the .journeys folder dir. handle(req, res) answers the product routes and resolves true, or
  * false for any other path. Every read and write runs on one queue, so writes happen one at a time and each sees the last.
+ * page: an async function that returns the HTML for / (the explorer); without it / answers a placeholder.
  */
-export function createProductHandler(dir, { now } = {}) {
+export function createProductHandler(dir, { now, page: pageHtml } = {}) {
   const nowIso = () => new Date((typeof now === "function" ? now() : now) ?? Date.now()).toISOString();
   let chain = Promise.resolve();
   /** Run f after every earlier job; the queue goes on when f fails. */
@@ -295,6 +296,7 @@ export function createProductHandler(dir, { now } = {}) {
   // ---- the handler
 
   async function page(res) {
+    if (pageHtml) { res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); res.end(await pageHtml()); return; }
     const { project } = await loadProduct(dir);
     const name = project.project?.name || project.title || project.name || "This product";
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
