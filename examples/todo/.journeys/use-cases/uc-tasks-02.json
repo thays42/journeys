@@ -1,0 +1,81 @@
+{
+  "id": "uc-tasks-02",
+  "title": "Give a task a due date",
+  "goal": "promises",
+  "status": "exists",
+  "trigger": "A task turns out to have a deadline.",
+  "outcome": "The task shows on the right day.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "params": {
+      "id": "1"
+    },
+    "objects": {
+      "task": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "due",
+      "actor": "sam",
+      "action": "Open the task and tap Due.",
+      "response": "The date picker opens.",
+      "surface": "phone",
+      "screen": "Task detail",
+      "screenState": "detail",
+      "state": {
+        "task": 1
+      },
+      "ends": {
+        "screen": "Date picker"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "due",
+          "label": "tap Due"
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "action": "Pick a date.",
+      "response": "The task moves to that day.",
+      "screen": "Date picker",
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "open"
+        }
+      ],
+      "ends": {
+        "screen": "Task detail",
+        "screenState": "detail"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "past",
+      "at": "pick",
+      "when": "The date picked is in the past.",
+      "steps": [
+        {
+          "id": "pa1",
+          "action": "Pick last Friday.",
+          "response": "The picker asks: set it overdue, or pick again?",
+          "screen": "Date picker"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    }
+  ],
+  "decisions": {}
+}

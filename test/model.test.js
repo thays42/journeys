@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { validate, buildModel, triggersOf, triggerText, evidenceOf, frequencyOf, frequencyText, monthlyRate, rateText, stepScreens, pathSignature, colorSchemeOf } from "../src/model.js";
 import { locate, load } from "../src/store.js";
 
-const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
+const TODO = fileURLToPath(new URL("./fixtures/legacy-todo", import.meta.url));
 const loaded = (await load(await locate(TODO))).doc;
 const todo = () => structuredClone(loaded);
 
@@ -204,7 +204,7 @@ test("response and fixtures are validated", () => {
   d.journeys[0].steps[0].response = 5;
   d.fixtures = [];
   assert.equal(validate(d).errors.length, 2, validate(d).errors.join("\n"));
-  assert.equal(todo().fixtures, undefined);   // the example keeps its data in its app (examples/todo/app/data.js)
+  assert.equal(todo().fixtures, undefined);   // the old todo example kept its data in its app (examples/todo/app/data.js)
 });
 
 test("the single-file schema matches the journey and project schemas", async () => {

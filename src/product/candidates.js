@@ -224,7 +224,8 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
     const extRun = scr.external && prev !== null && prev.screen === st.screen;
     if (k === "persona" && (st.optional || (scr.external && !extRun) || ["confirm", "prompt", "sign-in"].includes(scr.kind)))
       add(`backout@${sid}`, "backout", sid, "they back out or skip");
-    for (const lim of st.checks || [])
+    // checks also holds the step's test checks (objects, read by export, drift and check); only names are limits.
+    for (const lim of (st.checks || []).filter((c) => typeof c === "string"))
       add(`limit:${lim}@${sid}`, "limit", sid, `${((model.project.limits || {})[lim] || {}).label || lim} is reached`);
     for (const f of st.inputs || []) add(`input:${f}@${sid}`, "input", sid, `${f} empty, out of range or malformed`);
     prev = st;

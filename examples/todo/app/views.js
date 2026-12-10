@@ -11,6 +11,7 @@ const nav = `<nav><b data-je-anchor="navToday">Today</b><span data-je-anchor="na
 export function today(d, ui = {}) {
   const flash = ui.flash ?? 0;
   return `<div class="safe"></div><header><small>${esc(d.date)}</small><h1>Today</h1></header>
+    ${d.tasks.length ? "" : `<p class="none" data-je-anchor="none">No tasks yet. Tap + to add the first one.</p>`}
     <ul>${d.tasks.map((r) => `<li data-je-anchor="row:${r.id}" class="${r.done ? "done" : ""}${r.isNew ? " new" : ""}" ${r.isNew ? `style="--flash:${(0.12 * flash).toFixed(3)}"` : ""}>
       <span class="box" data-je-anchor="check:${r.id}"></span><span>${esc(r.t)}</span><em>${esc(r.due || r.list)}</em></li>`).join("")}</ul>
     <div class="fab" data-je-anchor="fab">+</div>${nav}`;

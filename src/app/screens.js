@@ -187,8 +187,17 @@ export function ScreensList() {
 
 // ---- the Screen page
 
+/** The surface a screen is on, with the viewport of the surface it is framed as (watch → phone) when it has none. */
+function surfaceFor(p, def) {
+  const all = isObj(p.surfaces) ? p.surfaces : {};
+  const s = isObj(def) && isObj(all[def.surface]) ? all[def.surface] : null;
+  if (!s) return null;
+  const frame = s.frame && isObj(all[s.frame]) ? all[s.frame] : null;
+  return !isObj(s.viewport) && frame ? { ...s, viewport: frame.viewport } : s;
+}
+
 /** A small live preview of one state: the preview page, sent that state; it answers with the states it draws. */
-function Thumb({ url, screen, state, onStates }) {
+function Thumb({ url, screen, state, onStates, surface }) {
   const frame = useRef(null);
   useEffect(() => {
     const on = (e) => {
@@ -199,10 +208,13 @@ function Thumb({ url, screen, state, onStates }) {
     return () => removeEventListener("message", on);
   }, []);
   const send = () => {
-    try { frame.current.contentWindow.postMessage({ type: "journeys:step", screen, screenState: state || null, step: null, stepId: null, state: {} }, "*"); } catch { /* gone */ }
+    const theme = isObj(surface) && surface.colorScheme === "dark" ? "dark" : "light";
+    try { frame.current.contentWindow.postMessage({ type: "journeys:step", screen, screenState: state || null, step: null, stepId: null, state: {}, chrome: { keyboard: 0, theme } }, "*"); } catch { /* gone */ }
   };
-  const { width, height } = DEFAULT_VIEWPORT;
-  const scale = 200 / height;
+  // The screen's surface size (a desk screen is wide), scaled to fit the tile.
+  const vp = isObj(surface) && isObj(surface.viewport) && surface.viewport.width > 0 && surface.viewport.height > 0 ? surface.viewport : DEFAULT_VIEWPORT;
+  const { width, height } = vp;
+  const scale = Math.min(200 / height, 240 / width);
   return html`<div class="ja-mini ja-mini-live" style=${`--w:${width * scale}px`}>
     <iframe ref=${frame} src=${url} title=${`Preview of ${screen}: ${state || "default"}`} tabindex="-1" aria-hidden="true" onLoad=${send}
       style=${`width:${width}px;height:${height}px;transform:scale(${scale})`}></iframe>
@@ -276,7 +288,7 @@ function StateTile({ data, screen, def, k, v, fact, drawn, url, onStates, users 
   const byUc = new Map();
   for (const r of reached) { if (!byUc.has(r.uc)) byUc.set(r.uc, []); byUc.get(r.uc).push(r); }
   return html`<div class=${`ja-tile${open ? " is-open" : unreached ? " is-unreached" : ""}`} data-state=${k}>
-    ${url ? html`<${Thumb} url=${url} screen=${screen} state=${k} onStates=${onStates} />`
+    ${url ? html`<${Thumb} url=${url} screen=${screen} state=${k} onStates=${onStates} surface=${surfaceFor(p, def)} />`
       : html`<div class="ja-mini"><span class="ja-mini-word">${fact.status === "external" ? "Outside the product" : "No preview yet"}</span></div>`}
     <div class="ja-tile-name">
       ${v.implicit ? html`<strong>Default</strong>` : html`<${EditField} value=${v.label} file=${file} path=${`/screens/${esc(screen)}/states/${esc(k)}/label`}

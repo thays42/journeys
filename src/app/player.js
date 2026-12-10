@@ -182,7 +182,7 @@ export function createPlayer(el, opts = {}) {
         unknown: `<div class="ja-card is-gap"><span class="ja-cap">Missing screen</span><span class="title">${escHtml(sc)}</span><span class="ja-muted">Not in project.json.</span></div>`,
         external: `<div class="ja-card"><span class="ja-cap">External screen</span><span class="title">${escHtml(sc)}</span><span class="ja-muted">A page the product does not own.</span></div>`,
         include: `<div class="ja-card"><span class="ja-cap">Includes</span><span class="title">${escHtml(s.include)}</span><span class="ja-muted">The steps of that use case happen here.</span></div>`,
-        none: `<div class="ja-card"><span class="ja-cap">No screen named</span><span class="ja-card-text">${escHtml(s.action)}</span></div>`,
+        none: `<div class="ja-card"><span class="ja-cap">No screen named</span><span class="ja-card-text">${escHtml(s.action || s.response)}</span></div>`,
       }[kind] || "";
     }
     const hl = isObj(s.highlight) && (!s.screen || sc === s.screen) ? s.highlight : null;

@@ -11,7 +11,7 @@
 <script type="module">
 // The phone preview. It draws the app's own screens: the views, the stylesheet and the data all come from ../app/.
 // Nothing about how a screen looks or what the data is lives in this file.
-// One page draws every phone screen; the message's "screen" says which, so the explorer keeps this document
+// One page draws every phone screen; the message's "screen" says which (and "screenState" which state of it), so the explorer keeps this document
 // alive across screen changes instead of reloading it.
 import { onJourneyStep } from "../../../src/screen-client.js";
 import { seed, addTask, tick, snooze } from "../app/data.js";
@@ -19,9 +19,14 @@ import * as views from "../app/views.js";
 
 // A step's state is facts about the data, applied with the app's own functions:
 //   added: a task just added (addedList: its list)   done: ids of ticked tasks   snoozed: the open task's reminder is put off until then
-// The data starts from the journey's start.seed, as the app does with ?seed=.
-function dataFor(st, start) {
-  let d = seed(start && start.seed);
+// The data starts from the use case's start.seed, as the app does with ?seed=.
+// The screen state (screenState, a state key of the screen in project.json) adds the facts that make that state:
+//   Today "empty": the first-run data, with no tasks   Task detail "snoozed": the task's reminder put off to 7 pm
+// "Today offline" and "Quick add empty-title" are not drawn yet; the explorer marks them "Not drawn".
+const STATES = ["list", "empty", "typing", "detail", "snoozed"];
+function dataFor(st, start, screenState) {
+  let d = seed(screenState === "empty" ? "empty" : start && start.seed);
+  if (screenState === "snoozed" && !st.snoozed) d = snooze(d, st.task ?? 0, "7 pm");
   if (st.added) d = addTask(d, st.added, st.addedList);
   if (st.done) d = tick(d, st.done);
   if (st.snoozed) d = snooze(d, st.task ?? 0, st.snoozed);
@@ -35,8 +40,8 @@ const VIEWS = {
   "All done": (d, st) => views.allDone(d, { reveal: st.reveal }),
 };
 const root = document.getElementById("root");
-const draw = (m) => { const st = m.state || {}; root.innerHTML = (VIEWS[m.screen] || VIEWS["Today"])(dataFor(st, m.start), st, m.chrome || {}); };
-onJourneyStep(draw);
+const draw = (m) => { const st = m.state || {}; root.innerHTML = (VIEWS[m.screen] || VIEWS["Today"])(dataFor(st, m.start, m.screenState), st, m.chrome || {}); };
+onJourneyStep(draw, { states: STATES });
 // Opened on its own, outside the explorer: show Today. Inside it, draw nothing until the first message.
 if (window.parent === window && !root.innerHTML) draw({ screen: "Today" });
 </script>

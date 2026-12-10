@@ -85,7 +85,7 @@ export function layersOf(model, uc) {
   const L = ["sketch"];
   if (steps.some((st) => st.screen)) L.push("screens");
   if ((uc.personas || []).length > 1 || steps.some((st) => !["persona", "system"].includes(model.kindOf(st.actor))
-    || (st.uses && st.uses.length) || st.requires || (st.inputs && st.inputs.length) || st.optional || (st.checks && st.checks.length))) L.push("people");
+    || (st.uses && st.uses.length) || st.requires || (st.inputs && st.inputs.length) || st.optional || (st.checks || []).some((c) => typeof c === "string"))) L.push("people");
   if (steps.some((st) => st.transitions && st.transitions.length) || Object.keys((uc.start || {}).objects || {}).length) L.push("objects");
   const sc = (uc.start || {}).conditions;
   if ((sc && (Array.isArray(sc) ? sc.length : Object.keys(sc).length)) || (uc.extensions || []).some((e) => isObj(e) && String(e.on || "").startsWith("condition:"))

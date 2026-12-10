@@ -6,7 +6,7 @@ import { locate, load } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, routeRegex, checkCode, startPath, startStorage } from "../src/e2e.js";
 import { compile } from "../src/beats.js";
 
-const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
+const TODO = fileURLToPath(new URL("./fixtures/legacy-todo", import.meta.url));
 const loaded = (await load(await locate(TODO))).doc;
 const todo = () => structuredClone(loaded);
 

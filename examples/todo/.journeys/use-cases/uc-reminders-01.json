@@ -1,0 +1,157 @@
+{
+  "id": "uc-reminders-01",
+  "title": "Get reminded when a task is due",
+  "goal": "promises",
+  "status": "exists",
+  "trigger": "A task's due time arrives.",
+  "outcome": "The task is done or snoozed.",
+  "frequency": {
+    "cadence": "daily"
+  },
+  "start": {
+    "objects": {
+      "task": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "fire",
+      "actor": "clock",
+      "viewer": "sam",
+      "action": "The task's due time arrives.",
+      "response": "A reminder shows on the watch with Done and Snooze.",
+      "surface": "watch",
+      "screen": "Notification",
+      "uses": [
+        "push"
+      ]
+    },
+    {
+      "id": "snooze",
+      "actor": "sam",
+      "action": "Tap Snooze.",
+      "response": "The reminder goes away until 7 pm.",
+      "screen": "Notification",
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "open"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "action": "Later, open the task from Today on the phone.",
+      "response": "It shows the reminder snoozed to 7 pm.",
+      "surface": "phone",
+      "screen": "Today",
+      "screenState": "list",
+      "state": {},
+      "ends": {
+        "screen": "Task detail",
+        "screenState": "snoozed"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "row:2",
+          "label": "open Water the plants"
+        },
+        {
+          "screen": "Task detail",
+          "state": {
+            "task": 2,
+            "snoozed": "7 pm"
+          }
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "done-now",
+      "at": "snooze",
+      "when": "The task is already done.",
+      "steps": [
+        {
+          "id": "dn1",
+          "action": "Tap Done.",
+          "response": "The task is ticked off; the reminder goes away.",
+          "screen": "Notification",
+          "transitions": [
+            {
+              "object": "task",
+              "from": "open",
+              "to": "done"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Done from the watch."
+      }
+    },
+    {
+      "id": "notif-off",
+      "at": "fire",
+      "when": "Notifications are off for Todo.",
+      "on": "condition:notifications-off",
+      "steps": [
+        {
+          "id": "nf1",
+          "actor": "clock",
+          "action": "The due time arrives.",
+          "response": "Nothing shows on the watch."
+        },
+        {
+          "id": "nf2",
+          "actor": "sam",
+          "action": "Open Todo later.",
+          "response": "The task is marked overdue, with a hint to turn notifications on.",
+          "surface": "phone",
+          "screen": "Today",
+          "screenState": "list"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not reminded in time."
+      }
+    },
+    {
+      "id": "ignored",
+      "at": "snooze",
+      "when": "Sam doesn't react.",
+      "answers": [
+        "silent:sam@snooze"
+      ],
+      "steps": [
+        {
+          "id": "ig1",
+          "actor": "clock",
+          "action": "An hour passes.",
+          "response": "The reminder goes quiet; the task stays on Today, marked overdue.",
+          "surface": "phone",
+          "screen": "Today",
+          "screenState": "list"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Reminded, not done."
+      }
+    }
+  ],
+  "decisions": {
+    "edit:task": {
+      "decision": "not-applicable",
+      "reason": "Snoozing again is the same step; nothing new happens.",
+      "by": "claude",
+      "reviewed": false
+    }
+  }
+}

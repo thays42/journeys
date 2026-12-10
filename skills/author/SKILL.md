@@ -8,7 +8,7 @@ argument-hint: "[what to add or change]"
 
 Read `.journeys/project.json` first for actor, surface, group and screen ids. Then read the journey files you will touch: `.journeys/journeys/*.json` (hidden folder: use this path, not a broad search). If the project has no journeys folder, use the `setup` skill first.
 
-CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). Example files: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/journeys/`.
+CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). Example files: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/use-cases/` (the product model; the old journey format is in `test/fixtures/legacy-todo/`).
 
 ## One journey = one file
 

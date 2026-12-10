@@ -14,16 +14,16 @@ import { seed, moveTask, confirmPlan } from "../app/data.js";
 import { planner } from "../app/views.js";
 
 // State as facts about the data: moves: [{ task, to }] applied in order, confirmed: the plan is confirmed.
-// lift (the task being dragged) only moves things.
+// lift (the task being dragged) only moves things. The screen state "confirmed" is the confirmed plan.
 const root = document.getElementById("root");
 const draw = (m) => {
   const st = m.state || {};
   let d = seed(m.start && m.start.seed);
   for (const mv of st.moves || []) d = moveTask(d, mv.task, mv.to);
-  if (st.confirmed) d = confirmPlan(d);
+  if (st.confirmed || m.screenState === "confirmed") d = confirmPlan(d);
   root.innerHTML = planner(d, { lift: st.lift });
 };
-onJourneyStep(draw);
+onJourneyStep(draw, { states: ["plan", "confirmed"] });
 // Opened on its own, outside the explorer: the week as seeded. Inside it, draw nothing until the first message.
 if (window.parent === window && !root.innerHTML) draw({});
 </script>

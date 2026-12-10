@@ -1,0 +1,213 @@
+{
+  "id": "uc-tasks-01",
+  "title": "Capture a task",
+  "goal": "promises",
+  "status": "exists",
+  "origin": "interview",
+  "trigger": [
+    {
+      "text": "A thought while away from the desk.",
+      "frequency": {
+        "cadence": "daily",
+        "note": "several times"
+      },
+      "evidence": "\"If it takes more than two taps I just don't bother.\""
+    },
+    {
+      "text": "Someone asks for something in a meeting.",
+      "frequency": {
+        "rate": {
+          "per": "week",
+          "times": 3
+        }
+      },
+      "evidence": "\"I say yes, and by the time I'm back at my desk it's gone.\""
+    }
+  ],
+  "outcome": "The task is on today's list.",
+  "frequency": {
+    "cadence": "daily"
+  },
+  "start": {
+    "seed": "today",
+    "objects": {
+      "task": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "type",
+      "actor": "sam",
+      "action": "Tap + and type the task.",
+      "response": "The add sheet slides up over Today with the keyboard, and shows the task as it is typed.",
+      "surface": "phone",
+      "screen": "Today",
+      "screenState": "list",
+      "inputs": [
+        "title"
+      ],
+      "ends": {
+        "screen": "Quick add",
+        "screenState": "typing"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "fab",
+          "label": "tap +"
+        },
+        {
+          "screen": "Quick add",
+          "state": {
+            "sheet": 0,
+            "draft": ""
+          }
+        },
+        {
+          "tween": "sheet",
+          "from": 0,
+          "to": 1,
+          "ms": 300,
+          "label": "sheet slides up"
+        },
+        {
+          "keyboard": true
+        },
+        {
+          "hold": 200
+        },
+        {
+          "type": "Book the dentist"
+        },
+        {
+          "hold": 300
+        },
+        {
+          "keyboard": false
+        }
+      ],
+      "checks": [
+        {
+          "anchor": "input"
+        }
+      ]
+    },
+    {
+      "id": "save",
+      "action": "Save.",
+      "response": "The sheet closes and the task lands at the top of Today.",
+      "screen": "Quick add",
+      "screenState": "typing",
+      "state": {
+        "sheet": 1,
+        "draft": "Book the dentist"
+      },
+      "ends": {
+        "screen": "Today",
+        "screenState": "list"
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "none",
+          "to": "open"
+        }
+      ],
+      "highlight": {
+        "x": 16,
+        "y": 132,
+        "w": 358,
+        "h": 56,
+        "text": "New task should say which list it went to."
+      },
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "tap": "save"
+        },
+        {
+          "screen": "Today",
+          "state": {
+            "added": "Book the dentist",
+            "flash": 1
+          }
+        },
+        {
+          "tween": "flash",
+          "from": 1,
+          "to": 0,
+          "ms": 1400,
+          "label": "new task glows"
+        }
+      ],
+      "checks": [
+        {
+          "visible": "Book the dentist",
+          "in": "row:new"
+        },
+        {
+          "hidden": "Add task"
+        },
+        {
+          "note": "The new task shows which list it went to."
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "other-list",
+      "at": "type",
+      "mode": "after",
+      "when": "The task belongs on another list.",
+      "steps": [
+        {
+          "id": "ol1",
+          "action": "Tap the list pill and pick Groceries.",
+          "response": "The pill says Groceries.",
+          "screen": "Quick add",
+          "screenState": "typing",
+          "state": {
+            "sheet": 1,
+            "draft": "Oat milk",
+            "list": "Groceries"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "undo-add",
+      "at": "save",
+      "mode": "after",
+      "when": "Sam added it by mistake.",
+      "steps": [
+        {
+          "id": "ua1",
+          "action": "Swipe the new task left and tap Delete.",
+          "response": "The task is gone.",
+          "screen": "Today",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "task",
+              "from": "open",
+              "to": "deleted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Nothing added."
+      }
+    }
+  ],
+  "decisions": {}
+}

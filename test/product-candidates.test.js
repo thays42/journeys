@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { FIXTURES, readFixture, readGolden } from "./helpers/golden.js";
 import { createModel } from "../src/product/model.js";
 import { candidates, extAnswers } from "../src/product/candidates.js";
+import { layersOf } from "../src/product/reach.js";
 
 const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
@@ -40,6 +41,14 @@ test("limits: a step's checks ask limit:<id>@<step>", () => {
   const m = createModel({ personas: { d: {} }, limits: { "max-stay": { label: "Maximum stay" } } },
     [{ id: "uc-p-01", steps: [{ id: "s1", action: "Pick zone." }, { id: "s2", action: "Pick time.", checks: ["max-stay"] }] }]);
   assert.ok(candidates(m, m.ucs.get("uc-p-01")).has("limit:max-stay@s2"));
+});
+
+test("limits: test checks (objects) in a step's checks are no limits", () => {
+  const m = createModel({ personas: { d: {} } },
+    [{ id: "uc-p-01", steps: [{ id: "s1", action: "Save.", checks: [{ visible: "Saved" }, "max-stay"] }] }]);
+  assert.deepEqual([...candidates(m, m.ucs.get("uc-p-01")).keys()].filter((k) => k.startsWith("limit:")), ["limit:max-stay@s1"]);
+  const only = createModel({ personas: { d: {} } }, [{ id: "uc-p-02", steps: [{ id: "s1", action: "Save.", checks: [{ visible: "Saved" }] }] }]);
+  assert.ok(!layersOf(only, only.ucs.get("uc-p-02")).includes("people"));
 });
 
 test("extAnswers reads every transition of the first step, on, start and answers", () => {

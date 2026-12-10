@@ -251,7 +251,7 @@ test("check --shots on a product folder checks the main scenarios and shoots eac
 
 test("build and serve on an old-format folder exit 1: Not a product folder", async () => {
   for (const c of ["build", "serve"]) {
-    const r = await run([c, "examples/todo", ...(c === "serve" ? ["--port", "0"] : ["-o", join(await mkdtemp(join(tmpdir(), "jp-old-")), "x.html")])]);
+    const r = await run([c, "test/fixtures/legacy-todo", ...(c === "serve" ? ["--port", "0"] : ["-o", join(await mkdtemp(join(tmpdir(), "jp-old-")), "x.html")])]);
     assert.equal(r.code, 1, c);
     assert.match(r.stderr, /Not a product folder: run journeys init/, c);
   }
@@ -301,4 +301,80 @@ test("no module imports a file that does not exist; the old explorer and journey
   assert.deepEqual(missing, []);
   for (const gone of ["src/explorer.js", "src/explorer.css", "src/git.js", "app.html", "test/explorer.test.js"])
     assert.equal(existsSync(join(ROOT, gone)), false, gone);
+});
+
+// ---- the todo example (spec "Example and dogfood"): the product model, with something for every lens
+
+const TODO = join("examples", "todo");
+
+test("the todo example validates with no errors", async () => {
+  const r = await run(["validate", TODO]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^7 use cases, 0 errors, \d+ warnings$/m);
+  assert.doesNotMatch(r.stderr, /^error/m);
+});
+
+test("journeys coverage on the todo example lists open branches", async () => {
+  const r = await run(["coverage", TODO]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /^uc-[a-z]+-\d\d +\S+ +\S+:\S*/m, r.stdout);
+});
+
+test("the todo example has something for every lens: decisions of each kind, a draft, a request, unreached, uncaused", async () => {
+  const { loadProduct, derive } = await import("../src/product/index.js");
+  const { productData } = await import("../src/product/server.js");
+  const dir = join(ROOT, TODO, ".journeys");
+  const { project, useCases, problems } = await loadProduct(dir);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(Object.keys(project.personas), ["sam", "alex"]);
+  assert.deepEqual(project.personas.sam.roles, ["owner"]);
+  assert.deepEqual(Object.keys(project.goals).sort(), ["household", "promises"]);
+  assert.deepEqual(Object.keys(project.objects).sort(), ["list", "person", "task"]);
+  assert.deepEqual(Object.keys(project.conditions).sort(), ["first-run", "notifications-off", "offline"]);
+  assert.equal(useCases.length, 7);
+  const titles = useCases.map((u) => u.title);
+  for (const t of ["Capture a task", "Get reminded when a task is due", "Share a list with Alex", "Archive a finished list"])
+    assert.ok(titles.includes(t), t);
+  assert.ok((project.extensions || []).length >= 1, "a product-wide extension");
+  const d = derive(project, useCases);
+  const statuses = Object.values(d.useCases).flatMap((u) => u.candidates.map((c) => c.status));
+  for (const s of ["open", "not-applicable", "elsewhere", "rule", "handled"]) assert.ok(statuses.includes(s), s);
+  const unreviewed = useCases.flatMap((u) => Object.values(u.decisions || {})).filter((x) => x.by === "claude" && x.reviewed === false);
+  assert.ok(unreviewed.length >= 1, "an unreviewed decision");
+  assert.ok(d.unreached.length >= 1, "an unreached screen state");
+  assert.ok(d.uncaused.length >= 1, "an uncaused transition");
+  assert.ok(Object.values(d.useCases).some((u) => u.unpredicted.length), "an unpredicted extension");
+  // Every step has an id; steps on a screen with states name the state the preview should show.
+  for (const u of useCases) for (const st of u.steps) assert.ok(st.id, `${u.id}: a step without an id`);
+  const data = await productData(dir);
+  assert.deepEqual(data.drafts.map((x) => x.state), ["ready"]);
+  assert.deepEqual(data.requests.map((x) => x.status), ["queued"]);
+  const kinds = new Set(data.inbox.items.map((i) => i.key.split(":")[0]));
+  for (const k of ["draft", "request", "branches", "state", "transition", "unreviewed"]) assert.ok(kinds.has(k), `Inbox ${k}: ${[...kinds]}`);
+});
+
+test("the explorer on the todo example shows every lens", { skip: loadPlaywright([ROOT]) ? false : "playwright is not installed" }, async () => {
+  const { listen } = await import("./helpers/app.js");
+  const root = await mkdtemp(join(tmpdir(), "jp-todo-"));
+  await cp(join(ROOT, TODO, ".journeys"), join(root, ".journeys"), { recursive: true });
+  const s = await listen(join(root, ".journeys"));
+  const browser = await loadPlaywright([ROOT]).chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`http://127.0.0.1:${s.port}/#/inbox`);
+    const rail = page.getByRole("navigation", { name: "Lenses" });
+    await rail.getByRole("link", { name: /Inbox/ }).waitFor();
+    const LENSES = { Inbox: "inbox", Coverage: "coverage", History: "history", "Use cases": "use-cases", Screens: "screens", Objects: "objects", Conditions: "conditions" };
+    for (const [lens, route] of Object.entries(LENSES)) {
+      await rail.getByRole("link", { name: new RegExp(`^${lens}`) }).click();
+      await page.waitForURL(new RegExp(`#/${route}`));
+      await page.getByRole("navigation", { name: "Breadcrumb" }).getByText(lens).waitFor();
+      // History starts empty (history.jsonl is git-ignored); every other lens has rows.
+      if (lens !== "History") await page.locator("main li, main tr").first().waitFor({ timeout: 3000 });
+    }
+    assert.match(await page.getByRole("navigation", { name: "Breadcrumb" }).innerText(), /^Todo/);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); await s.stop(); }
 });

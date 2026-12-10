@@ -55,7 +55,7 @@ No other verb combines with another.
 
 ## Example
 
-From `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/journeys/j-tasks-01.json`:
+From `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/use-cases/uc-tasks-01.json`:
 
 ```json
 { "actor": "user", "action": "Tap + and type the task.",

@@ -22,6 +22,14 @@ const SEEDS = {
     ],
     confirmed: false,
   },
+  // First run: no tasks yet.
+  empty: {
+    date: "Tuesday 8 December",
+    week: "Week of 7 December",
+    tasks: [],
+    plan: ["Mon", "Tue", "Wed", "Thu", "Fri"].map((day) => ({ day, tasks: [] })),
+    confirmed: false,
+  },
 };
 
 export const seed = (name) => structuredClone(SEEDS[name] || SEEDS.today);

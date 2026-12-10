@@ -1,0 +1,110 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json",
+  "version": 1,
+  "project": {
+    "name": "Todo",
+    "subject": "Sam",
+    "description": "Sample project: a todo list app with a phone app and a desk planner. The app is in ../app/; the previews in ../screens/ draw its own views."
+  },
+  "app": {
+    "url": "http://localhost:4040"
+  },
+  "actors": {
+    "user": {
+      "label": "Sam"
+    },
+    "agent": {
+      "label": "Assistant"
+    },
+    "system": {
+      "label": "System"
+    }
+  },
+  "surfaces": {
+    "phone": {
+      "label": "Phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "watch": {
+      "label": "Watch",
+      "frame": "phone"
+    },
+    "desk": {
+      "label": "Desk",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "colorScheme": "dark"
+    }
+  },
+  "groups": [
+    {
+      "id": "tasks",
+      "label": "Tasks"
+    },
+    {
+      "id": "lists",
+      "label": "Lists"
+    },
+    {
+      "id": "reminders",
+      "label": "Reminders"
+    }
+  ],
+  "screens": {
+    "Today": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Today's tasks, grouped by list.",
+      "route": "/"
+    },
+    "Quick add": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Bottom sheet for adding a task in one line."
+    },
+    "Task detail": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "route": "/tasks/:id",
+      "description": "One task: its list, due time and reminder."
+    },
+    "All done": {
+      "status": "built",
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Empty state when today is cleared."
+    },
+    "Notification": {
+      "status": "built",
+      "surface": "phone",
+      "description": "System notification. Built by the OS, no preview."
+    },
+    "Date picker": {
+      "status": "missing",
+      "surface": "phone"
+    },
+    "Share sheet": {
+      "status": "missing",
+      "surface": "phone"
+    },
+    "Week planner": {
+      "status": "built",
+      "surface": "desk",
+      "preview": "../screens/planner.html",
+      "route": "/planner",
+      "description": "The week's tasks by day, on the desk. Shown in the dark scheme."
+    },
+    "Overdue review": {
+      "status": "missing",
+      "surface": "desk"
+    }
+  }
+}

@@ -64,7 +64,7 @@ function StepList({ data, sc, idx, onPick }) {
       <button type="button" class=${cls} aria-current=${i === idx ? "step" : undefined} ref=${i === idx ? cur : undefined} onClick=${() => onPick(i)}>
         <span class="ja-wstep-n">${n}</span>
         <span class="ja-wstep-body">
-          <span class="ja-wstep-action">${actor ? html`<span class="ja-wstep-actor">${actor} · </span>` : null}${st.include && !st.action ? `Includes ${titleOf(data, st.include)}` : st.action}</span>
+          <span class="ja-wstep-action">${actor ? html`<span class="ja-wstep-actor">${actor}${st.action || st.include ? " · " : ""}</span>` : null}${st.include && !st.action ? `Includes ${titleOf(data, st.include)}` : st.action}</span>
           ${st.response ? html`<span class="ja-wstep-resp">${st.response}</span>` : null}
           ${st.screen || st.include ? html`<span class="ja-wstep-where">${st.include ? `Includes ${titleOf(data, st.include)}` : `${st.screen}${st.screenState ? ` · ${st.screenState}` : ""}`}${isObj(st.ends) && (st.ends.screen || st.ends.screenState) ? ` → ${st.ends.screen || st.screen}${st.ends.screenState ? ` · ${st.ends.screenState}` : ""}` : ""}</span>` : null}
         </span>

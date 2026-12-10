@@ -46,7 +46,10 @@ function StepMeta({ data, st, prevActor }) {
   if (st.requires) bits.push(html`<span>needs ${st.requires}</span>`);
   if ((st.uses || []).length) bits.push(html`<span>uses ${st.uses.map((u) => actorLabel(p, u)).join(", ")}</span>`);
   if ((st.inputs || []).length) bits.push(html`<span>enters ${st.inputs.join(", ")}</span>`);
-  if ((st.checks || []).length) bits.push(html`<span>checks ${st.checks.join(", ")}</span>`);
+  // checks: limit names (strings) and the step's test checks (objects, for export, drift and check).
+  const limits = (st.checks || []).filter((c) => typeof c === "string"), tests = (st.checks || []).filter(isObj).length;
+  if (limits.length) bits.push(html`<span>checks ${limits.join(", ")}</span>`);
+  if (tests) bits.push(html`<span>${tests} test check${tests === 1 ? "" : "s"}</span>`);
   if (st.optional) bits.push(html`<span>optional</span>`);
   for (const v of st.views || []) if (isObj(v)) bits.push(html`<span>${actorLabel(p, v.viewer)} sees ${where(v.screen, v.screenState)}</span>`);
   if (!bits.length) return null;

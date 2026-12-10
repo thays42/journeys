@@ -1,0 +1,15 @@
+{
+  "id": "rq-20261210-0001",
+  "created": "2026-12-10T09:30:00Z",
+  "scope": {
+    "useCase": "uc-lists-02",
+    "step": "archive",
+    "candidates": [
+      "object:list:deleted"
+    ]
+  },
+  "kind": "draft-extension",
+  "text": "Draft an extension for: the archived list is deleted after 30 days. What does Alex see?",
+  "status": "queued",
+  "requeues": 0
+}

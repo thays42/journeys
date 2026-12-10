@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { locate, load, writeFolder, starterProject, rebasePreviews, withFiles } from "../src/store.js";
 import { validate } from "../src/model.js";
 
-const TODO = fileURLToPath(new URL("../examples/todo", import.meta.url));
+const TODO = fileURLToPath(new URL("./fixtures/legacy-todo", import.meta.url));
 
 test("locate finds .journeys/ in a project folder", async () => {
   const loc = await locate(TODO);

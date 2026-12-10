@@ -13,7 +13,7 @@ import { locate, load } from "../src/store.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const CLI = join(ROOT, "cli", "journeys.mjs");
-const todo = (await load(await locate(join(ROOT, "examples", "todo")))).doc;
+const todo = (await load(await locate(join(ROOT, "test", "fixtures", "legacy-todo")))).doc;   // the old journey document
 const skip = loadPlaywright() ? false : "playwright is not installed";
 
 /** Run the CLI from the repo root. Resolves { code, out, err }. */
@@ -119,26 +119,27 @@ test("check: without Playwright it says how to get it", { skip: skip ? false : "
   assert.match(r.err, /check needs Playwright/);
 });
 
-test("check: the todo example passes, with a screenshot of each step's end state", { skip }, async () => {
+test("check: the todo example passes, shooting each reached screen state once", { skip }, async () => {
   const shots = await mkdtemp(join(tmpdir(), "je-check-"));
   const r = await run("check", "examples/todo", "--shots", shots);
   assert.equal(r.code, 0, r.out + r.err);
-  assert.match(r.out, /^j-tasks-01 +phone +ok +2 steps, 2 taps/m);
-  assert.match(r.out, /^j-tasks-04 +desk +ok/m);
-  assert.match(r.out, /\d+ journeys, \d+ steps checked: \d+ ok, 0 failed/);
+  assert.match(r.out, /^uc-tasks-01 +phone +ok +2 steps, 2 taps/m);
+  assert.match(r.out, /^uc-tasks-04 +desk +ok/m);
+  assert.match(r.out, /\d+ steps checked: \d+ ok, 0 failed/);
+  assert.match(r.out, /(\d+) screen states loaded once each: \1 ok, 0 failed/);
   const files = (await readdir(shots)).sort();
-  assert.ok(files.includes("j-tasks-01-s01-phone.png") && files.includes("j-tasks-01-s02-phone.png") && files.includes("j-tasks-04-s02-desk.png"), files.join(" "));
-  assert.equal(files.length, Number(/(\d+) steps checked/.exec(r.out)[1]));
+  for (const f of ["Today-list-phone.png", "Task-detail-snoozed-phone.png", "Week-planner-confirmed-desk.png"]) assert.ok(files.includes(f), files.join(" "));
+  assert.equal(files.length, Number(/(\d+) screen states loaded/.exec(r.out)[1]));
   for (const f of files) assert.ok((await stat(join(shots, f))).size > 1000, f);
 });
 
-test("check: --journey limits the run and --json prints the results", { skip }, async () => {
-  const r = await run("check", "examples/todo", "--journey", "j-tasks-02", "--json");
+test("check: --use-case limits the run and --json prints the results", { skip }, async () => {
+  const r = await run("check", "examples/todo", "--use-case", "uc-tasks-03", "--json");
   assert.equal(r.code, 0, r.out + r.err);
   const res = JSON.parse(r.out);
-  assert.deepEqual([...new Set(res.map((x) => x.journey))], ["j-tasks-02"]);
+  assert.deepEqual([...new Set(res.filter((x) => x.journey !== "states").map((x) => x.journey))], ["uc-tasks-03"]);
   assert.ok(res.every((x) => x.status === "ok" && x.failures.length === 0));
-  assert.equal((await run("check", "examples/todo", "--journey", "j-nope-01")).code, 1);
+  assert.equal((await run("check", "examples/todo", "--use-case", "uc-nope-01")).code, 1);
 });
 
 test("check: a broken project fails, naming step, beat and screen for each failure", { skip }, async () => {
