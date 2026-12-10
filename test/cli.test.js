@@ -335,6 +335,16 @@ test("journeys coverage on the todo example lists open branches", async () => {
   assert.match(r.stdout, /^uc-[a-z]+-\d\d +\S+ +\S+:\S*/m, r.stdout);
 });
 
+test("journeys coverage <use case> from the project folder takes the one argument as the use case", async () => {
+  const r = await run(["coverage", "uc-tasks-01"], join(ROOT, TODO));
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /^uc-tasks-01 +type +input:title@type/m, r.stdout);
+  assert.doesNotMatch(r.stdout, /^uc-lists-01/m);
+  const none = await run(["coverage", "uc-nope-01"], join(ROOT, TODO));
+  assert.equal(none.code, 1);
+  assert.match(none.stderr, /No use case uc-nope-01/);
+});
+
 test("the todo example has something for every lens: decisions of each kind, a draft, a request, unreached, uncaused", async () => {
   const { loadProduct, derive } = await import("../src/product/index.js");
   const { productData } = await import("../src/product/server.js");

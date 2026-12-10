@@ -1,12 +1,14 @@
 ---
 name: beats
 description: Add or edit step animations (beats) in Journeys - hold, tap, keyboard, type, state, tween, stream, screen - so the walkthrough plays like a real session. Use when a step should show motion, typing, taps or streamed text.
-argument-hint: "[journey id] [step number]"
+argument-hint: "[use case id] [step id]"
 ---
 
 # Beats
 
 A step's `beats` is an ordered list of small actions: what the user does, then how the app responds. The explorer plays them on the step's screen. At each moment it folds the beats into one state and sends it to the preview. The screen only renders state (see the `screens` skill).
+
+Main steps and extension steps take beats the same way. Beats live in the use case file (`.journeys/use-cases/<id>.json`), so a change to them is a draft (see the `author` skill): a `replace` of `/steps/@<step id>/beats`, or `/extensions/@<ext id>/steps/@<step id>/beats`, with `base` set to the beats you found (use `add` when the step has none). Check it with `journeys draft check .journeys/drafts/<id>`. The owner may edit beats directly.
 
 ## Verbs
 
@@ -33,9 +35,10 @@ No other verb combines with another.
 ## Rules
 
 - The step's `state` is the start. Put everything the screen needs at time 0 there; beats change it.
-- End where the next step starts. The last state of step n should match the first state of step n+1, so playing a journey does not jump.
+- End where the next step starts. The last state of step n should match the first state of step n+1, so playing a use case does not jump.
+  For an extension, that is its first step's start after the step at `at`, and the step it rejoins after its last step.
 - Start with a short hold (300 to 600 ms) so the viewer sees the screen.
-  Do not end with a hold: journey play adds the pause between steps.
+  Do not end with a hold: playing the use case adds the pause between steps.
 - A step whose only beats are holds shows nothing.
   Leave the beats out, or show the action and the response.
 - A tap shows only a ripple.
@@ -55,12 +58,13 @@ No other verb combines with another.
 
 ## Example
 
-From `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/use-cases/uc-tasks-01.json`:
+From `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/use-cases/uc-tasks-01.json`, step `type`:
 
 ```json
-{ "actor": "user", "action": "Tap + and type the task.",
+{ "id": "type", "actor": "sam", "action": "Tap + and type the task.",
   "response": "The add sheet slides up over Today with the keyboard, and shows the task as it is typed.",
-  "surface": "phone", "screen": "Today",
+  "surface": "phone", "screen": "Today", "screenState": "list",
+  "ends": { "screen": "Quick add", "screenState": "typing" },
   "beats": [
     { "hold": 500 },
     { "tap": "fab", "label": "tap +" },
@@ -75,28 +79,27 @@ From `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/use-cases/uc-tasks-01.json`:
 ```
 
 The step starts on Today with a short hold, the tap opens Quick add inside the same step, and the last beat is the keyboard going down, not a hold.
-The next step ("Save.") starts on Quick add with `"state": { "sheet": 1, "draft": "Book the dentist" }`, where this one ended.
+The next step (`save`, "Save.") starts on Quick add with `"state": { "sheet": 1, "draft": "Book the dentist" }`, where this one ended.
 
 ## Check
 
 CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (below: `journeys`).
 
-`journeys validate` checks verbs, the screens that `screen` beats name, and fixed anchors (each tap against the screen current at that beat). It warns on a step whose beats are only holds. It cannot see anchors a page reports.
-
-`journeys check` can.
+`journeys validate` checks the model's references, not beats.
+`journeys check` checks beats against the previews.
 Run it after every change to beats or previews, and before asking for review:
 
 ```bash
-journeys check                          # every journey
-journeys check --journey j-tasks-01 --shots /tmp/shots
+journeys check                          # every use case
+journeys check --use-case uc-tasks-01 --shots /tmp/shots
 ```
 
-It loads each step's preview in a headless browser with the state at every beat, folded as the explorer folds it.
-It fails, naming the journey, step, beat and screen, when a tap's anchor is not on the screen current at that beat exactly once, when the page throws or logs a console error or warning, and when a preview does not load.
-`--shots` writes a screenshot of each step's end state; read a few to see that the screen shows what the step says.
+It loads each main step's preview in a headless browser with the state at every beat, folded as the explorer folds it. It checks main scenarios only: play extension steps in the explorer.
+It fails, naming the use case, step, beat and screen, when a tap's anchor is not on the screen current at that beat exactly once, when the page throws or logs a console error or warning, and when a preview does not load.
+`--shots` writes one screenshot of each screen state some scenario reaches; read a few to see that the screen shows what the step says.
 Fix every failure: a missing anchor is a wrong name in the beat, a missing `data-je-anchor` in the page, or a tap placed before the `screen` beat that brings its screen up.
 It needs the `playwright` package in the project (`npm i -D playwright && npx playwright install chromium`); if it is absent, say so and offer to install it rather than skipping the check.
 
 `check` says whether the taps land, not whether the step reads well.
 Play it for feel.
-Run `journeys serve`: Space plays, `,` `.` step one beat, J plays the whole journey. The beat panel has a copy button beside the reference, to cite a moment, such as `j-tasks-01 · step 1 · beat 7 of 9 (type “Book the dentist”) · 1.9 s`.
+Run `journeys serve` and open the use case's Walkthrough (`2`). Pick the scenario (main, or an extension) with the Scenario switch. `Space` plays and pauses, `←` `→` go to the previous and next step. The bar under the stage shows each beat with its `label` and the time, so give beats labels that name the moment ("tap +", "sheet slides up").

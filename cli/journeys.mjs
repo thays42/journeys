@@ -59,7 +59,7 @@ const HELP = {
   status: [["status [path]"],
     "Prints every use case by goal with its status, layers, extensions, open questions and unpredicted extensions,\nthen the totals and the open screen and condition questions.", {}],
   coverage: [["coverage [path] [use case] [--raw] [--json]"],
-    "Prints open questions and unpredicted extensions for the product model (use-cases/), for one use case or all,\nthen the product-level questions that are open.",
+    "Prints open questions and unpredicted extensions for the product model (use-cases/), for one use case or all,\nthen the product-level questions that are open. One argument that is not a folder is the use case\n(journeys coverage uc-lists-01 runs in the current folder).",
     { "--raw": "Ignore decisions and rules: open means asked and no extension answers it.",
       "--json": "Print everything derived from the model as JSON." }],
   draft: [["draft check <folder>"],
@@ -284,6 +284,8 @@ async function productStatus(dir) {
 
 async function coverageCmd() {
   const raw = flag("raw"), json = flag("json");
+  // One argument that is not a path is the use case, in the current folder (journeys coverage uc-lists-01).
+  if (args.length === 1 && !(await exists(resolve(args[0])))) args.unshift(".");
   const dir = await productDir(args[0]);
   const { project, useCases, problems } = await loadProduct(dir);
   for (const p of problems) console.error(`error    ${p}`);

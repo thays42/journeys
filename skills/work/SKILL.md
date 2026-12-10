@@ -14,7 +14,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
 
 - **Never edit model files directly while working the queue.** `project.json` and `use-cases/*.json` change only through a draft the owner accepts. A direct edit shows in the explorer as "Changed outside Journeys".
 - Never commit. Accept writes the model; git is the owner's.
-- Content follows the `author` skill's modelling guide (use cases, steps, extensions, decisions, the modelling guide in the spec). Use `interview`, `screens` and `beats` rules for their parts.
+- Content follows the `author` skill: use cases, steps, extensions, decisions, rules and its modelling guide. Use the `interview` skill's extension pass for requests to find extensions, and the `screens` and `beats` skills for previews and beats.
 - A decision or frequency you guessed is marked `"by": "claude", "reviewed": false`, so the owner sees it as unreviewed.
 - One request at a time. Finish it (done, fail or ask) before taking the next.
 

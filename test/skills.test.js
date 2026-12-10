@@ -12,7 +12,7 @@ const CLI = join(ROOT, "cli", "journeys.mjs");
 const help = (...args) => execFileSync(process.execPath, [CLI, ...args], { encoding: "utf8" });
 
 // Skills Task 3 rewrites; checked once they leave this list.
-const PENDING = ["author", "interview", "review", "test", "implement", "screens", "beats"];
+const PENDING = [];
 
 // Commands: the first word of each indented line of the usage, plus help.
 const USAGE = help("--help");
@@ -24,7 +24,8 @@ const flagsOf = (cmd) => {
 };
 
 const BANNED = [
-  [/journeys\.json/, "journeys.json"],
+  // The old model file; test-results/journeys.json (the Playwright report results reads) is allowed.
+  [/(?<!test-results\/)journeys\.json/, "journeys.json"],
   [/\.journeys\/journeys\//, ".journeys/journeys/"],
   [/journeys(\.mjs"?)? split\b/, "journeys split"],
   [/journeys(\.mjs"?)? join\b/, "journeys join"],
@@ -104,6 +105,6 @@ test("skills lint catches what it is for", () => {
     assert.ok(p.includes(want), `${want} in\n${p}`);
   }
   const good = ["---", "name: y", "description: Open the Journeys explorer (journeys serve) for /journeys:work.", "---",
-    "journeys queue next --wait --pid $PPID", "Files in `.journeys/use-cases/`."].join("\n");
+    "journeys queue next --wait --pid $PPID", "Files in `.journeys/use-cases/`.", 'outputFile: "test-results/journeys.json"'].join("\n");
   assert.deepEqual(lintSkill("y", good), []);
 });

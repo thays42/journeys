@@ -1,110 +1,248 @@
 ---
 name: author
-description: Write or edit journey files in .journeys/journeys/ - add a journey, change steps, rename screens, mark gaps. Use when creating journeys from docs, code, tickets or a description, or when changing existing journeys. For journeys from a live conversation with a person, use the interview skill; to turn interview notes (.journeys/notes/*.md) into journeys, use this skill.
+description: Write or change use cases in the Journeys product model (.journeys/) as a draft the owner accepts - main scenarios, extensions, decisions, rules, screens and objects, following the modelling guide. Use when creating use cases from docs, code, tickets, interview notes or a description, or when changing existing ones. For use cases from a live conversation with a person, use the interview skill.
 argument-hint: "[what to add or change]"
 ---
 
-# Write and edit journeys
+# Write and change use cases
 
-Read `.journeys/project.json` first for actor, surface, group and screen ids. Then read the journey files you will touch: `.journeys/journeys/*.json` (hidden folder: use this path, not a broad search). If the project has no journeys folder, use the `setup` skill first.
+CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). Run it from the project folder (the one that holds `.journeys/`).
+Example model: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/`. Schemas: `${CLAUDE_PLUGIN_ROOT}/schema/project.schema.json` and `${CLAUDE_PLUGIN_ROOT}/schema/use-case.schema.json`.
+If the project has no `.journeys/project.json`, use the `setup` skill first.
 
-CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). Example files: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/use-cases/` (the product model; the old journey format is in `test/fixtures/legacy-todo/`).
+## Rule: change the model only through a draft
 
-## One journey = one file
+You never edit `project.json` or `use-cases/*.json` directly. You write a **draft**: a folder `.journeys/drafts/<id>/` with one `draft.json` that lists the changes as ops. You check it with `journeys draft check`. The owner accepts, revises or rejects it in the explorer (`journeys serve`). A direct edit by Claude shows in the Inbox as "Changed outside Journeys".
 
-`.journeys/journeys/j-tasks-01.json`:
+Only the owner edits directly. The one exception is a brand-new model before the owner first opened it (see the `setup` skill).
+
+## The files
+
+```
+.journeys/
+  project.json           surfaces, personas, actors, goals, groups, screens, objects, conditions, rules,
+                         product-wide extensions, screen decisions, fixtures, app
+  use-cases/<id>.json    one use case per file; file name = id + ".json"
+  drafts/<id>/draft.json your proposed changes
+  notes/                 interview notes
+```
+
+Read `project.json` first for the ids of personas, actors, goals, screens, objects and conditions. Then read the use case files you will touch. `.journeys/` is hidden: use explicit paths (`.journeys/use-cases/*.json`), not a broad search.
+
+## Layers
+
+Each layer is optional. A use case's layers are read from what it has. Start at L0. Add a layer only when the text needs it.
+
+| Layer | Write |
+|---|---|
+| L0 Sketch | `title`, `trigger`, `outcome`; steps with `action` and `response`; extensions with `at`, `when`, steps and `end` |
+| L1 Screens | `screen` and `screenState` on steps; `ends` when the step leaves the viewer on another screen |
+| L2 People and systems | more personas, `actors`, `uses`, `requires`, `inputs`, `optional`, `checks` |
+| L3 Objects | `transitions` on steps, `start.objects` |
+| L4 Conditions and rules | `conditions` and `rules` in `project.json` |
+
+Missing means unknown, not none. A use case with no objects is not asked object questions.
+Propose the next layer in a draft when the text supports it: a noun in three use cases with no object, a screen named in prose but not declared, "if offline" in a `when`.
+
+## A use case
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/journey.schema.json",
-  "id": "j-tasks-01",
-  "title": "Capture a task before I forget it",
-  "group": "tasks",
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-tasks-01",
+  "title": "Capture a task",
+  "goal": "promises",
   "status": "exists",
-  "trigger": [
-    { "text": "A thought while away from the desk.", "frequency": { "cadence": "daily", "note": "several times" },
-      "evidence": "\"If it takes more than two taps I just don't bother.\"" },
-    { "text": "Someone asks for something in a meeting.", "frequency": { "rate": { "per": "week", "times": 3 } } }
-  ],
+  "trigger": "A thought while away from the desk.",
   "outcome": "The task is on today's list.",
+  "start": { "objects": { "task": "none" } },
   "steps": [
-    { "actor": "user", "action": "Tap + and type the task.", "response": "The add sheet slides up over Today and shows the task as it is typed.",
-      "surface": "phone", "screen": "Today" },
-    { "actor": "user", "action": "Save.", "response": "The sheet closes and the task lands at the top of Today.",
-      "surface": "phone", "screen": "Quick add", "state": { "sheet": 1, "draft": "Book the dentist" } },
-    { "actor": "system", "action": "The desk planner shows the task after the next sync.", "surface": "desk", "screen": "Week planner" }
+    { "id": "type", "actor": "sam", "action": "Tap + and type the task.",
+      "response": "The add sheet slides up and shows the task as it is typed.",
+      "screen": "Today", "inputs": ["title"], "ends": { "screen": "Quick add", "screenState": "typing" } },
+    { "id": "save", "action": "Save.", "response": "The task lands at the top of Today.",
+      "screen": "Quick add", "ends": { "screen": "Today" },
+      "transitions": [{ "object": "task", "from": "none", "to": "open" }] }
+  ],
+  "extensions": [],
+  "decisions": {}
+}
+```
+
+| Field | Rule |
+|---|---|
+| `id` | `uc-<group>-<nn>`, stable. File name is `<id>.json`. New use case: the next free number in the group. |
+| `title` | The goal in the person's words. |
+| `goal` | One goal id from `project.json`. A sub-function has `"level": "subfunction"` and no goal. |
+| `status` | `wanted` (default) or `exists`. `statusNote` explains. |
+| `origin` | `interview`, `proposal` or `added`. |
+| `trigger` | What starts it: a string, or a list of `{ "text", "frequency", "evidence" }`, one per reason to start the same path. |
+| `outcome` | What is true at the end. |
+| `frequency` | `{ "cadence": "daily" }` (daily, weekly, monthly, rarely, unknown) or `{ "rate": { "per": "month", "times": 0.5 } }`. A guess you made has `"by": "claude", "reviewed": false`. |
+| `evidence` | A real quote. Never invent one. |
+| `start` | `objects` (each object's state at the start; `none`: it does not exist yet), `conditions` assumed, and `seed`, `params`, `storage` for tests. |
+| `variants` | Data the user picks that changes the path: `{ "reason": ["check-up", "telehealth"] }`. The first value is the main scenario's. |
+
+**Steps.** Each has an `action` (one sentence, present tense) and usually a `response` (the product's answer, one sentence). A step by `system`, a timer or an outside actor may have only a `response`.
+
+- `id`: short and stable (`open`, `pick`). Every reference uses it. Display numbers (1, 2, 2a, 2a.1) are derived from position and never stored. A step with no `id` gets `s1`, `s2`, … (in an extension `<ext id>.1`, …) on first save.
+- `actor`: a persona, an actor, `system`, or `persona#other` (another person with the same persona). Default: the previous step's actor.
+- `screen`, `screenState`: where the action happens. `ends: { screen, screenState }`: where the step leaves the viewer, when it differs.
+- `viewer`: whose screen this is, when the actor is not a persona. `views`: other screens at the same moment.
+- `objects`, `transitions` (`{ "object", "from", "to" }`), `uses`, `inputs`, `requires`, `optional`, `checks`, `include` (a sub-function id, with `from` and `to`).
+- `state`, `beats`, `highlight`, `note`, `ext`: for previews (see the `beats` and `screens` skills).
+
+Step rules:
+- A step is one of two things: the person acts and the product responds (`action` plus `response`), or the product does something the person did not ask for (actor `system`, a timer, an outside actor).
+- Write the fewest steps that tell the story. If a step could merge into its neighbour without losing anything worth reviewing, merge it. A step may change screens: `screen` is where it starts, `ends` where it leaves you.
+- Something done away from every surface is not a step. It is the trigger, or the lead-in of the next step's action.
+- A use case is a distinct path, not a distinct motive. Two reasons to walk the same steps are one use case with a `trigger` list.
+- Every `screen` must be a key in `project.json` `screens`. A new screen goes into the same draft, as an `add` to `project.json`.
+
+## Extensions
+
+An extension is a branch: at a step, under a condition, other steps that rejoin, end, or continue in another use case.
+
+```json
+{ "id": "offline", "at": "open", "when": "There is no connection.",
+  "steps": [ { "action": "Tap Share.", "response": "Share is greyed out: needs a connection.",
+               "screen": "List", "ends": { "screen": "Share sheet", "screenState": "offline" } } ],
+  "end": { "outcome": "failure", "text": "Not shared." } }
+```
+
+- `id`: short, stable (`offline`, `no-answer`). Labels such as `2a` are derived.
+- `at`: a step id; a step id inside an extension (nested); a range `"pick..accept"`; a list of step ids; or `"*"` (any main step).
+- `when`: one sentence, what is different.
+- `mode`: `instead` (default: replaces step `at`), `after` (step `at` happens, then the extension), `alter` (step `at` happens with its state changes, but the extension's steps replace its action, response and screens).
+- `end`: one of
+  - `{ "rejoin": "next" }` (the step after the one it left), `{ "rejoin": "retry" }` (that step again), or `{ "rejoin": "<step id>" }`. Prefer `next` and `retry`: they survive reordering.
+  - `{ "outcome": "success" }` or `{ "outcome": "failure", "text": "Not shared." }`.
+  - `{ "continues": "<use case id>" }`, with an optional `outcome`: the path goes on in another use case.
+- `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in.
+- `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds".
+- `answers`: only for keys the first step cannot show (`input:`, `external:`, `silent:`, `agent:`, `permission:`, `limit:`, `race:`, `backout`, `variant:`). Let the first step show the rest: the object state it ends in, the screen state it shows.
+- `frequency`, `status`: as on a use case.
+
+A product-wide extension (in `project.json` `extensions`, `at: "*"` with `appliesTo`) is behaviour with steps that can happen at any step (a crash and restore).
+
+## Decisions and rules
+
+`journeys coverage <use case>` lists the open questions (candidates) for a use case. Each has a key such as `object:list:shared` or `input:title@type`. Close one by:
+
+1. an **extension** that answers it (best: it is written behaviour);
+2. a **decision** in the use case's `decisions`:
+   ```json
+   "decisions": {
+     "external:push@pick": { "decision": "not-applicable", "reason": "The invite also shows in the app.", "by": "claude", "reviewed": false },
+     "permission:owner@pick": { "decision": "elsewhere", "useCase": "uc-lists-03", "by": "claude", "reviewed": false }
+   }
+   ```
+   `not-applicable` needs a `reason`; `elsewhere` needs `useCase`; `open` keeps a key open even if a rule closes it. A decision you wrote is `"by": "claude", "reviewed": false`.
+3. a **rule** in `project.json` `rules`, when one sentence decides it for many use cases:
+   ```json
+   "r-offline-read": { "text": "Offline, lists are read-only; edits say \"Needs a connection\".",
+                       "decides": "condition:offline", "appliesTo": { "groups": ["lists"] } }
+   ```
+   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). A rule with no `decides` is an invariant.
+
+Screen questions (`screen:<screen>:<state>`) are decided once per screen, in `project.json` `decisions`.
+
+## Modelling guide
+
+Follow these rules at each fork.
+
+| Fork | Rule |
+|---|---|
+| Use case or extension | An extension shares the use case's goal and main actor. Another persona acting for their own goal is its own use case; the extension ends with `continues` into it. |
+| Object state, condition, variant or screen state | **Object state**: the object behaves differently and something causes the change. **Condition**: a fact about the world, device or account, not one object (offline, plan). **Variant**: data the user picks that changes the path. **Screen state**: only how one screen looks; bind it with `when` if it shows one of the others. |
+| A wait | If someone else must act next, make them the actor of the next step (another person with the same persona is `persona#name`). If time decides and something changes, use a `timer` transition. If time decides and nothing changes (a reminder), make the timer the actor of a step with the persona as `viewer`. |
+| A shared moment used by many use cases (a chat turn, a payment) | A sub-function, included. Its branches are asked and answered once, there. |
+| Which conditions to consider | Once per product, decide each: offline per surface; signed out or session expired; the OS denies a permission; first run with no data; storage or quota full; another device or tab changes the same thing. |
+| Rescheduling, renaming, editing | A transition with `from` equal to `to` when the object matters to the path; otherwise none. |
+| A value the user enters | `inputs` when it can be empty, out of range or malformed. Not a pick from a fixed list. |
+| An extension that begins in another state | `start` on the extension, not a fake transition on its first step. |
+| An object that is a mode (session, connection) | `"mode": true`. |
+| An engine called at many steps | `"askOnce": true` on the actor. |
+| An outside system answering inside a step | Name it in `uses`. Make it the actor of its own step only when its answer is a separate moment the person sees. |
+| A shared tail of several use cases | A sub-function, included with `from` and `to`. |
+| Something that can happen at any step | One sentence decides it: a rule with a pattern. Steps to show: a product-wide extension with `appliesTo`. |
+| Marking an extension as the answer | Let its first step show it (the state it ends in, the screen it ends on). Use `on` for a condition. Use `answers` only for keys a step cannot show. |
+| One use case continues another | `continues`, also for the same persona, when the rest is already a full use case; add `outcome` when this path is finished either way. |
+| A screen state that is a mode (searching, selecting) | `"ask": false`. |
+
+## Write the draft
+
+`.journeys/drafts/<id>/draft.json`. The folder name is the draft's id.
+
+- `id`, `summary` (one sentence for the owner), `created` (optional), `request` (only when answering a queued request; see the `work` skill).
+- `answers`: the keys it closes, as `<use case>:<key>` (product-level: `project:<key>`).
+- `groups`: each `{ "label", "ops" }`. A group applies whole or not at all, and the owner can accept groups one by one. Put each independent change (one extension, one new screen state, one use case) in its own group.
+- Ops (`file` is relative to `.journeys/`):
+  - `add` with `path` ending in `-` to append (`/extensions/-`), or a new key (`/screens/Share sheet/states/view-only`);
+  - `replace` and `remove`, each with `base`: the value you expect to find, so a change the owner made meanwhile makes the draft stale instead of being overwritten;
+  - `insert` into a list `after` an id (`null`: first); `move` an element `after` an id;
+  - `create-file` with the whole doc as `value` (a new use case: `use-cases/<id>.json`); `delete-file` with `base`, the file's hash.
+- Paths address by id, never by position: `/steps/@open/action`, `/extensions/@offline/when`. `~1` stands for `/` in a key.
+- `refs`: every id the op relies on but does not create (`at`, `rejoin`, a screen, a state, a persona), as `<file>#<path>`, or `#<path>` in the op's own file.
+
+Then check it:
+
+```bash
+journeys draft check .journeys/drafts/<id>
+```
+
+It prints each group as `ready` or `stale` with reasons, the items it closes and the count changes, and exits 1 on a stale or invalid draft or one that adds a validation error. Fix the draft until it passes. Then run `journeys coverage <use case>` to see what is still open, and tell the owner the draft is waiting in the explorer.
+
+## Worked example
+
+The todo example's `uc-tasks-01` ("Capture a task") has the open question `after:task:done`: once the task is saved, Sam may do it at once. The draft adds a second extension at step 2 (`save`), shown as 2b. Its first step ends with the task done, so it answers the key without `answers`.
+
+`.journeys/drafts/done-at-once/draft.json`:
+
+```json
+{
+  "id": "done-at-once",
+  "summary": "Capture a task: extension for a task Sam does as soon as it is added.",
+  "answers": ["uc-tasks-01:after:task:done"],
+  "groups": [
+    {
+      "label": "Extension done-at-once",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-tasks-01.json",
+          "path": "/extensions/-",
+          "refs": ["#/steps/@save", "project.json#/screens/Today/states/list"],
+          "value": {
+            "id": "done-at-once",
+            "at": "save",
+            "mode": "after",
+            "when": "Sam does the task straight away.",
+            "steps": [
+              {
+                "action": "Tick the new task.",
+                "response": "The task moves to Done.",
+                "screen": "Today",
+                "screenState": "list",
+                "transitions": [{ "object": "task", "from": "open", "to": "done" }]
+              }
+            ],
+            "end": { "outcome": "success", "text": "The task is done." }
+          }
+        }
+      ]
+    }
   ]
 }
 ```
 
-## What a journey is
-
-A journey is a distinct path through the product, not a distinct motive.
-Two journeys that differ only in why the user starts them (spotted a book in a shop, heard about one on a podcast) are one journey: the app never sees the reason, and a reviewer would watch the same thing twice.
-Write them as one journey with a `trigger` list, one item per reason, each with its own `frequency` and quote.
-Before adding a journey, check whether an existing one already walks the same screens with the same taps; if so, add a trigger to it.
-`journeys validate` warns when two journeys walk the same path.
-
-## Fields
-
-| Field | Rule |
-|---|---|
-| `id` | `j-<group>-<nn>`, stable. File name must be `<id>.json`. |
-| `title` | The goal in the subject's words, first person. |
-| `group` | A group id from project.json. Required when groups exist. `touches`: other groups it uses. |
-| `status` | `exists` (works today) or `wanted` (not supported yet). `statusNote` explains. |
-| `origin` | `interview` (default), `proposal`, or `added`. |
-| `trigger` | What starts it. A string, or a list of `{ "text", "frequency", "evidence" }` when one path has several reasons to start it. Only `text` is required in an item. |
-| `outcome` | What is true at the end. |
-| `frequency` | `cadence`: daily, weekly, monthly, rarely, unknown. Or `rate`: `{ "per": "day" \| "week" \| "month" \| "year", "times": n }` when the subject gives a number that fits no cadence ("every other month" is `{ "per": "month", "times": 0.5 }`). `note`. `estimated: true` if a guess. With a trigger list where every trigger has a frequency, leave the journey's out: it is their total. |
-| `evidence` | A quote or pain point, if you have one. Do not invent quotes. A quote about one trigger goes on that trigger. |
-
-Step fields: `actor` and `action` (one sentence, present tense) are required. `response`: the app's reply to the user's action, one sentence. `surface`: id, list of ids, or `null` for a background step by the system; leave out if unknown. `screen`: a key in `project.json` `screens`, the screen the step starts on. `state`: object sent to the preview so it shows this moment. `note`. `highlight {x,y,w,h,text}`: review callout in viewport pixels. `beats`: animation, see the `beats` skill. `checks`: what must be true after the step, and journey `test`: path to its spec; see the `test` skill. `ext`: host data passed to the preview untouched.
-
-## Rules
-
-- Steps are the spine. Screens, surfaces and gaps are derived from steps. Never list them in a journey.
-- A step takes one of two forms:
-  - **The user acts and the app responds.**
-    One user action in `action`, the app's reply in `response`.
-    Do not write the reply as a separate `system` step.
-  - **The app gives feedback the user did not trigger**, such as a background sync result or a reminder arriving.
-    Its actor is `system`.
-- Write the fewest steps that tell the story.
-  Every step must be worth stopping on.
-  The test: could this step merge into its neighbour without losing anything worth reviewing?
-  If yes, merge it.
-- A step may span a screen change.
-  `screen` is where it starts; a `{ "screen": "<name>" }` beat moves it on (see the `beats` skill).
-  "Tap Save, the sheet closes, the list shows the book" is one step.
-- Worked example, saving a book.
-  Six steps by the old habit: open the app on Want to read; tap Add; type the title and author; the app shows that nothing matches; tap Save; see the book on the list.
-  Two steps by this rule:
-  1. `action`: "Tap Add and type the title and author." `response`: "The app shows that nothing on the list matches."
-  2. `action`: "Save." `response`: "The sheet closes and the book is on the list."
-
-  "Open the app" merged into the first action because nothing on it needs review; each app reaction became the `response` of the action that caused it.
-- Something the user does away from every surface is not a step.
-  If it starts the journey, it is the trigger.
-  If it happens part-way ("go to the bookstore and buy it"), make it the lead-in of the next step's `action` ("Back from the bookstore, open the app and mark it owned.") or put it in that step's `note`.
-  `"surface": null` is only for a background step by the system.
-- `journeys validate` warns about steps that break these rules: a `system` step that answers a user's step on the same screen, two steps in a row by the same actor on the same screen, a step whose beats are only holds, and `"surface": null` on a step that is not the system's.
-  Fix them unless the steps really are separate things to review.
-- Every `screen` a step names must exist in `project.json` `screens`. A new screen with no design yet: add it with `"status": "missing"`. That is a gap. Gaps are the build list, not errors.
-- When a screen gets a preview page, set `"status": "built"` and `"preview"` (see the `screens` skill).
-- Rename a screen: change the key in project.json, then update every step that names it: `grep -l '"screen": "Old name"' .journeys/journeys/*.json`.
-- New journey: next free number in the group. Order in the explorer is group order, then id.
-- Keep JSON 2-space indented. Keep `$schema` at the top of each file.
-
-## New or changed journeys for review
-
-Commit the initial journeys to the default branch; branches start with the second batch.
-After that, proposals go on a git branch, never straight to main. The explorer shows the branch as a batch: new, changed and removed journeys, each with Before (the branch point) and After. `journeys batch` lists it.
-
-- Change a journey in place; do not copy it to a new id. Before and After are matched by id, and steps by content.
-- A changed step on a built screen still renders the current preview. If the change needs a new look, update the preview on the branch, or add a missing screen for the new part. The reviewer then sees the live app where nothing changed and the mock where it did.
-- Review comments come back through the `review` skill.
+```bash
+journeys draft check .journeys/drafts/done-at-once
+#   ready  Extension done-at-once
+#   closes uc-tasks-01:after:task:done
+journeys coverage uc-tasks-01
+```
 
 ## Check
 
-Run `journeys validate` after every change and fix all errors (each names its file). Then `journeys status` to report journeys, gaps and screens to build. Offer `/journeys:view` to look at the result.
+Before you hand back: `journeys draft check` passes for every draft you wrote, and `journeys validate` shows no new errors. Report what each draft does and what `journeys coverage` still lists as open. Offer `/journeys:view` to review and accept.

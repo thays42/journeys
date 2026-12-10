@@ -1,13 +1,15 @@
 ---
 name: screens
-description: Build or wire up preview pages for Journeys screens so the walkthrough shows real screens - the step message, screen-client.js, rendering from the app's own code, data-je-anchor tap targets, state, keyboard and color scheme. Use when making a screen "built", fixing a blank or wrong preview, or adding tap anchors.
+description: Build or wire up preview pages for Journeys screens so the walkthrough shows real screens - screen states, the step message, screen-client.js, rendering from the app's own code, data-je-anchor tap targets, keyboard and color scheme. Use when a screen is missing, a state is unreached or not drawn, a preview is blank or wrong, or tap anchors are needed.
 argument-hint: "[screen name]"
 ---
 
 # Preview screens
 
-A preview is any web page. The explorer loads it in an iframe sized to the surface viewport and tells it which screen and step to show.
+A preview is any web page. The explorer loads it in an iframe sized to the surface viewport and tells it which screen, screen state and step to show.
 Write one page per surface that draws every screen of that surface, not a page per screen.
+
+Changes to `project.json` (a screen's `preview`, its `states`, `anchors`) go in a draft (see the `author` skill), checked with `journeys draft check .journeys/drafts/<id>`, unless the owner asks you to edit directly. The preview pages themselves are not model files: edit them directly.
 
 Reference pages: `${CLAUDE_PLUGIN_ROOT}/examples/todo/screens/app.html` (phone) and `planner.html` (desk).
 Both draw the app's own screens from `examples/todo/app/` (`views.js`, `data.js`, `app.css`), as the next section describes.
@@ -15,19 +17,19 @@ Both draw the app's own screens from `examples/todo/app/` (`views.js`, `data.js`
 ## Build the mock from the app's code
 
 The default is a preview that renders the app's own screens, not a separate page made to look like them.
-A hand-built page is a second copy of the layout, styles, sample data and sorting rules, and the app written afterwards matches it only by eye; the reviewer then sees differences between Mock and Live that nobody chose.
+A hand-built page is a second copy of the layout, styles, sample data and sorting rules, and the app written afterwards matches it only by eye; the reviewer then sees differences between the mock and the real app that nobody chose.
 
 - Pick the app's stack when the first screen is mocked: the one you would build the app in anyway.
 - Write each screen as a function that renders from data (a `views` module), with no fetching and no global state inside it.
   The app calls it with real data; the preview calls it with sample data.
 - Keep the sample data in the app, as its dev seed, and import it into the preview.
-  The tests use the same data through the journey's `start.seed`.
+  The tests use the same data through the use case's `start.seed`.
   `fixtures` in `project.json` is then not needed, or holds only what the app's data does not.
 - The preview page imports the app's views, its stylesheet and its sample data, turns each step's `state` into app data with the app's own functions (mark a book read, add a task), and renders.
-  `journeys serve` serves the project folder at `/data/`, so the page reaches the app's modules by relative import (`../src/views.js` from `screens/app.html`).
+  `journeys serve` serves the project folder at `/files/`, so the page reaches the app's modules by relative import (`../src/views.js` from `screens/app.html`).
 - Write `state` as facts about the data ("Do Androids Dream is being read": `"reading": "androids"`), not as a picture of the screen.
   Keys that only move things (a sheet's progress, a flash, a pulse, a loading flag, focus) are the preview's own layer on top; keep them few.
-- The message carries the journey's `start`, so the preview can load the same named data set as the test (`start.seed`).
+- The message carries the use case's `start`, so the preview can load the same named data set as the test (`start.seed`).
 
 A throwaway HTML mock, drawn by hand with its own copy of the data, is still an option for exploring an idea before any stack is chosen.
 Call it that when you make one, and replace it before the app is built: an app written to match it by eye inherits every difference.
@@ -38,28 +40,45 @@ In `.journeys/project.json`:
 
 ```json
 "screens": {
-  "Today":     { "status": "built", "surface": "phone", "preview": "../screens/app.html" },
-  "Quick add": { "status": "built", "surface": "phone", "preview": "../screens/app.html" }
+  "Today": { "surface": "phone", "preview": "../screens/app.html",
+             "states": { "list": { "label": "Today's tasks", "default": true },
+                         "empty": { "label": "No tasks yet", "when": "condition:first-run" } } },
+  "Quick add": { "surface": "phone", "preview": "../screens/app.html" }
 }
 ```
 
 - Give every screen a page draws the same `preview` URL, and have the page pick what to draw from `screen` in the message (the screen's name, such as `"Quick add"`).
   The explorer keeps the document alive while the URL before the `#` is unchanged, so the page loads once and every screen change, between steps or from a `screen` beat inside a step, is a re-render: no reload, no flash, no pause.
 - Do not select the screen with the URL (`app.html?screen=today`, `app.html?screen=add`).
-  It works, but the query is part of the URL, so the page reloads on every screen change, and journey play stalls at each one.
+  It works, but the query is part of the URL, so the page reloads on every screen change, and play stalls at each one.
 - Screens that are different pages (another surface, a hosted mock) keep their own URLs.
   The explorer loads the next page behind the current one and swaps when it reports its first anchors.
-- A relative `preview` is relative to the journeys folder (`.journeys/`), so `../screens/x.html` is `screens/x.html` at the project root. Absolute URLs (a dev server, a hosted mock) also work.
-- `journeys serve` serves the project folder, so relative previews work locally. `journeys build` rewrites them for the output file, or use `--base-url`.
-- No preview yet: `"status": "missing"`. The walkthrough shows a gap card.
+- A relative `preview` is relative to the model folder (`.journeys/`), so `../screens/x.html` is `screens/x.html` at the project root. Absolute URLs (a dev server, a hosted mock) also work.
+- `journeys serve` serves the project folder at `/files/`, so relative previews work locally. `journeys build` rewrites them for the output file, or use `--base-url`.
+- A screen with no `preview` is **missing**: the Screens lens lists it first, and the walkthrough shows a card instead of the screen. A screen with `"external": true` (a page the product does not own) is never missing.
+
+## Screen states
+
+A screen's `states` are the ways it can look: `{ "<id>": { "label", "default": true } }`. One state is the default.
+
+- A step names the state it shows with `screenState` beside `screen`, and where it leaves the viewer with `ends: { screen, screenState }`. No `screenState` means the default state.
+- Bind a state to a fact with `when`: an object state (`"object:list:shared"`), a condition (`"condition:offline"`) or a condition value (`"condition:plan=free"`).
+- `"ask": false` marks a mode of the screen (searching, editing): it is never a question.
+- The Screens lens marks each state:
+  - **unreached**: no step of any scenario shows it. Fix it with an extension whose step shows it (a draft), or decide it in `project.json` `decisions` (`screen:<screen>:<state>`).
+  - **not drawn**: a step shows it, but the preview did not say it draws it. Draw it in the page and list it in `states` (below).
+- `journeys validate` lists unreached states as warnings.
 
 ## The message
 
 On load and on every step change the page receives:
 
 ```js
-{ type: "journeys:step", journey, step, screen, state, fixtures, start, ext, chrome: { keyboard, theme } }
+{ type: "journeys:step", useCase, step, stepId, screen, screenState, state, fixtures, start, ext, chrome: { keyboard, theme } }
 ```
+
+- `useCase`: the use case's id. `step`: the display number (`2`, `2a.1`). `stepId`: the step's id.
+- `screenState`: the screen state to draw now, or `null` for the screen's default.
 
 - `screen`: the name of the screen to show now.
   It is the step's `screen` until a `screen` beat changes it, so it can change within a step.
@@ -67,8 +86,8 @@ On load and on every step change the page receives:
 - `fixtures`: the `fixtures` object from `project.json`, unchanged, on every message.
   Left out when the project has none.
 - `chrome.keyboard`: height in px of the on-screen keyboard now (0 when down). Lift bottom content by it.
-- `start`: the journey's `start` (`params`, `seed`, `storage`), unchanged.
-  Left out when the journey has none.
+- `start`: the use case's `start` (`params`, `seed`, `storage`), unchanged.
+  Left out when the use case has none.
 - `chrome.theme`: `"light"` or `"dark"`, the surface's `colorScheme` from `project.json` (light unless set).
   It is the scheme the tests record in, and it does not follow the explorer's own theme.
   `screen-client.js` applies it before each render: the page's `prefers-color-scheme` rules and `color-scheme` follow it, so the app's stylesheet works as it is.
@@ -96,7 +115,7 @@ Shared sample data lives once, in `project.json`:
   Do not hard-code the same data in the page.
 - Keep each step's `state` a small patch over the fixtures for its moment: which task is ticked (`"done": [0]`), what was just added (`"added": "Book the dentist"`), which item is open (`"task": 1`).
   Refer to fixture items by index or id; do not copy them into `state`.
-- A journey that needs the data to differ ("before he bought the copy he has now") says so in `state` (`"owned": false`), and the page applies it on top of the fixture.
+- A step that needs the data to differ ("before he bought the copy he has now") says so in `state` (`"owned": false`), and the page applies it on top of the fixture.
 - `fixtures` can be missing: before the first message, and in projects without any.
   Default to an empty list.
 
@@ -105,12 +124,15 @@ Shared sample data lives once, in `project.json`:
 ```html
 <script type="module">
   import { onJourneyStep } from "/src/screen-client.js";
-  onJourneyStep(({ screen, state, fixtures, chrome }) => {
+  const draw = ({ screen, screenState, state, fixtures, chrome }) => {
     document.body.classList.toggle("dark", chrome?.theme === "dark");
-    (VIEWS[screen] || VIEWS["Today"])(state, fixtures, chrome);    // pure: same input, same DOM
-  });
+    (VIEWS[screen] || VIEWS["Today"])(screenState, state, fixtures, chrome);    // pure: same input, same DOM
+  };
+  onJourneyStep(draw, { states: ["list", "empty", "typing"] });
 </script>
 ```
+
+- `onJourneyStep(draw, { states })`: `states` lists the screen state ids this page draws. It is sent to the explorer once, so the Screens lens can mark a reached state the page does not draw as "not drawn". List only states the page really draws. The todo example's `examples/todo/screens/app.html` does this.
 
 - `VIEWS` maps each screen name in `project.json` to a function that draws it.
   Switch on `screen`, never on `location.search`.
@@ -138,5 +160,4 @@ Tap beats point at named anchors. Mark targets:
 After building or changing a preview, run `journeys check`: it loads every step's state headlessly and fails on a page that throws, a console error or warning, and a tap with no anchor.
 Previews do not run over `file://`, because browsers block module imports there; open them through `journeys serve` (or `journeys check`, which starts its own server).
 
-Run `journeys serve`, open the journey, step through it, and play beats (`.` and `,` step through beats). Check each built screen shows the right moment and taps land on their targets.
-Press J to play the whole journey: a screen change should not blank or flash the preview, and no step should show a red "Preview error" panel. Run `journeys validate` for unknown screens and bad fixed anchors.
+Run `journeys serve`, open the use case's Walkthrough (`2`), step with `←` `→` and play with `Space`. Check each screen shows the right moment and state, and taps land on their targets. A screen change should not blank or flash the preview, and no step should show a red preview error. Then open Screens: no state you drew should be "not drawn". Run `journeys validate` for unknown screens and unreached states.
