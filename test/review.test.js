@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { applyReview, importComments, cleanComment, loadReview, saveReview, reviewFile, batchSlug } from "../src/review.js";
+import { applyReview, importComments, cleanComment, loadReview, saveReview, reviewFile } from "../src/review.js";
 
 const CLI = fileURLToPath(new URL("../cli/journeys.mjs", import.meta.url));
 const cli = (cwd, ...a) => execFileSync(process.execPath, [CLI, ...a], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-const empty = { batch: "b", comments: [] };
+const empty = { comments: [] };
 const add = (r, extra = {}) => applyReview(r, { op: "add", comment: { journey: "j-a-01", step: 1, text: "Bigger button", ...extra } });
 
 test("applyReview: add, reply, status; ids and fields are cleaned", () => {
@@ -28,7 +28,7 @@ test("applyReview: add, reply, status; ids and fields are cleaned", () => {
   assert.equal(r.comments[0].status, "resolved");
   assert.throws(() => applyReview(r, { op: "reply", id: "c-none", text: "x" }), /No comment/);
   assert.throws(() => applyReview(r, { op: "status", id: c.id, status: "done" }), /status must be/);
-  assert.throws(() => add(empty, { text: "" }), /journey and text/);
+  assert.throws(() => add(empty, { text: "" }), /use case and text/);
 });
 
 test("importComments merges by id: new comments and new replies only", () => {
@@ -41,16 +41,15 @@ test("importComments merges by id: new comments and new replies only", () => {
   const twice = importComments(once.review, local.comments);
   assert.equal(twice.added + twice.replies, 0);
   assert.equal(twice.review.comments.length, 2);
-  assert.throws(() => cleanComment({ text: "x" }), /journey/);
+  assert.throws(() => cleanComment({ text: "x" }), /use case/);
 });
 
-test("review files: one per batch, missing file is empty", async () => {
+test("review file: one file, review/comments.json; missing file is empty", async () => {
   const dir = await mkdtemp(join(tmpdir(), "je-rv-"));
-  assert.equal(batchSlug("feature/due dates"), "feature-due-dates");
-  assert.deepEqual((await loadReview(dir, "feature/x")).comments, []);
-  await saveReview(dir, add({ batch: "feature/x", comments: [] }));
-  assert.equal(JSON.parse(await readFile(reviewFile(dir, "feature/x"), "utf8")).comments.length, 1);
-  assert.equal((await loadReview(dir, "feature/x")).batch, "feature/x");
+  assert.deepEqual((await loadReview(dir)).comments, []);
+  await saveReview(dir, add({ comments: [] }));
+  assert.equal(reviewFile(dir), join(dir, "review", "comments.json"));
+  assert.equal(JSON.parse(await readFile(reviewFile(dir), "utf8")).comments.length, 1);
 });
 
 async function project() {
@@ -66,7 +65,7 @@ test("CLI comments: list, import, reply --status, --all and --json", async () =>
   const dir = await project();
   const file = join(dir, "clip.json");
   const local = add(empty, { beat: 1, element: { anchor: "fab", text: "+" } });
-  await writeFile(file, JSON.stringify({ journeysReview: 1, batch: "default", comments: local.comments }));
+  await writeFile(file, JSON.stringify({ journeysReview: 1, comments: local.comments }));
   assert.match(cli(dir, "comments", "import", file), /Imported 1 comment and 0 replies/);
   const id = local.comments[0].id;
   const list = cli(dir, "comments");
@@ -98,7 +97,7 @@ test("serve /__review__ writes comments, and refuses other origins", async () =>
     assert.equal((await fetch(u, { method: "POST", headers: { "content-type": "application/json", origin: "http://evil.example" }, body })).status, 403);
     // Writes in quick succession all land.
     await Promise.all([1, 2, 3].map((n) => fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "add", comment: { journey: "j-a-01", text: "n" + n } }) })));
-    assert.equal((await loadReview(join(dir, ".journeys"), "default")).comments.length, 4);
+    assert.equal((await loadReview(join(dir, ".journeys"))).comments.length, 4);
     const page = await (await fetch(`http://localhost:${port}/`)).text();
     const extras = await (await fetch(`http://localhost:${port}${JSON.parse(page.match(/window.JOURNEYS=(.*?)<\/script>/)[1]).extrasUrl}`)).json();
     assert.equal(extras.review.writable, true);

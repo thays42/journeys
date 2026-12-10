@@ -9,7 +9,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { compile, screenAtBeats } from "./beats.js";
-import { buildModel, colorSchemeOf } from "./model.js";
+import { buildModel, colorSchemeOf, frameOf } from "./model.js";
 
 /** Height of the explorer's on-screen keyboard in px. Keep in step with KB_H in src/explorer.js. */
 export const KB_H = 300;
@@ -57,10 +57,13 @@ export function planCheck(doc, { ids = [] } = {}) {
           const f = tl.at(t);
           const screen = f.screen && doc.screens[f.screen] ? f.screen : null;
           const scr = screen ? doc.screens[screen] : null;
+          // A use case's step (product model, through legacyDoc) has an id and a screen state: the step's own,
+          // or where it ends once its last screen beat has passed.
+          const product = s.id !== undefined ? { useCase: j.id, stepId: s.id, screenState: screenStateAt(s, t, tl) } : {};
           return {
             t, beat: (tl.segments.find((g) => g.start === t) || { i: f.beat }).i + 1, end: t === tl.total, screen,
             preview: scr && scr.status !== "missing" && scr.preview ? scr.preview : null,
-            message: { type: "journeys:step", journey: j.id, step: s.n, screen: screen || undefined, state: f.state, ext: s.ext || {},
+            message: { type: "journeys:step", journey: j.id, step: s.n, ...product, screen: screen || undefined, state: f.state, ext: s.ext || {},
               ...(doc.fixtures ? { fixtures: doc.fixtures } : {}), ...(j.start ? { start: j.start } : {}),
               chrome: { keyboard: vp.width < 600 ? Math.round(KB_H * f.keyboard) : 0, theme } },
             taps: tl.segments.filter((g) => g.verb === "tap" && g.start === t && typeof g.beat.tap === "string")
@@ -70,6 +73,43 @@ export function planCheck(doc, { ids = [] } = {}) {
         out.push({ journey: j.id, title: j.title, step: s.n, frame, viewport: { width: vp.width, height: vp.height }, colorScheme: theme, screen: start, moments });
       }
     }
+  }
+  return out;
+}
+
+/** The screen state shown at time t of a step: ends.screenState once its last screen beat has started, else its own. */
+function screenStateAt(s, t, tl) {
+  const en = s.ends || {};
+  const last = tl.segments.filter((g) => g.verb === "screen").pop();
+  const state = en.screen && last && last.beat.screen === en.screen && t >= last.start ? en.screenState : s.screenState;
+  return state ?? undefined;
+}
+
+const slug = (s) => String(s).replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "screen";
+
+/**
+ * One entry per reached screen state ([{ screen, state }], from reachedStates in src/product/legacy.js), shaped as
+ * planCheck's: a single end moment that loads the screen's preview in that state, so check --shots loads each
+ * reached state once. journey is "states", step "<screen>:<state>"; shotName is "<screen>-<state>-<frame>.png".
+ * The frame is the screen's surface's; a state of a screen with no preview or no frame is left out.
+ */
+export function planStates(doc, reached) {
+  const frames = Object.keys(doc.surfaces).filter((id) => doc.surfaces[id].viewport);
+  const out = [];
+  for (const { screen, state } of reached) {
+    const scr = doc.screens[screen];
+    if (!scr || scr.status === "missing" || !scr.preview) continue;
+    const frame = (scr.surface && frameOf(doc, scr.surface)) || (frames.length === 1 ? frames[0] : null);
+    if (!frame) continue;
+    const vp = doc.surfaces[frame].viewport;
+    const theme = colorSchemeOf(doc, frame);
+    out.push({ journey: "states", kind: "state", title: "Reached screen states", step: `${screen}:${state ?? "default"}`, frame,
+      viewport: { width: vp.width, height: vp.height }, colorScheme: theme, screen,
+      shotName: `${slug(screen)}-${slug(state ?? "default")}-${frame}.png`,
+      moments: [{ t: 0, beat: 0, end: true, screen, preview: scr.preview,
+        message: { type: "journeys:step", screen, ...(state ? { screenState: state } : {}), state: {}, ext: {},
+          ...(doc.fixtures ? { fixtures: doc.fixtures } : {}), chrome: { keyboard: 0, theme } },
+        taps: [] }] });
   }
   return out;
 }
@@ -95,7 +135,9 @@ const pad = (n) => String(n).padStart(2, "0");
 export const shotName = (st) => `${st.journey}-s${pad(st.step)}-${st.frame}.png`;
 
 /**
- * Run the check. opts: { playwright, baseUrl, ids, shots, timeout }.
+ * Run the check. opts: { playwright, baseUrl, ids, shots, timeout, plan }.
+ * plan replaces planCheck(doc, { ids }): planCheck's entries and planStates' together. An entry with shot: false
+ * is checked but not shot; one with shotName is shot under that name.
  * Each frame has its own page, in its surface's color scheme: the one the explorer shows the mock in.
  * baseUrl is what relative preview URLs resolve against: the URL of the journeys data on a running
  * `journeys serve` (previews import modules, so they do not run over file://).
@@ -106,7 +148,7 @@ export const shotName = (st) => `${st.journey}-s${pad(st.step)}-${st.frame}.png`
  */
 export async function check(doc, opts) {
   const { playwright, baseUrl, shots = null, timeout = 1000 } = opts;
-  const plan = planCheck(doc, { ids: opts.ids || [] });
+  const plan = opts.plan || planCheck(doc, { ids: opts.ids || [] });
   const hostUrl = new URL(HOST_PATH, baseUrl).href;
   if (shots) await mkdir(shots, { recursive: true });
   const browser = await playwright.chromium.launch();
@@ -115,7 +157,7 @@ export async function check(doc, opts) {
   let sink = [];      // page errors and console output, collected between moments
   try {
     for (const st of plan) {
-      const res = { journey: st.journey, title: st.title, step: st.step, frame: st.frame, screen: st.screen, status: "ok", failures: [], taps: 0, shot: null };
+      const res = { journey: st.journey, ...(st.kind ? { kind: st.kind } : {}), title: st.title, step: st.step, frame: st.frame, screen: st.screen, status: "ok", failures: [], taps: 0, shot: null };
       results.push(res);
       if (!st.moments.some((m) => m.preview)) { res.status = "skipped"; continue; }
       let page = pages[st.frame];
@@ -180,8 +222,8 @@ export async function check(doc, opts) {
           }
           if (problem) fail(m, problem, tap.beat, tap.screen);
         }
-        if (m.end && shots) {
-          const file = join(shots, shotName(st));
+        if (m.end && shots && st.shot !== false) {
+          const file = join(shots, st.shotName || shotName(st));
           try { await page.screenshot({ path: file }); res.shot = file; } catch { /* no shot */ }
         }
       }
@@ -221,15 +263,18 @@ export function checkReport(results) {
     const n = (k) => g.steps.filter((s) => s.status === k).length;
     const checked = n("ok") + n("failed");
     const head = n("failed") ? "FAILED" : checked ? "ok" : "skipped";
-    const detail = [checked ? `${plural(checked, "step")}, ${plural(g.steps.reduce((a, s) => a + s.taps, 0), "tap")}` : null,
+    const state = g.steps[0].kind === "state";
+    const detail = [checked ? (state ? plural(checked, "state") : `${plural(checked, "step")}, ${plural(g.steps.reduce((a, s) => a + s.taps, 0), "tap")}`) : null,
       n("skipped") ? `${n("skipped")} without a preview` : null].filter(Boolean).join(", ");
     lines.push(`${g.journey.padEnd(w)}  ${g.frame.padEnd(fw)}  ${head.padEnd(7)}  ${detail.padEnd(34)} ${g.title}`);
     for (const s of g.steps) for (const f of s.failures) {
-      lines.push(`${"".padEnd(w)}    step ${s.step}${f.beat ? `, beat ${f.beat}` : ""}${f.screen ? `, ${f.screen}` : ""}: ${f.message}`);
+      lines.push(`${"".padEnd(w)}    ${s.kind === "state" ? "state" : "step"} ${s.step}${f.beat ? `, beat ${f.beat}` : ""}${f.screen ? `, ${f.screen}` : ""}: ${f.message}`);
     }
   }
-  const n = (k) => results.filter((r) => r.status === k).length;
+  const steps = results.filter((r) => r.kind !== "state"), states = results.filter((r) => r.kind === "state");
+  const n = (k, list = steps) => list.filter((r) => r.status === k).length;
   const failures = results.reduce((a, r) => a + r.failures.length, 0);
-  lines.push("", `${plural(new Set(results.map((r) => r.journey)).size, "journey")}, ${plural(n("ok") + n("failed"), "step")} checked: ${n("ok")} ok, ${n("failed")} failed${failures ? ` (${plural(failures, "failure")})` : ""}${n("skipped") ? `, ${n("skipped")} skipped (no preview)` : ""}.`);
+  lines.push("", `${plural(new Set(steps.map((r) => r.journey)).size, "journey")}, ${plural(n("ok") + n("failed"), "step")} checked: ${n("ok")} ok, ${n("failed")} failed${failures ? ` (${plural(failures, "failure")})` : ""}${n("skipped") ? `, ${n("skipped")} skipped (no preview)` : ""}.`
+    + (states.length ? ` ${plural(states.length, "screen state")} loaded once each: ${n("ok", states)} ok, ${n("failed", states)} failed.` : ""));
   return lines;
 }

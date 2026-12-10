@@ -6,17 +6,26 @@ const newId = () => "c-" + Math.random().toString(36).slice(2, 8);
 const str = (v, max = 4000) => (typeof v === "string" ? v.slice(0, max) : null);
 const num = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 10) / 10 : null);
 
-/** Keep only known fields with the right types, so a page cannot write anything else. */
+/**
+ * Keep only known fields with the right types, so a page cannot write anything else. A comment anchors to a
+ * useCase and a step id (main or extension), or no step. A comment of the old journeys explorer
+ * ({ journey, version, step: number }, no useCase) keeps that shape until the old explorer is removed.
+ */
 export function cleanComment(c) {
-  if (!c || typeof c !== "object" || !str(c.text) || !str(c.journey, 200)) throw new Error("A comment needs journey and text.");
+  const useCase = c && typeof c === "object" ? str(c.useCase, 200) : null;
+  const journey = c && typeof c === "object" && !useCase ? str(c.journey, 200) : null;
+  if (!c || typeof c !== "object" || !str(c.text) || !(useCase || journey)) throw new Error("A comment needs a use case and text.");
   const el = c.element && typeof c.element === "object" ? {
     anchor: str(c.element.anchor, 200), selector: str(c.element.selector, 500), text: str(c.element.text, 200),
     rect: Array.isArray(c.element.rect) && c.element.rect.length === 4 ? c.element.rect.map(num) : null,
   } : null;
+  const anchor = useCase
+    ? { useCase, step: str(c.step, 200) }
+    : { journey, version: c.version === "before" ? "before" : "after", step: Number.isInteger(c.step) ? c.step : null };
   return {
     id: str(c.id, 40) && /^c-[a-z0-9]+$/.test(c.id) ? c.id : newId(),
-    journey: str(c.journey, 200), version: c.version === "before" ? "before" : "after", source: c.source === "live" ? "live" : "mock",
-    frame: str(c.frame, 100), step: Number.isInteger(c.step) ? c.step : null, beat: Number.isInteger(c.beat) ? c.beat : null, t: num(c.t),
+    ...anchor, source: c.source === "live" ? "live" : "mock",
+    frame: str(c.frame, 100), beat: Number.isInteger(c.beat) ? c.beat : null, t: num(c.t),
     ref: str(c.ref, 400), element: el, point: Array.isArray(c.point) && c.point.length === 2 ? c.point.map(num) : null,
     text: str(c.text), author: str(c.author, 100) || "Reviewer", created: str(c.created, 40) || new Date().toISOString(),
     status: STATUSES.includes(c.status) ? c.status : "open",

@@ -12,7 +12,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (below: `$J`).
 
 ## 1. Make the journeys testable
 
-Use the `test` skill: `app.url`, a `route` per screen, anchor names, and 1-3 `checks` per step. Do this for the journeys in the batch (`$J batch` lists them) before writing app code.
+Use the `test` skill: `app.url`, a `route` per screen, anchor names, and 1-3 `checks` per step. Do this for the use cases you are about to build before writing app code.
 
 ## 2. Export red specs
 

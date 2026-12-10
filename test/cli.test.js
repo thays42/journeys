@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, cp, readFile, readdir } from "node:fs/promises";
+import { mkdtemp, cp, readFile, readdir, mkdir } from "node:fs/promises";
+import { loadPlaywright } from "../src/drift.js";
 import { tmpdir, networkInterfaces } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,7 +33,7 @@ async function withServe(args, cwd, fn) {
 const status = (url) => new Promise((ok) => { get(url, (res) => { res.resume(); ok(res.statusCode); }).on("error", (e) => ok(e.code)); });
 
 test("help: every command answers --help, -h and `help <command>` with its own usage", async () => {
-  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "check", "build", "split", "join", "export", "results", "batch", "comments", "drift"]) {
+  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "check", "build", "export", "results", "comments", "drift"]) {
     const r = await run([c, "--help"]);
     assert.equal(r.code, 0, c);
     assert.match(r.stdout, new RegExp(`^Usage: journeys ${c}\\b`), c);
@@ -58,7 +59,7 @@ test("help: every command answers --help, -h and `help <command>` with its own u
 });
 
 test("serve: listens on 127.0.0.1 by default and prints the URL it answers on", async () => {
-  await withServe(["examples/todo", "--port", "0", "--no-compare"], ROOT, async (line, url) => {
+  await withServe(["examples/todo", "--port", "0"], ROOT, async (line, url) => {
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
     assert.doesNotMatch(url, /:0\//, "the port printed is the one it got");
     assert.equal(await status(url), 200);
@@ -69,29 +70,10 @@ test("serve: listens on 127.0.0.1 by default and prints the URL it answers on", 
 });
 
 test("serve: --host 0.0.0.0 listens on every interface and says so", async () => {
-  await withServe(["examples/todo", "--port", "0", "--host", "0.0.0.0", "--no-compare"], ROOT, async (line, url) => {
+  await withServe(["examples/todo", "--port", "0", "--host", "0.0.0.0"], ROOT, async (line, url) => {
     assert.match(url, /^http:\/\/localhost:\d+\/$/);
     assert.match(line, /listening on every interface/);
     assert.equal(await status(url.replace("localhost", "127.0.0.1")), 200);
-  });
-});
-
-test("serve: no batch label, and no batch for the explorer, on the base branch; both on a branch", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "je-cli-"));
-  const git = (...a) => exec("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...a], { cwd: dir });
-  await cp(join(ROOT, "examples", "todo"), dir, { recursive: true });
-  await git("init", "-q", "-b", "main");
-  await git("add", "-A");
-  await git("commit", "-q", "-m", "first journeys");
-  const extras = (url) => new Promise((ok) => get(url + "data/.journeys/__extras__.json", (res) => { let b = ""; res.on("data", (c) => { b += c; }); res.on("end", () => ok(JSON.parse(b))); }));
-  await withServe(["--port", "0"], dir, async (line, url) => {
-    assert.doesNotMatch(line, /batch:/);
-    assert.equal((await extras(url)).batch, undefined);
-  });
-  await git("checkout", "-q", "-b", "proposal");
-  await withServe(["--port", "0"], dir, async (line, url) => {
-    assert.match(line, /batch: proposal vs main @ [0-9a-f]{7}/);
-    assert.equal((await extras(url)).batch.name, "proposal");
   });
 });
 
@@ -180,4 +162,80 @@ test("history prints entries newest first, one line each", async () => {
   const empty = await mkdtemp(join(tmpdir(), "jp-hist-"));
   await run(["init"], empty);
   assert.match((await run(["history"], empty)).stdout, /^No history yet\./);
+});
+
+test("removed commands: split, join and batch are unknown; build and serve have no --compare or --base", async () => {
+  for (const c of ["split", "join", "batch"]) {
+    const r = await run([c, PARKING]);
+    assert.equal(r.code, 2, c);
+    assert.match(r.stderr, new RegExp(`^Unknown command: ${c}`), c);
+  }
+  const all = (await run(["--help"])).stdout;
+  assert.doesNotMatch(all, /^ {2}(split|join|batch) /m);
+  assert.doesNotMatch(all, /--compare|--no-compare|--base REF|--batch/);
+  assert.doesNotMatch((await run(["build", "--help"])).stdout, /--compare/);
+  assert.doesNotMatch((await run(["serve", "--help"])).stdout, /--base|--no-compare|batch/);
+  assert.doesNotMatch((await run(["comments", "--help"])).stdout, /--batch/);
+});
+
+test("export --playwright on a product folder writes a spec per use case from its main scenario and links it", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-export-"));
+  await cp(join(ROOT, PARKING), dir, { recursive: true });
+  const r = await run(["export", "--playwright"], dir);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /^6 written, 0 kept, 6 linked\.$/m);
+  const spec = await readFile(join(dir, "e2e", "journeys", "uc-park-01.spec.ts"), "utf8");
+  assert.match(spec, /test\("uc-park-01: /);
+  assert.match(spec, /await step\(page, 1, "1\. /);
+  const uc = JSON.parse(await readFile(join(dir, ".journeys", "use-cases", "uc-park-01.json"), "utf8"));
+  assert.equal(uc.test, "../e2e/journeys/uc-park-01.spec.ts");
+  assert.equal((await run(["export", "--playwright", "--use-case", "uc-park-02"], dir)).stdout.trim().split("\n").at(-1), "0 written, 1 kept, 0 linked.");
+  assert.match((await run(["export", "--playwright", "--use-case", "uc-nope"], dir)).stderr, /Unknown use case: uc-nope/);
+});
+
+test("comments on a product folder: add on an extension step, list, reply, resolve, import; one file", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-comments-"));
+  await cp(join(ROOT, PARKING), dir, { recursive: true });
+  const add = await run(["comments", "add", "uc-park-02", "Say when the session ends.", "--step", "no1"], dir);
+  assert.equal(add.code, 0, add.stderr);
+  const id = /^Added (c-[a-z0-9]+)/.exec(add.stdout)[1];
+  assert.match((await run(["comments", "add", "uc-park-02", "Whole use case."], dir)).stdout, /^Added c-/);
+  assert.match((await run(["comments", "add", "uc-park-02", "x", "--step", "nope"], dir)).stderr, /No step nope in uc-park-02/);
+  assert.match((await run(["comments", "add", "uc-nope", "x"], dir)).stderr, /No use case uc-nope/);
+  const list = (await run(["comments"], dir)).stdout;
+  assert.match(list, /^2 open, 0 addressed, 0 resolved\. \.journeys\/review\/comments\.json$/m);
+  assert.match(list, new RegExp(`${id}\\s+open\\s+uc-park-02 · step 1a\\.1 \\(no1\\)`));
+  assert.match(list, /step: clock: Ten minutes before the end, try to warn\./);
+  assert.match(list, /uc-park-02 · use case/);
+  assert.match((await run(["comments", "reply", id, "Done.", "--status", "addressed"], dir)).stdout, /marked it addressed/);
+  assert.match((await run(["comments", "resolve", id], dir)).stdout, new RegExp(`Resolved ${id}`));
+  assert.doesNotMatch((await run(["comments"], dir)).stdout, new RegExp(id));
+  const json = JSON.parse((await run(["comments", "--all", "--json"], dir)).stdout);
+  assert.deepEqual(Object.keys(json), ["comments"]);
+  assert.equal(json.comments.find((c) => c.id === id).status, "resolved");
+  const clip = join(dir, "clip.json");
+  await writeFile(clip, JSON.stringify({ comments: [{ id: "c-abc123", useCase: "uc-park-01", step: "zone", text: "From the page", author: "PM" }] }));
+  assert.match((await run(["comments", "import", clip], dir)).stdout, /Imported 1 comment and 0 replies/);
+  const saved = JSON.parse(await readFile(join(dir, ".journeys", "review", "comments.json"), "utf8"));
+  assert.equal(saved.comments.length, 3);
+  assert.deepEqual(await readdir(join(dir, ".journeys", "review")), ["comments.json"]);
+});
+
+test("check --shots on a product folder checks the main scenarios and shoots each reached state once", { skip: loadPlaywright([ROOT]) ? false : "playwright is not installed" }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-check-"));
+  const j = join(dir, ".journeys");
+  await mkdir(join(j, "use-cases"), { recursive: true });
+  await writeFile(join(j, "project.json"), JSON.stringify({ project: { name: "Lists" }, surfaces: { phone: { label: "Phone" } },
+    screens: { List: { surface: "phone", preview: "list.html", states: { empty: { label: "Empty", default: true }, full: { label: "Full" }, offline: { label: "Offline" } } } } }));
+  await writeFile(join(j, "list.html"), "<!doctype html><title>List</title><p>List</p>");
+  await writeFile(join(j, "use-cases", "uc-lists-01.json"), JSON.stringify({ id: "uc-lists-01", title: "Fill a list", steps: [
+    { id: "open", action: "Open the list.", screen: "List" },
+    { id: "add", action: "Add a task.", screen: "List", ends: { screen: "List", screenState: "full" } },
+    { id: "again", action: "Look again.", screen: "List", screenState: "full" }],
+  extensions: [{ id: "off", at: "add", when: "No connection.", steps: [{ id: "o1", action: "Try.", screen: "List", screenState: "offline" }], end: { outcome: "failure", text: "Not added." } }] }));
+  const shots = join(dir, "shots");
+  const r = await run(["check", "--shots", shots], dir);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^uc-lists-01 +phone +ok +3 steps/m);
+  assert.deepEqual((await readdir(shots)).sort(), ["List-empty-phone.png", "List-full-phone.png", "List-offline-phone.png"]);
 });

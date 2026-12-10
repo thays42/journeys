@@ -59,7 +59,7 @@ function testsOf(report) {
 
 /**
  * Turn a Playwright JSON report into a run. Copies screenshots and video into the run folder.
- * Returns { run, dir, unmatched } where unmatched lists test titles that name no journey.
+ * Returns { run, dir, unmatched } where unmatched lists test titles that name no journey (or use case, through legacyDoc).
  */
 export async function ingestPlaywright(report, doc, { base, at = new Date(), git = {}, app = null, reportDir }) {
   const id = runId(at, "playwright");
@@ -68,7 +68,7 @@ export async function ingestPlaywright(report, doc, { base, at = new Date(), git
   const run = { id, source: "playwright", at: at.toISOString(), commit: git.commit || null, branch: git.branch || null, app, journeys: {} };
   const unmatched = [];
   for (const t of testsOf(report)) {
-    const m = /^(j-[a-z0-9]+(?:-[a-z0-9]+)*):/.exec(t.title);
+    const m = /^([a-z][a-z0-9]*(?:-[a-z0-9]+)+):/.exec(t.title);   // a journey or use case id
     const j = m && byId[m[1]];
     if (!j) { unmatched.push(t.title); continue; }
     const r = t.results[t.results.length - 1];     // last retry
