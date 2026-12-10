@@ -159,14 +159,14 @@ export function DraftBox({ draft, useCase }) {
     ${stale && bad.length && gs.length < 2 ? html`<p class="ja-warn">No longer applies: ${bad.map((g) => `${g.label} (${(g.reasons || []).join("; ")})`).join(", ")}</p>` : null}
     <${DraftGroups} draft=${draft} writable=${writable && !mode} onAccept=${openAccept} />
     ${writable && !mode ? html`<div class="ja-row">
-      <${Button} variant="primary" onClick=${() => openAccept()} disabled=${busy}>${stale ? "Accept the rest…" : gs.length > 1 ? "Accept all…" : "Accept…"}<//>
+      ${!stale || gs.some((g) => g.ok) ? html`<${Button} variant="primary" onClick=${() => openAccept()} disabled=${busy}>${stale ? "Accept the rest…" : gs.length > 1 ? "Accept all…" : "Accept…"}<//>` : null}
       <${Button} variant="claude" onClick=${() => setMode("revise")}>Revise<//>
       <${Button} onClick=${() => setMode("reject")}>Reject<//>
     </div>` : null}
     ${mode === "confirm" && preview ? html`<div class="ja-walk-confirm" role="group" aria-label=${chosen ? `Accept ${names(chosen)}` : "Accept this draft"}>
       <strong>${chosen ? `Accept ${names(chosen)}?` : stale ? "Accept the groups that still apply?" : "Accept this draft?"}</strong>
       ${!chosen && gs.length > 1 ? html`<p class="ja-muted">Groups: ${names(gs.map((g, i) => (g.ok ? i : -1)).filter((i) => i >= 0))}${bad.length ? `; not ${names(gs.map((g, i) => (g.ok ? -1 : i)).filter((i) => i >= 0))}, which no longer ${bad.length === 1 ? "applies" : "apply"}` : ""}.</p>` : null}
-      ${chosen && chosen.length < gs.length ? html`<p class="ja-muted">The other groups stay a draft.</p>` : null}
+      ${chosen && chosen.length < gs.length ? html`<p class="ja-muted">${names(gs.map((g, i) => i).filter((i) => !chosen.includes(i)))} ${gs.length - chosen.length === 1 ? "stays" : "stay"} a draft.</p>` : null}
       ${preview.ok === false && (preview.errors || []).length ? html`<p class="ja-error" role="alert">Cannot accept: ${preview.errors.join("; ")}</p>` : html`
         <p>Writes ${(preview.writes || []).map((w, i) => html`${i ? ", " : ""}<code>.journeys/${w}</code>`)}.</p>
         ${(preview.closes || []).length ? html`<p>Closes ${preview.closes.length} open ${preview.closes.length === 1 ? "item" : "items"}.</p>` : html`<p class="ja-muted">Nothing left to close.</p>`}

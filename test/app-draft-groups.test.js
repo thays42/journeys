@@ -50,6 +50,8 @@ test("Inbox: accept one group, then the two that must go together; the accepted 
     await g(2).getByRole("button", { name: "Accept", exact: true }).click();
     const confirm = row.getByRole("group", { name: "Accept Extension lost-phone" });
     await confirm.getByText(/use-cases\/uc-park-01\.json/).waitFor();
+    // The confirm names the groups that stay a draft.
+    await confirm.getByText("State paused and Extension city-pause stay a draft.").waitFor();
     await confirm.getByRole("button", { name: "Accept", exact: true }).click();
     await page.getByRole("status").getByText(/Accepted Extension lost-phone/).waitFor();
     await row.locator(".ja-draft-group.is-accepted").getByText("Extension lost-phone").waitFor();
@@ -78,6 +80,22 @@ test("Map: the draft lane lists the groups with their own Accept", { skip }, asy
     await lane.waitFor();
     if (!(await lane.locator("[data-group]").count())) await lane.locator(".ja-lane-h button").first().click();
     await lane.locator('[data-group="2"]').getByRole("button", { name: "Accept", exact: true }).waitFor();
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
+test("a stale draft with no group that applies has no Accept the rest", { skip }, async () => {
+  const STALE = { id: "d-gone", created: "2026-12-10T10:00:00Z", summary: "Rename a step that is gone", answers: [],
+    groups: [{ label: "Rename gone", ops: [{ op: "replace", file: UC, path: "/steps/99/action", value: "x" }] }] };
+  const t = await startApp(browser, { setup: async (root, dir) => {
+    await mkdir(join(dir, "drafts", STALE.id), { recursive: true });
+    await writeFile(join(dir, "drafts", STALE.id, "draft.json"), JSON.stringify(STALE, null, 1));
+  } });
+  try {
+    const row = item(t.page, "draft:d-gone");
+    await t.page.goto(t.url + "#/inbox");
+    await row.getByRole("button", { name: "Re-draft" }).or(row.getByRole("button", { name: "Revise" })).first().waitFor();
+    assert.equal(await row.getByRole("button", { name: /Accept/ }).count(), 0);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });

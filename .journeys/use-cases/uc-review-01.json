@@ -216,7 +216,7 @@
           "id": "g1",
           "actor": "owner",
           "action": "Click Accept on one group.",
-          "response": "The confirm names that group, and any group it needs, and says the other groups stay a draft.",
+          "response": "The confirm names that group, and any group it needs, and names the groups that stay a draft.",
           "screen": "Walkthrough",
           "screenState": "draft",
           "ends": {
