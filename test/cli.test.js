@@ -8,6 +8,8 @@ import { tmpdir, networkInterfaces } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { get } from "node:http";
+import { writeFile } from "node:fs/promises";
+import { readGolden } from "./helpers/golden.js";
 
 const exec = promisify(execFile);
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -30,7 +32,7 @@ async function withServe(args, cwd, fn) {
 const status = (url) => new Promise((ok) => { get(url, (res) => { res.resume(); ok(res.statusCode); }).on("error", (e) => ok(e.code)); });
 
 test("help: every command answers --help, -h and `help <command>` with its own usage", async () => {
-  for (const c of ["init", "status", "validate", "serve", "check", "build", "split", "join", "export", "results", "batch", "comments", "drift"]) {
+  for (const c of ["init", "status", "validate", "coverage", "serve", "check", "build", "split", "join", "export", "results", "batch", "comments", "drift"]) {
     const r = await run([c, "--help"]);
     assert.equal(r.code, 0, c);
     assert.match(r.stdout, new RegExp(`^Usage: journeys ${c}\\b`), c);
@@ -91,4 +93,47 @@ test("serve: no batch label, and no batch for the explorer, on the base branch; 
     assert.match(line, /batch: proposal vs main @ [0-9a-f]{7}/);
     assert.equal((await extras(url)).batch.name, "proposal");
   });
+});
+
+// ---- the product model (a folder with use-cases/)
+
+const PARKING = join("test", "fixtures", "stress", "parking");
+
+test("validate on a product fixture exits 0 and prints counts", async () => {
+  const r = await run(["validate", PARKING]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /^6 use cases, 0 errors, \d+ warnings$/m);
+});
+
+test("validate exits 1 on a broken use case file", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-cli-"));
+  await cp(join(ROOT, PARKING), dir, { recursive: true });
+  await writeFile(join(dir, ".journeys", "use-cases", "uc-park-02.json"), "{");
+  const r = await run(["validate", dir]);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /uc-park-02\.json/);
+});
+
+test("coverage --json --raw equals derive() and the golden file", async () => {
+  const r = await run(["coverage", PARKING, "--json", "--raw"]);
+  assert.equal(r.code, 0, r.stderr);
+  const d = JSON.parse(r.stdout);
+  for (const u of Object.values(d.useCases)) { delete u.extensions; for (const c of u.candidates) delete c.question; }
+  assert.deepEqual(d, await readGolden("parking", { raw: true }));
+});
+
+test("coverage lists open questions and unpredicted extensions, for one use case or all", async () => {
+  const all = await run(["coverage", PARKING, "--raw"]);
+  assert.equal(all.code, 0, all.stderr);
+  assert.match(all.stdout, /^uc-park-\d+ +\S+ +object:/m);
+  assert.match(all.stdout, /^Unpredicted:$/m);
+  const one = await run(["coverage", PARKING, "uc-park-02", "--raw"]);
+  assert.ok(!/^uc-park-01 /m.test(one.stdout));
+});
+
+test("status lists every use case with layers and counts", async () => {
+  const r = await run(["status", PARKING]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /uc-park-02 .* ext \d+ +open \d+ +unpredicted \d+/);
+  assert.match(r.stdout, /^Total: \d+ extensions, \d+ open, \d+ dismissed, \d+ unpredicted$/m);
 });

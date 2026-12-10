@@ -14,7 +14,8 @@ const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * Everything derived from the model. With raw, decisions and rules are ignored, so "open" means
- * "asked and no extension answers it". Each use case also carries `extensions`, its extension count.
+ * "asked and no extension answers it". Each use case also carries `extensions`, its extension count,
+ * and each candidate its `question` (neither is in the reference script's golden files).
  */
 export function derive(project, useCases, { raw = false } = {}) {
   const m = createModel(project, useCases);
@@ -25,7 +26,7 @@ export function derive(project, useCases, { raw = false } = {}) {
     const cands = candidates(m, u);
     const r = statusOf(m, u, cands, { raw, screenKeys, conditionKeys });
     out[u.id] = {
-      candidates: [...cands.values()].map(({ key, kind, anchor, status }) => ({ anchor, key, kind, status })).sort((a, b) => cmp(a.key, b.key)),
+      candidates: [...cands.values()].map(({ key, kind, anchor, question, status }) => ({ anchor, key, kind, question, status })).sort((a, b) => cmp(a.key, b.key)),
       unpredicted: r.unpredicted.map((e) => e.id).sort(cmp),
       suggestions: r.suggestions,
       screenOnly: r.screenOnly,

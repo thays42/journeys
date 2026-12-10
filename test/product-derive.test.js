@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { FIXTURES, readFixture, readGolden } from "./helpers/golden.js";
 import { derive, coverage } from "../src/product/index.js";
 
-const strip = ({ extensions, ...u }) => u;
+const strip = ({ extensions, ...u }) => ({ ...u, candidates: u.candidates.map(({ question, ...c }) => c) });
 
 test("derive deep-equals the golden files", async () => {
   for (const raw of [true, false]) for (const n of FIXTURES) {

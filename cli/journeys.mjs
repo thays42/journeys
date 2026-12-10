@@ -12,6 +12,8 @@ import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.j
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
 import { check as runCheck, checkReport } from "../src/check.js";
 import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, rebaseEvidence, RUNS_DIR } from "../src/runs.js";
+import { isProductDir, loadProduct, derive, coverage as coverageOf } from "../src/product/index.js";
+import { validateProduct } from "../src/product/validate.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
@@ -23,6 +25,7 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   init     [dir] [--name NAME]           Create .journeys/project.json, journeys/ and notes/
   status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
+  coverage [path] [use case] [--raw] [--json]  Open questions and unpredicted extensions (product model)
   serve    [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
   check    [path] [--journey ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none] [--compare [REF]]
@@ -45,6 +48,10 @@ const HELP = {
     { "--name NAME": "Project name. Default: the folder's name." }],
   status: [["status [path]"],
     "Prints every journey by group with its status, frequency, gaps and test result, then test coverage and the\nscreens to build, ranked by how often the journeys that need them happen.", {}],
+  coverage: [["coverage [path] [use case] [--raw] [--json]"],
+    "Prints open questions and unpredicted extensions for the product model (use-cases/), for one use case or all,\nthen the product-level questions that are open.",
+    { "--raw": "Ignore decisions and rules: open means asked and no extension answers it.",
+      "--json": "Print everything derived from the model as JSON." }],
   validate: [["validate [path]"],
     "Checks the project and every journey. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
   serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]"],
@@ -198,6 +205,81 @@ function report({ loc, doc, sources, problems }, { quiet = false } = {}) {
   return ok;
 }
 
+// ---- the product model: a .journeys folder with use-cases/
+
+/** The located folder when it holds the product model, else null. */
+async function productDir(arg) {
+  let loc;
+  try { loc = await locate(arg); } catch (e) { die(e.message); }
+  return loc.kind === "folder" && (await isProductDir(loc.dir)) ? loc.dir : null;
+}
+
+async function productValidate(dir) {
+  const { project, useCases, problems } = await loadProduct(dir);
+  const { errors, warnings } = validateProduct(project, useCases);
+  for (const w of warnings) console.warn(`warning  ${w}`);
+  for (const p of problems) console.error(`error    ${p}`);
+  for (const e of errors) console.error(`error    ${e}`);
+  console.log(`${useCases.length} use cases, ${errors.length + problems.length} errors, ${warnings.length} warnings`);
+  return !errors.length && !problems.length;
+}
+
+async function productStatus(dir) {
+  const { project, useCases, problems } = await loadProduct(dir);
+  for (const p of problems) console.error(`error    ${p}`);
+  const d = derive(project, useCases);
+  const goals = project.goals || {};
+  const groups = new Map();
+  for (const u of useCases) {
+    const h = u.level === "subfunction" ? "Sub-functions" : u.goal ? (goals[u.goal] || {}).title || u.goal : "No goal";
+    if (!groups.has(h)) groups.set(h, []);
+    groups.get(h).push(u);
+  }
+  const order = [...groups.keys()].sort((a, b) => (a === "Sub-functions") - (b === "Sub-functions"));
+  const w = Math.max(4, ...useCases.map((u) => u.id.length));
+  for (const h of order) {
+    console.log(h);
+    for (const u of groups.get(h)) {
+      const c = coverageOf(d, u.id);
+      console.log(`  ${u.id.padEnd(w)}  ${(u.status || "wanted").padEnd(7)} ${d.useCases[u.id].layers.slice(1).join("+") || "sketch"}  ext ${c.extensions}  open ${c.open}  unpredicted ${c.unpredicted}  ${u.title || ""}`);
+    }
+  }
+  const t = coverageOf(d);
+  const openOf = (q) => Object.values(q).filter((s) => s === "open").length;
+  console.log(`\nTotal: ${t.extensions} extensions, ${t.open} open, ${t.dismissed} dismissed, ${t.unpredicted} unpredicted`);
+  console.log(`Screen questions: ${openOf(d.screenQuestions)} open of ${Object.keys(d.screenQuestions).length}`);
+  console.log(`Condition questions: ${openOf(d.conditionQuestions)} open of ${Object.keys(d.conditionQuestions).length}`);
+  return !problems.length;
+}
+
+async function coverageCmd() {
+  const raw = flag("raw"), json = flag("json");
+  const dir = await productDir(args[0]);
+  if (!dir) die("journeys coverage needs the product model: a .journeys folder with use-cases/.");
+  const { project, useCases, problems } = await loadProduct(dir);
+  for (const p of problems) console.error(`error    ${p}`);
+  const d = derive(project, useCases, { raw });
+  if (json) { console.log(JSON.stringify(d, null, 1)); return; }
+  const only = args[1];
+  if (only && !d.useCases[only]) die(`No use case ${only}.`);
+  const ids = only ? [only] : Object.keys(d.useCases);
+  const w = Math.max(4, ...ids.map((x) => x.length));
+  for (const id of ids)
+    for (const c of d.useCases[id].candidates.filter((c) => c.status === "open"))
+      console.log(`${id.padEnd(w)}  ${String(c.anchor).padEnd(10)} ${c.key}  ${c.question}`);
+  console.log("Unpredicted:");
+  const byId = new Map(useCases.map((u) => [u.id, u]));
+  for (const id of ids) for (const x of d.useCases[id].unpredicted) {
+    const e = (byId.get(id).extensions || []).find((e) => e.id === x) || {};
+    const sug = d.useCases[id].suggestions[x];
+    console.log(`  ${id} ${x}: ${e.when || ""}${sug ? `  (suggested: ${sug.join(", ")})` : ""}`);
+  }
+  if (!only) {
+    const open = [...Object.entries(d.screenQuestions), ...Object.entries(d.conditionQuestions)].filter(([, s]) => s === "open").map(([k]) => k);
+    if (open.length) { console.log("Product questions open:"); for (const k of open) console.log(`  ${k}`); }
+  }
+}
+
 async function init() {
   const nameOpt = opt("name");
   const dir = resolve(args[0] || ".", ".journeys");
@@ -211,6 +293,8 @@ Next: set surfaces, actors and groups in project.json, then add journeys/<id>.js
 }
 
 async function status() {
+  const dir = await productDir(args[0]);
+  if (dir) process.exit((await productStatus(dir)) ? 0 : 1);
   const o = await open(args[0]);
   if (!report(o, { quiet: true })) process.exit(1);
   const m = buildModel(o.doc), s = m.stats;
@@ -741,7 +825,12 @@ mount(document.getElementById("app"), { data, extras, baseUrl: ${JSON.stringify(
 switch (cmd) {
   case "init": await init(); break;
   case "status": await status(); break;
-  case "validate": { const o = await open(args[0]); process.exit(report(o) ? 0 : 1); }
+  case "validate": {
+    const dir = await productDir(args[0]);
+    if (dir) process.exit((await productValidate(dir)) ? 0 : 1);
+    const o = await open(args[0]); process.exit(report(o) ? 0 : 1);
+  }
+  case "coverage": await coverageCmd(); break;
   case "serve": await serve(); break;
   case "check": await checkCmd(); break;
   case "build": await build(); break;
