@@ -65,14 +65,18 @@ function decisionEdit(files, { useCase, key, decision, reason, useCaseElsewhere,
   value.by = by;
   if (by === "claude") value.reviewed = reviewed === true;
   if (current !== undefined) return { op: { op: "replace", file, path, base: current, value } };
-  if (!isObj(decisions)) return { op: { op: "add", file, path: "/decisions", value: { [key]: value } } };
+  // The first decision adds the whole object; its inverse removes only this key, so later decisions do not block it.
+  if (!isObj(decisions)) return { op: { op: "add", file, path: "/decisions", value: { [key]: value } }, inverse: { op: "remove", file, path, base: value } };
   return { op: { op: "add", file, path, value } };
 }
 
 /** Decide a candidate key: add or replace /decisions/<key>; decision null (Reopen) removes it. */
 export function decide(files, d) {
   const r = decisionEdit(files, d);
-  return r.error ? { ok: false, error: r.error } : applyEdit(files, r.op);
+  if (r.error) return { ok: false, error: r.error };
+  const e = applyEdit(files, r.op);
+  if (e.ok && r.inverse) e.entry.inverse = r.inverse;
+  return e;
 }
 
 /** One line for a failed edit. */

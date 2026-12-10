@@ -11,6 +11,9 @@ import {
 
 const DRAFT_OPS = new Set(["replace", "add", "remove", "insert", "move", "create-file", "delete-file"]);
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+/** A model file name relative to .journeys: project.json or use-cases/<name>.json. */
+const MODEL_FILE = /^(project\.json|use-cases\/[^/\\]+\.json)$/;
+const isModelFile = (f) => MODEL_FILE.test(f) && !f.split("/").includes("..");
 const labelOf = (g, i) => (isObj(g) && typeof g.label === "string" && g.label ? g.label : `group ${i + 1}`);
 
 /** Why a parsed draft.json is malformed, or null. */
@@ -25,6 +28,7 @@ function malformed(d, name) {
       if (!isObj(op)) return `an op in ${labelOf(g, i)} is not an object`;
       if (!DRAFT_OPS.has(op.op)) return `unknown op ${op.op} in ${labelOf(g, i)}`;
       if (typeof op.file !== "string" || !op.file) return `${op.op} in ${labelOf(g, i)} needs a file`;
+      if (!isModelFile(op.file)) return `${op.file} in ${labelOf(g, i)} is not a model file (project.json or use-cases/<name>.json)`;
       if (!["create-file", "delete-file"].includes(op.op) && typeof op.path !== "string") return `${op.op} in ${labelOf(g, i)} needs a path`;
     }
   }

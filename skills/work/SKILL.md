@@ -26,14 +26,14 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
    journeys queue next --wait --pid $PPID
    ```
 
-   It blocks until a request is queued, claims it (the file becomes `<id>.working.json`), prints it as JSON, and keeps a heartbeat for your session (`--pid`) so the explorer shows that Claude is listening. It prints `{}` when it gives up (`--timeout SECONDS`); then run it again. If the Bash call itself times out, run it again: nothing is lost.
+   It blocks until a request is queued, claims it (the file becomes `<id>.working.json`), prints it as JSON, and keeps a heartbeat for your session (`--pid`) so the explorer shows that Claude is listening. Pass the same `--pid $PPID` to `queue done`, `queue ask` and `queue fail`: without it they check the claim against the Bash call's own shell, find it lost, and discard your draft. It prints `{}` when it gives up (`--timeout SECONDS`); then run it again. If the Bash call itself times out, run it again: nothing is lost.
 
 2. **Read the request.** `id`, `kind` (`draft-extension`, `draft-answers`, `new-use-case`, `ask`, …), `scope` (`useCase`, `step`, `candidates`: the open keys it is about), `text` (what the owner wants), and `answers` (the owner's answers to questions you asked before). Read the files the scope names: `.journeys/project.json`, `.journeys/use-cases/<id>.json`. `journeys coverage <use case>` lists the open questions.
 
 3. **Answer it.** Pick one:
    - **A question you can answer in words** ("why is this open?"): a reply. Go to step 5 with `--reply`.
-   - **You need the owner to choose**: `journeys queue ask <id> "<question>"`. The request waits for the owner's answer and comes back through `queue next` with `answers`. Go to step 1.
-   - **You cannot do it**: `journeys queue fail <id> "<why>"`. Go to step 1.
+   - **You need the owner to choose**: `journeys queue ask <id> "<question>" --pid $PPID`. The request waits for the owner's answer and comes back through `queue next` with `answers`. Go to step 1.
+   - **You cannot do it**: `journeys queue fail <id> "<why>" --pid $PPID`. Go to step 1.
    - **Otherwise: a draft** (step 4).
 
 4. **Write the draft** in `.journeys/drafts/<draft id>/draft.json` (the folder name is the draft's id; use the request id, e.g. `drafts/rq-20261209-0007/`):
@@ -81,9 +81,9 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
 5. **Mark it done:**
 
    ```bash
-   journeys queue done <id> --draft .journeys/drafts/<draft id>      # a draft
-   journeys queue done <id> --reply "<text>"                          # a reply
-   journeys queue done <id> --draft .journeys/drafts/<draft id> --reply "<note>"   # both
+   journeys queue done <id> --draft .journeys/drafts/<draft id> --pid $PPID      # a draft
+   journeys queue done <id> --reply "<text>" --pid $PPID                          # a reply
+   journeys queue done <id> --draft .journeys/drafts/<draft id> --reply "<note>" --pid $PPID   # both
    ```
 
    `done` checks the draft again and refuses one that is not ready. If it says the request was cancelled, the draft went to History as discarded; carry on. If it says you no longer hold the request (your claim was lost and it was re-queued), carry on: the next `queue next` may give it to you again.
