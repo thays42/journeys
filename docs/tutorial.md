@@ -1,297 +1,286 @@
-# Tutorial: build a toy app with the Journeys loop
+# Tutorial: your first product model
 
-This tutorial builds a small phone app, **Reading list**, in two passes of the loop:
+Journeys keeps a model of your product in a folder of JSON files.
+The model holds goals, personas, use cases, screens, objects, conditions and rules.
+From the model, the tool derives questions that no use case answers yet. These are the open branches.
+You edit and decide in a browser app, the explorer. Claude proposes drafts, and a draft changes nothing until you accept it.
 
-- **Loop 1, from nothing:** interview, mock, red tests, build to green, review Mock and Live.
-- **Loop 2, a change, as a PM would review it:** propose journeys on a branch, review the batch Before and After, comment on elements, let Claude revise, build test-first, review the live result, approve and merge.
+This tutorial takes about 30 minutes. Parts 1 to 3 use an example. Parts 4 to 6 start your own model.
 
-You talk to Claude in one terminal and look at the explorer in a browser. Claude does the editing. Each step says what to type, what Claude should do, and what you should see.
+## Before you start
 
-Time: about an hour. Claude's exact output will vary; the checkpoints say what must be true.
+You need Node 18 or later and a clone of this repository. Run the commands in parts 1 to 3 from its root.
+You need Claude Code for part 5 only.
 
-## 0. Set up
+Four words are used throughout:
 
-You need Node 18+, git, npm and Claude Code.
+- **Use case**: one goal's path through the product. It has a trigger, an outcome and a main scenario of steps.
+- **Extension**: what else can happen at a step. It has a `when`, its own steps and an end.
+- **Open branch**: a question that the model asks and that nothing answers yet.
+- **Draft**: a change that Claude proposes. It waits in the Inbox until you accept or reject it.
 
-Get this branch of Journeys:
+## 1. Look around
 
-```bash
-git clone https://github.com/thays42/journeys.git ~/src/journeys
-```
-
-```bash
-cd ~/src/journeys && git checkout claude/vigilant-knuth-gie534
-```
-
-Make an empty project for the toy app:
+The todo example is a model of a shared todo app. It has 17 use cases.
 
 ```bash
-mkdir -p ~/src/reading-list && cd ~/src/reading-list && git init -b main
+node cli/journeys.mjs serve examples/todo
 ```
+
+Start the explorer with this command. Then open http://127.0.0.1:4321/ in a browser.
+
+The explorer saves your changes into `examples/todo/.journeys/`. Parts 2 and 3 change files there.
+To go back to the committed state later, stop the server and run
+`git checkout examples/todo && git clean -fdX examples/todo/.journeys`.
+
+**The rail.** The left rail has two parts.
+**Work** holds Inbox, Coverage and History. **Model** holds Use cases, Screens, Objects and Conditions.
+
+**The Inbox.** The Inbox opens first. It lists everything that needs you.
+The buttons at the top filter it by kind: Drafts, Requests, Replies, Branches and more. **Later** sets an item aside.
+
+**A use case.** Click **Use cases**, then click *Share a list with Alex*. A use case has three tabs.
+
+- **Definition** shows everything in the file: goal, personas, trigger, outcome, the main scenario and the extensions.
+  Extensions are numbered from the step where they start: *1a*, *2a*, *2d.2a*.
+- **Walkthrough** plays a scenario on the screens. Click **Play**.
+  The list under **Scenario** holds the main scenario and one entry for each extension. Click *2a* to see that path.
+- **Map** shows the main scenario on the left and the branches of each step beside it.
+  An extension is a branch. An open branch is marked **Open** in red dashes.
+
+The keys `1`, `2` and `3` switch between the tabs.
+
+**Coverage.** Click **Coverage**. It has four numbers at the top.
+*Extensions* counts the extensions written. *Open* counts the questions still to decide.
+*Dismissed* counts the questions closed as not applicable, as answered elsewhere, or by a rule.
+*Unpredicted* counts the extensions that no question foresaw.
+The search box starts with `decision:open`, so the list shows only open branches.
+**By use case** and **By question** change the grouping.
+
+## 2. Decide, edit, undo
+
+### Decide an open branch
+
+An extension, a decision or a rule closes an open branch. Here you decide one.
+
+1. In **Coverage**, find *Archive a finished list*.
+2. On the row *already there: already archived*, click **Not applicable…**.
+3. Type a reason in the field *Why it does not apply*. **Save decision** stays off until you type one.
+4. Click **Save decision**.
+
+The Coverage count in the rail drops from 24 to 23.
+The decision is now in `use-cases/uc-lists-02.json`, with your reason.
+The other buttons on a row are **Elsewhere…** (another use case answers it) and **Draft an extension** (a request to Claude, see part 5).
+
+### Edit a field in place
+
+1. Click **Use cases**, then *Copy a list for the next trip*.
+2. On the **Definition** tab, click the pencil next to the trigger.
+3. Change the words.
+4. Press Enter.
+
+The explorer writes `use-cases/uc-lists-03.json` at once. A message at the bottom says *Saved trigger* and offers **Undo**.
+Every field with a pencil works the same way.
+
+### Undo from History
+
+1. Click **History**. It lists your decision and your edit, newest first.
+2. Click **Undo** on the decision.
+
+The entry is marked *Undone*, and the Coverage count is 24 again.
+The explorer never commits to git. `node cli/journeys.mjs history examples/todo` prints the same list in a terminal.
+
+## 3. Review a draft from Claude
+
+The example has three drafts in the Inbox. Blue dashes always mean Claude.
+A draft has one or more groups. Each group is one independent change, and you accept or reject groups one at a time.
+
+### Accept one group
+
+1. Click **Inbox**.
+2. Find the first draft: *Sam deletes a task Alex was asked to do*. It has three groups, each marked *Ready*.
+3. Click **Accept** on the group *Extension deleted-first*.
+   A box shows what the group does: the file it writes and the change in the counts.
+4. Click **Accept** in the box.
+
+The group is marked *Accepted*. The other two groups stay a draft.
+The Coverage count drops by one, because the new extension answers an open branch.
+**Accept all…** accepts every group that is left. **Revise** asks Claude for a new version of the draft.
+
+### Reject with a reason
+
+1. Find the second draft: *Saving with nothing typed*.
+2. Click **Reject**.
+3. Type a reason in the *Reason (optional)* field. Claude reads it when it drafts again.
+4. Click **Reject** below the field.
+
+The draft leaves the Inbox, and its open branch is open again. History lists the rejected draft with your reason.
+
+The third draft is marked *Stale*: a step changed after Claude wrote the draft, so one group no longer applies.
+You can accept the group that is still *Ready*, or click **Re-draft** to send the draft back to Claude.
+
+Stop the server with Ctrl+C.
+
+## 4. Start your own model
+
+Work in your own project folder. Define a short name for the CLI, then create the model:
 
 ```bash
-npm init -y && npm i -D @playwright/test && npx playwright install chromium
+J="node /path/to/journeys/cli/journeys.mjs"
+$J init --name "Reading list"
 ```
+
+`init` writes `.journeys/project.json`, an empty `.journeys/use-cases/` and a `.gitignore`.
+
+**The project file.** Replace the content of `.journeys/project.json` with this:
+
+```json
+{
+  "project": { "name": "Reading list" },
+  "personas": {
+    "reader": { "label": "Rae", "description": "Reads two books a month. Forgets the titles that people recommend." }
+  },
+  "goals": {
+    "remember": { "title": "Remember the books people recommend", "personas": ["reader"] }
+  }
+}
+```
+
+A persona is a person the product serves. A goal is what a persona wants. The keys (`reader`, `remember`) are ids.
+
+**One use case.** Each use case is one file, and the file name is the id. Save this as `.journeys/use-cases/uc-books-01.json`:
+
+```json
+{
+  "id": "uc-books-01",
+  "title": "Add a book a friend recommends",
+  "goal": "remember",
+  "trigger": "A friend names a book at dinner.",
+  "outcome": "The book is on the list before Rae forgets the title.",
+  "steps": [
+    { "id": "open", "actor": "reader", "action": "Open the app and tap Add.",
+      "response": "A field for the title appears." },
+    { "id": "save", "action": "Type the title and tap Save.",
+      "response": "The book is at the top of the list." }
+  ],
+  "extensions": [
+    { "id": "duplicate", "at": "save", "when": "The book is already on the list.",
+      "steps": [
+        { "id": "dup1", "action": "Tap Save.", "response": "The app shows the book that is already there." }
+      ],
+      "end": { "outcome": "success", "text": "Nothing is added twice." } }
+  ]
+}
+```
+
+A step has an `action` (what the person does) and a `response` (what the product does back).
+The extension starts at the step `save`. Its `end` is an `outcome`, or `{ "rejoin": "<step id>" }` to go back to the main scenario.
+
+**Check it.**
 
 ```bash
-printf 'node_modules\ntest-results\n' > .gitignore
+$J validate
+$J status
+$J coverage
+$J serve
 ```
 
-Start Claude in the toy project with the plugin loaded from your clone (no install needed):
+`validate` prints `1 use cases, 0 errors, 0 warnings`. An error names the file to fix.
+`status` lists each use case by goal, with its layers, extensions and open branches. This one is a `sketch`.
+`coverage` lists the open branches. A sketch has none, so it lists only the extension, as *Unpredicted*.
+`serve` opens the same explorer on your model.
 
-```bash
-claude --plugin-dir ~/src/journeys
+### Grow the model by layers
+
+A model starts light. Each layer is optional, and each layer makes the model ask more questions.
+The tool reads the layers from what a use case contains. After each layer, run `$J validate` and `$J coverage`.
+What you have now is layer 0, a sketch. It is enough for a first interview.
+
+**Layer 1, screens.** Add `surfaces` and `screens` to `project.json`:
+
+```json
+"surfaces": { "phone": { "label": "Phone", "viewport": { "width": 390, "height": 844 } } },
+"screens": {
+  "List": { "surface": "phone", "states": {
+    "books": { "label": "Books on the list", "default": true },
+    "empty": { "label": "No books yet" } } },
+  "Add book": { "surface": "phone" }
+}
 ```
 
-Check: type `/journeys:` and the list completes with the plugin's skills, among them `interview`, `screens`, `test`, `implement` and `review`.
+Then name a screen on each step: `"screen": "List"` on `open`, and `"screen": "Add book"` on `save`.
+The model now asks one question: which scenario shows *List* in the state *No books yet*?
 
-Keep a second terminal for the explorer. In it, define a short name for the CLI:
+**Layer 2, people and systems.** Add an outside system to `project.json`:
+`"actors": { "catalogue": { "label": "Book catalogue", "kind": "external" } }`.
+On the step `save`, add `"uses": ["catalogue"]` and `"inputs": ["title"]`.
+The model now asks two more questions: what if the catalogue is slow or fails, and what if the title is empty or malformed?
 
-```bash
-alias J="node ~/src/journeys/cli/journeys.mjs"
+**Layer 3, objects.** An object is a thing with states. Add it to `project.json`:
+
+```json
+"objects": {
+  "book": { "label": "Book", "states": { "wanted": {}, "reading": {}, "finished": {} },
+    "transitions": [{ "from": "none", "to": "wanted" }, { "from": "wanted", "to": "reading" },
+                    { "from": "reading", "to": "finished" }] }
+}
 ```
 
----
+On the step `save`, add `"transitions": [{ "object": "book", "from": "none", "to": "wanted" }]`.
+`validate` now warns that no step causes *wanted to reading* or *reading to finished*. Each warning is a use case you did not write yet.
 
-## Loop 1: from nothing
+**Layer 4, conditions and rules.** A condition is a fact about the world. A rule is one sentence that decides a question for the whole product.
 
-### 1.1 Interview
-
-Type to Claude:
-
-> /journeys:interview I want a phone app to keep a list of books to read. Interview me.
-
-Answer its questions in two or three short replies. For example: you hear about a book from a friend and want to save it in seconds; later you open the list to pick the next book. Keep the scope to **adding a book** and **seeing the list**.
-
-Claude should:
-- run `journeys init` (creates `.journeys/` with `project.json`, `journeys/` and `notes/`),
-- write your answers as markdown in `.journeys/notes/<date>-<subject>.md`,
-- then, after a second pass with you, write one or two journey files in `.journeys/journeys/`.
-
-A journey is one path through the app, so two reasons to do the same thing (a friend's tip, a review you read) become one journey with two triggers, not two journeys.
-Each journey should have few steps: one per thing you do, with the app's reply as that step's `response`.
-Adding a book is about two steps: type it and see it is new, then save and see it on the list.
-If Claude asks for sample data (a few books), it goes in `fixtures` in `project.json`.
-
-Check:
-
-```bash
-J status
+```json
+"conditions": { "offline": { "label": "Offline", "surfaces": ["phone"] } },
+"rules": {
+  "r-offline": { "text": "Offline, the list still opens and new books are saved on the phone.",
+    "decides": "condition:offline" }
+}
 ```
 
-You should see your journeys as `wanted`, with gaps (screens marked `missing`) and `no test`.
+Without the rule, `status` shows `Condition questions: 1 open of 1`. With the rule, it shows `0 open of 1`.
 
-### 1.2 Mock
+For a small product, stop at layer 2 and add only the one or two objects that matter.
+The full list of fields is in the README section "Data model" and in `schema/`.
+`examples/todo/.journeys/` uses most of them, and `examples/calculator/` shows a light model.
 
-> Make preview pages for the screens so I can walk the journeys. Plain HTML, phone size. Add beats so the taps and typing animate.
+## 5. Work with Claude
 
-Claude uses the `screens` and `beats` skills. It should write one preview page that draws every phone screen (for example `mock/app.html`), set each screen's `preview` to it, mark the screens `built`, and add `data-je-anchor` names to the tappable elements.
+Install the plugin first: see the README section "Install as a Claude Code plugin".
 
-Open the explorer:
+**An interview.** In Claude Code, in your project folder, run `/journeys:interview`.
+Claude asks one question at a time: first the main scenarios, then the open branches of each use case.
+It keeps notes in `.journeys/notes/` and ends with one draft for you to review.
 
-```bash
-J serve
-```
+**Requests from the explorer.** You ask in the explorer, and Claude answers in the Inbox.
 
-Go to http://127.0.0.1:4321/. Open a journey.
-It opens on **Walkthrough**, because its screens are built now; before the mocks it opened on **Definition**.
-Press **Play journey**.
+- **Ask Claude**, a text box at the foot of the Inbox and of each use case. Type a question or a change, then press Ctrl+Enter (⌘+Enter on a Mac).
+- **Draft an extension**, on an open branch in Coverage.
+- **Ask Claude to draft them**, on a Branches item in the Inbox.
+- **New use case**, on the Use cases page. Describe the use case, then click **Ask Claude to draft it**.
 
-Check: each step renders its mock screen; taps show a ring on the right element; typing fills the field. A step that changes screen (tap Add, the Add screen opens) does so without leaving the step.
-If the mocks are one page registered under one `preview` URL, the screen changes without a reload.
-A mock that throws shows its error over the screen.
-The panel above the step list gives the journey's trigger, outcome, frequency and evidence.
-The **Tests** row on the **Definition** (press `1`) says `No test`.
+Each request waits in a queue. The Inbox shows it as *Request · queued*.
+The top of the explorer says **No Claude session** until a session works the queue.
 
-```bash
-J validate
-```
+**Working the queue.** In Claude Code, in your project folder, run `/journeys:work`.
+Claude takes one request at a time. The top of the explorer then says that Claude is working.
+Claude answers with a draft, a reply, or a question for you. All three arrive in the Inbox.
+Review a draft as in part 3. While it works the queue, Claude never writes the model files itself.
+`$J queue list` prints the requests and their status.
 
-It should print no warnings about steps that could merge or journeys that walk the same path.
-If it does, ask Claude to merge them.
+## 6. Previews, checks and tests, in brief
 
-`validate` reads the files; it does not open the mocks.
-`check` does, for every step, without you playing them:
+- **Previews.** A screen can have a `preview`: a page that draws the screen. The Walkthrough then plays each step on it.
+  Without a preview, the Walkthrough shows a *Missing screen* card. See the README sections "Screen previews" and "Beats: step animations".
+- **Check.** `$J check` loads every preview in a headless browser. It fails when a page throws or a tap has no target.
+  It needs the `playwright` package. See "Check the previews".
+- **Share.** `$J build -o journeys.html` writes one read-only HTML file of the explorer. Readers can comment in it.
+- **Tests.** `$J export --playwright` writes one Playwright spec for each use case, from its main scenario.
+  `$J drift --url http://localhost:3000` walks the main scenarios on the running app and reports what no longer matches.
+  See "Tests and drift".
 
-```bash
-J check --shots /tmp/reading-list-shots
-```
+Each command explains its options: `$J <command> --help`.
 
-It needs Playwright in the project (`npm i -D playwright && npx playwright install chromium`).
-It should end with `0 failed`.
-A failure names the journey, step, beat and screen, for example `step 1, beat 2, List: anchor "add" not found`: ask Claude to fix the mock or the beat.
-The folder has one screenshot per step, in journey and step order.
-
-Commit the proposal.
-These first journeys go straight to `main`; branches start with the next batch.
-
-```bash
-git add -A && git commit -m "Reading list: journeys and mocks"
-```
-
-### 1.3 Red tests
-
-> /journeys:implement Set up the app so it runs on localhost:3000, then export the journeys as Playwright tests. Don't build the screens yet; I want to see the tests fail first.
-
-Claude should:
-- add `app.url`, a `route` per screen and 1-3 `checks` per step (the `test` skill),
-- add a `playwright.config.ts` with `baseURL`, `actionTimeout: 5000`, the JSON reporter (`test-results/journeys.json`) and a `webServer` that starts the app,
-- add a minimal app that serves an empty page,
-- run `journeys export --playwright` (specs in `e2e/journeys/`, each journey's `test` field set),
-- run `npx playwright test` and `journeys results`.
-
-Check:
-
-```bash
-J status
-```
-
-Each journey shows `failing 0/2` (or similar). In the explorer, the definition's **Tests** row says `Failing`, with the error.
-
-### 1.4 Build to green
-
-> Now build the app until the journey tests pass. Record each run.
-
-Claude loops: build a screen, run the spec, `journeys results`. When a journey passes, it sets the journey's status to `exists`.
-
-Check: `J status` shows `passing` for every journey. `npx playwright test` passes.
-
-### 1.5 Review Mock and Live
-
-Reload the explorer. Open a journey; it opens on **Walkthrough**.
-
-- Press `L` (or the **Live** button). The device now shows screenshots from the test run: one at step start, one after each tap or typing, one at step end. Taps show where the test clicked. The caption says `Live · <date>`.
-- Beside **Mock | Live**, **Frames | Video** (`V`) picks screenshots or the recording. Live opens on **Video**: press Space and the step plays at the mock's pace, with each tap marked. **Frames** shows the screenshots instead.
-- Press `L` again to go back to Mock. Compare the two.
-
-Check: Live and Mock tell the same story, and the Live frames are the real app.
-
-Commit:
-
-```bash
-git add -A && git commit -m "Reading list: app passes its journeys"
-```
-
----
-
-## Loop 2: a change, reviewed like a PM
-
-The ask: **mark a book as read**, and **save the author** when adding a book.
-
-### 2.1 Propose on a branch
-
-> Start a branch feature/mark-read. /journeys:author Add a journey for marking a book read from its detail page, and change "Add a book" so it also asks for the author. Mock only the new parts.
-
-Claude should create the branch, change the existing journey in place (same id), add the new journey as `wanted`, add a `Book` screen (`missing` or with a new preview), and update the Add mock for the author field.
-
-Check:
-
-```bash
-J batch
-```
-
-It lists `changed j-...-01 Add a book (steps: ~1)` and `new j-...-02 Mark a book read`, against `main`. `J status` shows the changed journey as `stale (passed before)`: its steps changed since the last run.
-
-### 2.2 Review the batch: Before and After
-
-Reload the explorer.
-
-- On the home page the batch's journeys are marked **New** or **Changed** in the table's last column.
-  **Batch** above the table (or `batch:any` in the filter field) shows only those.
-- Open **Add a book**. Changed steps are marked `Changed`; in **Definition** (`1`) a removed step shows as a ghost row.
-- Press `B` (or **Before** / **After** in the bar's second row). Before is the journey as it is on `main`, with `main`'s mock. You stay on the same step.
-- On After, press `L`. Unchanged steps show the live app; the changed step shows the mock, labeled `Mock · this step changed since the last run`.
-
-This is the "live app plus changes" view: real captures where nothing changed, mocks where the batch changes it.
-
-### 2.3 Comment on elements
-
-On a walkthrough step:
-
-1. Press `C` (or **Comment** in the right panel). The cursor becomes a crosshair; hovering outlines the element under it.
-2. Click the element, for example the **Mark read** button on the Book screen.
-3. Type the comment, for example: *Let me undo this right after.* Press `Ctrl+Enter` (or **Comment**).
-
-A numbered pin appears on the element. The right panel lists the step's comments, each with its beat and time. Leave two or three comments, some on the Before version or on Live frames.
-
-Check:
-
-```bash
-J comments
-```
-
-Each comment shows its journey, step, beat, the element (`anchor "mark-read"`) and your text. They are saved in `.journeys/review/feature-mark-read.json`.
-
-### 2.4 Claude revises
-
-> /journeys:review Address my comments.
-
-Claude reads `journeys comments`, changes the journeys or mocks, and replies to each comment with `journeys comments reply <id> "..." --status addressed`.
-
-Reload the explorer. Each comment shows Claude's reply and the `Addressed` status, and the journey shows the change. Resolve the ones you accept (**Resolve**); reply to the others and run `/journeys:review` again. Repeat until the proposal is right.
-
-Commit the agreed proposal:
-
-```bash
-git add -A && git commit -m "Mark read: agreed journeys"
-```
-
-### 2.5 Build test-first
-
-> /journeys:implement Build the batch test-first.
-
-Claude should:
-- add checks to the new and changed steps,
-- export red specs for the batch (`journeys export --playwright --journey ...`); steps on the missing `Book` screen throw, so the new journey fails,
-- run the tests and `journeys results` to show red,
-- build the Book screen and the author field, set `Book` to `built`, re-export that journey with `--force`, and loop until green, recording runs,
-- seed a book in the app (each test starts with empty storage) or create one in an earlier step.
-
-Check: `J status` shows both batch journeys `passing`, and none `stale`.
-
-### 2.6 Review the real result
-
-Reload the explorer. On the batch journeys, press `L`. Every step now shows Live captures, including the new Book screen. Compare with Mock (`L`) or with Before (`B`) where needed.
-
-Comment on Live frames if something is off (for example: *the Read label is hard to see*). Live comments are marked `Live`. Then:
-
-> /journeys:review Address my comments, and re-run the tests so Live shows the fix.
-
-Repeat until you are satisfied.
-
-### 2.7 Approve and merge
-
-First resolve the comments you accept in the explorer. Then:
-
-> Looks good. Merge feature/mark-read into main.
-
-Claude merges only when you say so. Comments stay in `.journeys/review/feature-mark-read.json` as the review record.
-
-After the merge, on `main`, `J batch` is empty and `J status` shows every journey `passing`.
-
----
-
-## Share instead of serve
-
-To send the batch to someone without a server:
-
-```bash
-J build --compare --evidence embed -o reading-list.html
-```
-
-The file has Before and After, Live captures and the comments. A reader's comments stay in their browser: they click **Copy comments for Claude** and send you the text. Then:
-
-```bash
-J comments import comments.json
-```
-
-## Keys
-
-`←` `→` steps · `Space` play · `J` play journey · `1` definition · `2` walkthrough · `L` mock or live · `V` frames or video · `B` before or after · `C` comment · `Esc` cancel or back · `⌘K` open a journey.
-
-## Known limits
-
-- On a Live frame, a comment names an element only if the test tapped it; otherwise it records a point.
-- A changed step on a built screen shows that screen's current mock unless the branch updates the mock.
-- On a screen with twice the pixel density, Live video is softer than Frames.
-- Live captures only exist for steps a test reached. A failing step shows the frames up to the failure and the error.
+Next, follow the review path in `examples/todo/README.md` or `examples/calculator/README.md`. Each has 11 stops.
+The README section "Working with Claude" explains requests, drafts and History in more detail.
