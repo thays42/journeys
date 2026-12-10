@@ -1,0 +1,291 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-decide-01",
+  "title": "Decide the open branches",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "missing",
+  "trigger": "The rail says Coverage has open branches.",
+  "outcome": "Each branch is answered by an extension, a decision or a rule, or kept open on purpose.",
+  "start": {
+    "objects": {
+      "decision": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Click Coverage in the rail.",
+      "response": "Open branches grouped by use case, with the coverage numbers.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "Coverage",
+        "screenState": "open"
+      }
+    },
+    {
+      "id": "pick",
+      "actor": "owner",
+      "action": "Click Not applicable… on a row and type why.",
+      "response": "A reason field opens on the row.",
+      "screen": "Coverage",
+      "screenState": "open",
+      "ends": {
+        "screen": "Coverage",
+        "screenState": "reason"
+      },
+      "inputs": [
+        "reason"
+      ]
+    },
+    {
+      "id": "save",
+      "actor": "owner",
+      "action": "Click Save decision.",
+      "response": "The row shows Not applicable; Open goes down by one.",
+      "screen": "Coverage",
+      "screenState": "reason",
+      "ends": {
+        "screen": "Coverage",
+        "screenState": "open"
+      },
+      "transitions": [
+        {
+          "object": "decision",
+          "from": "none",
+          "to": "made"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "elsewhere",
+      "at": "pick",
+      "when": "Another use case answers it.",
+      "steps": [
+        {
+          "id": "e1",
+          "actor": "owner",
+          "action": "Click Elsewhere… and pick the use case.",
+          "response": "A list of the use cases opens on the row.",
+          "screen": "Coverage",
+          "screenState": "open"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "keep-open",
+      "at": "pick",
+      "when": "A rule closes it, but it is a real question here.",
+      "steps": [
+        {
+          "id": "k1",
+          "actor": "owner",
+          "action": "Click Keep open here.",
+          "response": "The row says Kept open; no rule closes it.",
+          "screen": "Coverage",
+          "screenState": "open",
+          "transitions": [
+            {
+              "object": "decision",
+              "from": "none",
+              "to": "made"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    },
+    {
+      "id": "bulk",
+      "at": "pick",
+      "when": "Many rows have the same answer.",
+      "steps": [
+        {
+          "id": "b1",
+          "actor": "owner",
+          "action": "Select the rows, click Not applicable…, give one reason, click Save decisions.",
+          "response": "It writes each use case's file in turn.",
+          "screen": "Coverage",
+          "screenState": "selected",
+          "inputs": [
+            "reason"
+          ],
+          "transitions": [
+            {
+              "object": "decision",
+              "from": "none",
+              "to": "made"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    },
+    {
+      "id": "partial",
+      "at": "b1",
+      "when": "A file changed on disk meanwhile.",
+      "steps": [
+        {
+          "id": "pt1",
+          "actor": "owner",
+          "action": "Read the result.",
+          "response": "Some files failed: it names them; the rest are saved.",
+          "screen": "Coverage",
+          "screenState": "partial"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Some rows are still open."
+      }
+    },
+    {
+      "id": "rule",
+      "at": "pick",
+      "when": "One sentence decides it for many use cases.",
+      "steps": [
+        {
+          "id": "r1",
+          "actor": "owner",
+          "action": "Click Make a rule…, write it, pick what it decides.",
+          "response": "It shows what the rule would close.",
+          "screen": "Coverage",
+          "screenState": "selected",
+          "ends": {
+            "screen": "Coverage",
+            "screenState": "rule-form"
+          },
+          "inputs": [
+            "text"
+          ]
+        },
+        {
+          "id": "r2",
+          "actor": "owner",
+          "action": "Click Save rule.",
+          "response": "The rule is in project.json; its rows say Rule.",
+          "screen": "Coverage",
+          "screenState": "rule-form"
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    },
+    {
+      "id": "draft",
+      "at": "pick",
+      "when": "The branch needs steps, not a decision.",
+      "steps": [
+        {
+          "id": "d1",
+          "actor": "owner",
+          "action": "Click Draft an extension.",
+          "response": "Sent to Claude; the row says Queued.",
+          "screen": "Coverage",
+          "screenState": "open",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "reopen",
+      "at": "pick",
+      "when": "A decision was wrong.",
+      "start": {
+        "objects": {
+          "decision": "made"
+        }
+      },
+      "steps": [
+        {
+          "id": "ro1",
+          "actor": "owner",
+          "action": "Show decided rows and click Reopen.",
+          "response": "The decision is deleted; the row is open again.",
+          "screen": "Coverage",
+          "screenState": "open",
+          "transitions": [
+            {
+              "object": "decision",
+              "from": "made",
+              "to": "none"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "conflict",
+      "at": "save",
+      "on": "condition:file-changed",
+      "when": "The use case's file changed on disk since the page loaded it.",
+      "steps": [
+        {
+          "id": "cf1",
+          "actor": "owner",
+          "action": "Click Save decision.",
+          "response": "The save is refused; the page loads the file again.",
+          "screen": "Coverage",
+          "screenState": "reason"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "empty",
+      "at": "open",
+      "when": "Nothing is open.",
+      "steps": [
+        {
+          "id": "em1",
+          "actor": "owner",
+          "action": "Click Coverage in the rail.",
+          "response": "Nothing open; the Unpredicted tab lists extensions no question foresaw.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "ends": {
+            "screen": "Coverage",
+            "screenState": "empty"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    }
+  ],
+  "decisions": {
+    "object:decision:unreviewed": {
+      "decision": "not-applicable",
+      "reason": "Only an accepted draft makes an unreviewed decision; the owner's own are never unreviewed.",
+      "by": "owner"
+    }
+  }
+}

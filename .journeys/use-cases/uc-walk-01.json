@@ -1,0 +1,161 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-walk-01",
+  "title": "Walk through a use case",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "show",
+  "personas": [
+    "owner"
+  ],
+  "trigger": "Before building it, or to show someone.",
+  "outcome": "The owner has seen each step on its screen.",
+  "steps": [
+    {
+      "id": "find",
+      "actor": "owner",
+      "action": "Press ⌘K and type part of the title.",
+      "response": "Go to anything lists the matches.",
+      "screen": "Use cases",
+      "screenState": "list",
+      "ends": {
+        "screen": "Go to anything",
+        "screenState": "results"
+      }
+    },
+    {
+      "id": "pick",
+      "actor": "owner",
+      "action": "Press Enter.",
+      "response": "The use case opens on its Definition.",
+      "screen": "Go to anything",
+      "screenState": "results",
+      "ends": {
+        "screen": "Definition",
+        "screenState": "read"
+      }
+    },
+    {
+      "id": "walk",
+      "actor": "owner",
+      "action": "Press 2.",
+      "response": "The Walkthrough shows step 1 on its screen.",
+      "screen": "Definition",
+      "screenState": "read",
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "main"
+      }
+    },
+    {
+      "id": "step",
+      "actor": "owner",
+      "action": "Press → or Space through the steps.",
+      "response": "Each step plays on its screen; the step list follows.",
+      "screen": "Walkthrough",
+      "screenState": "main"
+    },
+    {
+      "id": "branch",
+      "actor": "owner",
+      "action": "Pick an extension in the Scenario switch.",
+      "response": "The scenario plays with the extension in place of its step.",
+      "screen": "Walkthrough",
+      "screenState": "main",
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "extension"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "nothing",
+      "at": "find",
+      "when": "Nothing matches the words.",
+      "steps": [
+        {
+          "id": "n1",
+          "actor": "owner",
+          "action": "Type a word.",
+          "response": "Nothing matches.",
+          "screen": "Use cases",
+          "screenState": "list",
+          "ends": {
+            "screen": "Go to anything",
+            "screenState": "nothing"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "no-screens",
+      "at": "walk",
+      "when": "The use case names no screens.",
+      "steps": [
+        {
+          "id": "t1",
+          "actor": "owner",
+          "action": "Press 2.",
+          "response": "Text walkthrough: the steps are shown as cards.",
+          "screen": "Definition",
+          "screenState": "read",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "text"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    },
+    {
+      "id": "missing",
+      "at": "step",
+      "when": "A step's screen has no preview.",
+      "steps": [
+        {
+          "id": "m1",
+          "actor": "owner",
+          "action": "Press →.",
+          "response": "Missing screen: no preview yet.",
+          "screen": "Walkthrough",
+          "screenState": "main",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "missing"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "map",
+      "at": "walk",
+      "when": "The owner wants the whole shape at once.",
+      "steps": [
+        {
+          "id": "mp1",
+          "actor": "owner",
+          "action": "Press 3.",
+          "response": "The Map: main steps down the left, each extension a lane beside its step.",
+          "screen": "Definition",
+          "screenState": "read",
+          "ends": {
+            "screen": "Map",
+            "screenState": "lanes"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    }
+  ]
+}

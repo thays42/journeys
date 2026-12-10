@@ -1,0 +1,239 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-review-01",
+  "title": "Review and accept a draft",
+  "status": "exists",
+  "origin": "interview",
+  "level": "subfunction",
+  "outcome": "The draft is in the spec, or rejected with a reason.",
+  "start": {
+    "objects": {
+      "draft": "ready"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Click Review on the map on the draft's Inbox row.",
+      "response": "The Map shows the draft as a blue dashed lane at its step.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "Map",
+        "screenState": "draft-lane"
+      }
+    },
+    {
+      "id": "play",
+      "actor": "owner",
+      "action": "Press 2 and pick the draft in the Scenario switch.",
+      "response": "The draft plays, blue and dashed, with Accept…, Revise and Reject.",
+      "screen": "Map",
+      "screenState": "draft-lane",
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "draft"
+      }
+    },
+    {
+      "id": "confirm",
+      "actor": "owner",
+      "action": "Click Accept….",
+      "response": "It lists the files it writes, the open items it closes, and Open and Extensions before and after.",
+      "screen": "Walkthrough",
+      "screenState": "draft",
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "confirm"
+      }
+    },
+    {
+      "id": "accept",
+      "actor": "owner",
+      "action": "Click Accept.",
+      "response": "The ops are checked again and written; a toast says Accepted, with Undo.",
+      "screen": "Walkthrough",
+      "screenState": "confirm",
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "extension"
+      },
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "ready",
+          "to": "accepted"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "stale",
+      "at": "open",
+      "when": "Something the draft changes was edited since Claude wrote it.",
+      "start": {
+        "objects": {
+          "draft": "stale"
+        }
+      },
+      "steps": [
+        {
+          "id": "st1",
+          "actor": "owner",
+          "action": "Click Review on the map.",
+          "response": "The draft lane is amber and names the groups that no longer apply.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "ends": {
+            "screen": "Map",
+            "screenState": "stale-lane"
+          }
+        },
+        {
+          "id": "st2",
+          "actor": "owner",
+          "action": "Press 2, pick the draft, click Accept the rest…, then Accept.",
+          "response": "Only the groups that still apply are written.",
+          "screen": "Map",
+          "screenState": "stale-lane",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "stale-draft"
+          },
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "stale",
+              "to": "accepted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The groups that still apply are in the spec."
+      }
+    },
+    {
+      "id": "reject",
+      "at": "confirm",
+      "when": "The owner does not want it.",
+      "steps": [
+        {
+          "id": "rj1",
+          "actor": "owner",
+          "action": "Click Reject, type a reason, press Enter.",
+          "response": "History keeps the draft and the reason; its branch is open again.",
+          "screen": "Walkthrough",
+          "screenState": "draft",
+          "inputs": [
+            "reason"
+          ],
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "ready",
+              "to": "rejected"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Rejected, with the reason."
+      }
+    },
+    {
+      "id": "revise",
+      "at": "confirm",
+      "when": "Close, but not right.",
+      "steps": [
+        {
+          "id": "rv1",
+          "actor": "owner",
+          "action": "Click Revise, say what should change, press ⌘↵.",
+          "response": "Sent to Claude: a request scoped to this draft.",
+          "screen": "Walkthrough",
+          "screenState": "draft",
+          "inputs": [
+            "text"
+          ],
+          "transitions": [
+            {
+              "object": "request",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "refused",
+      "at": "accept",
+      "when": "The result would fail validate.",
+      "steps": [
+        {
+          "id": "rf1",
+          "actor": "owner",
+          "action": "Click Accept.",
+          "response": "Cannot accept: the errors. Nothing is written.",
+          "screen": "Walkthrough",
+          "screenState": "confirm",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "refused"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Still a draft."
+      }
+    },
+    {
+      "id": "undo",
+      "at": "accept",
+      "mode": "after",
+      "when": "The owner changes their mind at once.",
+      "steps": [
+        {
+          "id": "u1",
+          "actor": "owner",
+          "action": "Click Undo on the toast.",
+          "response": "The inverse ops are applied; the draft is back, ready.",
+          "screen": "Walkthrough",
+          "screenState": "extension",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "accepted",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The draft waits again."
+      }
+    }
+  ],
+  "decisions": {
+    "object:draft:accepted": {
+      "decision": "not-applicable",
+      "reason": "An accepted draft leaves the page; there is no Accept on it.",
+      "by": "owner"
+    },
+    "object:draft:none": {
+      "decision": "not-applicable",
+      "reason": "Accept is shown only on a draft.",
+      "by": "owner"
+    }
+  }
+}

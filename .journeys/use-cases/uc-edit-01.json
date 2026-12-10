@@ -1,0 +1,153 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-edit-01",
+  "title": "Fix a word in place",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "model",
+  "trigger": "A step reads wrong.",
+  "outcome": "The file says what the owner meant.",
+  "start": {
+    "objects": {
+      "use-case": "seen"
+    }
+  },
+  "steps": [
+    {
+      "id": "pencil",
+      "actor": "owner",
+      "action": "Click the pencil on a step's action.",
+      "response": "The field opens and says Saves to .journeys/use-cases/<id>.json.",
+      "screen": "Definition",
+      "screenState": "read",
+      "ends": {
+        "screen": "Definition",
+        "screenState": "editing"
+      }
+    },
+    {
+      "id": "save",
+      "actor": "owner",
+      "action": "Type and press Enter.",
+      "response": "Written; the page shows the new text.",
+      "screen": "Definition",
+      "screenState": "editing",
+      "ends": {
+        "screen": "Definition",
+        "screenState": "read"
+      },
+      "inputs": [
+        "text"
+      ],
+      "transitions": [
+        {
+          "object": "use-case",
+          "from": "seen",
+          "to": "seen"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "conflict",
+      "at": "save",
+      "on": "condition:file-changed",
+      "when": "The file changed on disk since the page loaded it.",
+      "steps": [
+        {
+          "id": "c1",
+          "actor": "owner",
+          "action": "Press Enter.",
+          "response": "Refused: Now saved and Yours, with Use mine and Use theirs.",
+          "screen": "Definition",
+          "screenState": "editing",
+          "ends": {
+            "screen": "Definition",
+            "screenState": "conflict"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "draft-warn",
+      "at": "pencil",
+      "when": "A ready draft changes the same field.",
+      "start": {
+        "objects": {
+          "draft": "ready"
+        }
+      },
+      "steps": [
+        {
+          "id": "w1",
+          "actor": "owner",
+          "action": "Click the pencil.",
+          "response": "The draft '…' changes this; saving will make it stale.",
+          "screen": "Definition",
+          "screenState": "read",
+          "ends": {
+            "screen": "Definition",
+            "screenState": "stale-warning"
+          }
+        },
+        {
+          "id": "w2",
+          "actor": "owner",
+          "action": "Type and press Enter.",
+          "response": "Written; the draft is stale.",
+          "screen": "Definition",
+          "screenState": "stale-warning",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "ready",
+              "to": "stale"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    },
+    {
+      "id": "undo",
+      "at": "save",
+      "mode": "after",
+      "when": "The edit was a mistake.",
+      "steps": [
+        {
+          "id": "u1",
+          "actor": "owner",
+          "action": "Click History in the rail.",
+          "response": "The edit is the newest entry.",
+          "screen": "Definition",
+          "screenState": "read",
+          "ends": {
+            "screen": "History",
+            "screenState": "list"
+          }
+        }
+      ],
+      "end": {
+        "continues": "uc-edit-02"
+      }
+    }
+  ],
+  "decisions": {
+    "edit:use-case": {
+      "decision": "not-applicable",
+      "reason": "Editing again is this same use case.",
+      "by": "owner"
+    },
+    "object:use-case:none": {
+      "decision": "not-applicable",
+      "reason": "The pencil is on a use case that exists; a removed one is gone from the page.",
+      "by": "owner"
+    }
+  }
+}

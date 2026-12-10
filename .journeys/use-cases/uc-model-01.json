@@ -1,0 +1,201 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-model-01",
+  "title": "Model my product with Claude",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "model",
+  "trigger": "A new product, or an old one with no model.",
+  "outcome": "The model is in .journeys/ and the owner has read every part of it once.",
+  "start": {
+    "objects": {
+      "draft": "none",
+      "use-case": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "ask",
+      "actor": "owner",
+      "action": "Run /journeys:interview in Claude Code and answer one question at a time.",
+      "response": "Claude asks for the goals, then each use case's steps, then what else could happen at each step.",
+      "screen": "Claude Code"
+    },
+    {
+      "id": "draft",
+      "actor": "claude",
+      "response": "Claude writes notes and one draft of the model, checks it with journeys draft check, and says it is waiting.",
+      "viewer": "owner",
+      "screen": "Claude Code",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "none",
+          "to": "ready"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Run journeys serve and open the page.",
+      "response": "The Inbox lists the draft first.",
+      "screen": "Claude Code",
+      "ends": {
+        "screen": "Inbox",
+        "screenState": "rows"
+      }
+    },
+    {
+      "id": "review",
+      "actor": "owner",
+      "action": "Review and accept the draft.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "include": "uc-review-01"
+    },
+    {
+      "id": "look",
+      "actor": "owner",
+      "action": "Open Use cases, then a use case.",
+      "response": "Each new use case says New from Claude until it is opened.",
+      "screen": "Use cases",
+      "screenState": "new-from-claude",
+      "ends": {
+        "screen": "Definition",
+        "screenState": "read"
+      },
+      "transitions": [
+        {
+          "object": "use-case",
+          "from": "none",
+          "to": "new"
+        },
+        {
+          "object": "use-case",
+          "from": "new",
+          "to": "seen"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "from-notes",
+      "at": "ask",
+      "when": "The owner has notes or docs, not time for an interview.",
+      "steps": [
+        {
+          "id": "n1",
+          "actor": "owner",
+          "action": "Point Claude at the notes and run /journeys:author.",
+          "response": "Claude writes the same kind of draft from the notes.",
+          "screen": "Claude Code"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "check-fails",
+      "at": "draft",
+      "when": "journeys draft check refuses the draft.",
+      "steps": [
+        {
+          "id": "c1",
+          "actor": "claude",
+          "response": "Claude reads the reasons and fixes the draft until the check passes.",
+          "viewer": "owner",
+          "screen": "Claude Code"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "some-only",
+      "at": "review",
+      "when": "The owner wants only some of the new use cases.",
+      "status": "wanted",
+      "steps": [
+        {
+          "id": "p1",
+          "actor": "owner",
+          "action": "Accept the use cases one at a time.",
+          "response": "The page accepts the whole draft; picking groups is only in the server API.",
+          "screen": "Walkthrough",
+          "screenState": "draft"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "too-early",
+      "at": "open",
+      "on": "condition:first-run",
+      "when": "The owner opens the page before Claude has written the draft.",
+      "steps": [
+        {
+          "id": "te1",
+          "actor": "owner",
+          "action": "Run journeys serve and open Use cases.",
+          "response": "No use cases yet; the draft shows in the Inbox when Claude writes it.",
+          "screen": "Claude Code",
+          "ends": {
+            "screen": "Use cases",
+            "screenState": "empty"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    }
+  ],
+  "decisions": {
+    "after:draft:ready": {
+      "decision": "elsewhere",
+      "useCase": "uc-edit-02",
+      "by": "owner"
+    },
+    "agent:claude@draft": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "backout@ask": {
+      "decision": "not-applicable",
+      "reason": "Stopping the interview leaves the notes; nothing is written to the model.",
+      "by": "owner"
+    },
+    "edit:use-case": {
+      "decision": "elsewhere",
+      "useCase": "uc-edit-01",
+      "by": "owner"
+    },
+    "object:draft:discarded": {
+      "decision": "not-applicable",
+      "reason": "An interview draft has no request, so nothing can cancel it.",
+      "by": "owner"
+    },
+    "object:draft:stale": {
+      "decision": "not-applicable",
+      "reason": "Nothing else edits a model that does not exist yet.",
+      "by": "owner"
+    },
+    "object:use-case:none": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    },
+    "silent:owner@open": {
+      "decision": "not-applicable",
+      "reason": "The draft waits in the Inbox; it never expires.",
+      "by": "owner"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-share-01",
+  "title": "Share a walkthrough and collect comments",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "show",
+  "trigger": "The owner wants someone's view before building.",
+  "outcome": "The reader's comments are in review/comments.json.",
+  "start": {
+    "objects": {
+      "comment": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "build",
+      "actor": "owner",
+      "action": "Run journeys build -o journeys.html and send the file.",
+      "response": "One HTML file with the whole explorer, read-only.",
+      "screen": "Claude Code"
+    },
+    {
+      "id": "open",
+      "actor": "reader",
+      "action": "Open the file and walk through a use case.",
+      "response": "The same explorer, with no pencils, decisions or Ask boxes.",
+      "screen": "Built file",
+      "screenState": "walkthrough"
+    },
+    {
+      "id": "comment",
+      "actor": "reader",
+      "action": "Pick a step, write a comment, click Comment.",
+      "response": "The comment is kept in this browser.",
+      "screen": "Built file",
+      "screenState": "comment-form",
+      "inputs": [
+        "comment"
+      ],
+      "transitions": [
+        {
+          "object": "comment",
+          "from": "none",
+          "to": "open"
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "actor": "reader",
+      "action": "Click Copy comments for Claude and send them to the owner.",
+      "response": "Copied. Paste it to Claude, who runs: journeys comments import",
+      "screen": "Built file",
+      "screenState": "comment-form",
+      "ends": {
+        "screen": "Built file",
+        "screenState": "copied"
+      }
+    },
+    {
+      "id": "import",
+      "actor": "owner",
+      "action": "Paste the comments to Claude.",
+      "response": "Claude runs journeys comments import; review/comments.json has them.",
+      "screen": "Claude Code"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-clipboard",
+      "at": "copy",
+      "when": "The browser refuses the clipboard.",
+      "steps": [
+        {
+          "id": "nc1",
+          "actor": "reader",
+          "action": "Click Copy comments for Claude.",
+          "response": "A prompt shows the text to copy by hand.",
+          "screen": "Built file",
+          "screenState": "comment-form"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ],
+  "decisions": {
+    "after:comment:resolved": {
+      "decision": "elsewhere",
+      "useCase": "uc-share-02",
+      "by": "owner"
+    },
+    "object:comment:addressed": {
+      "decision": "elsewhere",
+      "useCase": "uc-share-02",
+      "by": "owner"
+    },
+    "backout@build": {
+      "decision": "not-applicable",
+      "reason": "Nothing is shared until the file is sent.",
+      "by": "owner"
+    },
+    "input:comment@comment": {
+      "decision": "not-applicable",
+      "reason": "Comment is disabled until there is text.",
+      "by": "owner"
+    },
+    "backout@import": {
+      "decision": "not-applicable",
+      "reason": "The comments stay in the reader's browser and can be copied again.",
+      "by": "owner"
+    },
+    "silent:owner@import": {
+      "decision": "not-applicable",
+      "reason": "The comments stay in the reader's browser and can be copied again.",
+      "by": "owner"
+    }
+  }
+}

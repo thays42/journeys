@@ -1,0 +1,93 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-walk-03",
+  "title": "Find a transition nothing causes",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "missing",
+  "trigger": "The rail says Objects has uncaused transitions.",
+  "outcome": "Each transition has a step, a cause, or is gone.",
+  "steps": [
+    {
+      "id": "list",
+      "actor": "owner",
+      "action": "Click Objects in the rail.",
+      "response": "Each object with its uncaused count.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "Objects",
+        "screenState": "list"
+      }
+    },
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Click an object.",
+      "response": "Its lifecycle: states, and the steps or cause of each transition.",
+      "screen": "Objects",
+      "screenState": "list",
+      "ends": {
+        "screen": "Object",
+        "screenState": "lifecycle"
+      }
+    },
+    {
+      "id": "cause",
+      "actor": "owner",
+      "action": "On an Uncaused transition, click Set its cause…, pick A timer, click Save cause.",
+      "response": "The transition has a cause and is no longer uncaused.",
+      "screen": "Object",
+      "screenState": "uncaused",
+      "ends": {
+        "screen": "Object",
+        "screenState": "lifecycle"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "propose",
+      "at": "cause",
+      "when": "A person causes it, in a use case not written yet.",
+      "steps": [
+        {
+          "id": "p1",
+          "actor": "owner",
+          "action": "Click Propose a use case.",
+          "response": "Sent to Claude.",
+          "screen": "Object",
+          "screenState": "uncaused",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "remove",
+      "at": "cause",
+      "when": "Nothing should ever do it.",
+      "steps": [
+        {
+          "id": "rm1",
+          "actor": "owner",
+          "action": "Click Remove the transition.",
+          "response": "It is removed, or refused with the steps that refer to it.",
+          "screen": "Object",
+          "screenState": "uncaused"
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    }
+  ]
+}

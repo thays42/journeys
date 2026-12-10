@@ -1,0 +1,92 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-edit-03",
+  "title": "Notice a change made outside Journeys",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "model",
+  "trigger": "The owner, git or a script edits a model file while serve runs.",
+  "outcome": "The owner has seen every change that did not go through the page.",
+  "steps": [
+    {
+      "id": "write",
+      "actor": "files",
+      "response": "A model file changes. The page reloads the model and keeps half-typed text; the Inbox says it changed outside Journeys.",
+      "viewer": "owner",
+      "screen": "Editor",
+      "ends": {
+        "screen": "Inbox",
+        "screenState": "outside"
+      }
+    },
+    {
+      "id": "seen",
+      "actor": "owner",
+      "action": "Click Mark seen.",
+      "response": "The row leaves the Inbox.",
+      "screen": "Inbox",
+      "screenState": "outside",
+      "ends": {
+        "screen": "Inbox",
+        "screenState": "rows"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "git",
+      "at": "write",
+      "when": "Many files change at once: a pull, a branch switch.",
+      "steps": [
+        {
+          "id": "g1",
+          "actor": "files",
+          "response": "One row: The model changed in git (N files).",
+          "viewer": "owner",
+          "screen": "Editor",
+          "ends": {
+            "screen": "Inbox",
+            "screenState": "outside"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "last",
+      "at": "seen",
+      "when": "It was the last row.",
+      "steps": [
+        {
+          "id": "l1",
+          "actor": "owner",
+          "action": "Click Mark seen.",
+          "response": "Nothing needs you.",
+          "screen": "Inbox",
+          "screenState": "outside",
+          "ends": {
+            "screen": "Inbox",
+            "screenState": "empty"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    }
+  ],
+  "decisions": {
+    "silent:owner@seen": {
+      "decision": "not-applicable",
+      "reason": "The row waits in the Inbox; nothing else depends on it.",
+      "by": "owner"
+    },
+    "condition:file-changed": {
+      "decision": "not-applicable",
+      "reason": "A file changed elsewhere is what this use case is about.",
+      "by": "owner"
+    }
+  }
+}

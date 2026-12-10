@@ -1,0 +1,147 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-share-02",
+  "title": "Answer review comments",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "control",
+  "trigger": "Comments were imported.",
+  "outcome": "Each comment is addressed by a change or a reply, and resolved.",
+  "start": {
+    "objects": {
+      "comment": "open",
+      "draft": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "ask",
+      "actor": "owner",
+      "action": "Run /journeys:review in Claude Code.",
+      "response": "Claude lists the open comments with journeys comments.",
+      "screen": "Claude Code"
+    },
+    {
+      "id": "draft",
+      "actor": "claude",
+      "response": "Claude writes a draft for each change and replies with journeys comments reply --status addressed.",
+      "viewer": "owner",
+      "screen": "Claude Code",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "none",
+          "to": "ready"
+        },
+        {
+          "object": "comment",
+          "from": "open",
+          "to": "addressed"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "actor": "owner",
+      "action": "Review and accept the draft.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "include": "uc-review-01"
+    },
+    {
+      "id": "read",
+      "actor": "owner",
+      "action": "Open the use case.",
+      "response": "Each comment shows Addressed and Claude's reply.",
+      "screen": "Definition",
+      "screenState": "comments"
+    },
+    {
+      "id": "resolve",
+      "actor": "owner",
+      "action": "Tell Claude it is done.",
+      "response": "Claude runs journeys comments resolve.",
+      "screen": "Claude Code",
+      "transitions": [
+        {
+          "object": "comment",
+          "from": "addressed",
+          "to": "resolved"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "disagree",
+      "at": "read",
+      "when": "The reply does not settle it.",
+      "steps": [
+        {
+          "id": "d1",
+          "actor": "owner",
+          "action": "Tell Claude what is still wrong.",
+          "response": "Claude replies with --status open.",
+          "screen": "Claude Code",
+          "transitions": [
+            {
+              "object": "comment",
+              "from": "addressed",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "draft"
+      }
+    }
+  ],
+  "decisions": {
+    "after:draft:ready": {
+      "decision": "elsewhere",
+      "useCase": "uc-edit-02",
+      "by": "owner"
+    },
+    "agent:claude@draft": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "backout@ask": {
+      "decision": "not-applicable",
+      "reason": "The comments stay open in review/comments.json.",
+      "by": "owner"
+    },
+    "backout@resolve": {
+      "decision": "not-applicable",
+      "reason": "Addressed comments stay listed until resolved.",
+      "by": "owner"
+    },
+    "object:comment:addressed": {
+      "decision": "not-applicable",
+      "reason": "Review starts from open comments.",
+      "by": "owner"
+    },
+    "object:comment:none": {
+      "decision": "not-applicable",
+      "reason": "Review starts from imported comments.",
+      "by": "owner"
+    },
+    "object:draft:discarded": {
+      "decision": "not-applicable",
+      "reason": "This draft has no request, so nothing can cancel it.",
+      "by": "owner"
+    },
+    "object:draft:ready": {
+      "decision": "not-applicable",
+      "reason": "The stale warning shows only while a field the draft changes is being edited.",
+      "by": "owner"
+    },
+    "object:draft:stale": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    }
+  }
+}

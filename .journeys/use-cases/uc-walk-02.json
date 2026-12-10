@@ -1,0 +1,134 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-walk-02",
+  "title": "See which screen states nothing reaches",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "missing",
+  "trigger": "Before drawing a screen.",
+  "outcome": "Each state of the screen is reached, a mode, or decided.",
+  "steps": [
+    {
+      "id": "list",
+      "actor": "owner",
+      "action": "Click Screens in the rail.",
+      "response": "Missing screens first, ranked to build.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "Screens",
+        "screenState": "list"
+      }
+    },
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Click a screen.",
+      "response": "Its states as tiles, with the scenarios that reach each.",
+      "screen": "Screens",
+      "screenState": "list",
+      "ends": {
+        "screen": "Screen",
+        "screenState": "tiles"
+      }
+    },
+    {
+      "id": "tile",
+      "actor": "owner",
+      "action": "Look at a tile marked Unreached.",
+      "response": "No scenario shows it; it offers Draft an extension in…, Not applicable…, Mark as mode.",
+      "screen": "Screen",
+      "screenState": "tiles",
+      "ends": {
+        "screen": "Screen",
+        "screenState": "unreached"
+      }
+    },
+    {
+      "id": "mark",
+      "actor": "owner",
+      "action": "Click Mark as mode.",
+      "response": "The state gets ask: false and stops being a question.",
+      "screen": "Screen",
+      "screenState": "unreached"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "draft",
+      "at": "mark",
+      "when": "The state needs steps that reach it.",
+      "steps": [
+        {
+          "id": "d1",
+          "actor": "owner",
+          "action": "Click Draft an extension in…, pick a use case, click Ask Claude to draft it.",
+          "response": "Sent to Claude.",
+          "screen": "Screen",
+          "screenState": "unreached",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "na",
+      "at": "mark",
+      "when": "The state can never happen.",
+      "steps": [
+        {
+          "id": "na1",
+          "actor": "owner",
+          "action": "Click Not applicable…, give a reason, Save decision.",
+          "response": "The tile says Not applicable.",
+          "screen": "Screen",
+          "screenState": "unreached",
+          "inputs": [
+            "reason"
+          ],
+          "transitions": [
+            {
+              "object": "decision",
+              "from": "none",
+              "to": "made"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success"
+      }
+    },
+    {
+      "id": "not-drawn",
+      "at": "tile",
+      "when": "The preview does not draw a state.",
+      "steps": [
+        {
+          "id": "nd1",
+          "actor": "owner",
+          "action": "Look at a tile marked Not drawn.",
+          "response": "The preview answered without this state, so it looks like the default.",
+          "screen": "Screen",
+          "screenState": "tiles",
+          "ends": {
+            "screen": "Screen",
+            "screenState": "not-drawn"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The preview needs the state."
+      }
+    }
+  ]
+}

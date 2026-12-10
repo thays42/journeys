@@ -1,0 +1,841 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json",
+  "project": {
+    "name": "Journeys",
+    "description": "Journeys modelled in itself: the explorer, the queue to Claude and the CLI, as plans 1-3 built them."
+  },
+  "surfaces": {
+    "browser": {
+      "label": "Explorer in a browser",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      }
+    },
+    "terminal": {
+      "label": "Terminal or Claude Code"
+    },
+    "editor": {
+      "label": "The owner's editor and git"
+    }
+  },
+  "personas": {
+    "owner": {
+      "label": "The owner",
+      "description": "Builds the product alone with Claude. Owns the model and decides everything in it.",
+      "roles": [
+        "owner"
+      ]
+    },
+    "reader": {
+      "label": "Jordan",
+      "description": "Someone the owner shows the product to. Reads, walks through, comments. Never edits."
+    }
+  },
+  "actors": {
+    "claude": {
+      "label": "Claude (a Claude Code session)",
+      "kind": "agent"
+    },
+    "heartbeat": {
+      "label": "The worker heartbeat timer",
+      "kind": "timer"
+    },
+    "files": {
+      "label": "The file system: an editor, git, a script",
+      "kind": "external"
+    }
+  },
+  "goals": {
+    "model": {
+      "title": "Have a model of my product I can trust",
+      "personas": [
+        "owner"
+      ]
+    },
+    "missing": {
+      "title": "See what is missing before it gets built",
+      "personas": [
+        "owner"
+      ]
+    },
+    "control": {
+      "title": "Let Claude do the writing without losing control of the spec",
+      "personas": [
+        "owner"
+      ]
+    },
+    "show": {
+      "title": "Show someone how the product will work and hear what they think",
+      "personas": [
+        "owner",
+        "reader"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "model",
+      "label": "Model"
+    },
+    {
+      "id": "review",
+      "label": "Drafts"
+    },
+    {
+      "id": "decide",
+      "label": "Decisions"
+    },
+    {
+      "id": "walk",
+      "label": "Walk and find"
+    },
+    {
+      "id": "edit",
+      "label": "Editing"
+    },
+    {
+      "id": "queue",
+      "label": "Queue"
+    },
+    {
+      "id": "share",
+      "label": "Share and comments"
+    }
+  ],
+  "screens": {
+    "Claude Code": {
+      "surface": "terminal",
+      "external": true,
+      "description": "A Claude Code session or a shell in the project folder."
+    },
+    "Editor": {
+      "surface": "editor",
+      "external": true,
+      "description": "The owner's editor, git, or a script."
+    },
+    "Header": {
+      "surface": "browser",
+      "description": "Breadcrumb, Go to anything, worker status and theme toggle, on every page.",
+      "states": {
+        "listening": {
+          "label": "Claude listening",
+          "default": true
+        },
+        "working": {
+          "label": "Claude working on 1",
+          "when": "object:worker:working"
+        },
+        "no-session": {
+          "label": "No Claude session, with /journeys:work",
+          "when": "object:worker:absent"
+        },
+        "disconnected": {
+          "label": "Disconnected from serve; read-only until it is back",
+          "when": "condition:serve-stopped"
+        }
+      }
+    },
+    "Go to anything": {
+      "surface": "browser",
+      "description": "The ⌘K palette: use cases, goals, screens, objects, conditions.",
+      "states": {
+        "results": {
+          "label": "Matches",
+          "default": true
+        },
+        "nothing": {
+          "label": "Nothing matches."
+        }
+      }
+    },
+    "Inbox": {
+      "surface": "browser",
+      "route": "#/inbox",
+      "states": {
+        "rows": {
+          "label": "Rows: drafts, questions and replies first",
+          "default": true
+        },
+        "empty": {
+          "label": "Nothing needs you"
+        },
+        "later": {
+          "label": "Later filter",
+          "ask": false
+        },
+        "question": {
+          "label": "Claude's question, with Answer…",
+          "when": "object:request:question"
+        },
+        "reply": {
+          "label": "Claude's reply, with Mark read",
+          "when": "object:request:done"
+        },
+        "outside": {
+          "label": "Changed outside Journeys, with Mark seen"
+        },
+        "unreviewed": {
+          "label": "Unreviewed decisions",
+          "when": "object:decision:unreviewed"
+        }
+      }
+    },
+    "Coverage": {
+      "surface": "browser",
+      "route": "#/coverage",
+      "states": {
+        "open": {
+          "label": "Open branches by use case",
+          "default": true
+        },
+        "by-candidate": {
+          "label": "Grouped by candidate",
+          "ask": false
+        },
+        "selected": {
+          "label": "Rows selected: Not applicable…, Make a rule…",
+          "ask": false
+        },
+        "reason": {
+          "label": "Not applicable: the reason field",
+          "ask": false
+        },
+        "rule-form": {
+          "label": "New rule, with what it would close",
+          "ask": false
+        },
+        "partial": {
+          "label": "Some files failed"
+        },
+        "unpredicted": {
+          "label": "Unpredicted extensions tab",
+          "ask": false
+        },
+        "empty": {
+          "label": "Nothing open"
+        }
+      }
+    },
+    "History": {
+      "surface": "browser",
+      "route": "#/history",
+      "states": {
+        "list": {
+          "label": "Entries, newest first",
+          "default": true
+        },
+        "empty": {
+          "label": "Nothing yet"
+        },
+        "refused": {
+          "label": "Undo refused, with Ask Claude to undo it"
+        }
+      }
+    },
+    "Use cases": {
+      "surface": "browser",
+      "route": "#/use-cases",
+      "states": {
+        "list": {
+          "label": "By persona and goal",
+          "default": true
+        },
+        "goal": {
+          "label": "Showing one goal",
+          "ask": false
+        },
+        "new-from-claude": {
+          "label": "New from Claude",
+          "when": "object:use-case:new"
+        },
+        "empty": {
+          "label": "No use cases",
+          "when": "condition:first-run"
+        }
+      }
+    },
+    "Definition": {
+      "surface": "browser",
+      "route": "#/uc/:id/definition",
+      "states": {
+        "read": {
+          "label": "Everything in the file",
+          "default": true
+        },
+        "editing": {
+          "label": "A field being edited: Saves to …",
+          "ask": false
+        },
+        "conflict": {
+          "label": "Changed since you started: Now saved and Yours",
+          "when": "condition:file-changed"
+        },
+        "stale-warning": {
+          "label": "The draft changes this; saving will make it stale",
+          "when": "object:draft:ready"
+        },
+        "unreviewed": {
+          "label": "Unreviewed decision, with Review",
+          "when": "object:decision:unreviewed"
+        },
+        "comments": {
+          "label": "Comments, with Claude's replies",
+          "when": "object:comment:addressed"
+        }
+      }
+    },
+    "Walkthrough": {
+      "surface": "browser",
+      "route": "#/uc/:id/walkthrough",
+      "states": {
+        "main": {
+          "label": "Main scenario",
+          "default": true
+        },
+        "extension": {
+          "label": "An extension scenario",
+          "ask": false
+        },
+        "draft": {
+          "label": "Claude's draft: Accept…, Revise, Reject",
+          "when": "object:draft:ready"
+        },
+        "stale-draft": {
+          "label": "Stale draft: Accept the rest…",
+          "when": "object:draft:stale"
+        },
+        "confirm": {
+          "label": "Accept: writes, closes, Open and Extensions before and after",
+          "ask": false
+        },
+        "refused": {
+          "label": "Cannot accept: the errors"
+        },
+        "text": {
+          "label": "Text walkthrough: no screens named"
+        },
+        "missing": {
+          "label": "Missing screen: no preview yet"
+        }
+      }
+    },
+    "Map": {
+      "surface": "browser",
+      "route": "#/uc/:id/map",
+      "states": {
+        "lanes": {
+          "label": "Main steps and extension lanes",
+          "default": true
+        },
+        "open-branch": {
+          "label": "Open branch lane: Draft an extension, Not applicable…, Elsewhere…",
+          "ask": false
+        },
+        "queued": {
+          "label": "Request queued on a branch",
+          "when": "object:request:queued"
+        },
+        "working": {
+          "label": "Claude is drafting",
+          "when": "object:request:working"
+        },
+        "failed": {
+          "label": "Request failed, with Retry",
+          "when": "object:request:failed"
+        },
+        "draft-lane": {
+          "label": "Claude's draft: blue dashed lane",
+          "when": "object:draft:ready"
+        },
+        "stale-lane": {
+          "label": "Stale draft lane",
+          "when": "object:draft:stale"
+        }
+      }
+    },
+    "Screens": {
+      "surface": "browser",
+      "route": "#/screens",
+      "states": {
+        "list": {
+          "label": "Missing first, ranked to build",
+          "default": true
+        }
+      }
+    },
+    "Screen": {
+      "surface": "browser",
+      "route": "#/screen/:name",
+      "states": {
+        "tiles": {
+          "label": "State tiles with the scenarios that reach them",
+          "default": true
+        },
+        "unreached": {
+          "label": "Unreached tile: Draft an extension in…, Not applicable…, Mark as mode"
+        },
+        "not-drawn": {
+          "label": "Not drawn by the preview"
+        }
+      }
+    },
+    "Objects": {
+      "surface": "browser",
+      "route": "#/objects",
+      "states": {
+        "list": {
+          "label": "Objects with uncaused counts",
+          "default": true
+        }
+      }
+    },
+    "Object": {
+      "surface": "browser",
+      "route": "#/object/:id",
+      "states": {
+        "lifecycle": {
+          "label": "States and transitions, with the steps that take them",
+          "default": true
+        },
+        "uncaused": {
+          "label": "Uncaused transition: Propose a use case, Set its cause…, Remove the transition"
+        },
+        "cause-form": {
+          "label": "Set its cause",
+          "ask": false
+        }
+      }
+    },
+    "Conditions": {
+      "surface": "browser",
+      "route": "#/conditions",
+      "states": {
+        "list": {
+          "label": "Conditions with their scope",
+          "default": true
+        },
+        "no-scope": {
+          "label": "No scope: it asks nothing until it has one"
+        },
+        "scope-form": {
+          "label": "Edit scope",
+          "ask": false
+        }
+      }
+    },
+    "Built file": {
+      "surface": "browser",
+      "route": "journeys.html#/uc/:id/walkthrough",
+      "description": "The file journeys build writes: the explorer, read-only.",
+      "states": {
+        "walkthrough": {
+          "label": "Read-only walkthrough",
+          "default": true
+        },
+        "comment-form": {
+          "label": "Writing a comment",
+          "ask": false
+        },
+        "copied": {
+          "label": "Copied. Paste it to Claude"
+        }
+      }
+    }
+  },
+  "objects": {
+    "use-case": {
+      "label": "Use case",
+      "description": "One file in use-cases/. Claude adds and removes them through drafts.",
+      "states": {
+        "new": {
+          "label": "New from Claude"
+        },
+        "seen": {
+          "label": "Opened"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "new",
+          "cause": "derived",
+          "on": "object:draft:accepted"
+        },
+        {
+          "from": "new",
+          "to": "seen"
+        },
+        {
+          "from": "seen",
+          "to": "seen",
+          "note": "An edit in place."
+        },
+        {
+          "from": "*",
+          "to": "none",
+          "cause": "derived",
+          "on": "object:draft:accepted"
+        }
+      ]
+    },
+    "extension": {
+      "label": "Extension",
+      "description": "A branch of a use case, written in its file.",
+      "states": {
+        "written": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "written",
+          "cause": "derived",
+          "on": "object:draft:accepted"
+        },
+        {
+          "from": "written",
+          "to": "written",
+          "note": "The owner edits its when in place."
+        },
+        {
+          "from": "written",
+          "to": "none",
+          "cause": "derived",
+          "on": "object:draft:accepted"
+        }
+      ]
+    },
+    "decision": {
+      "label": "Decision",
+      "description": "The answer to a branch: not applicable, elsewhere, or keep open.",
+      "states": {
+        "unreviewed": {
+          "label": "Claude's guess, unreviewed"
+        },
+        "made": {
+          "label": "The owner's"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "made"
+        },
+        {
+          "from": "none",
+          "to": "unreviewed",
+          "cause": "derived",
+          "on": "object:draft:accepted"
+        },
+        {
+          "from": "unreviewed",
+          "to": "made",
+          "note": "Review"
+        },
+        {
+          "from": "made",
+          "to": "none",
+          "note": "Reopen"
+        },
+        {
+          "from": "unreviewed",
+          "to": "none",
+          "note": "Reopen"
+        }
+      ]
+    },
+    "draft": {
+      "label": "Draft",
+      "description": "Claude's proposed change: groups of ops in drafts/<id>/draft.json.",
+      "states": {
+        "ready": {},
+        "stale": {},
+        "accepted": {},
+        "rejected": {
+          "final": true
+        },
+        "replaced": {
+          "final": true
+        },
+        "discarded": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "ready"
+        },
+        {
+          "from": "none",
+          "to": "discarded",
+          "cause": "derived",
+          "on": "object:request:cancelled"
+        },
+        {
+          "from": "ready",
+          "to": "stale",
+          "cause": [
+            "actor",
+            "derived",
+            "external"
+          ],
+          "on": "object:draft:accepted"
+        },
+        {
+          "from": "stale",
+          "to": "ready",
+          "cause": "external"
+        },
+        {
+          "from": "ready",
+          "to": "accepted"
+        },
+        {
+          "from": "stale",
+          "to": "accepted",
+          "note": "Accept the rest"
+        },
+        {
+          "from": "ready",
+          "to": "rejected"
+        },
+        {
+          "from": "stale",
+          "to": "rejected"
+        },
+        {
+          "from": "stale",
+          "to": "replaced",
+          "cause": "derived",
+          "on": "object:draft:ready"
+        },
+        {
+          "from": "accepted",
+          "to": "ready",
+          "note": "Undo"
+        }
+      ]
+    },
+    "request": {
+      "label": "Request",
+      "description": "One thing asked of Claude: a file in requests/.",
+      "states": {
+        "queued": {},
+        "working": {},
+        "question": {},
+        "done": {},
+        "failed": {},
+        "cancelled": {
+          "final": true
+        },
+        "read": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "queued"
+        },
+        {
+          "from": "queued",
+          "to": "working"
+        },
+        {
+          "from": "working",
+          "to": "done"
+        },
+        {
+          "from": "working",
+          "to": "failed",
+          "cause": [
+            "actor",
+            "timer"
+          ],
+          "note": "After 2 re-queues the timer fails it."
+        },
+        {
+          "from": "working",
+          "to": "question"
+        },
+        {
+          "from": "working",
+          "to": "queued",
+          "cause": "timer",
+          "note": "The session closed: stalled, re-queued."
+        },
+        {
+          "from": "question",
+          "to": "queued"
+        },
+        {
+          "from": "failed",
+          "to": "queued"
+        },
+        {
+          "from": "queued",
+          "to": "cancelled"
+        },
+        {
+          "from": "working",
+          "to": "cancelled"
+        },
+        {
+          "from": "question",
+          "to": "cancelled"
+        },
+        {
+          "from": "failed",
+          "to": "cancelled"
+        },
+        {
+          "from": "done",
+          "to": "read"
+        }
+      ]
+    },
+    "comment": {
+      "label": "Review comment",
+      "description": "In review/comments.json, on a use case and maybe a step.",
+      "states": {
+        "open": {},
+        "addressed": {},
+        "resolved": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "to": "addressed"
+        },
+        {
+          "from": "addressed",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "to": "resolved"
+        },
+        {
+          "from": "addressed",
+          "to": "resolved"
+        }
+      ]
+    },
+    "worker": {
+      "label": "Worker",
+      "description": "A Claude session running /journeys:work, known by its heartbeat in requests/.worker.",
+      "mode": true,
+      "states": {
+        "absent": {},
+        "listening": {},
+        "working": {}
+      },
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "listening"
+        },
+        {
+          "from": "listening",
+          "to": "working",
+          "cause": "derived",
+          "on": "object:request:working"
+        },
+        {
+          "from": "working",
+          "to": "listening",
+          "cause": "derived",
+          "on": "object:request:done"
+        },
+        {
+          "from": "listening",
+          "to": "absent",
+          "cause": "timer"
+        },
+        {
+          "from": "working",
+          "to": "absent",
+          "cause": "timer"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "serve-stopped": {
+      "label": "serve is not running, or the event stream dropped",
+      "surfaces": [
+        "browser"
+      ]
+    },
+    "read-only": {
+      "label": "The page is the built file: read-only",
+      "concerns": [
+        "group:edit",
+        "group:decide",
+        "group:review",
+        "group:queue"
+      ]
+    },
+    "first-run": {
+      "label": "No model yet",
+      "concerns": [
+        "group:model"
+      ],
+      "ask": "per-use-case"
+    },
+    "file-changed": {
+      "label": "Another tab, the editor or git changed the same file",
+      "concerns": [
+        "group:edit",
+        "group:decide"
+      ],
+      "ask": "per-use-case"
+    }
+  },
+  "rules": {
+    "r-draft-only": {
+      "text": "Claude changes the model only through drafts; the owner accepts each one."
+    },
+    "r-no-session": {
+      "text": "With no heartbeat for 2 minutes the header says \"No Claude session\" with /journeys:work; queued requests stay queued.",
+      "decides": "object:worker:absent"
+    },
+    "r-read-only": {
+      "text": "In the built file there are no pencils, decisions, Accept or Ask boxes; comments stay in the reader's browser.",
+      "decides": "condition:read-only"
+    }
+  },
+  "extensions": [
+    {
+      "id": "disconnected",
+      "at": "*",
+      "on": "condition:serve-stopped",
+      "when": "serve stops, or the event stream drops.",
+      "appliesTo": {
+        "surfaces": [
+          "browser"
+        ]
+      },
+      "steps": [
+        {
+          "id": "d1",
+          "actor": "system",
+          "viewer": "owner",
+          "response": "A banner: \"Disconnected from serve; read-only until it is back. Retrying…\" Typed text stays in its field.",
+          "screen": "Header",
+          "screenState": "disconnected"
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    }
+  ]
+}

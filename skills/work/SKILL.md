@@ -63,7 +63,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
    ```
 
    - `answers`: the keys the draft closes, as `<use case>:<key>` (product-wide ones `project:<key>`), usually the request's `scope.candidates`.
-   - `groups`: each a `label` and `ops`. A group applies whole or not at all, and the owner can accept groups one by one, so put each independent change (an extension, a screen state, a use case) in its own group. A draft that creates several use cases has one group per use case.
+   - `groups`: each a `label` and `ops`. A group applies whole or not at all, so put each independent change (an extension, a screen state, a use case) in its own group. A draft that creates several use cases has one group per use case.
    - Ops: `add`, `replace`, `remove`, `insert` (`after` an id), `move` (`after` an id), `create-file` (`value` is the whole doc), `delete-file` (`base` is the file's hash). `file` is relative to `.journeys/`.
    - **Paths address by id, never by position**: `/steps/@open/action`, `/extensions/@offline`, `/screens/Share sheet/states/x`. Only `-` (append) is positional. `~1` encodes `/`, `~0` encodes `~`. Steps without a stored `id` have their default id (`s1`, `s2`, …; `<ext id>.1`, …), which the tool writes on first save.
    - **Every `replace` and `remove` carries `base`**: the value it expects to find. If the owner changed it meanwhile, the draft is stale instead of overwriting.

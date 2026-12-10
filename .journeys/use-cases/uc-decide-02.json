@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-decide-02",
+  "title": "Review the decisions Claude guessed",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "control",
+  "trigger": "The Inbox lists unreviewed decisions.",
+  "outcome": "Every decision in the model is the owner's.",
+  "start": {
+    "objects": {
+      "decision": "unreviewed"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Click the Inbox row \"2 unreviewed decisions in …\".",
+      "response": "The use case's Definition, with Review on each guessed decision.",
+      "screen": "Inbox",
+      "screenState": "unreviewed",
+      "ends": {
+        "screen": "Definition",
+        "screenState": "unreviewed"
+      }
+    },
+    {
+      "id": "review",
+      "actor": "owner",
+      "action": "Read the reason and click Review.",
+      "response": "The decision is the owner's now; the row leaves the Inbox.",
+      "screen": "Definition",
+      "screenState": "unreviewed",
+      "transitions": [
+        {
+          "object": "decision",
+          "from": "unreviewed",
+          "to": "made"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "wrong",
+      "at": "review",
+      "when": "Claude guessed wrong.",
+      "steps": [
+        {
+          "id": "w1",
+          "actor": "owner",
+          "action": "Click Reopen.",
+          "response": "The decision is deleted; the branch is open again.",
+          "screen": "Definition",
+          "screenState": "unreviewed",
+          "transitions": [
+            {
+              "object": "decision",
+              "from": "unreviewed",
+              "to": "none"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-decide-01"
+      }
+    },
+    {
+      "id": "later",
+      "at": "open",
+      "when": "Not now.",
+      "steps": [
+        {
+          "id": "l1",
+          "actor": "owner",
+          "action": "Click Later.",
+          "response": "The row moves to Later and leaves the counts.",
+          "screen": "Inbox",
+          "screenState": "unreviewed",
+          "ends": {
+            "screen": "Inbox",
+            "screenState": "later"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Still unreviewed."
+      }
+    }
+  ],
+  "decisions": {
+    "object:decision:made": {
+      "decision": "not-applicable",
+      "reason": "The Inbox lists only unreviewed decisions.",
+      "by": "owner"
+    },
+    "condition:file-changed": {
+      "decision": "elsewhere",
+      "useCase": "uc-edit-01",
+      "by": "owner"
+    }
+  }
+}

@@ -84,4 +84,4 @@ journeys draft check .journeys/drafts/<id>
 journeys coverage
 ```
 
-Report: the number of use cases and extensions in the draft, what is still open, and what the subject decided. Ask the subject to confirm estimates and proposals. Offer `/journeys:view`: the owner accepts the draft per use case in the explorer.
+Report: the number of use cases and extensions in the draft, what is still open, and what the subject decided. Ask the subject to confirm estimates and proposals. Offer `/journeys:view`: the owner accepts the draft in the explorer. Use cases that refer to each other (`include`, `continues`) are accepted together.

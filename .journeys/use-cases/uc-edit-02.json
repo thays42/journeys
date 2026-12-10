@@ -1,0 +1,137 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-edit-02",
+  "title": "Undo a change from History",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "control",
+  "trigger": "An accepted draft or an edit was wrong.",
+  "outcome": "The model is as it was before that change.",
+  "start": {
+    "objects": {
+      "draft": "accepted"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Click History in the rail.",
+      "response": "Every change, newest first.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "History",
+        "screenState": "list"
+      }
+    },
+    {
+      "id": "undo",
+      "actor": "owner",
+      "action": "Click Undo on the entry.",
+      "response": "The inverse is written; an accepted draft is back, ready.",
+      "screen": "History",
+      "screenState": "list",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "accepted",
+          "to": "ready"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "refused",
+      "at": "undo",
+      "when": "Something accepted later refers to it, or its target changed.",
+      "steps": [
+        {
+          "id": "rf1",
+          "actor": "owner",
+          "action": "Click Undo.",
+          "response": "Refused, naming what changed since, with Ask Claude to undo it.",
+          "screen": "History",
+          "screenState": "list",
+          "ends": {
+            "screen": "History",
+            "screenState": "refused"
+          }
+        },
+        {
+          "id": "rf2",
+          "actor": "owner",
+          "action": "Click Ask Claude to undo it.",
+          "response": "Sent to Claude.",
+          "screen": "History",
+          "screenState": "refused",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "empty",
+      "at": "open",
+      "when": "Nothing has changed yet.",
+      "steps": [
+        {
+          "id": "e1",
+          "actor": "owner",
+          "action": "Click History in the rail.",
+          "response": "Nothing yet.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "ends": {
+            "screen": "History",
+            "screenState": "empty"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure"
+      }
+    }
+  ],
+  "decisions": {
+    "after:draft:accepted": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "after:draft:rejected": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "reverse:draft:ready>accepted": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "object:draft:ready": {
+      "decision": "not-applicable",
+      "reason": "History offers Undo only on changes that are applied.",
+      "by": "owner"
+    },
+    "object:draft:stale": {
+      "decision": "not-applicable",
+      "reason": "Undo checks the targets; the refused extension is that case.",
+      "by": "owner"
+    },
+    "condition:file-changed": {
+      "decision": "not-applicable",
+      "reason": "Undo checks its targets; the refused extension is that case.",
+      "by": "owner"
+    }
+  }
+}

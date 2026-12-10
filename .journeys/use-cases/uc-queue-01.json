@@ -1,0 +1,344 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-queue-01",
+  "title": "Ask Claude for a change",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "control",
+  "trigger": "A branch needs steps, or the owner wants something changed.",
+  "outcome": "Claude's draft is accepted, or the owner knows why not.",
+  "start": {
+    "objects": {
+      "request": "none",
+      "draft": "none",
+      "worker": "listening"
+    }
+  },
+  "steps": [
+    {
+      "id": "ask",
+      "actor": "owner",
+      "action": "Type what you want in the Ask box on the Map and press ⌘↵.",
+      "response": "Sent to Claude; the lane says Queued.",
+      "screen": "Map",
+      "screenState": "lanes",
+      "ends": {
+        "screen": "Map",
+        "screenState": "queued"
+      },
+      "inputs": [
+        "text"
+      ],
+      "transitions": [
+        {
+          "object": "request",
+          "from": "none",
+          "to": "queued"
+        }
+      ]
+    },
+    {
+      "id": "claim",
+      "actor": "claude",
+      "response": "Claude claims it with journeys queue next; the header says Claude working on 1.",
+      "viewer": "owner",
+      "screen": "Map",
+      "screenState": "working",
+      "views": [
+        {
+          "viewer": "owner",
+          "screen": "Header",
+          "screenState": "working"
+        }
+      ],
+      "transitions": [
+        {
+          "object": "request",
+          "from": "queued",
+          "to": "working"
+        },
+        {
+          "object": "worker",
+          "from": "listening",
+          "to": "working"
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "actor": "claude",
+      "response": "Claude writes a draft, checks it, and marks the request done with it; the lane turns into the draft.",
+      "viewer": "owner",
+      "screen": "Map",
+      "screenState": "draft-lane",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "none",
+          "to": "ready"
+        },
+        {
+          "object": "request",
+          "from": "working",
+          "to": "done"
+        },
+        {
+          "object": "worker",
+          "from": "working",
+          "to": "listening"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "actor": "owner",
+      "action": "Review and accept the draft.",
+      "screen": "Map",
+      "screenState": "draft-lane",
+      "include": "uc-review-01",
+      "from": "play"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-session",
+      "at": "claim",
+      "when": "No Claude session is listening.",
+      "start": {
+        "objects": {
+          "worker": "absent"
+        }
+      },
+      "steps": [
+        {
+          "id": "ns1",
+          "actor": "system",
+          "response": "The request stays queued; the header says No Claude session, with /journeys:work.",
+          "viewer": "owner",
+          "screen": "Header",
+          "screenState": "no-session"
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-02"
+      }
+    },
+    {
+      "id": "question",
+      "at": "draft",
+      "when": "Claude needs to ask before drafting.",
+      "steps": [
+        {
+          "id": "q1",
+          "actor": "claude",
+          "response": "Claude asks with journeys queue ask; the Inbox shows the question with Answer….",
+          "viewer": "owner",
+          "screen": "Inbox",
+          "screenState": "question",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "working",
+              "to": "question"
+            },
+            {
+              "object": "worker",
+              "from": "working",
+              "to": "listening"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "actor": "owner",
+          "action": "Click Answer…, type, click Send answer.",
+          "response": "The request is queued again with the answer.",
+          "screen": "Inbox",
+          "screenState": "question",
+          "inputs": [
+            "text"
+          ],
+          "transitions": [
+            {
+              "object": "request",
+              "from": "question",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "claim"
+      }
+    },
+    {
+      "id": "failed",
+      "at": "draft",
+      "when": "Claude cannot do it.",
+      "steps": [
+        {
+          "id": "f1",
+          "actor": "claude",
+          "response": "Claude fails it with a message; the lane says Failed, with Retry.",
+          "viewer": "owner",
+          "screen": "Map",
+          "screenState": "failed",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "working",
+              "to": "failed"
+            },
+            {
+              "object": "worker",
+              "from": "working",
+              "to": "listening"
+            }
+          ]
+        },
+        {
+          "id": "f2",
+          "actor": "owner",
+          "action": "Click Retry.",
+          "response": "Queued again.",
+          "screen": "Map",
+          "screenState": "failed",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "failed",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "claim"
+      }
+    },
+    {
+      "id": "reply",
+      "at": "draft",
+      "when": "The ask needs words, not a change (\"why is this open?\").",
+      "steps": [
+        {
+          "id": "r1",
+          "actor": "claude",
+          "response": "Claude answers with a reply; the Inbox shows it.",
+          "viewer": "owner",
+          "screen": "Inbox",
+          "screenState": "reply",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "working",
+              "to": "done"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "actor": "owner",
+          "action": "Read it and click Mark read.",
+          "response": "The reply moves to History.",
+          "screen": "Inbox",
+          "screenState": "reply",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "done",
+              "to": "read"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Answered."
+      }
+    },
+    {
+      "id": "cancel",
+      "at": "claim",
+      "when": "The owner no longer wants it.",
+      "steps": [
+        {
+          "id": "cn1",
+          "actor": "owner",
+          "action": "Click Cancel on the request.",
+          "response": "Cancelled. A draft that arrives later is discarded to History.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "queued",
+              "to": "cancelled"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing changes."
+      }
+    },
+    {
+      "id": "stalled",
+      "at": "draft",
+      "when": "The Claude session closes while it works.",
+      "steps": [
+        {
+          "id": "sl1",
+          "actor": "heartbeat",
+          "response": "No heartbeat: the request goes back to the queue, shown Stalled.",
+          "viewer": "owner",
+          "screen": "Map",
+          "screenState": "queued",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "working",
+              "to": "queued"
+            },
+            {
+              "object": "worker",
+              "from": "working",
+              "to": "absent"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-02"
+      }
+    }
+  ],
+  "decisions": {
+    "after:draft:ready": {
+      "decision": "elsewhere",
+      "useCase": "uc-edit-02",
+      "by": "owner"
+    },
+    "agent:claude@claim": {
+      "decision": "not-applicable",
+      "reason": "Claiming is a file rename: it works, or another worker has it.",
+      "by": "owner"
+    },
+    "input:text@ask": {
+      "decision": "not-applicable",
+      "reason": "Ask Claude is disabled until there is text.",
+      "by": "owner"
+    },
+    "object:draft:discarded": {
+      "decision": "not-applicable",
+      "reason": "Only after Cancel; the cancel extension says the late draft is discarded.",
+      "by": "owner"
+    },
+    "object:draft:stale": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    }
+  }
+}

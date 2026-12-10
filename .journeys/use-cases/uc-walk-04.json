@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-walk-04",
+  "title": "Give a condition its scope",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "missing",
+  "trigger": "The Inbox asks \"Where does … apply?\".",
+  "outcome": "The condition is asked in the use cases it concerns, and nowhere else.",
+  "steps": [
+    {
+      "id": "row",
+      "actor": "owner",
+      "action": "Click the Inbox row.",
+      "response": "Conditions, with this one marked No scope.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "ends": {
+        "screen": "Conditions",
+        "screenState": "no-scope"
+      }
+    },
+    {
+      "id": "scope",
+      "actor": "owner",
+      "action": "Click Edit scope, pick surfaces or concerns, click Save scope.",
+      "response": "Its use cases in scope are listed, each with its decision.",
+      "screen": "Conditions",
+      "screenState": "no-scope",
+      "ends": {
+        "screen": "Conditions",
+        "screenState": "list"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "pw",
+      "at": "scope",
+      "when": "It has steps to show at any step (a crash, a disconnect).",
+      "steps": [
+        {
+          "id": "pw1",
+          "actor": "owner",
+          "action": "Click Make it a product-wide extension.",
+          "response": "Sent to Claude.",
+          "screen": "Conditions",
+          "screenState": "no-scope",
+          "transitions": [
+            {
+              "object": "request",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    }
+  ]
+}

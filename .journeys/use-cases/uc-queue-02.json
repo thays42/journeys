@@ -1,0 +1,91 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "id": "uc-queue-02",
+  "title": "Get Claude listening",
+  "status": "exists",
+  "origin": "interview",
+  "goal": "control",
+  "trigger": "The header says No Claude session.",
+  "outcome": "A Claude session works the queue.",
+  "start": {
+    "objects": {
+      "worker": "absent"
+    }
+  },
+  "steps": [
+    {
+      "id": "see",
+      "actor": "owner",
+      "action": "Read the header.",
+      "response": "No Claude session, with the command /journeys:work.",
+      "screen": "Header",
+      "screenState": "no-session",
+      "ends": {
+        "screen": "Claude Code"
+      }
+    },
+    {
+      "id": "start",
+      "actor": "owner",
+      "action": "Run /journeys:work in Claude Code.",
+      "response": "Claude waits for the next request with journeys queue next --wait --pid.",
+      "screen": "Claude Code"
+    },
+    {
+      "id": "beat",
+      "actor": "heartbeat",
+      "response": "A background process writes requests/.worker every 30 seconds; the header says Claude listening.",
+      "viewer": "owner",
+      "screen": "Header",
+      "screenState": "listening",
+      "transitions": [
+        {
+          "object": "worker",
+          "from": "absent",
+          "to": "listening"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "closes",
+      "at": "beat",
+      "mode": "after",
+      "when": "The Claude Code session closes.",
+      "steps": [
+        {
+          "id": "c1",
+          "actor": "heartbeat",
+          "response": "No heartbeat for 2 minutes: No Claude session again.",
+          "viewer": "owner",
+          "screen": "Header",
+          "screenState": "no-session",
+          "transitions": [
+            {
+              "object": "worker",
+              "from": "listening",
+              "to": "absent"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Requests wait in the queue."
+      }
+    }
+  ],
+  "decisions": {
+    "backout@start": {
+      "decision": "not-applicable",
+      "reason": "Not starting it is where this use case begins: requests wait in the queue.",
+      "by": "owner"
+    },
+    "object:worker:working": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    }
+  }
+}

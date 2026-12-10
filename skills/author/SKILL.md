@@ -119,11 +119,11 @@ An extension is a branch: at a step, under a condition, other steps that rejoin,
   - `{ "outcome": "success" }` or `{ "outcome": "failure", "text": "Not shared." }`.
   - `{ "continues": "<use case id>" }`, with an optional `outcome`: the path goes on in another use case.
 - `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in.
-- `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds".
+- `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds". It answers the condition in this use case only when the condition has `"ask": "per-use-case"`. Otherwise the condition is asked once for the product: answer it with a product-wide extension, a rule, or a decision in `project.json`.
 - `answers`: only for keys the first step cannot show (`input:`, `external:`, `silent:`, `agent:`, `permission:`, `limit:`, `race:`, `backout`, `variant:`). Let the first step show the rest: the object state it ends in, the screen state it shows.
 - `frequency`, `status`: as on a use case.
 
-A product-wide extension (in `project.json` `extensions`, `at: "*"` with `appliesTo`) is behaviour with steps that can happen at any step (a crash and restore).
+A product-wide extension (in `project.json` `extensions`, `at: "*"` with `appliesTo`) is behaviour with steps that can happen at any step (a crash and restore). When it interrupts a step, end it with `{ "rejoin": "retry" }`: `next` skips the step it replaced.
 
 ## Decisions and rules
 
@@ -176,7 +176,7 @@ Follow these rules at each fork.
 
 - `id`, `summary` (one sentence for the owner), `created` (optional), `request` (only when answering a queued request; see the `work` skill).
 - `answers`: the keys it closes, as `<use case>:<key>` (product-level: `project:<key>`).
-- `groups`: each `{ "label", "ops" }`. A group applies whole or not at all, and the owner can accept groups one by one. Put each independent change (one extension, one new screen state, one use case) in its own group.
+- `groups`: each `{ "label", "ops" }`. A group applies whole or not at all. Accept in the explorer takes the whole draft (or the groups that still apply). A group that refers to a use case another group creates (`include`, `continues`, `elsewhere`) cannot be accepted without it. Put each independent change (one extension, one new screen state, one use case) in its own group.
 - Ops (`file` is relative to `.journeys/`):
   - `add` with `path` ending in `-` to append (`/extensions/-`), or a new key (`/screens/Share sheet/states/view-only`);
   - `replace` and `remove`, each with `base`: the value you expect to find, so a change the owner made meanwhile makes the draft stale instead of being overwritten;
