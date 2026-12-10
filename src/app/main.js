@@ -7,6 +7,7 @@ import { UseCasePage } from "./use-case.js";
 import { UseCasesList } from "./use-cases.js";
 import { Definition } from "./definition.js";
 import { Walkthrough } from "./walkthrough.js";
+import { UseCaseMap } from "./map.js";
 import { Empty } from "./ui.js";
 
 /** A lens that is not built yet: its name and an empty state. */
@@ -17,7 +18,7 @@ const Placeholder = ({ lens }) => html`<section>
 
 const LENSES = {
   "use-cases": ({ route }) => html`<${UseCasesList} route=${route} />`,
-  uc: ({ route }) => html`<${UseCasePage} route=${route} tabs=${{ definition: Definition, walkthrough: Walkthrough }} />`,
+  uc: ({ route }) => html`<${UseCasePage} route=${route} tabs=${{ definition: Definition, walkthrough: Walkthrough, map: UseCaseMap }} />`,
 };
 
 function App() {

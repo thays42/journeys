@@ -79,7 +79,7 @@ function EndBox({ sc }) {
 }
 
 /** Claude's draft: Accept (with a confirmation of what it writes), Revise (a request), Reject (with a reason). */
-function DraftBox({ draft, useCase }) {
+export function DraftBox({ draft, useCase }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "confirm" | "revise" | "reject"
   const [preview, setPreview] = useState(null);
