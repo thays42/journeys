@@ -1,0 +1,1258 @@
+{
+  "version": 2,
+  "project": {
+    "name": "RStudio-like IDE (stress model)",
+    "description": "An IDE for data analysis, modelled from public knowledge to stress-test the product model spec."
+  },
+  "surfaces": {
+    "desktop": {
+      "label": "Desktop app",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "browser": {
+      "label": "Server / Workbench in a browser",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "shell": {
+      "label": "Server shell (admin)"
+    }
+  },
+  "personas": {
+    "ana": {
+      "label": "Ana",
+      "description": "Analyst. Explores data, writes reports, works on a laptop.",
+      "roles": []
+    },
+    "dev": {
+      "label": "Dev",
+      "description": "Package developer. Builds, tests and checks an R package.",
+      "roles": []
+    },
+    "tess": {
+      "label": "Tess",
+      "description": "Teacher. Runs a class of thirty on a shared server, in a browser.",
+      "roles": [
+        "instructor"
+      ]
+    },
+    "omar": {
+      "label": "Omar",
+      "description": "Server admin. Installs R versions and site packages, sets limits, kills stuck sessions.",
+      "roles": [
+        "admin"
+      ]
+    },
+    "student": {
+      "label": "Student",
+      "roles": [],
+      "description": "One of thirty in Tess's class. Acts in the classroom use case; has no goal of their own in this model."
+    }
+  },
+  "goals": {
+    "answer": {
+      "title": "Get from data to an answer I trust",
+      "personas": [
+        "ana",
+        "tess"
+      ]
+    },
+    "report": {
+      "title": "Hand over a report others can read and re-run",
+      "personas": [
+        "ana",
+        "tess"
+      ]
+    },
+    "repro": {
+      "title": "Make the project run the same on another machine",
+      "personas": [
+        "ana",
+        "dev"
+      ]
+    },
+    "package": {
+      "title": "Ship a package that works",
+      "personas": [
+        "dev"
+      ]
+    },
+    "classroom": {
+      "title": "Keep a class of thirty working on one server",
+      "personas": [
+        "tess",
+        "omar"
+      ]
+    },
+    "keep-work": {
+      "title": "Never lose work when something breaks",
+      "personas": [
+        "ana",
+        "dev",
+        "tess"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "run",
+      "label": "Running code"
+    },
+    {
+      "id": "debug",
+      "label": "Debugging"
+    },
+    {
+      "id": "pkg",
+      "label": "Packages and environments"
+    },
+    {
+      "id": "build",
+      "label": "Package development"
+    },
+    {
+      "id": "doc",
+      "label": "Documents and plots"
+    },
+    {
+      "id": "git",
+      "label": "Version control"
+    },
+    {
+      "id": "shiny",
+      "label": "Shiny"
+    },
+    {
+      "id": "session",
+      "label": "Sessions and recovery"
+    },
+    {
+      "id": "settings",
+      "label": "Settings"
+    }
+  ],
+  "screens": {
+    "Source": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "saved": {
+          "label": "Saved",
+          "default": true
+        },
+        "unsaved": {
+          "label": "Unsaved",
+          "when": "object:script:unsaved"
+        },
+        "debug-line": {
+          "label": "Debug line",
+          "when": "object:session:debugging"
+        },
+        "breakpoint-deferred": {
+          "label": "Breakpoint deferred",
+          "when": "object:breakpoint:deferred"
+        },
+        "diagnostics": {
+          "label": "Diagnostics"
+        },
+        "changed-on-disk": {
+          "label": "Changed on disk",
+          "when": "object:script:changed-on-disk"
+        },
+        "recovered": {
+          "label": "Recovered",
+          "when": "object:script:recovered"
+        },
+        "chunk-output": {
+          "label": "Chunk output",
+          "ask": false
+        },
+        "missing-package-banner": {
+          "label": "Missing package banner",
+          "when": "object:package:not-installed"
+        },
+        "read-only-code": {
+          "label": "Read only code"
+        },
+        "conflict-markers": {
+          "label": "Conflict markers",
+          "when": "object:repo:conflicted"
+        }
+      },
+      "description": "Source editor pane, one tab per file."
+    },
+    "Console": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "idle": {
+          "label": "Idle",
+          "default": true
+        },
+        "busy": {
+          "label": "Busy",
+          "when": "object:session:busy"
+        },
+        "continuation": {
+          "label": "Continuation",
+          "when": "object:session:awaiting-input"
+        },
+        "browse": {
+          "label": "Browse",
+          "when": "object:session:debugging"
+        },
+        "error": {
+          "label": "Error"
+        },
+        "restarted": {
+          "label": "Restarted",
+          "when": "object:session:starting"
+        }
+      },
+      "description": "Console pane."
+    },
+    "Environment": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "global": {
+          "label": "Global",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "function-frame": {
+          "label": "Function frame",
+          "when": "object:session:debugging"
+        },
+        "stale": {
+          "label": "Stale",
+          "when": "object:session:busy"
+        }
+      },
+      "description": "Environment pane."
+    },
+    "Data viewer": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "table": {
+          "label": "Table",
+          "default": true
+        },
+        "truncated": {
+          "label": "Truncated"
+        },
+        "object-gone": {
+          "label": "Object gone"
+        }
+      }
+    },
+    "Files": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "list": {
+          "label": "List",
+          "default": true
+        }
+      }
+    },
+    "Plots": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "plot": {
+          "label": "Plot",
+          "default": true
+        },
+        "empty": {
+          "label": "Empty"
+        },
+        "error": {
+          "label": "Error"
+        },
+        "history": {
+          "label": "History",
+          "ask": false
+        }
+      }
+    },
+    "Packages": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "library": {
+          "label": "Library",
+          "default": true
+        },
+        "renv-library": {
+          "label": "Renv library",
+          "when": "object:library:synced"
+        },
+        "renv-out-of-sync": {
+          "label": "Renv out of sync",
+          "when": "object:library:out-of-sync"
+        },
+        "updates-available": {
+          "label": "Updates available",
+          "when": "object:package:outdated"
+        }
+      }
+    },
+    "Install packages dialog": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "restart-prompt": {
+          "label": "Restart prompt"
+        },
+        "compile-prompt": {
+          "label": "Compile prompt"
+        },
+        "personal-library-prompt": {
+          "label": "Personal library prompt"
+        }
+      }
+    },
+    "Viewer": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "empty": {
+          "label": "Empty",
+          "default": true
+        },
+        "html": {
+          "label": "Html",
+          "ask": false
+        },
+        "pdf": {
+          "label": "Pdf",
+          "ask": false
+        },
+        "shiny-running": {
+          "label": "Shiny running",
+          "when": "object:app:running"
+        },
+        "shiny-greyed": {
+          "label": "Shiny greyed",
+          "when": "object:app:greyed"
+        }
+      }
+    },
+    "Git": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "changes": {
+          "label": "Changes",
+          "default": true
+        },
+        "clean": {
+          "label": "Clean",
+          "when": "object:repo:clean"
+        },
+        "conflict": {
+          "label": "Conflict",
+          "when": "object:repo:conflicted"
+        },
+        "no-repo": {
+          "label": "No repo",
+          "when": "object:repo:none"
+        }
+      }
+    },
+    "Review changes": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "diff": {
+          "label": "Diff",
+          "default": true
+        },
+        "pushing": {
+          "label": "Pushing",
+          "ask": false
+        },
+        "push-rejected": {
+          "label": "Push rejected"
+        },
+        "auth-failed": {
+          "label": "Auth failed"
+        }
+      }
+    },
+    "Render": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "running": {
+          "label": "Running",
+          "default": true
+        },
+        "failed": {
+          "label": "Failed",
+          "when": "object:render:failed"
+        },
+        "done": {
+          "label": "Done",
+          "when": "object:render:succeeded"
+        },
+        "stopped": {
+          "label": "Stopped",
+          "when": "object:render:stopped"
+        }
+      },
+      "description": "The Render / Background Jobs tab beside the console."
+    },
+    "Build": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "idle": {
+          "label": "Idle",
+          "default": true
+        },
+        "running": {
+          "label": "Running",
+          "ask": false
+        },
+        "passed": {
+          "label": "Passed"
+        },
+        "failed": {
+          "label": "Failed"
+        }
+      }
+    },
+    "Export plot dialog": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "overwrite-confirm": {
+          "label": "Overwrite confirm"
+        }
+      }
+    },
+    "Terminate R dialog": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "prompt": {
+          "label": "Prompt",
+          "default": true
+        }
+      }
+    },
+    "Session aborted dialog": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "aborted": {
+          "label": "Aborted",
+          "default": true,
+          "when": "object:session:crashed"
+        }
+      }
+    },
+    "Keyboard shortcuts": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "list": {
+          "label": "List",
+          "default": true
+        },
+        "modified": {
+          "label": "Modified"
+        },
+        "conflict": {
+          "label": "Conflict"
+        }
+      }
+    },
+    "Terminal": {
+      "status": "missing",
+      "surface": "desktop",
+      "states": {
+        "prompt": {
+          "label": "Prompt",
+          "default": true
+        }
+      }
+    },
+    "New project wizard": {
+      "status": "missing",
+      "surface": "browser",
+      "states": {
+        "type": {
+          "label": "Type",
+          "default": true
+        },
+        "clone": {
+          "label": "Clone",
+          "ask": false
+        },
+        "clone-failed": {
+          "label": "Clone failed"
+        }
+      }
+    },
+    "Reconnect overlay": {
+      "status": "missing",
+      "surface": "browser",
+      "states": {
+        "reconnecting": {
+          "label": "Reconnecting",
+          "default": true,
+          "when": "object:session:disconnected"
+        },
+        "failed": {
+          "label": "Failed"
+        },
+        "opened-elsewhere": {
+          "label": "Opened elsewhere"
+        }
+      }
+    },
+    "Sign in": {
+      "status": "missing",
+      "surface": "browser",
+      "states": {
+        "form": {
+          "label": "Form",
+          "default": true
+        },
+        "expired": {
+          "label": "Expired"
+        },
+        "refused": {
+          "label": "Refused"
+        }
+      }
+    },
+    "Server home": {
+      "status": "missing",
+      "surface": "browser",
+      "states": {
+        "sessions": {
+          "label": "Sessions",
+          "default": true
+        },
+        "session-suspended": {
+          "label": "Session suspended",
+          "when": "object:session:suspended"
+        }
+      }
+    },
+    "Admin dashboard": {
+      "status": "missing",
+      "surface": "browser",
+      "states": {
+        "sessions": {
+          "label": "Sessions",
+          "default": true
+        }
+      },
+      "requires": "admin"
+    },
+    "Server shell": {
+      "surface": "shell",
+      "external": true,
+      "description": "The admin's shell on the server. Not part of the product.",
+      "requires": "admin"
+    },
+    "OS file manager": {
+      "surface": "desktop",
+      "external": true,
+      "description": "Finder / Explorer."
+    },
+    "Git host": {
+      "surface": "desktop",
+      "external": true,
+      "description": "The git host's token page, in a web browser."
+    }
+  },
+  "objects": {
+    "session": {
+      "label": "R session",
+      "description": "The running R process the console talks to. Holds the environment, loaded packages, graphics devices.",
+      "states": {
+        "starting": {},
+        "idle": {},
+        "busy": {},
+        "awaiting-input": {},
+        "debugging": {},
+        "suspended": {},
+        "disconnected": {},
+        "crashed": {},
+        "ended": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "starting"
+        },
+        {
+          "from": "starting",
+          "to": "idle"
+        },
+        {
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "from": "busy",
+          "to": "idle"
+        },
+        {
+          "from": "idle",
+          "to": "awaiting-input"
+        },
+        {
+          "from": "awaiting-input",
+          "to": "idle"
+        },
+        {
+          "from": "busy",
+          "to": "awaiting-input"
+        },
+        {
+          "from": "awaiting-input",
+          "to": "busy"
+        },
+        {
+          "from": "busy",
+          "to": "debugging"
+        },
+        {
+          "from": "debugging",
+          "to": "busy"
+        },
+        {
+          "from": "debugging",
+          "to": "idle"
+        },
+        {
+          "from": "idle",
+          "to": "suspended",
+          "cause": "timer",
+          "surfaces": [
+            "browser"
+          ]
+        },
+        {
+          "from": "suspended",
+          "to": "idle"
+        },
+        {
+          "from": "suspended",
+          "to": "ended"
+        },
+        {
+          "from": "idle",
+          "to": "disconnected",
+          "cause": "external",
+          "surfaces": [
+            "browser"
+          ]
+        },
+        {
+          "from": "busy",
+          "to": "disconnected",
+          "cause": "external",
+          "surfaces": [
+            "browser"
+          ]
+        },
+        {
+          "from": "disconnected",
+          "to": "idle",
+          "cause": "external",
+          "surfaces": [
+            "browser"
+          ]
+        },
+        {
+          "from": "disconnected",
+          "to": "busy"
+        },
+        {
+          "from": "disconnected",
+          "to": "ended"
+        },
+        {
+          "from": "crashed",
+          "to": "starting"
+        },
+        {
+          "from": "idle",
+          "to": "starting"
+        },
+        {
+          "from": "busy",
+          "to": "ended"
+        },
+        {
+          "from": "idle",
+          "to": "ended"
+        },
+        {
+          "from": "ended",
+          "to": "starting"
+        },
+        {
+          "from": "*",
+          "to": "crashed",
+          "cause": "external",
+          "except": [
+            "suspended",
+            "ended",
+            "crashed"
+          ]
+        }
+      ]
+    },
+    "script": {
+      "label": "Source file",
+      "description": "A file open in the source editor: .R, .qmd, .Rmd, app.R.",
+      "states": {
+        "untitled": {},
+        "saved": {},
+        "unsaved": {},
+        "changed-on-disk": {},
+        "recovered": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "untitled"
+        },
+        {
+          "from": "untitled",
+          "to": "saved"
+        },
+        {
+          "from": "saved",
+          "to": "unsaved"
+        },
+        {
+          "from": "unsaved",
+          "to": "saved"
+        },
+        {
+          "from": "saved",
+          "to": "changed-on-disk",
+          "cause": "external"
+        },
+        {
+          "from": "unsaved",
+          "to": "changed-on-disk",
+          "cause": "external"
+        },
+        {
+          "from": "changed-on-disk",
+          "to": "saved"
+        },
+        {
+          "from": "unsaved",
+          "to": "recovered"
+        },
+        {
+          "from": "untitled",
+          "to": "recovered"
+        },
+        {
+          "from": "recovered",
+          "to": "saved"
+        }
+      ]
+    },
+    "render": {
+      "label": "Document render",
+      "description": "One run of Render / Knit on a document, in its own R process.",
+      "states": {
+        "running": {},
+        "succeeded": {},
+        "failed": {},
+        "stopped": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "running"
+        },
+        {
+          "from": "running",
+          "to": "succeeded"
+        },
+        {
+          "from": "running",
+          "to": "failed"
+        },
+        {
+          "from": "running",
+          "to": "stopped"
+        },
+        {
+          "from": "failed",
+          "to": "running"
+        },
+        {
+          "from": "succeeded",
+          "to": "running"
+        },
+        {
+          "from": "stopped",
+          "to": "running"
+        }
+      ]
+    },
+    "package": {
+      "label": "Package",
+      "description": "One package in one library.",
+      "states": {
+        "not-installed": {},
+        "installing": {},
+        "installed": {},
+        "loaded": {},
+        "outdated": {},
+        "broken": {}
+      },
+      "transitions": [
+        {
+          "from": "not-installed",
+          "to": "installing"
+        },
+        {
+          "from": "installing",
+          "to": "installed"
+        },
+        {
+          "from": "installing",
+          "to": "not-installed"
+        },
+        {
+          "from": "installing",
+          "to": "broken"
+        },
+        {
+          "from": "broken",
+          "to": "installing"
+        },
+        {
+          "from": "installed",
+          "to": "loaded"
+        },
+        {
+          "from": "loaded",
+          "to": "installed"
+        },
+        {
+          "from": "installed",
+          "to": "outdated",
+          "cause": "external"
+        },
+        {
+          "from": "outdated",
+          "to": "installing"
+        },
+        {
+          "from": "installed",
+          "to": "installing"
+        },
+        {
+          "from": "loaded",
+          "to": "installing"
+        }
+      ]
+    },
+    "library": {
+      "label": "Project library (renv)",
+      "description": "The project's private package library and its lockfile.",
+      "states": {
+        "absent": {},
+        "synced": {},
+        "out-of-sync": {},
+        "restoring": {},
+        "restore-failed": {}
+      },
+      "transitions": [
+        {
+          "from": "absent",
+          "to": "synced"
+        },
+        {
+          "from": "synced",
+          "to": "out-of-sync"
+        },
+        {
+          "from": "out-of-sync",
+          "to": "synced"
+        },
+        {
+          "from": "out-of-sync",
+          "to": "restoring"
+        },
+        {
+          "from": "restoring",
+          "to": "synced"
+        },
+        {
+          "from": "restoring",
+          "to": "restore-failed"
+        },
+        {
+          "from": "restore-failed",
+          "to": "restoring"
+        },
+        {
+          "from": "restoring",
+          "to": "out-of-sync"
+        }
+      ]
+    },
+    "repo": {
+      "label": "Git working copy",
+      "description": "The project's git state as the Git pane shows it.",
+      "states": {
+        "none": {},
+        "clean": {},
+        "modified": {},
+        "staged": {},
+        "ahead": {},
+        "diverged": {},
+        "conflicted": {}
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "clean"
+        },
+        {
+          "from": "clean",
+          "to": "modified"
+        },
+        {
+          "from": "modified",
+          "to": "staged"
+        },
+        {
+          "from": "modified",
+          "to": "clean"
+        },
+        {
+          "from": "staged",
+          "to": "ahead"
+        },
+        {
+          "from": "ahead",
+          "to": "clean"
+        },
+        {
+          "from": "ahead",
+          "to": "diverged",
+          "cause": "external"
+        },
+        {
+          "from": "diverged",
+          "to": "ahead"
+        },
+        {
+          "from": "diverged",
+          "to": "conflicted"
+        },
+        {
+          "from": "conflicted",
+          "to": "staged"
+        },
+        {
+          "from": "clean",
+          "to": "diverged",
+          "cause": "external"
+        }
+      ]
+    },
+    "breakpoint": {
+      "label": "Breakpoint",
+      "description": "A breakpoint on one line of one file.",
+      "states": {
+        "deferred": {},
+        "armed": {},
+        "hit": {},
+        "cleared": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "deferred"
+        },
+        {
+          "from": "deferred",
+          "to": "armed"
+        },
+        {
+          "from": "armed",
+          "to": "hit"
+        },
+        {
+          "from": "hit",
+          "to": "armed"
+        },
+        {
+          "from": "armed",
+          "to": "deferred"
+        },
+        {
+          "from": "hit",
+          "to": "deferred"
+        },
+        {
+          "from": "armed",
+          "to": "cleared"
+        },
+        {
+          "from": "hit",
+          "to": "cleared"
+        },
+        {
+          "from": "deferred",
+          "to": "cleared"
+        }
+      ]
+    },
+    "app": {
+      "label": "Shiny app",
+      "description": "A Shiny app started from the IDE.",
+      "states": {
+        "stopped": {},
+        "running": {},
+        "greyed": {}
+      },
+      "transitions": [
+        {
+          "from": "stopped",
+          "to": "running"
+        },
+        {
+          "from": "running",
+          "to": "stopped"
+        },
+        {
+          "from": "running",
+          "to": "greyed"
+        },
+        {
+          "from": "greyed",
+          "to": "running"
+        },
+        {
+          "from": "greyed",
+          "to": "stopped"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "offline": {
+      "label": "No internet (CRAN, GitHub unreachable)",
+      "concerns": [
+        "object:package",
+        "object:library",
+        "object:repo"
+      ]
+    },
+    "connection-drop": {
+      "label": "Browser loses its connection to the server",
+      "surfaces": [
+        "browser"
+      ]
+    },
+    "session-timeout": {
+      "label": "Idle past the server's suspend timeout",
+      "surfaces": [
+        "browser"
+      ]
+    },
+    "first-run": {
+      "label": "First launch, default options",
+      "concerns": [
+        "group:settings"
+      ]
+    },
+    "no-build-tools": {
+      "label": "No compiler toolchain (Rtools, Xcode tools)",
+      "concerns": [
+        "object:package",
+        "object:library"
+      ]
+    },
+    "library-not-writable": {
+      "label": "Package library is not writable",
+      "concerns": [
+        "object:package",
+        "object:library"
+      ]
+    },
+    "low-memory": {
+      "label": "Memory nearly exhausted, or over the server's limit",
+      "concerns": [
+        "object:session"
+      ]
+    },
+    "workspace-restored": {
+      "label": ".RData was loaded at startup",
+      "concerns": [
+        "object:session"
+      ]
+    },
+    "same-project-twice": {
+      "label": "The same project is open in two sessions",
+      "concerns": [
+        "object:script",
+        "object:session"
+      ]
+    },
+    "r-version-mismatch": {
+      "label": "R version differs from the one the project or packages expect",
+      "concerns": [
+        "object:package",
+        "object:library",
+        "group:session"
+      ]
+    },
+    "client": {
+      "label": "Where the IDE runs",
+      "values": [
+        "desktop",
+        "browser"
+      ],
+      "surfaces": [
+        "desktop"
+      ],
+      "concerns": [
+        "screen:Viewer",
+        "screen:Keyboard shortcuts",
+        "screen:Export plot dialog",
+        "screen:Files"
+      ]
+    }
+  },
+  "rules": {
+    "r-busy": {
+      "text": "While R is busy, console input is queued and runs in order when R is free; panes that ask R (Environment, Packages, completion) show their last contents; the Stop button is shown.",
+      "decides": "object:session:busy",
+      "appliesTo": {
+        "groups": [
+          "run",
+          "doc",
+          "debug",
+          "shiny",
+          "build"
+        ]
+      }
+    },
+    "r-conn": {
+      "text": "When the browser loses the server, the page greys and tries to reconnect; R keeps running on the server; output produced meanwhile is replayed on reconnect. See uc-session-01.",
+      "decides": "condition:connection-drop",
+      "appliesTo": {
+        "surfaces": [
+          "browser"
+        ]
+      }
+    },
+    "r-twice": {
+      "text": "A second session on the same project is allowed. Nothing is locked; the last save wins; the other session's editor offers to reload a file changed on disk.",
+      "decides": "condition:same-project-twice"
+    },
+    "r-firstrun": {
+      "text": "First run differs only in pane layout and option defaults; no use case changes.",
+      "decides": "condition:first-run"
+    },
+    "r-error": {
+      "text": "When R code errors or is slow, the console prints the error in red (or stays busy with the Stop button shown) and the prompt returns; nothing else in the IDE changes.",
+      "decides": "external:r@*"
+    }
+  },
+  "actors": {
+    "r": {
+      "label": "R process (and what it runs locally: compilers, renv)",
+      "kind": "external"
+    },
+    "quarto": {
+      "label": "Quarto render process (with pandoc and LaTeX)",
+      "kind": "external"
+    },
+    "clock": {
+      "label": "Server idle timeout",
+      "kind": "timer"
+    },
+    "cran": {
+      "label": "CRAN and other package repositories",
+      "kind": "external"
+    },
+    "git-host": {
+      "label": "The git remote (GitHub and the like)",
+      "kind": "external"
+    }
+  },
+  "extensions": [
+    {
+      "id": "crash",
+      "at": "*",
+      "when": "The R session crashes.",
+      "appliesTo": {
+        "groups": [
+          "run",
+          "debug",
+          "pkg",
+          "build",
+          "doc",
+          "shiny",
+          "session"
+        ]
+      },
+      "steps": [
+        {
+          "id": "crash-1",
+          "actor": "r",
+          "viewer": "ana",
+          "action": "R hits a fatal error.",
+          "response": "A dialog: R Session Aborted. The environment is lost; open source files, unsaved ones included, come back from autosave in the new session.",
+          "surface": "desktop",
+          "screen": "Session aborted dialog",
+          "screenState": "aborted",
+          "transitions": [
+            {
+              "object": "session",
+              "to": "crashed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-session-02",
+        "outcome": "failure",
+        "text": "What was in memory is lost."
+      },
+      "note": "Was rule r-crash, whose text ended \"See uc-session-02\"."
+    }
+  ]
+}

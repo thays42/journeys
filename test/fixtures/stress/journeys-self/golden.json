@@ -1,0 +1,2105 @@
+{
+ "conditionQuestions": {
+  "condition:empty-model": "open",
+  "condition:file-changed": "open"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Accept dialog:breaks": "handled",
+  "screen:Coverage:empty": "open",
+  "screen:Coverage:partial": "handled",
+  "screen:Header:disconnected": "handled",
+  "screen:History:empty": "open",
+  "screen:History:refused": "handled",
+  "screen:Inbox:empty": "open",
+  "screen:Inbox:reply-open": "handled",
+  "screen:Map:stalled": "handled",
+  "screen:Screen:draft-tile": "handled",
+  "screen:Screen:not-drawn": "handled"
+ },
+ "uncaused": [
+  "branch:elsewhere>open",
+  "branch:open>elsewhere",
+  "item:shown>later",
+  "outside-change:unseen>none",
+  "outside-change:unseen>seen",
+  "request:working>cancelled"
+ ],
+ "unreached": [
+  "Ask box:empty",
+  "Coverage:empty",
+  "Header:listening",
+  "Header:working",
+  "History:empty",
+  "Inbox:empty",
+  "Inbox:first-run",
+  "Use cases:empty",
+  "Walkthrough:stale-draft"
+ ],
+ "useCases": {
+  "uc-cov-01": {
+   "candidates": [
+    {
+     "anchor": "draft-all",
+     "key": "after:branch:open",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "draft-all",
+     "key": "after:request:cancelled",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "rule",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "keep",
+     "key": "object:request:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "keep",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "keep",
+     "key": "object:request:queued",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft-all",
+     "key": "object:request:working",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "reverse:branch:not-applicable>open",
+     "kind": "reverse",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "bulk",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ],
+    [
+     "has-draft",
+     [
+      "open",
+      "hd1",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ],
+    [
+     "partial",
+     [
+      "open",
+      "pa1",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ],
+    [
+     "reopen",
+     [
+      "open",
+      "bulk",
+      "ro1",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ],
+    [
+     "wider",
+     [
+      "open",
+      "bulk",
+      "select",
+      "wi1",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ],
+    [
+     "some",
+     [
+      "open",
+      "bulk",
+      "select",
+      "rule",
+      "keep",
+      "draft-all",
+      "so1"
+     ]
+    ],
+    [
+     "later",
+     [
+      "open",
+      "la1",
+      "select",
+      "rule",
+      "keep",
+      "draft-all"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "later",
+    "some",
+    "wider"
+   ]
+  },
+  "uc-edit-01": {
+   "candidates": [
+    {
+     "anchor": "save",
+     "key": "input:text@save",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "pencil",
+     "key": "object:draft:discarded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pencil",
+     "key": "object:draft:ready",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pencil",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pencil",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "pencil",
+      "save"
+     ]
+    ],
+    [
+     "not-text",
+     [
+      "nt1"
+     ]
+    ],
+    [
+     "conflict",
+     [
+      "pencil",
+      "cf1",
+      "cf2"
+     ]
+    ],
+    [
+     "draft",
+     [
+      "pencil",
+      "dr1"
+     ]
+    ],
+    [
+     "empty",
+     [
+      "pencil",
+      "em1",
+      "save"
+     ]
+    ],
+    [
+     "undo",
+     [
+      "pencil",
+      "save",
+      "un1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "conflict": [
+     "input:text@save"
+    ],
+    "draft": [
+     "input:text@save"
+    ],
+    "undo": [
+     "input:text@save"
+    ]
+   },
+   "unpredicted": [
+    "draft",
+    "not-text",
+    "undo"
+   ]
+  },
+  "uc-live-01": {
+   "candidates": [
+    {
+     "anchor": "work",
+     "key": "agent:claude@work",
+     "kind": "agent",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "backout@run",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "rerun",
+     "key": "external:app@rerun",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "external:app@run",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:cancelled",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:worker:absent",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "rerun",
+     "key": "silent:owner@rerun",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "run",
+      "row",
+      "live",
+      "fix",
+      "work",
+      "rerun"
+     ]
+    ],
+    [
+     "app-down",
+     [
+      "ad1"
+     ]
+    ],
+    [
+     "in-extension",
+     [
+      "run",
+      "ie1"
+     ]
+    ],
+    [
+     "fix-spec",
+     [
+      "run",
+      "row",
+      "live",
+      "fs1"
+     ]
+    ],
+    [
+     "run-here",
+     [
+      "run",
+      "row",
+      "live",
+      "fix",
+      "work",
+      "rh1"
+     ]
+    ],
+    [
+     "unread",
+     [
+      "run",
+      "row",
+      "live",
+      "fix",
+      "work",
+      "ur1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "in-extension"
+   ]
+  },
+  "uc-model-01": {
+   "candidates": [
+    {
+     "anchor": "guesses",
+     "key": "after:draft:ready",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "agent:claude@ask",
+     "kind": "agent",
+     "status": "handled"
+    },
+    {
+     "anchor": "walk",
+     "key": "agent:claude@walk",
+     "kind": "agent",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "backout@start",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "write",
+     "key": "object:draft:discarded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "write",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "write",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "answer",
+     "key": "silent:owner@answer",
+     "kind": "silent",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:owner@open",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "start",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "accept",
+      "guesses"
+     ]
+    ],
+    [
+     "guess",
+     [
+      "start",
+      "g1",
+      "write",
+      "open",
+      "accept",
+      "guesses"
+     ]
+    ],
+    [
+     "dont-know",
+     [
+      "start",
+      "ask",
+      "k1",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "accept",
+      "guesses"
+     ]
+    ],
+    [
+     "part",
+     [
+      "start",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "p1"
+     ]
+    ],
+    [
+     "unread",
+     [
+      "start",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "u1"
+     ]
+    ],
+    [
+     "wrong-value",
+     [
+      "start",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "accept",
+      "w1"
+     ]
+    ],
+    [
+     "session-ends",
+     [
+      "e1",
+      "ask",
+      "answer",
+      "walk",
+      "write",
+      "open",
+      "accept",
+      "guesses"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "dont-know": [
+     "silent:owner@answer"
+    ]
+   },
+   "unpredicted": [
+    "dont-know",
+    "part",
+    "unread",
+    "wrong-value"
+   ]
+  },
+  "uc-queue-01": {
+   "candidates": [
+    {
+     "anchor": "review",
+     "key": "after:draft:ready",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "agent:claude@claim",
+     "kind": "agent",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:discarded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:worker:absent",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "ask",
+      "send",
+      "claim",
+      "draft",
+      "review"
+     ]
+    ],
+    [
+     "no-session",
+     [
+      "ask",
+      "n1"
+     ]
+    ],
+    [
+     "cancel",
+     [
+      "ask",
+      "send",
+      "c1"
+     ]
+    ],
+    [
+     "late",
+     [
+      "ask",
+      "send",
+      "c1",
+      "l1"
+     ]
+    ],
+    [
+     "fails",
+     [
+      "ask",
+      "send",
+      "claim",
+      "f1",
+      "f2",
+      "claim",
+      "draft",
+      "review"
+     ]
+    ],
+    [
+     "asks",
+     [
+      "ask",
+      "send",
+      "claim",
+      "q1"
+     ]
+    ],
+    [
+     "stalls",
+     [
+      "ask",
+      "send",
+      "claim",
+      "s1"
+     ]
+    ],
+    [
+     "reply",
+     [
+      "ask",
+      "send",
+      "claim",
+      "r1",
+      "r2"
+     ]
+    ],
+    [
+     "wrong",
+     [
+      "ask",
+      "send",
+      "claim",
+      "draft",
+      "v1",
+      "v2",
+      "review"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [
+    "screen:Map:conflict",
+    "screen:Map:stale-warning"
+   ],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-queue-02": {
+   "candidates": [
+    {
+     "anchor": "edit",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "object:draft:accepted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:draft:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:ready",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:request:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:request:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:request:working",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "edit",
+      "save",
+      "rest",
+      "accept"
+     ]
+    ],
+    [
+     "heeds",
+     [
+      "edit",
+      "h1"
+     ]
+    ],
+    [
+     "sibling",
+     [
+      "sb1",
+      "rest",
+      "accept"
+     ]
+    ],
+    [
+     "outside",
+     [
+      "o1",
+      "rest",
+      "accept"
+     ]
+    ],
+    [
+     "put-back",
+     [
+      "edit",
+      "save",
+      "pb1"
+     ]
+    ],
+    [
+     "redraft",
+     [
+      "edit",
+      "save",
+      "rd1",
+      "rd2"
+     ]
+    ],
+    [
+     "reject",
+     [
+      "edit",
+      "save",
+      "rj1"
+     ]
+    ],
+    [
+     "orphans",
+     [
+      "edit",
+      "save",
+      "rest",
+      "or1"
+     ]
+    ],
+    [
+     "none-apply",
+     [
+      "edit",
+      "save",
+      "na1",
+      "rest",
+      "accept"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-queue-03": {
+   "candidates": [
+    {
+     "anchor": "review",
+     "key": "after:draft:ready",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "agent:claude@ask",
+     "kind": "agent",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "claim",
+     "key": "agent:claude@claim",
+     "kind": "agent",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:discarded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:done",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:queued",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:worker:absent",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "answer",
+     "key": "silent:owner@answer",
+     "kind": "silent",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "ask",
+      "answer",
+      "claim",
+      "draft",
+      "review"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "ask",
+      "na1"
+     ]
+    ],
+    [
+     "decide",
+     [
+      "ask",
+      "d1"
+     ]
+    ],
+    [
+     "dont-know",
+     [
+      "ask",
+      "dk1"
+     ]
+    ],
+    [
+     "again",
+     [
+      "ask",
+      "answer",
+      "claim",
+      "ag1",
+      "answer",
+      "claim",
+      "draft",
+      "review"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [
+    "screen:Inbox:empty",
+    "screen:Inbox:first-run"
+   ],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-queue-04": {
+   "candidates": [
+    {
+     "anchor": "check",
+     "key": "after:draft:accepted",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "check",
+     "key": "after:draft:rejected",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:open",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:draft:ready",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "undo",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "undo",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "undo",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:screen-state:unreached",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "undo",
+     "key": "reverse:draft:ready>accepted",
+     "kind": "reverse",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "undo",
+      "check"
+     ]
+    ],
+    [
+     "toast",
+     [
+      "t1",
+      "check"
+     ]
+    ],
+    [
+     "changed",
+     [
+      "open",
+      "c1"
+     ]
+    ],
+    [
+     "depends",
+     [
+      "open",
+      "dp1"
+     ]
+    ],
+    [
+     "reject",
+     [
+      "open",
+      "r1"
+     ]
+    ],
+    [
+     "direct",
+     [
+      "open",
+      "de1"
+     ]
+    ],
+    [
+     "redo",
+     [
+      "open",
+      "undo",
+      "check",
+      "rd1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "changed"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "changed",
+    "redo"
+   ]
+  },
+  "uc-queue-05": {
+   "candidates": [
+    {
+     "anchor": "play",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:draft:accepted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:draft:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:ready",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "play",
+     "key": "object:screen-state:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:screen-state:reached",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:change:main steps",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:change:new use cases",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "play",
+      "confirm",
+      "accept"
+     ]
+    ],
+    [
+     "no-preview",
+     [
+      "np1",
+      "confirm",
+      "accept"
+     ]
+    ],
+    [
+     "not-extension",
+     [
+      "ne1",
+      "confirm",
+      "accept"
+     ]
+    ],
+    [
+     "stale",
+     [
+      "play",
+      "s1"
+     ]
+    ],
+    [
+     "reject",
+     [
+      "play",
+      "rj1"
+     ]
+    ],
+    [
+     "tweak",
+     [
+      "play",
+      "t1",
+      "confirm",
+      "accept"
+     ]
+    ],
+    [
+     "changed",
+     [
+      "play",
+      "confirm",
+      "ch1"
+     ]
+    ],
+    [
+     "breaks",
+     [
+      "play",
+      "confirm",
+      "b1"
+     ]
+    ],
+    [
+     "regret",
+     [
+      "play",
+      "confirm",
+      "accept",
+      "rg1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "breaks"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "breaks",
+    "regret"
+   ]
+  },
+  "uc-queue-06": {
+   "candidates": [
+    {
+     "anchor": "claim",
+     "key": "agent:claude@claim",
+     "kind": "agent",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "backout@start",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:cancelled",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:done",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "notice",
+     "key": "object:request:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "notice",
+     "key": "object:request:working",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:worker:absent",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "notice",
+     "key": "object:worker:listening",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "notice",
+      "start",
+      "claim"
+     ]
+    ],
+    [
+     "thinking",
+     [
+      "notice",
+      "start",
+      "claim",
+      "th1",
+      "th2"
+     ]
+    ],
+    [
+     "poison",
+     [
+      "notice",
+      "start",
+      "claim",
+      "po1",
+      "notice",
+      "start",
+      "claim"
+     ]
+    ],
+    [
+     "two",
+     [
+      "notice",
+      "tw1",
+      "claim"
+     ]
+    ],
+    [
+     "not-now",
+     [
+      "notice",
+      "nn1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "not-now": [
+     "backout@start"
+    ]
+   },
+   "unpredicted": [
+    "not-now"
+   ]
+  },
+  "uc-review-01": {
+   "candidates": [
+    {
+     "anchor": "build",
+     "key": "backout@build",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "import",
+     "key": "backout@import",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "address",
+     "key": "object:request:question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:worker:absent",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "play",
+     "key": "silent:guest@play",
+     "kind": "silent",
+     "status": "handled"
+    },
+    {
+     "anchor": "import",
+     "key": "silent:owner@import",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "build",
+      "play",
+      "comment",
+      "import",
+      "address",
+      "mark"
+     ]
+    ],
+    [
+     "never-opens",
+     [
+      "build",
+      "no1"
+     ]
+    ],
+    [
+     "gone-step",
+     [
+      "build",
+      "play",
+      "comment",
+      "gs1"
+     ]
+    ],
+    [
+     "reply-only",
+     [
+      "build",
+      "play",
+      "comment",
+      "import",
+      "rp1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "gone-step": [
+     "backout@import",
+     "silent:owner@import"
+    ]
+   },
+   "unpredicted": [
+    "gone-step",
+    "reply-only"
+   ]
+  },
+  "uc-screens-01": {
+   "candidates": [
+    {
+     "anchor": "build",
+     "key": "agent:claude@build",
+     "kind": "agent",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "backout@ask",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:not-applicable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:screen-state:none",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:screen-state:reached",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:screen:built",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "build",
+     "key": "object:screen:missing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:screen:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:worker:absent",
+     "kind": "object",
+     "status": "rule"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "ask",
+      "build",
+      "tile",
+      "back"
+     ]
+    ],
+    [
+     "ask-box",
+     [
+      "open",
+      "ab1",
+      "build",
+      "tile",
+      "back"
+     ]
+    ],
+    [
+     "not-drawn",
+     [
+      "open",
+      "ask",
+      "nd1",
+      "ask",
+      "build",
+      "tile",
+      "back"
+     ]
+    ],
+    [
+     "remove",
+     [
+      "open",
+      "ask",
+      "build",
+      "rm1"
+     ]
+    ],
+    [
+     "mode",
+     [
+      "open",
+      "ask",
+      "build",
+      "mo1"
+     ]
+    ],
+    [
+     "pending",
+     [
+      "open",
+      "ask",
+      "build",
+      "tile",
+      "pe1",
+      "tile",
+      "back"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "pending"
+   ],
+   "stale": [],
+   "suggestions": {
+    "ask-box": [
+     "backout@ask"
+    ]
+   },
+   "unpredicted": [
+    "ask-box",
+    "mode",
+    "pending"
+   ]
+  },
+  "uc-walk-01": {
+   "candidates": [
+    {
+     "anchor": "draft",
+     "key": "object:draft:accepted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:none",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:stale",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
+     "key": "object:screen:missing",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "play",
+      "ext",
+      "draft",
+      "viewers"
+     ]
+    ],
+    [
+     "no-preview",
+     [
+      "open",
+      "np1",
+      "ext",
+      "draft",
+      "viewers"
+     ]
+    ],
+    [
+     "not-drawn",
+     [
+      "open",
+      "nd1"
+     ]
+    ],
+    [
+     "accept-here",
+     [
+      "open",
+      "play",
+      "ext",
+      "ah1"
+     ]
+    ],
+    [
+     "live-ext",
+     [
+      "open",
+      "play",
+      "ext",
+      "le1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [
+    "screen:Walkthrough:live-differs"
+   ],
+   "suggestions": {},
+   "unpredicted": [
+    "live-ext",
+    "not-drawn"
+   ]
+  }
+ },
+ "warnings": [
+  "uc-cov-01 has-draft: answers decided-with-draft, which is not asked here",
+  "uc-cov-01 later: answers later, which is not asked here",
+  "uc-cov-01 reopen: answers reopen, which is not asked here",
+  "uc-cov-01 some: answers accept-part, which is not asked here",
+  "uc-cov-01 wider: answers rule-reach, which is not asked here",
+  "uc-edit-01 not-text: answers other-intent, which is not asked here",
+  "uc-edit-01 undo: answers undo, which is not asked here",
+  "uc-live-01 fix-spec: answers other-intent, which is not asked here",
+  "uc-live-01 in-extension: answers drift-extension, which is not asked here",
+  "uc-model-01 dont-know: answers question-parked, which is not asked here",
+  "uc-model-01 part: answers accept-part, which is not asked here",
+  "uc-model-01 unread: answers rubber-stamp, which is not asked here",
+  "uc-model-01 wrong-value: answers value-wrong, which is not asked here",
+  "uc-queue-02 heeds: answers warning-heeded, which is not asked here",
+  "uc-queue-02 none-apply: answers ops-none, which is not asked here",
+  "uc-queue-02 orphans: answers ops-depend, which is not asked here",
+  "uc-queue-02 outside: answers extension:outside, which is not asked here",
+  "uc-queue-02 sibling: answers other-draft-accepted, which is not asked here",
+  "uc-queue-03 dont-know: answers question-parked, which is not asked here",
+  "uc-queue-04 depends: answers undo-order, which is not asked here",
+  "uc-queue-04 direct: answers undo-direct, which is not asked here",
+  "uc-queue-04 redo: answers redo, which is not asked here",
+  "uc-queue-04 reject: answers undo-reject, which is not asked here",
+  "uc-queue-04 toast: answers undo-from-toast, which is not asked here",
+  "uc-queue-05 no-preview: answers object:screen:missing, which is not asked here",
+  "uc-queue-05 regret: answers undo, which is not asked here",
+  "uc-queue-05 tweak: answers edit-draft, which is not asked here",
+  "uc-queue-06 not-now: answers later, which is not asked here",
+  "uc-queue-06 two: answers second-worker, which is not asked here",
+  "uc-review-01 gone-step: answers anchor-gone, which is not asked here",
+  "uc-review-01 reply-only: answers other-intent, which is not asked here",
+  "uc-screens-01 ask-box: answers other-intent, which is not asked here",
+  "uc-screens-01 mode: answers mark-mode, which is not asked here",
+  "uc-walk-01 live-ext: answers live-extension, which is not asked here",
+  "uc-walk-01 not-drawn: answers state-not-drawn, which is not asked here"
+ ]
+}

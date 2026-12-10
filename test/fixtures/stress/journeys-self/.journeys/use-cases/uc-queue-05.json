@@ -1,0 +1,256 @@
+{
+  "id": "uc-queue-05",
+  "title": "Review and accept a draft",
+  "level": "subfunction",
+  "origin": "spec",
+  "variants": {
+    "change": [
+      "one extension",
+      "main steps",
+      "new use cases"
+    ]
+  },
+  "outcome": "The draft is in the spec, or rejected with a reason.",
+  "start": {
+    "objects": {
+      "draft": "ready",
+      "branch": "open",
+      "screen-state": "unreached"
+    }
+  },
+  "steps": [
+    {
+      "id": "play",
+      "actor": "owner",
+      "action": "Click Play draft on the blue lane.",
+      "response": "The Walkthrough plays the draft scenario, blue and dashed, with Accept, Revise and Reject.",
+      "screen": "Map",
+      "screenState": "draft-lane",
+      "objects": [
+        "draft",
+        "branch",
+        "screen-state"
+      ],
+      "ends": {
+        "screen": "Walkthrough",
+        "screenState": "draft"
+      }
+    },
+    {
+      "id": "confirm",
+      "actor": "owner",
+      "action": "Click Accept…",
+      "response": "A dialog lists what it writes, the items it closes and the count changes.",
+      "screen": "Walkthrough",
+      "screenState": "draft",
+      "ends": {
+        "screen": "Accept dialog",
+        "screenState": "summary"
+      }
+    },
+    {
+      "id": "accept",
+      "actor": "owner",
+      "action": "Click Accept.",
+      "response": "Every op is re-checked and applied. The lane turns rust. A toast: \"Accepted. Undo.\"",
+      "screen": "Accept dialog",
+      "screenState": "summary",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "ready",
+          "to": "accepted"
+        }
+      ],
+      "ends": {
+        "screen": "Toast",
+        "screenState": "undo"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-preview",
+      "at": "play",
+      "when": "The draft uses a screen that has no preview.",
+      "answers": [
+        "object:screen:missing"
+      ],
+      "steps": [
+        {
+          "id": "np1",
+          "actor": "owner",
+          "action": "Click Play draft.",
+          "response": "The stage shows a \"Missing\" placeholder for that step.",
+          "screen": "Map",
+          "screenState": "draft-lane",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "missing-screen"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "confirm"
+      }
+    },
+    {
+      "id": "not-extension",
+      "at": "play",
+      "when": "The draft is not one extension: it changes main steps, or adds six use cases.",
+      "answers": [
+        "variant:change:main steps",
+        "variant:change:new use cases"
+      ],
+      "steps": [
+        {
+          "id": "ne1",
+          "actor": "owner",
+          "action": "Click Play draft.",
+          "response": "A changed main scenario plays as a draft scenario. For a draft that adds use cases the spec does not say what plays, or where its lane is.",
+          "screen": "Map",
+          "screenState": "draft-lane",
+          "ends": {
+            "screen": "Walkthrough",
+            "screenState": "draft"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "confirm"
+      }
+    },
+    {
+      "id": "stale",
+      "at": "confirm",
+      "when": "The draft has gone stale.",
+      "steps": [
+        {
+          "id": "s1",
+          "actor": "owner",
+          "action": "Look at the lane.",
+          "response": "Amber, with the ops that no longer apply. Re-draft, Accept the rest, Reject.",
+          "screen": "Map",
+          "screenState": "stale-lane"
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-02"
+      }
+    },
+    {
+      "id": "reject",
+      "at": "confirm",
+      "when": "The owner does not want it.",
+      "steps": [
+        {
+          "id": "rj1",
+          "actor": "owner",
+          "action": "Click Reject, type a reason.",
+          "response": "The lane is an open branch again, carrying the reason. History keeps the whole draft.",
+          "screen": "Map",
+          "screenState": "rejected-note",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "ready",
+              "to": "rejected"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "The branch stays open."
+      }
+    },
+    {
+      "id": "tweak",
+      "at": "confirm",
+      "when": "The draft is right but for one word.",
+      "answers": [
+        "edit-draft"
+      ],
+      "steps": [
+        {
+          "id": "t1",
+          "actor": "owner",
+          "action": "Click the pencil on the draft lane.",
+          "response": "The spec says an undone draft can be edited and accepted again, so drafts are editable; it never says how.",
+          "screen": "Map",
+          "screenState": "draft-lane"
+        }
+      ],
+      "end": {
+        "rejoin": "confirm"
+      }
+    },
+    {
+      "id": "changed",
+      "at": "accept",
+      "when": "A target changed between opening the dialog and clicking Accept.",
+      "steps": [
+        {
+          "id": "ch1",
+          "actor": "owner",
+          "action": "Click Accept.",
+          "response": "The re-check fails for one op. Nothing is written. The dialog now offers Accept the rest.",
+          "screen": "Accept dialog",
+          "screenState": "rest",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "ready",
+              "to": "stale"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-02"
+      }
+    },
+    {
+      "id": "breaks",
+      "at": "accept",
+      "when": "Every op applies, but the result fails validate or breaks an invariant.",
+      "steps": [
+        {
+          "id": "b1",
+          "actor": "owner",
+          "action": "Click Accept.",
+          "response": "The spec does not say: refuse, warn, or write an invalid model.",
+          "screen": "Accept dialog",
+          "screenState": "breaks"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not defined."
+      }
+    },
+    {
+      "id": "regret",
+      "at": "accept",
+      "when": "The owner sees the result and wants it gone.",
+      "mode": "after",
+      "answers": [
+        "undo"
+      ],
+      "steps": [
+        {
+          "id": "rg1",
+          "actor": "owner",
+          "action": "Click Undo on the toast.",
+          "response": "See Take back an accept.",
+          "screen": "Toast",
+          "screenState": "undo"
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-04"
+      }
+    }
+  ],
+  "decisions": {}
+}

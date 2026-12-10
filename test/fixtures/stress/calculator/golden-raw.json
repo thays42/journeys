@@ -1,0 +1,644 @@
+{
+ "conditionQuestions": {
+  "condition:device=phone": "open",
+  "condition:offline": "open",
+  "condition:other-tab": "open",
+  "condition:signed-out": "open"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Calculator:expression-error": "handled",
+  "screen:Calculator:no-curve-in-view": "handled",
+  "screen:My graphs:empty": "handled",
+  "screen:Save dialog:failed": "handled",
+  "screen:Share panel:failed": "handled",
+  "screen:Shared graph:not-found": "handled",
+  "screen:Table:has-undefined": "handled"
+ },
+ "uncaused": [
+  "graph:*>deleted",
+  "graph:saved>saved"
+ ],
+ "unreached": [],
+ "useCases": {
+  "uc-graph-01": {
+   "candidates": [
+    {
+     "anchor": "add",
+     "key": "input:expression@add",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "type",
+     "key": "input:expression@type",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "type",
+     "key": "object:plot:stalled",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "type",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "bad-expression",
+     [
+      "be1",
+      "be2",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "undefined-points",
+     [
+      "up1",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "huge-values",
+     [
+      "hv1",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "slow-plot",
+     [
+      "sp1",
+      "sp2",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "lost",
+     [
+      "type",
+      "add",
+      "pan",
+      "zoom",
+      "l1",
+      "l2",
+      "pan",
+      "zoom"
+     ]
+    ],
+    [
+     "phone",
+     [
+      "ph1",
+      "ph2",
+      "add",
+      "pan",
+      "zoom"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "lost"
+   ],
+   "stale": [],
+   "suggestions": {
+    "huge-values": [
+     "input:expression@type"
+    ],
+    "phone": [
+     "input:expression@type"
+    ],
+    "undefined-points": [
+     "input:expression@type"
+    ]
+   },
+   "unpredicted": [
+    "huge-values",
+    "lost",
+    "undefined-points"
+   ]
+  },
+  "uc-graph-02": {
+   "candidates": [
+    {
+     "anchor": "uc",
+     "key": "variant:point:extremum",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:point:intersection",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "trace",
+      "snap",
+      "pin"
+     ]
+    ],
+    [
+     "extremum",
+     [
+      "trace",
+      "ex1",
+      "pin"
+     ]
+    ],
+    [
+     "intersection",
+     [
+      "trace",
+      "in1",
+      "pin"
+     ]
+    ],
+    [
+     "none-there",
+     [
+      "trace",
+      "nt1"
+     ]
+    ],
+    [
+     "not-round",
+     [
+      "trace",
+      "nr1",
+      "pin"
+     ]
+    ],
+    [
+     "trace-undefined",
+     [
+      "trace",
+      "tu1",
+      "snap",
+      "pin"
+     ]
+    ],
+    [
+     "finger",
+     [
+      "fg1",
+      "snap",
+      "pin"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "none-there",
+    "not-round",
+    "trace-undefined"
+   ]
+  },
+  "uc-graph-03": {
+   "candidates": [
+    {
+     "anchor": "range",
+     "key": "input:end@range",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "range",
+     "key": "input:start@range",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "range",
+     "key": "input:step@range",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "own",
+     "key": "input:x@own",
+     "kind": "input",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "range",
+      "own"
+     ]
+    ],
+    [
+     "undefined-cell",
+     [
+      "uc1",
+      "range",
+      "own"
+     ]
+    ],
+    [
+     "bad-range",
+     [
+      "open",
+      "br1",
+      "range",
+      "own"
+     ]
+    ],
+    [
+     "huge-cell",
+     [
+      "open",
+      "range",
+      "hc1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "undefined-cell"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "undefined-cell"
+   ]
+  },
+  "uc-graph-04": {
+   "candidates": [
+    {
+     "anchor": "type",
+     "key": "input:expression@type",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "limits",
+     "key": "input:max@limits",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "limits",
+     "key": "input:min@limits",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "limits",
+     "key": "input:step@limits",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "add",
+     "key": "object:plot:stalled",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "type",
+      "add",
+      "drag",
+      "limits"
+     ]
+    ],
+    [
+     "bad-limits",
+     [
+      "type",
+      "add",
+      "drag",
+      "bl1",
+      "limits"
+     ]
+    ],
+    [
+     "play",
+     [
+      "type",
+      "add",
+      "pl1",
+      "limits"
+     ]
+    ],
+    [
+     "slow-drag",
+     [
+      "type",
+      "add",
+      "sd1",
+      "sd2",
+      "limits"
+     ]
+    ],
+    [
+     "taken-letter",
+     [
+      "tl1"
+     ]
+    ],
+    [
+     "undefined-value",
+     [
+      "type",
+      "add",
+      "uv1",
+      "drag",
+      "limits"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "undefined-value"
+   ],
+   "stale": [],
+   "suggestions": {
+    "taken-letter": [
+     "input:expression@type"
+    ]
+   },
+   "unpredicted": [
+    "play",
+    "taken-letter",
+    "undefined-value"
+   ]
+  },
+  "uc-keep-01": {
+   "candidates": [
+    {
+     "anchor": "reopen",
+     "key": "after:graph:changed",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "reopen",
+     "key": "after:graph:deleted",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "name",
+     "key": "input:name@name",
+     "kind": "input",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "save",
+      "name",
+      "reopen"
+     ]
+    ],
+    [
+     "signed-out",
+     [
+      "so1",
+      "so2",
+      "name",
+      "reopen"
+     ]
+    ],
+    [
+     "wrong-password",
+     [
+      "so1",
+      "wp1",
+      "so2",
+      "name",
+      "reopen"
+     ]
+    ],
+    [
+     "walks-away",
+     [
+      "so1",
+      "wa1"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "save",
+      "of1"
+     ]
+    ],
+    [
+     "no-name",
+     [
+      "save",
+      "nn1",
+      "reopen"
+     ]
+    ],
+    [
+     "edit-after",
+     [
+      "save",
+      "name",
+      "ea1",
+      "ea2",
+      "reopen"
+     ]
+    ],
+    [
+     "expired",
+     [
+      "save",
+      "name",
+      "xp1",
+      "reopen"
+     ]
+    ],
+    [
+     "wrong-account",
+     [
+      "save",
+      "name",
+      "wr1"
+     ]
+    ],
+    [
+     "other-tab",
+     [
+      "save",
+      "name",
+      "ea1",
+      "ot1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "wrong-account"
+   ],
+   "stale": [],
+   "suggestions": {
+    "offline": [
+     "input:name@name"
+    ]
+   },
+   "unpredicted": [
+    "expired",
+    "walks-away",
+    "wrong-account",
+    "wrong-password"
+   ]
+  },
+  "uc-keep-02": {
+   "candidates": [
+    {
+     "anchor": "copy",
+     "key": "external:device-share@copy",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:student#friend@open",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "share",
+      "copy",
+      "open",
+      "tinker"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "of1"
+     ]
+    ],
+    [
+     "phone-share",
+     [
+      "share",
+      "ps1",
+      "open",
+      "tinker"
+     ]
+    ],
+    [
+     "edited-since",
+     [
+      "share",
+      "copy",
+      "es1",
+      "tinker"
+     ]
+    ],
+    [
+     "bad-link",
+     [
+      "share",
+      "copy",
+      "bk1"
+     ]
+    ],
+    [
+     "copy-blocked",
+     [
+      "share",
+      "cb1",
+      "open",
+      "tinker"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "bad-link"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bad-link": [
+     "silent:student#friend@open"
+    ],
+    "edited-since": [
+     "silent:student#friend@open"
+    ],
+    "phone-share": [
+     "external:device-share@copy"
+    ]
+   },
+   "unpredicted": [
+    "bad-link",
+    "edited-since"
+   ]
+  }
+ },
+ "warnings": []
+}

@@ -1,0 +1,294 @@
+{
+  "project": {
+    "name": "Graphing calculator"
+  },
+  "surfaces": {
+    "web": {
+      "label": "Web app (desktop and phone browsers)"
+    }
+  },
+  "personas": {
+    "student": {
+      "label": "Maya",
+      "description": "Secondary-school student; graphs functions for homework, on a laptop at home and on her phone in class."
+    }
+  },
+  "actors": {
+    "device-share": {
+      "label": "Clipboard or the phone's share sheet",
+      "kind": "external"
+    }
+  },
+  "goals": {
+    "understand": {
+      "title": "See how a function behaves",
+      "personas": [
+        "student"
+      ]
+    },
+    "keep": {
+      "title": "Keep my graph and show it to someone",
+      "personas": [
+        "student"
+      ]
+    }
+  },
+  "screens": {
+    "Calculator": {
+      "states": {
+        "plotted": {
+          "label": "Curves plotted",
+          "default": true
+        },
+        "blank": {
+          "label": "No expressions yet"
+        },
+        "expression-error": {
+          "label": "A line has an error"
+        },
+        "too-slow": {
+          "label": "Still drawing",
+          "when": "object:plot:stalled"
+        },
+        "no-curve-in-view": {
+          "label": "Nothing in the window"
+        },
+        "tracing": {
+          "label": "Tracing a curve",
+          "ask": false
+        },
+        "point-shown": {
+          "label": "A point is labelled"
+        },
+        "keyboard-up": {
+          "label": "Math keyboard covers half the graph",
+          "when": "condition:device=phone"
+        }
+      }
+    },
+    "Table": {
+      "states": {
+        "values": {
+          "label": "Values",
+          "default": true
+        },
+        "has-undefined": {
+          "label": "Some cells undefined"
+        }
+      }
+    },
+    "Save dialog": {
+      "states": {
+        "name": {
+          "label": "Name the graph",
+          "default": true
+        },
+        "sign-in-needed": {
+          "label": "Sign in to save",
+          "when": "condition:signed-out"
+        },
+        "saving": {
+          "label": "Saving",
+          "ask": false
+        },
+        "failed": {
+          "label": "Could not save"
+        }
+      }
+    },
+    "Sign in": {
+      "states": {
+        "form": {
+          "label": "Email and password",
+          "default": true
+        },
+        "wrong": {
+          "label": "Wrong email or password"
+        }
+      }
+    },
+    "My graphs": {
+      "states": {
+        "list": {
+          "label": "Saved graphs",
+          "default": true
+        },
+        "empty": {
+          "label": "Nothing saved yet"
+        }
+      }
+    },
+    "Share panel": {
+      "states": {
+        "link": {
+          "label": "Link ready",
+          "default": true
+        },
+        "creating": {
+          "label": "Making the link",
+          "ask": false
+        },
+        "failed": {
+          "label": "Could not make a link"
+        }
+      }
+    },
+    "Shared graph": {
+      "states": {
+        "view": {
+          "label": "A copy of the shared graph",
+          "default": true
+        },
+        "not-found": {
+          "label": "No graph at this link"
+        }
+      }
+    }
+  },
+  "objects": {
+    "plot": {
+      "label": "Plot",
+      "description": "The drawing of all curves in the current window",
+      "mode": true,
+      "states": {
+        "ready": {},
+        "drawing": {},
+        "stalled": {}
+      },
+      "transitions": [
+        {
+          "from": "ready",
+          "to": "drawing"
+        },
+        {
+          "from": "drawing",
+          "to": "ready"
+        },
+        {
+          "from": "drawing",
+          "to": "stalled",
+          "cause": "timer"
+        },
+        {
+          "from": "stalled",
+          "to": "ready"
+        }
+      ]
+    },
+    "graph": {
+      "label": "Saved graph",
+      "description": "Expressions, sliders and window, kept in an account",
+      "states": {
+        "saved": {},
+        "changed": {},
+        "deleted": {
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "saved"
+        },
+        {
+          "from": "saved",
+          "to": "changed"
+        },
+        {
+          "from": "changed",
+          "to": "saved"
+        },
+        {
+          "from": "saved",
+          "to": "saved"
+        },
+        {
+          "from": "*",
+          "to": "deleted"
+        }
+      ]
+    }
+  },
+  "conditions": {
+    "device": {
+      "label": "Device",
+      "values": [
+        "desktop",
+        "phone"
+      ],
+      "everywhere": true,
+      "surfaces": [
+        "web"
+      ]
+    },
+    "offline": {
+      "label": "Offline",
+      "concerns": [
+        "object:graph",
+        "screen:Share panel",
+        "screen:Shared graph"
+      ]
+    },
+    "signed-out": {
+      "label": "Signed out, or the session expired",
+      "concerns": [
+        "object:graph"
+      ]
+    },
+    "other-tab": {
+      "label": "The same graph is open in another tab or device",
+      "concerns": [
+        "object:graph"
+      ]
+    }
+  },
+  "extensions": [
+    {
+      "id": "reload",
+      "at": "*",
+      "when": "She reloads the page or closes the tab by accident.",
+      "appliesTo": {
+        "groups": [
+          "graph"
+        ]
+      },
+      "steps": [
+        {
+          "id": "r1",
+          "action": "Open the calculator again.",
+          "response": "The lines, sliders and window come back from the browser's own storage, with a note: \"Restored your last graph\".",
+          "screen": "Calculator"
+        }
+      ],
+      "end": {
+        "rejoin": "resume"
+      }
+    }
+  ],
+  "rules": {
+    "r-error-line": {
+      "text": "A line with an error draws nothing and offers no trace, table or slider; every other line keeps working, and the graph saves and shares with the line as typed.",
+      "decides": "screen:Calculator:expression-error"
+    },
+    "r-blank": {
+      "text": "With no expressions, Trace, Table, Save and Share are greyed out with the hint \"Type a function first\".",
+      "decides": "screen:Calculator:blank"
+    },
+    "r-labels": {
+      "text": "A pinned label follows its curve, is dropped when its line changes, and is saved and shared with the graph.",
+      "decides": "screen:Calculator:point-shown"
+    },
+    "r-home": {
+      "text": "Whenever no curve is in the window, whatever caused it (pan, zoom, a slider, a new expression), the Home button and the arrow towards the curves show.",
+      "decides": "screen:Calculator:no-curve-in-view"
+    },
+    "r-redraw": {
+      "text": "A new edit, pan or zoom while a drawing is still running cancels it and starts again; the last input always wins.",
+      "decides": "object:plot:drawing"
+    },
+    "r-phone": {
+      "text": "On a phone every screen is one column, graph on top and lines or table below; everything works by touch and nothing is desktop-only.",
+      "decides": "condition:device=phone"
+    }
+  }
+}

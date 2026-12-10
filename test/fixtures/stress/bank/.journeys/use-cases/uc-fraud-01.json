@@ -1,0 +1,360 @@
+{
+ "id": "uc-fraud-01",
+ "title": "Answer a fraud alert",
+ "goal": "g-safe",
+ "personas": [
+  "omar",
+  "maya"
+ ],
+ "trigger": "The fraud engine thinks a payment is unusual.",
+ "outcome": "A real payment goes through; a fraudulent one is stopped.",
+ "steps": [
+  {
+   "id": "flag",
+   "action": "The fraud engine flags a card payment and holds it.",
+   "response": "The shop sees it waiting.",
+   "surface": "phone",
+   "actor": "fraud-engine",
+   "viewer": "omar",
+   "transitions": [
+    {
+     "object": "card",
+     "from": "active",
+     "to": "blocked"
+    }
+   ]
+  },
+  {
+   "id": "alert",
+   "action": "The bank asks \"Was this you? \u00a3480 at ElectroMart, 14:02\".",
+   "response": "Push notification, and a banner in the app.",
+   "screen": "Notification",
+   "actor": "system",
+   "uses": [
+    "messaging"
+   ],
+   "transitions": [
+    {
+     "object": "alert",
+     "from": "none",
+     "to": "sent"
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "action": "Open the alert.",
+   "response": "The payment details, with \"Yes, it was me\" and \"No\".",
+   "screen": "Notification",
+   "ends": {
+    "screen": "Fraud alert"
+   },
+   "actor": "omar"
+  },
+  {
+   "id": "yes",
+   "action": "Tap \"Yes, it was me\".",
+   "response": "Card released; the payment goes through, or \"try it again\".",
+   "screen": "Fraud alert",
+   "ends": {
+    "screen": "Fraud alert",
+    "screenState": "released"
+   },
+   "uses": [
+    "cards-proc"
+   ],
+   "transitions": [
+    {
+     "object": "alert",
+     "from": "sent",
+     "to": "confirmed"
+    },
+    {
+     "object": "card",
+     "from": "blocked",
+     "to": "active"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "transfer",
+   "at": "flag",
+   "when": "It is a bank transfer, not a card payment.",
+   "steps": [
+    {
+     "id": "transfer.1",
+     "action": "",
+     "response": "In-app questions about what the payment is for.",
+     "screen": "Fraud alert",
+     "screenState": "questions",
+     "actor": "system",
+     "viewer": "omar"
+    },
+    {
+     "id": "transfer.2",
+     "action": "Answer them.",
+     "response": "Released, or stopped with a call from the fraud team.",
+     "screen": "Fraud alert",
+     "screenState": "questions",
+     "actor": "omar",
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "held",
+       "to": "processing"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Decided."
+   },
+   "layer": 0,
+   "start": {
+    "objects": {
+     "payment": "held"
+    }
+   }
+  },
+  {
+   "id": "push-off",
+   "at": "alert",
+   "when": "Notifications are off.",
+   "steps": [
+    {
+     "id": "push-off.1",
+     "action": "",
+     "response": "A text with no links: \"Open your Harbour app\".",
+     "screen": "Notification",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0,
+   "mode": "alter",
+   "on": "condition:notifications-off"
+  },
+  {
+   "id": "many",
+   "at": "alert",
+   "when": "Several payments are flagged at once.",
+   "steps": [
+    {
+     "id": "many.1",
+     "action": "",
+     "response": "One alert listing them all; each is answered.",
+     "screen": "Fraud alert",
+     "screenState": "list",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0,
+   "mode": "alter"
+  },
+  {
+   "id": "real",
+   "at": "open",
+   "when": "They doubt the message is real.",
+   "steps": [
+    {
+     "id": "real.1",
+     "action": "Open the app directly.",
+     "response": "The alert is in the app's inbox; \"we never ask for codes\".",
+     "screen": "Inbox",
+     "ends": {
+      "screen": "Fraud alert"
+     },
+     "actor": "omar"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "layer": 0
+  },
+  {
+   "id": "no-answer",
+   "at": "open",
+   "when": "No answer in 15 minutes.",
+   "steps": [
+    {
+     "id": "no-answer.1",
+     "action": "",
+     "response": "Payment declined; card restricted until they answer; a text and a call follow.",
+     "screen": "Fraud alert",
+     "screenState": "expired",
+     "actor": "system",
+     "viewer": "omar",
+     "transitions": [
+      {
+       "object": "alert",
+       "from": "sent",
+       "to": "expired"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Declined."
+   },
+   "layer": 0
+  },
+  {
+   "id": "no",
+   "at": "yes",
+   "when": "They tap No.",
+   "steps": [
+    {
+     "id": "no.1",
+     "action": "Tap \"No\".",
+     "response": "Payment declined; card blocked; recent transactions shown.",
+     "screen": "Fraud alert",
+     "ends": {
+      "screen": "Fraud alert",
+      "screenState": "blocked"
+     },
+     "actor": "omar",
+     "transitions": [
+      {
+       "object": "alert",
+       "from": "sent",
+       "to": "denied"
+      },
+      {
+       "object": "card",
+       "from": "blocked",
+       "to": "cancelled"
+      }
+     ]
+    },
+    {
+     "id": "no.2",
+     "action": "Mark any others that are not theirs.",
+     "response": "Disputes opened for them.",
+     "screen": "Fraud alert",
+     "screenState": "blocked",
+     "actor": "omar"
+    }
+   ],
+   "end": {
+    "continues": "uc-cards-02",
+    "text": "Card replaced.",
+    "outcome": "success"
+   },
+   "layer": 0
+  },
+  {
+   "id": "late",
+   "at": "yes",
+   "when": "They say yes after the shop gave up.",
+   "steps": [
+    {
+     "id": "late.1",
+     "action": "",
+     "response": "\"Try the payment again\": the next attempt is let through.",
+     "screen": "Fraud alert",
+     "screenState": "released",
+     "actor": "system",
+     "viewer": "omar"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Can pay."
+   },
+   "layer": 0,
+   "mode": "alter"
+  },
+  {
+   "id": "yes-mistake",
+   "at": "yes",
+   "when": "They said yes by mistake, or a scammer coached them.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "yes-mistake.1",
+     "action": "Tap Report a problem on the payment.",
+     "response": "Card frozen; fraud team contacted.",
+     "screen": "Transaction",
+     "actor": "omar",
+     "transitions": [
+      {
+       "object": "card",
+       "from": "active",
+       "to": "frozen"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "continues": "uc-cards-03"
+   },
+   "layer": 0
+  },
+  {
+   "id": "engine-down",
+   "at": "flag",
+   "when": "The fraud engine does not answer in time.",
+   "answers": [
+    "external:fraud-engine@flag"
+   ],
+   "steps": [
+    {
+     "id": "engine-down.1",
+     "action": "",
+     "response": "Small card payments go through on the processor's own rules; large ones are declined with \"try again\"; no alert is sent.",
+     "actor": "system",
+     "viewer": "omar",
+     "screen": "Notification"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No alert; the payment follows the fallback rule."
+   },
+   "layer": 2
+  },
+  {
+   "id": "release-fail",
+   "at": "yes",
+   "when": "The card processor does not release the card.",
+   "mode": "after",
+   "answers": [
+    "external:cards-proc@yes"
+   ],
+   "steps": [
+    {
+     "id": "release-fail.1",
+     "action": "",
+     "response": "\"We couldn't release your card yet. We'll keep trying and tell you.\"",
+     "actor": "system",
+     "viewer": "omar",
+     "screen": "Fraud alert",
+     "screenState": "release-error"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Released later; notified."
+   },
+   "layer": 2
+  }
+ ],
+ "start": {
+  "objects": {
+   "card": "active",
+   "alert": "none"
+  }
+ }
+}

@@ -1,0 +1,169 @@
+{
+  "id": "uc-edit-01",
+  "title": "Fix a line of text where I'm reading it",
+  "goal": "model",
+  "origin": "spec",
+  "trigger": "The outcome reads wrong and I know the right words.",
+  "outcome": "The file holds the new text; the owner knew which file before saving.",
+  "frequency": {
+    "cadence": "daily",
+    "rate": "many a day",
+    "by": "claude",
+    "reviewed": false
+  },
+  "start": {
+    "objects": {
+      "draft": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "pencil",
+      "actor": "owner",
+      "action": "On the Map, click the pencil beside the Outcome.",
+      "response": "The field opens with a dark border: \"Saves to .journeys/use-cases/uc-lists-01.json\".",
+      "screen": "Map",
+      "screenState": "lanes",
+      "ends": {
+        "screen": "Map",
+        "screenState": "editing"
+      }
+    },
+    {
+      "id": "save",
+      "actor": "owner",
+      "action": "Type the new text. Save.",
+      "response": "The file is written and History has the old value. Every lens shows the new text.",
+      "screen": "Map",
+      "screenState": "editing",
+      "inputs": [
+        "text"
+      ],
+      "ends": {
+        "screen": "Map",
+        "screenState": "lanes"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "not-text",
+      "at": "pencil",
+      "when": "The change is not text: reorder steps, or remove something that is referred to.",
+      "answers": [
+        "other-intent"
+      ],
+      "steps": [
+        {
+          "id": "nt1",
+          "actor": "owner",
+          "action": "Click the control.",
+          "response": "The Ask box opens, filled.",
+          "screen": "Map",
+          "screenState": "lanes",
+          "ends": {
+            "screen": "Ask box",
+            "screenState": "filled"
+          }
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-01"
+      }
+    },
+    {
+      "id": "conflict",
+      "at": "save",
+      "when": "The field changed on disk since the page loaded it.",
+      "steps": [
+        {
+          "id": "cf1",
+          "actor": "owner",
+          "action": "Save.",
+          "response": "Refused. The field's two values are shown.",
+          "screen": "Map",
+          "screenState": "conflict"
+        },
+        {
+          "id": "cf2",
+          "actor": "owner",
+          "action": "Keep mine.",
+          "response": "Saved.",
+          "screen": "Map",
+          "screenState": "conflict",
+          "ends": {
+            "screen": "Map",
+            "screenState": "lanes"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Saved."
+      }
+    },
+    {
+      "id": "draft",
+      "at": "save",
+      "when": "A ready draft changes this field.",
+      "steps": [
+        {
+          "id": "dr1",
+          "actor": "owner",
+          "action": "Start typing.",
+          "response": "\"The draft 'already' changes this step; saving will make it stale.\"",
+          "screen": "Map",
+          "screenState": "stale-warning"
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-02"
+      }
+    },
+    {
+      "id": "empty",
+      "at": "save",
+      "when": "The new text is empty.",
+      "answers": [
+        "input:text@save"
+      ],
+      "steps": [
+        {
+          "id": "em1",
+          "actor": "owner",
+          "action": "Save.",
+          "response": "Refused, with the validate message beside the field.",
+          "screen": "Map",
+          "screenState": "editing"
+        }
+      ],
+      "end": {
+        "rejoin": "save"
+      }
+    },
+    {
+      "id": "undo",
+      "at": "save",
+      "when": "The owner wants the old text back.",
+      "mode": "after",
+      "answers": [
+        "undo"
+      ],
+      "steps": [
+        {
+          "id": "un1",
+          "actor": "owner",
+          "action": "Open History, click Undo on the edit.",
+          "response": "The old value is written.",
+          "screen": "History",
+          "screenState": "list"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Restored."
+      }
+    }
+  ],
+  "decisions": {}
+}

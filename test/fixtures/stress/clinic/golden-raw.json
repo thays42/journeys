@@ -1,0 +1,851 @@
+{
+ "conditionQuestions": {
+  "condition:self-pay": "open"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Appointment:video-ready": "handled",
+  "screen:Availability:conflict": "handled",
+  "screen:Find a time:none": "handled",
+  "screen:Insurance:no-answer": "handled"
+ },
+ "uncaused": [],
+ "unreached": [],
+ "useCases": {
+  "uc-booking-01": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "after:appointment:cancelled",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:appointment:within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:slot:full",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:slot:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:slot:open",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:reason:follow-up",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:reason:telehealth",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "reason",
+      "pick",
+      "confirm"
+     ]
+    ],
+    [
+     "telehealth",
+     [
+      "t1",
+      "t2",
+      "confirm"
+     ]
+    ],
+    [
+     "follow-up",
+     [
+      "f1",
+      "pick",
+      "confirm"
+     ]
+    ],
+    [
+     "no-times",
+     [
+      "n1"
+     ]
+    ],
+    [
+     "full",
+     [
+      "reason",
+      "w1"
+     ]
+    ],
+    [
+     "taken",
+     [
+      "reason",
+      "pick",
+      "k1",
+      "pick",
+      "confirm"
+     ]
+    ],
+    [
+     "same-day",
+     [
+      "reason",
+      "pick",
+      "d1"
+     ]
+    ],
+    [
+     "clash",
+     [
+      "reason",
+      "c1",
+      "pick",
+      "confirm"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "no-times"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "clash",
+    "no-times"
+   ]
+  },
+  "uc-booking-02": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "edit:appointment",
+     "kind": "edit",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:within-24h",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:slot:full",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:slot:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:slot:open",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "start",
+      "pick",
+      "confirm"
+     ]
+    ],
+    [
+     "no-times",
+     [
+      "open",
+      "n1"
+     ]
+    ],
+    [
+     "full",
+     [
+      "open",
+      "start",
+      "w1"
+     ]
+    ],
+    [
+     "taken",
+     [
+      "open",
+      "start",
+      "pick",
+      "k1",
+      "pick",
+      "confirm"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "no-times"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "no-times"
+   ]
+  },
+  "uc-booking-03": {
+   "candidates": [
+    {
+     "anchor": "open",
+     "key": "object:appointment:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:appointment:within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:fee:charged",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "cancel",
+      "confirm"
+     ]
+    ],
+    [
+     "late",
+     [
+      "open",
+      "l1",
+      "l2"
+     ]
+    ],
+    [
+     "keep",
+     [
+      "open",
+      "l1",
+      "k1"
+     ]
+    ],
+    [
+     "waive",
+     [
+      "open",
+      "l1",
+      "l2",
+      "v1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "waive"
+   ]
+  },
+  "uc-clinician-01": {
+   "candidates": [
+    {
+     "anchor": "set",
+     "key": "input:hours@set",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:slot:full",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "set",
+      "save"
+     ]
+    ],
+    [
+     "conflict",
+     [
+      "open",
+      "set",
+      "c1"
+     ]
+    ],
+    [
+     "day-off",
+     [
+      "open",
+      "o1",
+      "save"
+     ]
+    ],
+    [
+     "bad-hours",
+     [
+      "open",
+      "h1",
+      "set",
+      "save"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "conflict"
+   ],
+   "stale": [],
+   "suggestions": {
+    "day-off": [
+     "input:hours@set"
+    ]
+   },
+   "unpredicted": [
+    "conflict",
+    "day-off"
+   ]
+  },
+  "uc-desk-01": {
+   "candidates": [
+    {
+     "anchor": "check",
+     "key": "external:insurer@check",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:coverage:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "check",
+     "key": "object:coverage:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:coverage:verified",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "check"
+     ]
+    ],
+    [
+     "not-covered",
+     [
+      "open",
+      "n1",
+      "n2"
+     ]
+    ],
+    [
+     "insurer-down",
+     [
+      "open",
+      "d1"
+     ]
+    ],
+    [
+     "no-match",
+     [
+      "open",
+      "m1",
+      "m2",
+      "check"
+     ]
+    ],
+    [
+     "self-pay",
+     [
+      "s1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-desk-02": {
+   "candidates": [
+    {
+     "anchor": "mark",
+     "key": "object:appointment:attended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:booked",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "mark",
+     "key": "object:appointment:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:no-show",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:appointment:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "mark",
+     "key": "object:appointment:within-24h",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "mark"
+     ]
+    ],
+    [
+     "arrived",
+     [
+      "open",
+      "a1"
+     ]
+    ],
+    [
+     "undo",
+     [
+      "open",
+      "mark",
+      "u1",
+      "open",
+      "mark"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-desk-03": {
+   "candidates": [
+    {
+     "anchor": "override",
+     "key": "input:reason@override",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:fee:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "override",
+     "key": "object:fee:reduced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:fee:waived",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "override"
+     ]
+    ],
+    [
+     "reduce",
+     [
+      "open",
+      "r1"
+     ]
+    ],
+    [
+     "no-reason",
+     [
+      "open",
+      "e1",
+      "override"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-visit-01": {
+   "candidates": [
+    {
+     "anchor": "two-days",
+     "key": "external:sms@two-days",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "two-hours",
+     "key": "external:sms@two-hours",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "two-days",
+     "key": "object:appointment:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "two-days",
+     "key": "object:appointment:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "two-days",
+     "key": "object:appointment:within-24h",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:reason:follow-up",
+     "kind": "variant",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:reason:telehealth",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "two-days",
+      "two-hours"
+     ]
+    ],
+    [
+     "telehealth",
+     [
+      "two-days",
+      "two-hours",
+      "t1",
+      "t2"
+     ]
+    ],
+    [
+     "short-notice",
+     [
+      "n1",
+      "two-hours"
+     ]
+    ],
+    [
+     "undelivered",
+     [
+      "u1",
+      "two-hours"
+     ]
+    ],
+    [
+     "moved",
+     [
+      "two-days",
+      "m1"
+     ]
+    ],
+    [
+     "cancel-from-sms",
+     [
+      "two-days",
+      "c1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "cancel-from-sms": [
+     "external:sms@two-days"
+    ],
+    "moved": [
+     "external:sms@two-hours"
+    ],
+    "short-notice": [
+     "external:sms@two-days"
+    ]
+   },
+   "unpredicted": [
+    "cancel-from-sms",
+    "moved",
+    "short-notice"
+   ]
+  },
+  "uc-waitlist-01": {
+   "candidates": [
+    {
+     "anchor": "accept",
+     "key": "after:appointment:cancelled",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "opens",
+     "key": "external:sms@opens",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:appointment:within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "join",
+     "key": "object:slot:open",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:waitlist-entry:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:waitlist-entry:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "opens",
+     "key": "object:waitlist-entry:lapsed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "opens",
+     "key": "object:waitlist-entry:left",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "silent:pat@accept",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "join",
+      "opens",
+      "accept"
+     ]
+    ],
+    [
+     "expires",
+     [
+      "join",
+      "opens",
+      "x1"
+     ]
+    ],
+    [
+     "declines",
+     [
+      "join",
+      "opens",
+      "d1"
+     ]
+    ],
+    [
+     "leaves",
+     [
+      "join",
+      "v1"
+     ]
+    ],
+    [
+     "nobody-cancels",
+     [
+      "join",
+      "p1"
+     ]
+    ],
+    [
+     "behind",
+     [
+      "join",
+      "b1"
+     ]
+    ],
+    [
+     "short-notice",
+     [
+      "join",
+      "opens",
+      "s1"
+     ]
+    ],
+    [
+     "sms-fails",
+     [
+      "join",
+      "m1",
+      "accept"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "behind": [
+     "external:sms@opens"
+    ]
+   },
+   "unpredicted": [
+    "behind"
+   ]
+  }
+ },
+ "warnings": []
+}

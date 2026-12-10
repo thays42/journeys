@@ -1,0 +1,154 @@
+{
+  "id": "uc-booking-03",
+  "title": "Cancel an appointment",
+  "goal": "get-seen",
+  "trigger": "Pat can no longer make the visit, or no longer needs it.",
+  "outcome": "The appointment is cancelled, free of charge, and its time is open for others.",
+  "start": {
+    "objects": {
+      "appointment": "booked",
+      "fee": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "action": "Open the appointment from My appointments.",
+      "response": "The appointment shows clinician, time and reason.",
+      "screen": "My appointments",
+      "objects": [
+        "appointment"
+      ],
+      "ends": {
+        "screen": "Appointment"
+      }
+    },
+    {
+      "id": "cancel",
+      "action": "Tap Cancel.",
+      "response": "A sheet says cancelling is free until 24 hours before, and asks to confirm.",
+      "ends": {
+        "screen": "Cancel appointment"
+      }
+    },
+    {
+      "id": "confirm",
+      "action": "Confirm.",
+      "response": "The appointment is cancelled; its time opens, first for anyone on its waitlist.",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "booked",
+          "to": "cancelled"
+        }
+      ],
+      "ends": {
+        "screen": "My appointments"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "late",
+      "at": "cancel",
+      "when": "The appointment is less than 24 hours away.",
+      "steps": [
+        {
+          "id": "l1",
+          "action": "Tap Cancel.",
+          "response": "The sheet warns that cancelling now costs $40.",
+          "screen": "Appointment",
+          "screenState": "within-24h",
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "booked",
+              "to": "within-24h"
+            }
+          ],
+          "ends": {
+            "screen": "Cancel appointment",
+            "screenState": "fee"
+          },
+          "note": "The clock took this transition earlier; it is written here so the walk starts the branch in the right state."
+        },
+        {
+          "id": "l2",
+          "action": "Confirm.",
+          "response": "The appointment is cancelled, a $40 fee is charged, and the time opens for others.",
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "within-24h",
+              "to": "cancelled"
+            },
+            {
+              "object": "fee",
+              "from": "none",
+              "to": "charged"
+            }
+          ],
+          "ends": {
+            "screen": "My appointments"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Cancelled, with a $40 fee."
+      }
+    },
+    {
+      "id": "keep",
+      "at": "l2",
+      "when": "Pat decides the fee is not worth it.",
+      "steps": [
+        {
+          "id": "k1",
+          "action": "Tap Keep appointment.",
+          "response": "The sheet closes; nothing changed.",
+          "screen": "Cancel appointment",
+          "screenState": "fee",
+          "ends": {
+            "screen": "Appointment",
+            "screenState": "within-24h"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not cancelled."
+      }
+    },
+    {
+      "id": "waive",
+      "at": "l2",
+      "mode": "after",
+      "when": "Pat had a good reason and asks the clinic to drop the fee.",
+      "steps": [
+        {
+          "id": "v1",
+          "action": "Call the front desk and explain.",
+          "response": "Dana takes it from here.",
+          "screen": "My appointments"
+        }
+      ],
+      "end": {
+        "continues": "uc-desk-03",
+        "text": "Dana decides whether to override the fee."
+      }
+    }
+  ],
+  "decisions": {
+    "object:appointment:booked": {
+      "decision": "elsewhere",
+      "useCase": "uc-booking-02",
+      "by": "owner"
+    },
+    "object:appointment:cancelled": {
+      "decision": "not-applicable",
+      "reason": "A cancelled appointment has no Cancel button.",
+      "by": "owner"
+    }
+  }
+}

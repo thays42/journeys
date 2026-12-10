@@ -1,0 +1,2640 @@
+{
+ "conditionQuestions": {
+  "condition:client=browser": "open",
+  "condition:connection-drop": "open",
+  "condition:first-run": "rule",
+  "condition:library-not-writable": "open",
+  "condition:low-memory": "open",
+  "condition:no-build-tools": "open",
+  "condition:offline": "open",
+  "condition:r-version-mismatch": "open",
+  "condition:same-project-twice": "rule",
+  "condition:session-timeout": "open",
+  "condition:workspace-restored": "open"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Build:failed": "handled",
+  "screen:Console:error": "handled",
+  "screen:Data viewer:object-gone": "open",
+  "screen:Data viewer:truncated": "handled",
+  "screen:Environment:empty": "handled",
+  "screen:Export plot dialog:overwrite-confirm": "handled",
+  "screen:Keyboard shortcuts:conflict": "handled",
+  "screen:New project wizard:clone-failed": "handled",
+  "screen:Plots:empty": "handled",
+  "screen:Plots:error": "handled",
+  "screen:Reconnect overlay:failed": "handled",
+  "screen:Reconnect overlay:opened-elsewhere": "handled",
+  "screen:Review changes:auth-failed": "handled",
+  "screen:Review changes:push-rejected": "handled",
+  "screen:Source:diagnostics": "handled",
+  "screen:Source:read-only-code": "handled"
+ },
+ "uncaused": [
+  "app:greyed>running",
+  "breakpoint:armed>deferred",
+  "breakpoint:deferred>cleared",
+  "breakpoint:hit>cleared",
+  "library:absent>synced",
+  "library:restoring>out-of-sync",
+  "package:broken>installing",
+  "package:outdated>installing",
+  "render:stopped>running",
+  "repo:modified>clean",
+  "script:none>untitled",
+  "script:untitled>saved",
+  "session:idle>ended"
+ ],
+ "unreached": [
+  "Data viewer:object-gone",
+  "Install packages dialog:form",
+  "New project wizard:type",
+  "Packages:updates-available",
+  "Server home:sessions",
+  "Viewer:empty"
+ ],
+ "useCases": {
+  "uc-build-01": {
+   "candidates": [
+    {
+     "anchor": "check",
+     "key": "external:r@check",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "load-all",
+     "key": "external:r@load-all",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "test",
+     "key": "external:r@test",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "try",
+     "key": "external:r@try",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:package:installed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:package:installing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:package:not-installed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "edit",
+      "load-all",
+      "try",
+      "test",
+      "check"
+     ]
+    ],
+    [
+     "compile-error",
+     [
+      "edit",
+      "compile-error-1",
+      "edit",
+      "load-all",
+      "try",
+      "test",
+      "check"
+     ]
+    ],
+    [
+     "no-compiler",
+     [
+      "edit",
+      "no-compiler-1"
+     ]
+    ],
+    [
+     "old-copy",
+     [
+      "edit",
+      "load-all",
+      "old-copy-1",
+      "try",
+      "test",
+      "check"
+     ]
+    ],
+    [
+     "test-fails",
+     [
+      "edit",
+      "load-all",
+      "try",
+      "test-fails-1",
+      "edit",
+      "load-all",
+      "try",
+      "test",
+      "check"
+     ]
+    ],
+    [
+     "stop-check",
+     [
+      "edit",
+      "load-all",
+      "try",
+      "test",
+      "stop-check-1"
+     ]
+    ],
+    [
+     "note",
+     [
+      "edit",
+      "load-all",
+      "try",
+      "test",
+      "note-1",
+      "check"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "test-fails"
+   ],
+   "stale": [],
+   "suggestions": {
+    "no-compiler": [
+     "external:r@load-all"
+    ],
+    "test-fails": [
+     "external:r@test"
+    ]
+   },
+   "unpredicted": [
+    "test-fails"
+   ]
+  },
+  "uc-debug-01": {
+   "candidates": [
+    {
+     "anchor": "call",
+     "key": "external:r@call",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "eval",
+     "key": "external:r@eval",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "fix",
+     "key": "external:r@fix",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "source",
+     "key": "external:r@source",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "eval",
+     "key": "input:expression@eval",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:breakpoint:cleared",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "call",
+     "key": "object:breakpoint:deferred",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:breakpoint:hit",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "set-bp",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "call",
+     "key": "object:session:idle",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "set-bp",
+      "source",
+      "call",
+      "step",
+      "eval",
+      "stop",
+      "fix"
+     ]
+    ],
+    [
+     "error-first",
+     [
+      "set-bp",
+      "source",
+      "error-first-1",
+      "error-first-2",
+      "step",
+      "eval",
+      "stop",
+      "fix"
+     ]
+    ],
+    [
+     "no-source",
+     [
+      "set-bp",
+      "source",
+      "call",
+      "no-source-1",
+      "eval",
+      "stop",
+      "fix"
+     ]
+    ],
+    [
+     "edit-paused",
+     [
+      "set-bp",
+      "source",
+      "call",
+      "step",
+      "edit-paused-1",
+      "stop",
+      "fix"
+     ]
+    ],
+    [
+     "continue",
+     [
+      "set-bp",
+      "source",
+      "call",
+      "step",
+      "continue-1",
+      "fix"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-doc-01": {
+   "candidates": [
+    {
+     "anchor": "pdf",
+     "key": "after:render:running",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "html",
+     "key": "external:quarto@html",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "pdf",
+     "key": "external:quarto@pdf",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "chunk",
+     "key": "external:r@chunk",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "html",
+     "key": "object:render:failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "html",
+     "key": "object:render:stopped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "render",
+     "key": "object:render:succeeded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "pdf",
+     "key": "reverse:render:succeeded>running",
+     "kind": "reverse",
+     "status": "open"
+    },
+    {
+     "anchor": "render-pdf",
+     "key": "silent:ana@render-pdf",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "chunk",
+      "render",
+      "html",
+      "render-pdf",
+      "pdf"
+     ]
+    ],
+    [
+     "chunk-error",
+     [
+      "chunk",
+      "render",
+      "chunk-error-1",
+      "chunk-error-2",
+      "render",
+      "html",
+      "render-pdf",
+      "pdf"
+     ]
+    ],
+    [
+     "session-only",
+     [
+      "chunk",
+      "render",
+      "session-only-1",
+      "render",
+      "html",
+      "render-pdf",
+      "pdf"
+     ]
+    ],
+    [
+     "stopped",
+     [
+      "chunk",
+      "render",
+      "stopped-1"
+     ]
+    ],
+    [
+     "popup-blocked",
+     [
+      "chunk",
+      "render",
+      "popup-blocked-1",
+      "popup-blocked-2",
+      "render-pdf",
+      "pdf"
+     ]
+    ],
+    [
+     "no-latex",
+     [
+      "chunk",
+      "render",
+      "html",
+      "render-pdf",
+      "no-latex-1",
+      "no-latex-2",
+      "render-pdf",
+      "pdf"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "chunk",
+      "render",
+      "html",
+      "render-pdf",
+      "no-latex-1",
+      "offline-1"
+     ]
+    ],
+    [
+     "latex-fails",
+     [
+      "chunk",
+      "render",
+      "html",
+      "render-pdf",
+      "latex-fails-1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [
+    "condition:low-memory",
+    "condition:workspace-restored",
+    "object:script:untitled",
+    "object:session:suspended",
+    "screen:Source:breakpoint-deferred",
+    "screen:Source:conflict-markers",
+    "screen:Source:diagnostics",
+    "screen:Source:missing-package-banner",
+    "screen:Source:read-only-code",
+    "screen:Viewer:shiny-greyed",
+    "screen:Viewer:shiny-running"
+   ],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-doc-02": {
+   "candidates": [
+    {
+     "anchor": "draw",
+     "key": "external:r@draw",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "input:file-name@save",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "input:height@save",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "input:width@save",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "draw",
+      "export",
+      "save"
+     ]
+    ],
+    [
+     "pane-small",
+     [
+      "pane-small-1",
+      "pane-small-2",
+      "draw",
+      "export",
+      "save"
+     ]
+    ],
+    [
+     "earlier-plot",
+     [
+      "draw",
+      "earlier-plot-1",
+      "export",
+      "save"
+     ]
+    ],
+    [
+     "plots-empty",
+     [
+      "draw",
+      "plots-empty-1",
+      "draw",
+      "export",
+      "save"
+     ]
+    ],
+    [
+     "overwrite",
+     [
+      "draw",
+      "export",
+      "overwrite-1",
+      "save"
+     ]
+    ],
+    [
+     "tiny-text",
+     [
+      "draw",
+      "export",
+      "tiny-text-1",
+      "tiny-text-2"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "overwrite",
+    "plots-empty"
+   ],
+   "stale": [],
+   "suggestions": {
+    "overwrite": [
+     "input:file-name@save",
+     "input:height@save",
+     "input:width@save"
+    ],
+    "tiny-text": [
+     "input:file-name@save",
+     "input:height@save",
+     "input:width@save"
+    ]
+   },
+   "unpredicted": [
+    "earlier-plot",
+    "overwrite",
+    "plots-empty",
+    "tiny-text"
+   ]
+  },
+  "uc-git-01": {
+   "candidates": [
+    {
+     "anchor": "push",
+     "key": "after:repo:modified",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "push",
+     "key": "external:git-host@push",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "commit",
+     "key": "input:message@commit",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "stage",
+     "key": "object:repo:clean",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pane",
+     "key": "object:repo:conflicted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "push",
+     "key": "object:repo:diverged",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pane",
+     "key": "object:repo:none",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pane",
+     "key": "object:repo:staged",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stage",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stage",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "pane",
+      "stage",
+      "commit",
+      "push"
+     ]
+    ],
+    [
+     "no-repo",
+     [
+      "no-repo-1",
+      "no-repo-2",
+      "pane",
+      "stage",
+      "commit",
+      "push"
+     ]
+    ],
+    [
+     "unsaved",
+     [
+      "pane",
+      "unsaved-1",
+      "commit",
+      "push"
+     ]
+    ],
+    [
+     "auth",
+     [
+      "pane",
+      "stage",
+      "commit",
+      "auth-1",
+      "auth-2",
+      "push"
+     ]
+    ],
+    [
+     "behind",
+     [
+      "pane",
+      "stage",
+      "commit",
+      "behind-1",
+      "behind-2",
+      "push"
+     ]
+    ],
+    [
+     "conflict",
+     [
+      "pane",
+      "stage",
+      "commit",
+      "behind-1",
+      "conflict-1",
+      "conflict-2",
+      "commit",
+      "push"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "pane",
+      "stage",
+      "commit",
+      "offline-1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-pkg-01": {
+   "candidates": [
+    {
+     "anchor": "install",
+     "key": "external:cran@install",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
+     "key": "external:cran@unpack",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "install",
+     "key": "external:r@install",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "load",
+     "key": "external:r@load",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "unpack",
+     "key": "external:r@unpack",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:package:broken",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "load",
+     "key": "object:package:installed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load",
+     "key": "object:package:installing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:package:not-installed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "load",
+     "key": "object:package:outdated",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "banner",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "banner",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "banner",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "load",
+     "key": "silent:ana@load",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "banner",
+      "install",
+      "unpack",
+      "load"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "banner",
+      "offline-1"
+     ]
+    ],
+    [
+     "dep-loaded",
+     [
+      "banner",
+      "dep-loaded-1",
+      "dep-loaded-2",
+      "unpack",
+      "load"
+     ]
+    ],
+    [
+     "no-restart",
+     [
+      "banner",
+      "no-restart-1",
+      "no-restart-2"
+     ]
+    ],
+    [
+     "no-binary",
+     [
+      "banner",
+      "install",
+      "no-binary-1",
+      "no-binary-2",
+      "unpack",
+      "load"
+     ]
+    ],
+    [
+     "no-compiler",
+     [
+      "banner",
+      "install",
+      "no-binary-1",
+      "no-compiler-1"
+     ]
+    ],
+    [
+     "not-writable",
+     [
+      "banner",
+      "install",
+      "not-writable-1",
+      "not-writable-2",
+      "unpack",
+      "load"
+     ]
+    ],
+    [
+     "lock",
+     [
+      "banner",
+      "install",
+      "lock-1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [
+    "condition:low-memory",
+    "condition:workspace-restored",
+    "object:script:untitled",
+    "object:session:suspended",
+    "screen:Packages:renv-library",
+    "screen:Packages:renv-out-of-sync",
+    "screen:Source:breakpoint-deferred",
+    "screen:Source:conflict-markers",
+    "screen:Source:diagnostics",
+    "screen:Source:read-only-code"
+   ],
+   "suggestions": {
+    "not-writable": [
+     "external:cran@unpack",
+     "external:r@unpack"
+    ]
+   },
+   "unpredicted": []
+  },
+  "uc-pkg-02": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "external:cran@confirm",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "external:r@confirm",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "open",
+     "key": "external:r@open",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "restore",
+     "key": "external:r@restore",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "restored",
+     "key": "external:r@restored",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "external:r@run",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:library:out-of-sync",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:library:restore-failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:library:restoring",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:library:synced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:package:broken",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:package:installing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:package:loaded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:package:not-installed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:package:outdated",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:idle",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "silent:ana@run",
+     "kind": "silent",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:proceed:n",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "restore",
+      "confirm",
+      "restored",
+      "run"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "offline-1"
+     ]
+    ],
+    [
+     "r-version",
+     [
+      "r-version-1",
+      "restore",
+      "confirm",
+      "restored",
+      "run"
+     ]
+    ],
+    [
+     "declines",
+     [
+      "open",
+      "restore",
+      "declines-1"
+     ]
+    ],
+    [
+     "compile-fails",
+     [
+      "open",
+      "restore",
+      "confirm",
+      "compile-fails-1",
+      "compile-fails-2",
+      "run"
+     ]
+    ],
+    [
+     "no-compiler",
+     [
+      "open",
+      "restore",
+      "confirm",
+      "no-compiler-1"
+     ]
+    ],
+    [
+     "private-repo",
+     [
+      "open",
+      "restore",
+      "confirm",
+      "private-repo-1",
+      "private-repo-2",
+      "restore",
+      "confirm",
+      "restored",
+      "run"
+     ]
+    ],
+    [
+     "later-install",
+     [
+      "open",
+      "restore",
+      "confirm",
+      "restored",
+      "run",
+      "later-install-1",
+      "later-install-2"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-run-01": {
+   "candidates": [
+    {
+     "anchor": "plot",
+     "key": "external:r@plot",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "external:r@read",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "summarise",
+     "key": "external:r@summarise",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "summarise",
+     "key": "input:expression@summarise",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "summarise",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "read",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "not-applicable"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "read",
+      "view",
+      "summarise",
+      "plot",
+      "save"
+     ]
+    ],
+    [
+     "line-errors",
+     [
+      "line-errors-1",
+      "line-errors-2",
+      "view",
+      "summarise",
+      "plot",
+      "save"
+     ]
+    ],
+    [
+     "pkg-missing",
+     [
+      "pkg-missing-1",
+      "pkg-missing-2",
+      "read",
+      "view",
+      "summarise",
+      "plot",
+      "save"
+     ]
+    ],
+    [
+     "wide-data",
+     [
+      "read",
+      "wide-data-1",
+      "summarise",
+      "plot",
+      "save"
+     ]
+    ],
+    [
+     "incomplete",
+     [
+      "read",
+      "view",
+      "incomplete-1",
+      "incomplete-2",
+      "summarise",
+      "plot",
+      "save"
+     ]
+    ],
+    [
+     "still-running",
+     [
+      "read",
+      "view",
+      "still-running-1",
+      "plot",
+      "save"
+     ]
+    ],
+    [
+     "pane-small",
+     [
+      "read",
+      "view",
+      "summarise",
+      "pane-small-1",
+      "pane-small-2",
+      "save"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "wide-data"
+   ],
+   "stale": [
+    "object:script:untitled",
+    "object:session:suspended",
+    "screen:Plots:empty",
+    "screen:Source:breakpoint-deferred",
+    "screen:Source:conflict-markers",
+    "screen:Source:read-only-code"
+   ],
+   "suggestions": {
+    "pkg-missing": [
+     "external:r@read"
+    ]
+   },
+   "unpredicted": [
+    "pkg-missing",
+    "wide-data"
+   ]
+  },
+  "uc-run-02": {
+   "candidates": [
+    {
+     "anchor": "done",
+     "key": "external:r@done",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "fix",
+     "key": "external:r@fix",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "source",
+     "key": "external:r@source",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "stop",
+     "key": "external:r@stop",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:run-in:background-job",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "source",
+      "stale",
+      "stop",
+      "fix",
+      "done"
+     ]
+    ],
+    [
+     "bg-job",
+     [
+      "bg-job-1",
+      "bg-job-2"
+     ]
+    ],
+    [
+     "wont-stop",
+     [
+      "source",
+      "stale",
+      "wont-stop-1",
+      "wont-stop-2",
+      "fix",
+      "done"
+     ]
+    ],
+    [
+     "late-interrupt",
+     [
+      "source",
+      "stale",
+      "late-interrupt-1",
+      "fix",
+      "done"
+     ]
+    ],
+    [
+     "out-of-memory",
+     [
+      "source",
+      "stale",
+      "stop",
+      "fix",
+      "out-of-memory-1"
+     ]
+    ],
+    [
+     "types-ahead",
+     [
+      "source",
+      "stale",
+      "stop",
+      "fix",
+      "types-ahead-1",
+      "done"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "late-interrupt"
+   ]
+  },
+  "uc-session-01": {
+   "candidates": [
+    {
+     "anchor": "done",
+     "key": "external:r@done",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "external:r@start",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "drop",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "drop",
+     "key": "object:session:idle",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:suspended",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "start",
+      "drop",
+      "return",
+      "done"
+     ]
+    ],
+    [
+     "signin-expired",
+     [
+      "start",
+      "drop",
+      "signin-expired-1",
+      "signin-expired-2",
+      "done"
+     ]
+    ],
+    [
+     "suspended",
+     [
+      "start",
+      "drop",
+      "suspended-1",
+      "suspended-2"
+     ]
+    ],
+    [
+     "dead-pointer",
+     [
+      "start",
+      "drop",
+      "suspended-1",
+      "dead-pointer-1"
+     ]
+    ],
+    [
+     "cannot-load",
+     [
+      "start",
+      "drop",
+      "suspended-1",
+      "cannot-load-1"
+     ]
+    ],
+    [
+     "killed",
+     [
+      "start",
+      "drop",
+      "killed-1"
+     ]
+    ],
+    [
+     "still-down",
+     [
+      "start",
+      "drop",
+      "still-down-1"
+     ]
+    ],
+    [
+     "elsewhere",
+     [
+      "start",
+      "drop",
+      "elsewhere-1",
+      "done"
+     ]
+    ],
+    [
+     "sim-failed",
+     [
+      "start",
+      "drop",
+      "return",
+      "sim-failed-1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "dead-pointer",
+    "still-down"
+   ],
+   "stale": [
+    "condition:low-memory",
+    "condition:r-version-mismatch",
+    "condition:workspace-restored"
+   ],
+   "suggestions": {},
+   "unpredicted": [
+    "dead-pointer",
+    "signin-expired",
+    "still-down"
+   ]
+  },
+  "uc-session-02": {
+   "candidates": [
+    {
+     "anchor": "rebuild",
+     "key": "after:session:busy",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "crash",
+     "key": "external:r@crash",
+     "kind": "external",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "new-session",
+     "key": "external:r@new-session",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "rebuild",
+     "key": "external:r@rebuild",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:saved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "new-session",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "new-session",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:idle",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "rebuild",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "rebuild",
+     "key": "reverse:session:idle>busy",
+     "kind": "reverse",
+     "status": "open"
+    },
+    {
+     "anchor": "new-session",
+     "key": "silent:ana@new-session",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "crash",
+      "new-session",
+      "recovered",
+      "save",
+      "rebuild"
+     ]
+    ],
+    [
+     "crash-on-start",
+     [
+      "crash",
+      "crash-on-start-1",
+      "crash-on-start-2",
+      "recovered",
+      "save",
+      "rebuild"
+     ]
+    ],
+    [
+     "lost-seconds",
+     [
+      "crash",
+      "new-session",
+      "lost-seconds-1",
+      "save",
+      "rebuild"
+     ]
+    ],
+    [
+     "crash-again",
+     [
+      "crash",
+      "new-session",
+      "recovered",
+      "save",
+      "crash-again-1"
+     ]
+    ],
+    [
+     "results-lost",
+     [
+      "crash",
+      "new-session",
+      "recovered",
+      "save",
+      "results-lost-1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "results-lost"
+   ],
+   "stale": [],
+   "suggestions": {
+    "results-lost": [
+     "external:r@rebuild"
+    ]
+   },
+   "unpredicted": [
+    "results-lost"
+   ]
+  },
+  "uc-session-03": {
+   "candidates": [
+    {
+     "anchor": "site-install",
+     "key": "backout@site-install",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "site-install",
+     "key": "external:cran@site-install",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "external:git-host@clone",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "external:r@first-chunk",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "site-install",
+     "key": "external:r@site-install",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "clone",
+     "key": "input:git-url@clone",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "site-install",
+     "key": "object:package:broken",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:package:installed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:package:installing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "site-install",
+     "key": "object:package:not-installed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:package:outdated",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:repo:diverged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:repo:modified",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:suspended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "students-clone",
+     "key": "silent:student@students-clone",
+     "kind": "silent",
+     "status": "handled"
+    },
+    {
+     "anchor": "clone",
+     "key": "silent:tess@clone",
+     "kind": "silent",
+     "status": "not-applicable"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "site-install",
+      "clone",
+      "students-clone",
+      "first-chunk"
+     ]
+    ],
+    [
+     "not-in-group",
+     [
+      "site-install",
+      "clone",
+      "not-in-group-1",
+      "not-in-group-2",
+      "students-clone",
+      "first-chunk"
+     ]
+    ],
+    [
+     "clone-fails",
+     [
+      "site-install",
+      "clone-fails-1",
+      "clone",
+      "students-clone",
+      "first-chunk"
+     ]
+    ],
+    [
+     "over-memory",
+     [
+      "site-install",
+      "clone",
+      "students-clone",
+      "over-memory-1",
+      "first-chunk"
+     ]
+    ],
+    [
+     "personal-copy",
+     [
+      "site-install",
+      "clone",
+      "students-clone",
+      "personal-copy-1",
+      "personal-copy-2",
+      "first-chunk"
+     ]
+    ],
+    [
+     "stuck",
+     [
+      "site-install",
+      "clone",
+      "students-clone",
+      "stuck-1",
+      "first-chunk"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-settings-01": {
+   "candidates": [
+    {
+     "anchor": "rebind",
+     "key": "input:keys@rebind",
+     "kind": "input",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "find",
+      "rebind",
+      "apply"
+     ]
+    ],
+    [
+     "key-conflict",
+     [
+      "find",
+      "key-conflict-1",
+      "apply"
+     ]
+    ],
+    [
+     "browser-keys",
+     [
+      "find",
+      "rebind",
+      "browser-keys-1"
+     ]
+    ],
+    [
+     "other-computer",
+     [
+      "find",
+      "rebind",
+      "other-computer-1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "other-computer"
+   ]
+  },
+  "uc-shiny-01": {
+   "candidates": [
+    {
+     "anchor": "reload",
+     "key": "external:r@reload",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "run",
+     "key": "external:r@run",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "use",
+     "key": "external:r@use",
+     "kind": "external",
+     "status": "rule"
+    },
+    {
+     "anchor": "reload",
+     "key": "object:app:greyed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "object:app:running",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:debugging",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:run-in:background-job",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "run",
+      "use",
+      "edit",
+      "reload",
+      "stop"
+     ]
+    ],
+    [
+     "wont-start",
+     [
+      "wont-start-1",
+      "edit",
+      "reload",
+      "stop"
+     ]
+    ],
+    [
+     "bg-job",
+     [
+      "bg-job-1"
+     ]
+    ],
+    [
+     "reactive-error",
+     [
+      "run",
+      "reactive-error-1",
+      "edit",
+      "reload",
+      "stop"
+     ]
+    ],
+    [
+     "line-while-running",
+     [
+      "run",
+      "line-while-running-1",
+      "stop"
+     ]
+    ],
+    [
+     "browser-call",
+     [
+      "run",
+      "browser-call-1",
+      "browser-call-2",
+      "use",
+      "edit",
+      "reload",
+      "stop"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  }
+ },
+ "warnings": [
+  "uc-build-01 old-copy: answers object:package:loaded, which is not asked here",
+  "uc-doc-02 earlier-plot: answers screen:Plots:history, which is not asked here",
+  "uc-git-01 no-repo-2: repo is modified, step says from none",
+  "uc-pkg-01 dep-loaded: answers object:package:loaded, which is not asked here",
+  "uc-pkg-01 no-binary: answers screen:Install packages dialog:compile-prompt, which is not asked here",
+  "uc-run-01 incomplete: answers screen:Console:continuation, which is not asked here",
+  "uc-run-01 pkg-missing: answers object:package:not-installed, which is not asked here",
+  "uc-session-01 signin-expired: answers screen:Sign in:expired, which is not asked here",
+  "uc-session-02 crash-again: answers extension:crash, which is not asked here",
+  "uc-session-03 first-chunk: session#student is crashed, step says from idle",
+  "uc-session-03 first-chunk: session#student is ended, step says from idle"
+ ]
+}

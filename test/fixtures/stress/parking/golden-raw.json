@@ -1,0 +1,1107 @@
+{
+ "conditionQuestions": {
+  "condition:first-run": "open",
+  "condition:location-off": "open",
+  "condition:notifications-off": "open",
+  "condition:offline": "open",
+  "condition:other-device": "open",
+  "condition:refunds=none": "open",
+  "condition:signed-out": "handled"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:End sheet:too-small": "handled",
+  "screen:Extend sheet:capped": "handled",
+  "screen:Pay sheet:checking": "handled",
+  "screen:Pay sheet:no-method": "handled",
+  "screen:Receipt:refund-pending": "handled",
+  "screen:Session setup:no-vehicle": "handled",
+  "screen:Session setup:over-max": "handled",
+  "screen:Session setup:until-free": "handled",
+  "screen:Session:at-max": "handled",
+  "screen:Session:syncing": "handled",
+  "screen:Zone map:not-found": "handled"
+ },
+ "uncaused": [],
+ "unreached": [],
+ "useCases": {
+  "uc-enforce-01": {
+   "candidates": [
+    {
+     "anchor": "scan",
+     "key": "backout@scan",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "lookup",
+     "key": "external:city@lookup",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "scan",
+     "key": "input:plate@scan",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "result",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "result",
+     "key": "object:session:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "result",
+     "key": "object:session:none",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "scan",
+     "key": "object:zone:free",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "scan",
+     "key": "object:zone:no-parking",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "next",
+     "key": "silent:officer@next",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "scan",
+      "lookup",
+      "result",
+      "next"
+     ]
+    ],
+    [
+     "free",
+     [
+      null,
+      "fz1"
+     ]
+    ],
+    [
+     "down",
+     [
+      "scan",
+      "dn1"
+     ]
+    ],
+    [
+     "unpaid",
+     [
+      "scan",
+      "lookup",
+      null,
+      "up1",
+      "up2"
+     ]
+    ],
+    [
+     "grace",
+     [
+      "scan",
+      "lookup",
+      null,
+      "gr1"
+     ]
+    ],
+    [
+     "other-zone",
+     [
+      "scan",
+      "lookup",
+      "oz1",
+      "oz2"
+     ]
+    ],
+    [
+     "just-paid",
+     [
+      "scan",
+      "lookup",
+      null,
+      "jp1"
+     ]
+    ],
+    [
+     "typo",
+     [
+      "scan",
+      "lookup",
+      "ty1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "down": [
+     "external:city@lookup"
+    ]
+   },
+   "unpredicted": [
+    "down",
+    "other-zone",
+    "typo"
+   ]
+  },
+  "uc-park-01": {
+   "candidates": [
+    {
+     "anchor": "started",
+     "key": "after:session:ended",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "started",
+     "key": "external:city@started",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "zone",
+     "key": "input:zone-number@zone",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "started",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "started",
+     "key": "object:session:expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "zone",
+     "key": "object:zone:free",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "zone",
+     "key": "object:zone:no-parking",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "zone",
+      "vehicle",
+      "duration",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "no-location",
+     [
+      "nl1",
+      "zone",
+      "vehicle",
+      "duration",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "no-signal",
+     [
+      "ns1"
+     ]
+    ],
+    [
+     "not-found",
+     [
+      "open",
+      "nf1",
+      "zone",
+      "vehicle",
+      "duration",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "free-now",
+     [
+      "open",
+      null,
+      "fn1"
+     ]
+    ],
+    [
+     "no-parking",
+     [
+      "open",
+      null,
+      "np1"
+     ]
+    ],
+    [
+     "no-vehicle",
+     [
+      "open",
+      "zone",
+      "nv1",
+      "nv2",
+      "duration",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "other-car",
+     [
+      "open",
+      "zone",
+      "oc1",
+      "duration",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "already",
+     [
+      "open",
+      "zone",
+      null,
+      "al1"
+     ]
+    ],
+    [
+     "over-max",
+     [
+      "open",
+      "zone",
+      "vehicle",
+      "ov1",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "into-free",
+     [
+      "open",
+      "zone",
+      "vehicle",
+      "if1",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "into-no-parking",
+     [
+      "open",
+      "zone",
+      "vehicle",
+      "ip1",
+      "pay",
+      "started"
+     ]
+    ],
+    [
+     "city-down",
+     [
+      "open",
+      "zone",
+      "vehicle",
+      "duration",
+      "pay",
+      "cd1"
+     ]
+    ],
+    [
+     "wrong",
+     [
+      "open",
+      "zone",
+      "vehicle",
+      "duration",
+      "pay",
+      "started",
+      "wr1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "city-down",
+    "into-free",
+    "into-no-parking",
+    "not-found",
+    "over-max"
+   ],
+   "stale": [],
+   "suggestions": {
+    "city-down": [
+     "external:city@started"
+    ],
+    "not-found": [
+     "input:zone-number@zone"
+    ],
+    "wrong": [
+     "external:city@started"
+    ]
+   },
+   "unpredicted": [
+    "already",
+    "city-down",
+    "into-free",
+    "into-no-parking",
+    "not-found",
+    "other-car",
+    "over-max",
+    "wrong"
+   ]
+  },
+  "uc-park-02": {
+   "candidates": [
+    {
+     "anchor": "extended",
+     "key": "edit:session",
+     "kind": "edit",
+     "status": "handled"
+    },
+    {
+     "anchor": "extended",
+     "key": "external:city@extended",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "warn",
+     "key": "external:push@warn",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "warn",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "warn",
+     "key": "object:session:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "warn",
+     "key": "object:session:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "warn",
+     "key": "object:zone:free",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "warn",
+     "key": "object:zone:no-parking",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:driver@open",
+     "kind": "silent",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "warn",
+      "open",
+      "more",
+      "pay",
+      "extended"
+     ]
+    ],
+    [
+     "notif-off",
+     [
+      "no1"
+     ]
+    ],
+    [
+     "early",
+     [
+      "ea1",
+      "more",
+      "pay",
+      "extended"
+     ]
+    ],
+    [
+     "ignored",
+     [
+      "warn",
+      "ig1"
+     ]
+    ],
+    [
+     "too-late",
+     [
+      "warn",
+      null,
+      "tl1"
+     ]
+    ],
+    [
+     "at-max",
+     [
+      "warn",
+      "open",
+      "am1"
+     ]
+    ],
+    [
+     "capped",
+     [
+      "warn",
+      "open",
+      "cp1",
+      "pay",
+      "extended"
+     ]
+    ],
+    [
+     "into-free",
+     [
+      "warn",
+      "open",
+      "xf1",
+      "pay",
+      "extended"
+     ]
+    ],
+    [
+     "pay-fails",
+     [
+      "warn",
+      "open",
+      "more",
+      "pf1"
+     ]
+    ],
+    [
+     "city-down",
+     [
+      "warn",
+      "open",
+      "more",
+      "pay",
+      "xc1"
+     ]
+    ],
+    [
+     "no-warn",
+     [
+      "nw1"
+     ]
+    ],
+    [
+     "elsewhere",
+     [
+      "warn",
+      "open",
+      "el1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "at-max",
+    "capped"
+   ],
+   "stale": [],
+   "suggestions": {
+    "early": [
+     "external:push@warn"
+    ],
+    "notif-off": [
+     "external:push@warn"
+    ]
+   },
+   "unpredicted": [
+    "at-max",
+    "capped",
+    "early",
+    "into-free",
+    "pay-fails"
+   ]
+  },
+  "uc-park-03": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "backout@confirm",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "external:city@confirm",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "refund",
+     "key": "external:payments@refund",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "refund",
+     "key": "object:payment:disputed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "refund",
+     "key": "object:payment:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "refund",
+     "key": "object:payment:refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:session:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:none",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "end",
+      "confirm",
+      "refund"
+     ]
+    ],
+    [
+     "expired",
+     [
+      null,
+      "ex1"
+     ]
+    ],
+    [
+     "no-refund",
+     [
+      "open",
+      "nr1",
+      "nr2"
+     ]
+    ],
+    [
+     "too-small",
+     [
+      "open",
+      "ts1",
+      "ts2"
+     ]
+    ],
+    [
+     "keep",
+     [
+      "open",
+      "end",
+      "ke1"
+     ]
+    ],
+    [
+     "refund-fails",
+     [
+      "open",
+      "end",
+      "confirm",
+      "rf1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "refund-fails"
+   ],
+   "stale": [],
+   "suggestions": {
+    "keep": [
+     "backout@confirm",
+     "external:city@confirm"
+    ],
+    "refund-fails": [
+     "external:payments@refund"
+    ]
+   },
+   "unpredicted": [
+    "keep",
+    "refund-fails"
+   ]
+  },
+  "uc-park-04": {
+   "candidates": [
+    {
+     "anchor": "warn",
+     "key": "after:payment:refunded",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "warn",
+     "key": "after:session:ended",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "charge",
+     "key": "external:carrier@charge",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "reply",
+     "key": "external:carrier@reply",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "external:carrier@send",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "warn",
+     "key": "external:carrier@warn",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "reply",
+     "key": "external:city@reply",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "input:minutes@send",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "input:plate@send",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "input:zone@send",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "charge",
+     "key": "object:payment:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "charge",
+     "key": "object:payment:disputed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "reply",
+     "key": "object:session:expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "object:zone:free",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:zone:no-parking",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "send",
+      "charge",
+      "reply",
+      "warn"
+     ]
+    ],
+    [
+     "bad-format",
+     [
+      "bf1",
+      "send",
+      "charge",
+      "reply",
+      "warn"
+     ]
+    ],
+    [
+     "unknown-zone",
+     [
+      "uz1",
+      "send",
+      "charge",
+      "reply",
+      "warn"
+     ]
+    ],
+    [
+     "no-minutes",
+     [
+      "send",
+      "nm1",
+      "charge",
+      "reply",
+      "warn"
+     ]
+    ],
+    [
+     "over-max",
+     [
+      "send",
+      "om1",
+      "charge",
+      "reply",
+      "warn"
+     ]
+    ],
+    [
+     "free",
+     [
+      null,
+      "fr1"
+     ]
+    ],
+    [
+     "no-parking",
+     [
+      null,
+      "zp1"
+     ]
+    ],
+    [
+     "already",
+     [
+      null,
+      "ar1"
+     ]
+    ],
+    [
+     "no-billing",
+     [
+      "send",
+      "nb1"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "send",
+      "charge",
+      "reply",
+      "na1"
+     ]
+    ],
+    [
+     "more",
+     [
+      "send",
+      "charge",
+      "reply",
+      "warn",
+      "mo1"
+     ]
+    ],
+    [
+     "stop",
+     [
+      "send",
+      "charge",
+      "reply",
+      "sp1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "already": [
+     "external:carrier@send",
+     "input:minutes@send",
+     "input:plate@send",
+     "input:zone@send"
+    ],
+    "bad-format": [
+     "external:carrier@send",
+     "input:minutes@send",
+     "input:plate@send",
+     "input:zone@send"
+    ],
+    "more": [
+     "external:carrier@warn"
+    ],
+    "no-answer": [
+     "external:carrier@reply",
+     "external:city@reply"
+    ],
+    "no-minutes": [
+     "external:carrier@send",
+     "input:minutes@send",
+     "input:plate@send",
+     "input:zone@send"
+    ],
+    "over-max": [
+     "external:carrier@send",
+     "input:minutes@send",
+     "input:plate@send",
+     "input:zone@send"
+    ],
+    "unknown-zone": [
+     "external:carrier@send",
+     "input:minutes@send",
+     "input:plate@send",
+     "input:zone@send"
+    ]
+   },
+   "unpredicted": [
+    "already",
+    "bad-format",
+    "more",
+    "no-answer",
+    "no-minutes",
+    "over-max",
+    "unknown-zone"
+   ]
+  },
+  "uc-pay-01": {
+   "candidates": [
+    {
+     "anchor": "charge",
+     "key": "after:payment:refunded",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "review",
+     "key": "backout@review",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "charge",
+     "key": "external:payments@charge",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "charge",
+     "key": "object:payment:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "charge",
+     "key": "object:payment:disputed",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "review",
+      "charge"
+     ]
+    ],
+    [
+     "no-method",
+     [
+      "nm1",
+      "nm2",
+      "review",
+      "charge"
+     ]
+    ],
+    [
+     "other-method",
+     [
+      "om1",
+      "review",
+      "charge"
+     ]
+    ],
+    [
+     "cancel",
+     [
+      "ca1"
+     ]
+    ],
+    [
+     "declined",
+     [
+      "review",
+      "de1",
+      "review",
+      "charge"
+     ]
+    ],
+    [
+     "slow",
+     [
+      "review",
+      "sl1"
+     ]
+    ],
+    [
+     "bank-check",
+     [
+      "review",
+      "bc1",
+      "charge"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "slow"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bank-check": [
+     "external:payments@charge"
+    ],
+    "cancel": [
+     "backout@review"
+    ],
+    "no-method": [
+     "backout@review"
+    ],
+    "other-method": [
+     "backout@review"
+    ],
+    "slow": [
+     "external:payments@charge"
+    ]
+   },
+   "unpredicted": [
+    "bank-check",
+    "cancel",
+    "other-method",
+    "slow"
+   ]
+  }
+ },
+ "warnings": [
+  "uc-pay-01 charge: payment is declined, step says from none"
+ ]
+}

@@ -1,0 +1,257 @@
+{
+  "id": "uc-cov-01",
+  "title": "Clear the open branches in one sitting",
+  "goal": "missing",
+  "origin": "spec",
+  "trigger": "Coverage says 40 branches are open and most look like repeats.",
+  "outcome": "Noise is dismissed with a reason, repeated answers are one rule, and the real ones are with Claude.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "start": {
+    "objects": {
+      "branch": "open",
+      "branch#repeat": "open",
+      "request": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Open Coverage; group by candidate.",
+      "response": "\"The request is cancelled\" is open in 6 use cases.",
+      "screen": "Coverage",
+      "screenState": "open",
+      "objects": [
+        "branch"
+      ],
+      "ends": {
+        "screen": "Coverage",
+        "screenState": "by-candidate"
+      }
+    },
+    {
+      "id": "bulk",
+      "actor": "owner",
+      "action": "Tick four rows that plainly do not apply, click Not applicable…, type one reason, Save.",
+      "response": "Four files are written in turn and named. The rows move to Decided, each with Reopen.",
+      "screen": "Coverage",
+      "screenState": "selection",
+      "ends": {
+        "screen": "Coverage",
+        "screenState": "reason-form"
+      },
+      "transitions": [
+        {
+          "object": "branch",
+          "from": "open",
+          "to": "not-applicable"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "actor": "owner",
+      "action": "Tick every row of \"The request is cancelled\" and click Make a rule.",
+      "response": "A form: rule text, what it decides, where it applies, and \"closes 6 branches in 6 use cases\".",
+      "screen": "Coverage",
+      "screenState": "selection",
+      "ends": {
+        "screen": "Coverage",
+        "screenState": "rule-form"
+      }
+    },
+    {
+      "id": "rule",
+      "actor": "owner",
+      "action": "Write the rule, Save.",
+      "response": "project.json is written. Each row says \"by rule r-cancel\".",
+      "screen": "Coverage",
+      "screenState": "rule-form",
+      "transitions": [
+        {
+          "object": "branch#repeat",
+          "from": "open",
+          "to": "rule"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "actor": "owner",
+      "action": "In the one use case where the rule is wrong, click Keep open and say why.",
+      "response": "That branch is open again there, with the reason.",
+      "screen": "Map",
+      "screenState": "lanes",
+      "transitions": [
+        {
+          "object": "branch#repeat",
+          "from": "rule",
+          "to": "open"
+        }
+      ]
+    },
+    {
+      "id": "draft-all",
+      "actor": "owner",
+      "action": "Back in Coverage, click Ask Claude to draft them.",
+      "response": "One request carrying nine candidates is queued.",
+      "screen": "Coverage",
+      "screenState": "open",
+      "transitions": [
+        {
+          "object": "request",
+          "from": "none",
+          "to": "queued"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "has-draft",
+      "at": "bulk",
+      "when": "One of the ticked rows already has a draft or a running request.",
+      "answers": [
+        "decided-with-draft"
+      ],
+      "steps": [
+        {
+          "id": "hd1",
+          "actor": "owner",
+          "action": "Save.",
+          "response": "The branch is decided. A request asking about it is cancelled; the spec says nothing about a ready draft or a working request.",
+          "screen": "Coverage",
+          "screenState": "reason-form",
+          "transitions": [
+            {
+              "object": "branch",
+              "from": "open",
+              "to": "not-applicable"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "select"
+      }
+    },
+    {
+      "id": "partial",
+      "at": "bulk",
+      "when": "One of the four files changed on disk.",
+      "on": "condition:file-changed",
+      "steps": [
+        {
+          "id": "pa1",
+          "actor": "owner",
+          "action": "Save.",
+          "response": "Three are written; the fourth is reported as failed, with its two values.",
+          "screen": "Coverage",
+          "screenState": "partial"
+        }
+      ],
+      "end": {
+        "rejoin": "select"
+      }
+    },
+    {
+      "id": "reopen",
+      "at": "bulk",
+      "when": "One of the four was a mistake.",
+      "mode": "after",
+      "answers": [
+        "reopen"
+      ],
+      "steps": [
+        {
+          "id": "ro1",
+          "actor": "owner",
+          "action": "Click Reopen on the row.",
+          "response": "The decision is deleted; the branch is open.",
+          "screen": "Coverage",
+          "screenState": "open",
+          "transitions": [
+            {
+              "object": "branch",
+              "from": "not-applicable",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "select"
+      }
+    },
+    {
+      "id": "wider",
+      "at": "rule",
+      "when": "The rule would close branches the owner did not tick.",
+      "answers": [
+        "rule-reach"
+      ],
+      "steps": [
+        {
+          "id": "wi1",
+          "actor": "owner",
+          "action": "Read \"closes 11 branches in 8 use cases\"; narrow \"applies to\".",
+          "response": "The count drops to 6.",
+          "screen": "Coverage",
+          "screenState": "rule-form"
+        }
+      ],
+      "end": {
+        "rejoin": "rule"
+      }
+    },
+    {
+      "id": "some",
+      "at": "draft-all",
+      "when": "The draft comes back with nine extensions and the owner wants seven.",
+      "mode": "after",
+      "answers": [
+        "accept-part"
+      ],
+      "steps": [
+        {
+          "id": "so1",
+          "actor": "owner",
+          "action": "Open the draft.",
+          "response": "One Accept for all nine. Accept the rest is only for stale ops.",
+          "screen": "Accept dialog",
+          "screenState": "summary"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Revise, or accept and remove two."
+      }
+    },
+    {
+      "id": "later",
+      "at": "bulk",
+      "when": "The owner cannot decide a group now.",
+      "answers": [
+        "later"
+      ],
+      "steps": [
+        {
+          "id": "la1",
+          "actor": "owner",
+          "action": "In the Inbox, click Later on \"6 open branches in Plan the week\".",
+          "response": "Set aside. It \"comes back when its content changes\": every new or closed branch in that use case changes it.",
+          "screen": "Inbox",
+          "screenState": "rows"
+        }
+      ],
+      "end": {
+        "rejoin": "select"
+      }
+    }
+  ],
+  "decisions": {}
+}

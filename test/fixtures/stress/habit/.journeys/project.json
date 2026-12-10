@@ -1,0 +1,433 @@
+{
+ "project": {
+  "name": "Habit tracker"
+ },
+ "surfaces": {
+  "phone": {
+   "label": "Phone"
+  },
+  "widget": {
+   "label": "Home-screen widget"
+  },
+  "tablet": {
+   "label": "Tablet"
+  }
+ },
+ "screens": {
+  "Today": {
+   "states": {
+    "list": {
+     "label": "Habits due",
+     "default": true
+    },
+    "empty": {
+     "label": "No habits yet",
+     "when": "condition:first-run"
+    },
+    "all-done": {
+     "label": "All done today"
+    },
+    "notif-off": {
+     "label": "Reminders cannot be shown",
+     "when": "condition:notifications-off"
+    },
+    "not-synced": {
+     "label": "Changes not sent yet",
+     "when": "object:sync:pending"
+    },
+    "sync-failed": {
+     "label": "Last synced a while ago",
+     "when": "object:sync:failed"
+    },
+    "syncing": {
+     "label": "Syncing",
+     "ask": false
+    }
+   }
+  },
+  "Widget": {
+   "surface": "widget",
+   "states": {
+    "due": {
+     "label": "Due today",
+     "default": true
+    },
+    "empty": {
+     "label": "No habits",
+     "when": "condition:first-run"
+    },
+    "all-done": {
+     "label": "All done"
+    },
+    "loading": {
+     "label": "Loading",
+     "ask": false
+    }
+   }
+  },
+  "Habit form": {
+   "states": {
+    "new": {
+     "label": "New",
+     "default": true
+    },
+    "editing": {
+     "label": "Editing",
+     "ask": false
+    },
+    "days": {
+     "label": "Picking days",
+     "ask": false
+    },
+    "times": {
+     "label": "Picking times a week",
+     "ask": false
+    },
+    "name-missing": {
+     "label": "Name missing"
+    },
+    "notif-off": {
+     "label": "Notifications off",
+     "when": "condition:notifications-off"
+    },
+    "same-name": {
+     "label": "Name already used"
+    }
+   }
+  },
+  "Habit page": {
+   "states": {
+    "calendar": {
+     "label": "Streak and calendar",
+     "default": true
+    },
+    "day": {
+     "label": "A day selected",
+     "ask": false
+    },
+    "day-locked": {
+     "label": "Day too old to change"
+    },
+    "archived": {
+     "label": "Archived",
+     "when": "object:habit:archived"
+    }
+   }
+  },
+  "Habit menu": {
+   "states": {
+    "menu": {
+     "label": "Menu",
+     "default": true
+    },
+    "no-skips": {
+     "label": "No skips left",
+     "when": "object:skips:none-left"
+    },
+    "done": {
+     "label": "Already ticked",
+     "when": "object:day:ticked"
+    },
+    "weekly": {
+     "label": "Skip this week"
+    }
+   }
+  },
+  "Discard prompt": {
+   "kind": "confirm"
+  },
+  "Archive prompt": {
+   "kind": "confirm"
+  },
+  "Delete prompt": {
+   "kind": "confirm"
+  },
+  "Merge prompt": {
+   "surface": "tablet",
+   "kind": "prompt"
+  },
+  "Sign in": {
+   "kind": "sign-in",
+   "states": {
+    "form": {
+     "label": "Form",
+     "default": true
+    },
+    "wrong": {
+     "label": "Wrong password"
+    }
+   }
+  },
+  "Reminder": {
+   "states": {
+    "one": {
+     "label": "One habit",
+     "default": true
+    },
+    "several": {
+     "label": "Several habits at once"
+    }
+   }
+  },
+  "Archived list": {
+   "states": {
+    "list": {
+     "label": "List",
+     "default": true
+    },
+    "empty": {
+     "label": "Nothing archived"
+    }
+   }
+  },
+  "Notification permission": {
+   "external": true
+  },
+  "Phone settings": {
+   "external": true
+  }
+ },
+ "personas": {
+  "pat": {
+   "label": "Pat",
+   "description": "Tracks a handful of habits on phone and tablet"
+  }
+ },
+ "actors": {
+  "clock": {
+   "label": "Clock",
+   "kind": "timer"
+  },
+  "notifier": {
+   "label": "Phone notification service",
+   "kind": "external"
+  },
+  "widget-host": {
+   "label": "Home screen (draws and refreshes the widget)",
+   "kind": "external"
+  }
+ },
+ "objects": {
+  "habit": {
+   "label": "Habit",
+   "description": "A thing to do on a schedule",
+   "states": {
+    "active": {},
+    "archived": {},
+    "deleted": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "archived"
+    },
+    {
+     "from": "archived",
+     "to": "active"
+    },
+    {
+     "from": "*",
+     "to": "deleted"
+    }
+   ]
+  },
+  "day": {
+   "label": "Day",
+   "description": "One due day of one habit",
+   "states": {
+    "pending": {},
+    "ticked": {},
+    "skipped": {},
+    "missed": {}
+   },
+   "transitions": [
+    {
+     "from": "pending",
+     "to": "ticked"
+    },
+    {
+     "from": "ticked",
+     "to": "pending"
+    },
+    {
+     "from": "pending",
+     "to": "skipped"
+    },
+    {
+     "from": "skipped",
+     "to": "ticked"
+    },
+    {
+     "from": "skipped",
+     "to": "pending"
+    },
+    {
+     "from": "pending",
+     "to": "missed",
+     "cause": "timer"
+    },
+    {
+     "from": "missed",
+     "to": "ticked"
+    },
+    {
+     "from": "missed",
+     "to": "skipped"
+    }
+   ]
+  },
+  "streak": {
+   "label": "Streak",
+   "states": {
+    "running": {},
+    "broken": {}
+   },
+   "transitions": [
+    {
+     "from": "running",
+     "to": "broken",
+     "cause": "derived",
+     "on": "object:day:missed"
+    },
+    {
+     "from": "broken",
+     "to": "running",
+     "cause": "derived",
+     "on": "object:day:ticked"
+    }
+   ]
+  },
+  "skips": {
+   "label": "Skips allowance",
+   "description": "Skips left this month",
+   "states": {
+    "some-left": {},
+    "none-left": {}
+   },
+   "transitions": [
+    {
+     "from": "some-left",
+     "to": "none-left",
+     "cause": "derived",
+     "on": "object:day:skipped"
+    },
+    {
+     "from": "none-left",
+     "to": "some-left",
+     "cause": "timer"
+    }
+   ]
+  },
+  "reminder": {
+   "label": "Reminder",
+   "states": {
+    "off": {},
+    "on": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "on"
+    },
+    {
+     "from": "none",
+     "to": "off"
+    },
+    {
+     "from": "off",
+     "to": "on"
+    },
+    {
+     "from": "on",
+     "to": "off",
+     "cause": [
+      "actor",
+      "derived"
+     ],
+     "on": "object:habit:archived"
+    }
+   ]
+  },
+  "sync": {
+   "label": "Sync",
+   "mode": true,
+   "states": {
+    "synced": {},
+    "pending": {},
+    "failed": {}
+   },
+   "transitions": [
+    {
+     "from": "synced",
+     "to": "pending"
+    },
+    {
+     "from": "pending",
+     "to": "synced",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "failed",
+     "cause": "external"
+    },
+    {
+     "from": "failed",
+     "to": "synced",
+     "cause": "external"
+    }
+   ]
+  }
+ },
+ "conditions": {
+  "offline": {
+   "label": "No connection",
+   "concerns": [
+    "object:sync",
+    "screen:Sign in"
+   ]
+  },
+  "signed-out": {
+   "label": "Signed out or session expired",
+   "concerns": [
+    "object:sync"
+   ]
+  },
+  "notifications-off": {
+   "label": "Notifications turned off for the app",
+   "concerns": [
+    "actor:notifier"
+   ]
+  },
+  "first-run": {
+   "label": "No habits yet",
+   "concerns": [
+    "screen:Today",
+    "screen:Widget"
+   ]
+  },
+  "changed-elsewhere": {
+   "label": "The other device changed the same habit or day",
+   "concerns": [
+    "object:habit",
+    "object:day"
+   ]
+  },
+  "zone-changed": {
+   "label": "The time zone changed since the last tick",
+   "concerns": [
+    "object:day"
+   ]
+  }
+ }
+}

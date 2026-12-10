@@ -1,0 +1,332 @@
+{
+  "id": "uc-run-02",
+  "title": "Run a long model fit and stop it when it is wrong",
+  "goal": "answer",
+  "personas": [
+    "ana"
+  ],
+  "group": "run",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "A model that takes ten minutes to fit.",
+  "outcome": "The right model is fitted and in the environment.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Source the whole script (Ctrl+Shift+S).",
+      "response": "The console shows source(...) and a red Stop button; R is busy.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        }
+      ],
+      "ends": {
+        "screen": "Console",
+        "screenState": "busy"
+      },
+      "id": "source",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "system",
+      "action": "Environment and Packages stop refreshing while R is busy.",
+      "surface": "desktop",
+      "screen": "Environment",
+      "screenState": "stale",
+      "objects": [
+        "session"
+      ],
+      "id": "stale"
+    },
+    {
+      "actor": "ana",
+      "action": "See from the first output that the formula is wrong; click Stop (or press Esc).",
+      "response": "R stops at its next interrupt check; the prompt returns.",
+      "surface": "desktop",
+      "screen": "Console",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "screenState": "busy",
+      "ends": {
+        "screen": "Console"
+      },
+      "id": "stop",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Fix the formula and source again.",
+      "response": "R is busy again.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "to": "unsaved"
+        },
+        {
+          "object": "script",
+          "to": "saved"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        }
+      ],
+      "ends": {
+        "screen": "Console",
+        "screenState": "busy"
+      },
+      "id": "fix",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "r",
+      "action": "The fit finishes: the console prints the summary and Environment shows the model.",
+      "surface": "desktop",
+      "screen": "Console",
+      "screenState": "idle",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "id": "done"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "bg-job",
+      "at": "source",
+      "when": "Ana would rather keep the console free.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Choose Source as Background Job.",
+          "response": "The script runs in a second R process; the Background Jobs tab shows its output.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session#job"
+          ],
+          "ends": {
+            "screen": "Render",
+            "screenState": "running"
+          },
+          "id": "bg-job-1"
+        },
+        {
+          "actor": "r",
+          "action": "The job ends.",
+          "response": "Results are copied to the global environment only if she ticked that option.",
+          "surface": "desktop",
+          "screen": "Render",
+          "screenState": "done",
+          "id": "bg-job-2"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The model is fitted; it is in her environment only if she asked for the copy."
+      },
+      "answers": [
+        "variant:run-in:background-job"
+      ]
+    },
+    {
+      "id": "wont-stop",
+      "at": "stop",
+      "when": "R does not stop: it is inside compiled code that never checks for interrupts.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Stop again.",
+          "response": "A dialog: R is not responding to your request to interrupt processing. Terminate R?",
+          "surface": "desktop",
+          "screen": "Console",
+          "objects": [
+            "session"
+          ],
+          "screenState": "busy",
+          "ends": {
+            "screen": "Terminate R dialog"
+          },
+          "id": "wont-stop-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Confirm.",
+          "response": "R is killed and a new session starts. The environment is empty.",
+          "surface": "desktop",
+          "screen": "Terminate R dialog",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "ended"
+            },
+            {
+              "object": "session",
+              "from": "ended",
+              "to": "starting"
+            },
+            {
+              "object": "session",
+              "from": "starting",
+              "to": "idle"
+            }
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "restarted"
+          },
+          "id": "wont-stop-2"
+        }
+      ],
+      "end": {
+        "rejoin": "fix"
+      },
+      "note": "Rejoins step 4, but the world is different: everything the script loaded is gone. A rejoin cannot say so.",
+      "answers": [
+        "object:session:ended",
+        "external:r@stop"
+      ]
+    },
+    {
+      "id": "late-interrupt",
+      "at": "wont-stop-1",
+      "when": "The interrupt lands while the dialog is open.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "The dialog closes itself; the prompt returns.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "idle",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ],
+          "id": "late-interrupt-1"
+        }
+      ],
+      "end": {
+        "rejoin": "fix"
+      }
+    },
+    {
+      "id": "out-of-memory",
+      "at": "done",
+      "when": "R runs out of memory part-way.",
+      "steps": [
+        {
+          "actor": "r",
+          "action": "The console prints: cannot allocate vector of size 8 Gb.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "error",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ],
+          "id": "out-of-memory-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No model."
+      },
+      "on": "condition:low-memory",
+      "answers": [
+        "external:r@done"
+      ]
+    },
+    {
+      "id": "types-ahead",
+      "at": "done",
+      "when": "Ana types the next command while it is still running.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Type in the console and press Enter.",
+          "response": "The command is echoed only when the fit is done.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "busy",
+          "objects": [
+            "session"
+          ],
+          "id": "types-ahead-1"
+        }
+      ],
+      "end": {
+        "rejoin": "done"
+      }
+    }
+  ],
+  "decisions": {},
+  "start": {
+    "objects": {
+      "script": "saved",
+      "session": "idle"
+    }
+  },
+  "variants": {
+    "run-in": [
+      "console",
+      "background-job"
+    ]
+  }
+}

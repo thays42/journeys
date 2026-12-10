@@ -1,0 +1,3666 @@
+{
+ "conditionQuestions": {
+  "condition:account-type=joint": "open",
+  "condition:camera-denied": "open",
+  "condition:daily-limit=reached": "open",
+  "condition:first-run": "open",
+  "condition:instant-payments=unavailable": "open",
+  "condition:non-working-day": "open",
+  "condition:notifications-off": "open",
+  "condition:offline": "handled",
+  "condition:other-session": "open",
+  "condition:out-of-hours": "open",
+  "condition:recent-device": "open",
+  "condition:session-expired": "handled"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Account:empty": "handled",
+  "screen:Account:no-results": "handled",
+  "screen:Accounts:breakdown": "handled",
+  "screen:Accounts:stale": "handled",
+  "screen:Activate card:not-arrived": "handled",
+  "screen:Activate card:subscriptions": "handled",
+  "screen:Activate card:wrong": "handled",
+  "screen:Amount:device-limit": "handled",
+  "screen:Amount:new-payee-cap": "handled",
+  "screen:Amount:next-day": "handled",
+  "screen:Amount:over-limit": "handled",
+  "screen:Amount:short": "handled",
+  "screen:Approve request:device-too-new": "handled",
+  "screen:Approve request:expired": "handled",
+  "screen:Bill reference:invalid": "handled",
+  "screen:Bills:not-found": "handled",
+  "screen:Bills:recent": "handled",
+  "screen:Cancel payment:series": "handled",
+  "screen:Card:freeze-info": "handled",
+  "screen:Card:proc-error": "handled",
+  "screen:Card:unfreeze-error": "handled",
+  "screen:Chat:masked": "handled",
+  "screen:Chat:out-of-hours": "handled",
+  "screen:Chat:reconnect": "handled",
+  "screen:Cheque camera:retake": "handled",
+  "screen:Cheque review:mismatch": "handled",
+  "screen:Cheque start:camera-denied": "handled",
+  "screen:Cheque start:over-limit": "handled",
+  "screen:Cheque status:duplicate": "handled",
+  "screen:Cheque status:submitting": "handled",
+  "screen:Confirm it's you:code": "handled",
+  "screen:Confirm it's you:locked": "handled",
+  "screen:Confirm it's you:retry": "handled",
+  "screen:Confirm it's you:timed-out": "handled",
+  "screen:Delivery:away": "handled",
+  "screen:Delivery:edit-address": "handled",
+  "screen:Delivery:virtual-card": "handled",
+  "screen:Devices:full": "handled",
+  "screen:Dispute evidence:file-error": "handled",
+  "screen:Dispute questions:fraud": "handled",
+  "screen:Dispute questions:merchant-first": "handled",
+  "screen:Dispute start:scam-claim": "handled",
+  "screen:Dispute start:too-old": "handled",
+  "screen:Enter code:resent": "handled",
+  "screen:Enter code:wrong": "handled",
+  "screen:Fraud alert:blocked": "handled",
+  "screen:Fraud alert:list": "handled",
+  "screen:Fraud alert:questions": "handled",
+  "screen:Fraud alert:release-error": "handled",
+  "screen:Identity check:failed": "handled",
+  "screen:Identity check:reviewing": "handled",
+  "screen:Identity check:unavailable": "handled",
+  "screen:Invite:mismatch": "handled",
+  "screen:Invite:sign-up": "handled",
+  "screen:Invite:withdrawn": "handled",
+  "screen:Joint request:declined": "handled",
+  "screen:Joint request:not-sent": "handled",
+  "screen:Joint request:withdrawn": "handled",
+  "screen:Joint settings:both-sign": "handled",
+  "screen:Joint settings:limit-error": "handled",
+  "screen:Joint settings:no-make-joint": "handled",
+  "screen:Lost card:proc-error": "handled",
+  "screen:Lost card:stolen": "handled",
+  "screen:Make joint:overdraft": "handled",
+  "screen:New payee:exists": "handled",
+  "screen:New payee:invalid": "handled",
+  "screen:Pay:empty": "handled",
+  "screen:Payee check:close": "handled",
+  "screen:Payee check:no-match": "handled",
+  "screen:Payee check:unavailable": "handled",
+  "screen:Payee:delete-confirm": "handled",
+  "screen:Payment result:network-down": "handled",
+  "screen:Payment result:processing": "handled",
+  "screen:Review payment:duplicate": "handled",
+  "screen:Review payment:purpose": "handled",
+  "screen:Review payment:scam-warning": "handled",
+  "screen:Schedule:non-working-day": "handled",
+  "screen:Schedule:over-limit": "handled",
+  "screen:Schedule:repeat": "handled",
+  "screen:Scheduled payment:direct-debit": "handled",
+  "screen:Scheduled payment:too-late": "handled",
+  "screen:Scheduled:empty": "handled",
+  "screen:Sign in:biometric": "handled",
+  "screen:Sign in:blocked": "handled",
+  "screen:Sign in:locked": "handled",
+  "screen:Sign in:wrong": "handled",
+  "screen:Transaction:unknown-help": "handled",
+  "screen:Transfer done:failed": "handled",
+  "screen:Transfer:notice": "handled",
+  "screen:Transfer:one-account": "handled",
+  "screen:Transfer:short": "handled"
+ },
+ "uncaused": [
+  "chat:message>ended",
+  "dispute:open>closed"
+ ],
+ "unreached": [],
+ "useCases": {
+  "uc-access-01": {
+   "candidates": [
+    {
+     "anchor": "code",
+     "key": "external:core",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "creds",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "code",
+     "key": "input:code@code",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "creds",
+     "key": "input:password@creds",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "creds",
+     "key": "input:username@creds",
+     "kind": "input",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "creds",
+      "code"
+     ]
+    ],
+    [
+     "biometric",
+     [
+      "open",
+      "biometric.1"
+     ]
+    ],
+    [
+     "bio-fail",
+     [
+      "open",
+      "bio-fail.1",
+      "creds",
+      "code"
+     ]
+    ],
+    [
+     "wrong-pass",
+     [
+      "open",
+      "wrong-pass.1",
+      "creds",
+      "code"
+     ]
+    ],
+    [
+     "locked",
+     [
+      "open",
+      "locked.1"
+     ]
+    ],
+    [
+     "forgot",
+     [
+      "open",
+      "forgot.1",
+      "forgot.2",
+      "creds",
+      "code"
+     ]
+    ],
+    [
+     "no-code",
+     [
+      "open",
+      "creds",
+      "no-code.1",
+      "code"
+     ]
+    ],
+    [
+     "wrong-code",
+     [
+      "open",
+      "creds",
+      "wrong-code.1",
+      "code"
+     ]
+    ],
+    [
+     "new-device",
+     [
+      "open",
+      "creds",
+      "code",
+      "new-device.1"
+     ]
+    ],
+    [
+     "blocked",
+     [
+      "open",
+      "creds",
+      "code",
+      "blocked.1"
+     ]
+    ],
+    [
+     "unknown-user",
+     [
+      "open",
+      "unknown-user.1",
+      "creds",
+      "code"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "bio-fail",
+    "biometric",
+    "blocked",
+    "locked",
+    "no-code",
+    "wrong-code",
+    "wrong-pass"
+   ],
+   "stale": [],
+   "suggestions": {
+    "blocked": [
+     "external:core",
+     "input:code@code"
+    ],
+    "forgot": [
+     "external:messaging",
+     "input:password@creds",
+     "input:username@creds"
+    ],
+    "locked": [
+     "external:messaging",
+     "input:password@creds",
+     "input:username@creds"
+    ],
+    "new-device": [
+     "external:core",
+     "input:code@code"
+    ],
+    "no-code": [
+     "external:core",
+     "input:code@code"
+    ],
+    "wrong-code": [
+     "external:core",
+     "input:code@code"
+    ],
+    "wrong-pass": [
+     "external:messaging",
+     "input:password@creds",
+     "input:username@creds"
+    ]
+   },
+   "unpredicted": [
+    "bio-fail",
+    "biometric",
+    "blocked",
+    "forgot",
+    "locked",
+    "new-device",
+    "no-code",
+    "wrong-code",
+    "wrong-pass"
+   ]
+  },
+  "uc-access-02": {
+   "candidates": [
+    {
+     "anchor": "approve",
+     "key": "backout@approve",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "bio",
+     "key": "backout@bio",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "input:code@signin",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "input:password@signin",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "trusted",
+     "key": "object:device:blocked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "trusted",
+     "key": "object:device:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:device:removed",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "signin",
+      "approve",
+      "bio",
+      "trusted"
+     ]
+    ],
+    [
+     "no-old",
+     [
+      "signin",
+      "no-old.1",
+      "no-old.2",
+      "bio",
+      "trusted"
+     ]
+    ],
+    [
+     "id-fail",
+     [
+      "signin",
+      "no-old.1",
+      "id-fail.1"
+     ]
+    ],
+    [
+     "id-review",
+     [
+      "signin",
+      "no-old.1",
+      "id-review.1"
+     ]
+    ],
+    [
+     "not-me",
+     [
+      "signin",
+      "not-me.1"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "signin",
+      "no-answer.1",
+      "approve",
+      "bio",
+      "trusted"
+     ]
+    ],
+    [
+     "skip-bio",
+     [
+      "signin",
+      "approve",
+      "skip-bio.1",
+      "trusted"
+     ]
+    ],
+    [
+     "too-many",
+     [
+      "signin",
+      "approve",
+      "bio",
+      "too-many.1",
+      "trusted"
+     ]
+    ],
+    [
+     "remove-old",
+     [
+      "signin",
+      "approve",
+      "bio",
+      "trusted",
+      "remove-old.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "id-fail",
+    "id-review",
+    "too-many"
+   ],
+   "stale": [],
+   "suggestions": {
+    "no-old": [
+     "backout@approve",
+     "external:messaging"
+    ],
+    "skip-bio": [
+     "backout@bio"
+    ]
+   },
+   "unpredicted": [
+    "id-fail",
+    "id-review",
+    "no-old",
+    "skip-bio",
+    "too-many"
+   ]
+  },
+  "uc-access-03": {
+   "candidates": [
+    {
+     "anchor": "prove",
+     "key": "backout@prove",
+     "kind": "backout",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "ask",
+      "prove",
+      "pass"
+     ]
+    ],
+    [
+     "code-instead",
+     [
+      "ask",
+      "code-instead.1",
+      "pass"
+     ]
+    ],
+    [
+     "bio-fail",
+     [
+      "ask",
+      "bio-fail.1",
+      "prove",
+      "pass"
+     ]
+    ],
+    [
+     "cancel",
+     [
+      "ask",
+      "cancel.1"
+     ]
+    ],
+    [
+     "timeout",
+     [
+      "ask",
+      "timeout.1"
+     ]
+    ],
+    [
+     "locked",
+     [
+      "ask",
+      "locked.1"
+     ]
+    ],
+    [
+     "not-right",
+     [
+      "not-right.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "bio-fail",
+    "code-instead",
+    "locked",
+    "timeout"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bio-fail": [
+     "backout@prove"
+    ],
+    "cancel": [
+     "backout@prove"
+    ],
+    "code-instead": [
+     "backout@prove"
+    ],
+    "locked": [
+     "backout@prove"
+    ],
+    "timeout": [
+     "backout@prove"
+    ]
+   },
+   "unpredicted": [
+    "bio-fail",
+    "cancel",
+    "code-instead",
+    "locked",
+    "not-right",
+    "timeout"
+   ]
+  },
+  "uc-accounts-01": {
+   "candidates": [
+    {
+     "anchor": "list",
+     "key": "external:core",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "detail",
+     "key": "object:transaction:pending",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "list",
+      "open",
+      "detail"
+     ]
+    ],
+    [
+     "stale",
+     [
+      "stale.1"
+     ]
+    ],
+    [
+     "differs",
+     [
+      "differs.1",
+      "open",
+      "detail"
+     ]
+    ],
+    [
+     "pending-changed",
+     [
+      "list",
+      null,
+      "pending-changed.1",
+      "detail"
+     ]
+    ],
+    [
+     "empty",
+     [
+      "list",
+      "empty.1"
+     ]
+    ],
+    [
+     "search",
+     [
+      "list",
+      "search.1",
+      "detail"
+     ]
+    ],
+    [
+     "statement",
+     [
+      "list",
+      "statement.1"
+     ]
+    ],
+    [
+     "unknown",
+     [
+      "list",
+      "open",
+      "detail",
+      "unknown.1"
+     ]
+    ],
+    [
+     "no-results",
+     [
+      "list",
+      "no-results.1",
+      "open",
+      "detail"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "differs",
+    "no-results",
+    "stale",
+    "unknown"
+   ],
+   "stale": [],
+   "suggestions": {
+    "differs": [
+     "external:core"
+    ],
+    "stale": [
+     "external:core"
+    ]
+   },
+   "unpredicted": [
+    "differs",
+    "no-results",
+    "search",
+    "stale",
+    "statement",
+    "unknown"
+   ]
+  },
+  "uc-accounts-02": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "external:core",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "amount",
+     "key": "input:amount@amount",
+     "kind": "input",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "start",
+      "amount",
+      "confirm"
+     ]
+    ],
+    [
+     "one-account",
+     [
+      "one-account.1"
+     ]
+    ],
+    [
+     "short",
+     [
+      "start",
+      "short.1",
+      "amount",
+      "confirm"
+     ]
+    ],
+    [
+     "later",
+     [
+      "start",
+      "later.1"
+     ]
+    ],
+    [
+     "notice",
+     [
+      "start",
+      "amount",
+      "notice.1"
+     ]
+    ],
+    [
+     "core-down",
+     [
+      "start",
+      "amount",
+      "core-down.1"
+     ]
+    ],
+    [
+     "unsure",
+     [
+      "start",
+      "amount",
+      "confirm",
+      "unsure.1"
+     ]
+    ],
+    [
+     "joint-limit",
+     [
+      "start",
+      "amount",
+      "joint-limit.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "core-down",
+    "notice",
+    "one-account",
+    "short"
+   ],
+   "stale": [],
+   "suggestions": {
+    "core-down": [
+     "external:core"
+    ],
+    "joint-limit": [
+     "external:core"
+    ],
+    "later": [
+     "input:amount@amount"
+    ],
+    "notice": [
+     "external:core"
+    ],
+    "short": [
+     "input:amount@amount"
+    ],
+    "unsure": [
+     "external:core"
+    ]
+   },
+   "unpredicted": [
+    "core-down",
+    "joint-limit",
+    "later",
+    "notice",
+    "one-account",
+    "short",
+    "unsure"
+   ]
+  },
+  "uc-cards-01": {
+   "candidates": [
+    {
+     "anchor": "freeze",
+     "key": "external:cards-proc@freeze",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "unfreeze",
+     "key": "external:cards-proc@unfreeze",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "freeze",
+     "key": "object:card:blocked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "freeze",
+     "key": "object:card:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "freeze",
+     "key": "object:card:expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "freeze",
+     "key": "object:card:frozen",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "freeze",
+      "unfreeze"
+     ]
+    ],
+    [
+     "bank-blocked",
+     [
+      null,
+      "bank-blocked.1"
+     ]
+    ],
+    [
+     "gone",
+     [
+      null,
+      "gone.1"
+     ]
+    ],
+    [
+     "proc-down",
+     [
+      "open",
+      "proc-down.1"
+     ]
+    ],
+    [
+     "what",
+     [
+      "open",
+      "freeze",
+      "what.1",
+      "unfreeze"
+     ]
+    ],
+    [
+     "declined",
+     [
+      "open",
+      "freeze",
+      "declined.1",
+      "unfreeze"
+     ]
+    ],
+    [
+     "still-frozen",
+     [
+      "open",
+      "freeze",
+      "still-frozen.1",
+      "unfreeze"
+     ]
+    ],
+    [
+     "never-found",
+     [
+      "open",
+      "freeze",
+      "never-found.1"
+     ]
+    ],
+    [
+     "unfreeze-fail",
+     [
+      "open",
+      "freeze",
+      "unfreeze-fail.1",
+      "unfreeze"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "proc-down"
+   ],
+   "stale": [],
+   "suggestions": {
+    "declined": [
+     "external:cards-proc@unfreeze"
+    ],
+    "proc-down": [
+     "external:cards-proc@freeze"
+    ],
+    "still-frozen": [
+     "external:cards-proc@unfreeze"
+    ]
+   },
+   "unpredicted": [
+    "declined",
+    "proc-down",
+    "still-frozen"
+   ]
+  },
+  "uc-cards-02": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "backout@confirm",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "arrive",
+     "key": "external:cards-proc@arrive",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "external:cards-proc@confirm",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "arrive",
+     "key": "input:last-four@arrive",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:blocked",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:frozen",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "report",
+      "confirm",
+      "address",
+      "arrive"
+     ]
+    ],
+    [
+     "stolen",
+     [
+      "stolen.1",
+      "confirm",
+      "address",
+      "arrive"
+     ]
+    ],
+    [
+     "back-out",
+     [
+      "report",
+      "back-out.1"
+     ]
+    ],
+    [
+     "proc-down",
+     [
+      "report",
+      "proc-down.1"
+     ]
+    ],
+    [
+     "not-mine",
+     [
+      "report",
+      "confirm",
+      "not-mine.1"
+     ]
+    ],
+    [
+     "found",
+     [
+      "report",
+      "confirm",
+      "found.1",
+      "address",
+      "arrive"
+     ]
+    ],
+    [
+     "wrong-address",
+     [
+      "report",
+      "confirm",
+      "wrong-address.1",
+      "address",
+      "arrive"
+     ]
+    ],
+    [
+     "abroad",
+     [
+      "report",
+      "confirm",
+      "abroad.1"
+     ]
+    ],
+    [
+     "wallet",
+     [
+      "report",
+      "confirm",
+      "address",
+      "wallet.1",
+      "arrive"
+     ]
+    ],
+    [
+     "not-arrived",
+     [
+      "report",
+      "confirm",
+      "address",
+      "not-arrived.1",
+      "arrive"
+     ]
+    ],
+    [
+     "bad-digits",
+     [
+      "report",
+      "confirm",
+      "address",
+      "bad-digits.1",
+      "arrive"
+     ]
+    ],
+    [
+     "subscriptions",
+     [
+      "report",
+      "confirm",
+      "address",
+      "arrive",
+      "subscriptions.1"
+     ]
+    ],
+    [
+     "was-frozen",
+     [
+      "report",
+      null,
+      "was-frozen.1",
+      "address",
+      "arrive"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "abroad",
+    "bad-digits",
+    "not-arrived",
+    "proc-down",
+    "stolen",
+    "subscriptions",
+    "wallet",
+    "wrong-address"
+   ],
+   "stale": [],
+   "suggestions": {
+    "back-out": [
+     "backout@confirm",
+     "external:cards-proc@confirm"
+    ],
+    "bad-digits": [
+     "external:cards-proc@arrive",
+     "input:last-four@arrive"
+    ],
+    "not-arrived": [
+     "external:cards-proc@arrive",
+     "input:last-four@arrive"
+    ],
+    "proc-down": [
+     "backout@confirm",
+     "external:cards-proc@confirm"
+    ],
+    "subscriptions": [
+     "external:cards-proc@arrive",
+     "input:last-four@arrive"
+    ]
+   },
+   "unpredicted": [
+    "abroad",
+    "back-out",
+    "bad-digits",
+    "not-arrived",
+    "proc-down",
+    "stolen",
+    "subscriptions",
+    "wallet",
+    "wrong-address"
+   ]
+  },
+  "uc-cards-03": {
+   "candidates": [
+    {
+     "anchor": "review",
+     "key": "external:cards-proc@review",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "outcome",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "evidence",
+     "key": "input:attachment@evidence",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "evidence",
+     "key": "input:note@evidence",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "review",
+     "key": "object:dispute:closed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "outcome",
+     "key": "object:dispute:more-info",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "outcome",
+     "key": "object:dispute:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:transaction:pending",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "pick",
+      "reason",
+      "evidence",
+      "review",
+      "outcome"
+     ]
+    ],
+    [
+     "pending",
+     [
+      null,
+      "pending.1"
+     ]
+    ],
+    [
+     "too-old",
+     [
+      "too-old.1"
+     ]
+    ],
+    [
+     "already",
+     [
+      null,
+      "already.1"
+     ]
+    ],
+    [
+     "transfer",
+     [
+      "transfer.1"
+     ]
+    ],
+    [
+     "fraud",
+     [
+      "pick",
+      "fraud.1"
+     ]
+    ],
+    [
+     "merchant-first",
+     [
+      "pick",
+      "merchant-first.1",
+      "evidence",
+      "review",
+      "outcome"
+     ]
+    ],
+    [
+     "more-info",
+     [
+      "pick",
+      "reason",
+      "evidence",
+      "review",
+      "more-info.1",
+      "more-info.2",
+      "outcome"
+     ]
+    ],
+    [
+     "no-reply",
+     [
+      "pick",
+      "reason",
+      "evidence",
+      "review",
+      "more-info.1",
+      "no-reply.1"
+     ]
+    ],
+    [
+     "refunded",
+     [
+      "pick",
+      "reason",
+      "evidence",
+      "review",
+      "refunded.1"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "pick",
+      "reason",
+      "evidence",
+      "review",
+      "withdraw.1"
+     ]
+    ],
+    [
+     "rejected",
+     [
+      "pick",
+      "reason",
+      "evidence",
+      "review",
+      "rejected.1"
+     ]
+    ],
+    [
+     "bad-file",
+     [
+      "pick",
+      "reason",
+      "bad-file.1",
+      "evidence",
+      "review",
+      "outcome"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "fraud",
+    "merchant-first",
+    "too-old",
+    "transfer"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "already",
+    "fraud",
+    "merchant-first",
+    "too-old",
+    "transfer"
+   ]
+  },
+  "uc-deposit-01": {
+   "candidates": [
+    {
+     "anchor": "accept",
+     "key": "external:core",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "submit",
+     "key": "external:imaging@submit",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "clear",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "input:amount@start",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "clear",
+     "key": "object:deposit:bounced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:deposit:manual-review",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:deposit:rejected",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "start",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "no-camera",
+     [
+      "no-camera.1",
+      "start",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "web",
+     [
+      "web.1"
+     ]
+    ],
+    [
+     "over-limit",
+     [
+      "over-limit.1"
+     ]
+    ],
+    [
+     "blurry",
+     [
+      "start",
+      "blurry.1",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "mismatch",
+     [
+      "start",
+      "front",
+      "back",
+      "mismatch.1",
+      "mismatch.2",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "duplicate",
+     [
+      "start",
+      "front",
+      "back",
+      "duplicate.1"
+     ]
+    ],
+    [
+     "imaging-down",
+     [
+      "start",
+      "front",
+      "back",
+      "imaging-down.1"
+     ]
+    ],
+    [
+     "manual",
+     [
+      "start",
+      "front",
+      "back",
+      "manual.1",
+      "accept",
+      "clear"
+     ]
+    ],
+    [
+     "rejected",
+     [
+      "start",
+      "front",
+      "back",
+      "submit",
+      "rejected.1"
+     ]
+    ],
+    [
+     "spend-held",
+     [
+      "start",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "spend-held.1",
+      "clear"
+     ]
+    ],
+    [
+     "bounced",
+     [
+      "start",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "bounced.1"
+     ]
+    ],
+    [
+     "bounced-late",
+     [
+      "start",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "clear",
+      "bounced-late.1"
+     ]
+    ],
+    [
+     "manual-rejected",
+     [
+      "start",
+      "front",
+      "back",
+      "manual.1",
+      "manual-rejected.1"
+     ]
+    ],
+    [
+     "cut-off",
+     [
+      "start",
+      "front",
+      "back",
+      "submit",
+      "accept",
+      "cut-off.1",
+      "clear"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "blurry",
+    "imaging-down",
+    "mismatch",
+    "over-limit",
+    "spend-held"
+   ],
+   "stale": [],
+   "suggestions": {
+    "cut-off": [
+     "external:core"
+    ],
+    "imaging-down": [
+     "external:imaging@submit"
+    ],
+    "mismatch": [
+     "external:imaging@submit"
+    ],
+    "no-camera": [
+     "input:amount@start"
+    ],
+    "over-limit": [
+     "input:amount@start"
+    ],
+    "spend-held": [
+     "external:core"
+    ],
+    "web": [
+     "input:amount@start"
+    ]
+   },
+   "unpredicted": [
+    "blurry",
+    "imaging-down",
+    "mismatch",
+    "over-limit",
+    "spend-held",
+    "web"
+   ]
+  },
+  "uc-fraud-01": {
+   "candidates": [
+    {
+     "anchor": "yes",
+     "key": "external:cards-proc@yes",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "flag",
+     "key": "external:fraud-engine@flag",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "alert",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "yes",
+     "key": "object:alert:denied",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "yes",
+     "key": "object:alert:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:blocked",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:frozen",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:omar@open",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "flag",
+      "alert",
+      "open",
+      "yes"
+     ]
+    ],
+    [
+     "transfer",
+     [
+      null,
+      "transfer.1",
+      "transfer.2"
+     ]
+    ],
+    [
+     "push-off",
+     [
+      "flag",
+      "alert",
+      "push-off.1",
+      "open",
+      "yes"
+     ]
+    ],
+    [
+     "many",
+     [
+      "flag",
+      "alert",
+      "many.1",
+      "open",
+      "yes"
+     ]
+    ],
+    [
+     "real",
+     [
+      "flag",
+      "alert",
+      "real.1",
+      "yes"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "flag",
+      "alert",
+      "no-answer.1"
+     ]
+    ],
+    [
+     "no",
+     [
+      "flag",
+      "alert",
+      "open",
+      "no.1",
+      "no.2"
+     ]
+    ],
+    [
+     "late",
+     [
+      "flag",
+      "alert",
+      "open",
+      "yes",
+      "late.1"
+     ]
+    ],
+    [
+     "yes-mistake",
+     [
+      "flag",
+      "alert",
+      "open",
+      "yes",
+      "yes-mistake.1"
+     ]
+    ],
+    [
+     "engine-down",
+     [
+      "engine-down.1"
+     ]
+    ],
+    [
+     "release-fail",
+     [
+      "flag",
+      "alert",
+      "open",
+      "yes",
+      "release-fail.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "many",
+    "transfer"
+   ],
+   "stale": [],
+   "suggestions": {
+    "late": [
+     "external:cards-proc@yes"
+    ],
+    "many": [
+     "external:messaging"
+    ],
+    "push-off": [
+     "external:messaging"
+    ],
+    "real": [
+     "silent:omar@open"
+    ],
+    "transfer": [
+     "external:fraud-engine@flag"
+    ]
+   },
+   "unpredicted": [
+    "late",
+    "many",
+    "real",
+    "transfer"
+   ]
+  },
+  "uc-joint-01": {
+   "candidates": [
+    {
+     "anchor": "approve",
+     "key": "backout@approve",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "request",
+     "key": "backout@request",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "see",
+     "key": "backout@see",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "request",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "external:network@send",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "request",
+     "key": "input:amount@request",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:held",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "request",
+     "key": "object:payment:processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:queued",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:returned",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "request",
+     "key": "object:payment:scheduled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "see",
+     "key": "silent:dev@see",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "request",
+      "see",
+      "approve",
+      "send"
+     ]
+    ],
+    [
+     "below",
+     [
+      "below.1"
+     ]
+    ],
+    [
+     "scheduled",
+     [
+      "request",
+      "scheduled.1",
+      "see",
+      "approve",
+      "send"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "request",
+      "no-answer.1"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "request",
+      "withdraw.1"
+     ]
+    ],
+    [
+     "decline",
+     [
+      "request",
+      "see",
+      "decline.1"
+     ]
+    ],
+    [
+     "expired",
+     [
+      "request",
+      "see",
+      null,
+      "expired.1"
+     ]
+    ],
+    [
+     "short-now",
+     [
+      "request",
+      "see",
+      "approve",
+      "short-now.1"
+     ]
+    ],
+    [
+     "approve-new-device",
+     [
+      "request",
+      "see",
+      "approve-new-device.1"
+     ]
+    ],
+    [
+     "changed-meanwhile",
+     [
+      "request",
+      "see",
+      "changed-meanwhile.1"
+     ]
+    ],
+    [
+     "limit-at-approval",
+     [
+      "request",
+      "see",
+      "approve",
+      "limit-at-approval.1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "approve-new-device": [
+     "backout@approve"
+    ],
+    "changed-meanwhile": [
+     "backout@approve"
+    ],
+    "scheduled": [
+     "backout@request",
+     "external:messaging",
+     "input:amount@request"
+    ]
+   },
+   "unpredicted": [
+    "scheduled"
+   ]
+  },
+  "uc-joint-02": {
+   "candidates": [
+    {
+     "anchor": "agree",
+     "key": "backout@agree",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "propose",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "propose",
+     "key": "input:limit@propose",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:account:restricted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "agree",
+     "key": "object:request:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "agree",
+     "key": "object:request:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "agree",
+     "key": "object:request:withdrawn",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "agree",
+     "key": "silent:dev@agree",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "propose",
+      "agree"
+     ]
+    ],
+    [
+     "remove-owner",
+     [
+      "remove-owner.1"
+     ]
+    ],
+    [
+     "lower",
+     [
+      "open",
+      "lower.1"
+     ]
+    ],
+    [
+     "max",
+     [
+      "open",
+      "max.1",
+      "propose",
+      "agree"
+     ]
+    ],
+    [
+     "both-sign",
+     [
+      "open",
+      "both-sign.1"
+     ]
+    ],
+    [
+     "decline",
+     [
+      "open",
+      "propose",
+      "decline.1"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "open",
+      "propose",
+      "no-answer.1"
+     ]
+    ],
+    [
+     "pending",
+     [
+      "open",
+      "propose",
+      "agree",
+      "pending.1"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "open",
+      "propose",
+      "withdraw.1"
+     ]
+    ],
+    [
+     "lift-both",
+     [
+      "open",
+      "both-sign.1",
+      "lift-both.1",
+      "lift-both.2"
+     ]
+    ],
+    [
+     "both-propose",
+     [
+      "open",
+      "both-propose.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "lift-both",
+    "max"
+   ],
+   "stale": [],
+   "suggestions": {
+    "both-propose": [
+     "external:messaging",
+     "input:limit@propose"
+    ],
+    "lower": [
+     "external:messaging",
+     "input:limit@propose"
+    ],
+    "max": [
+     "external:messaging",
+     "input:limit@propose"
+    ],
+    "pending": [
+     "backout@agree",
+     "silent:dev@agree"
+    ]
+   },
+   "unpredicted": [
+    "lift-both",
+    "lower",
+    "max",
+    "pending",
+    "remove-owner"
+   ]
+  },
+  "uc-joint-03": {
+   "candidates": [
+    {
+     "anchor": "done",
+     "key": "after:account:restricted",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "backout@accept",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "check",
+     "key": "external:idcheck@check",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "invite",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "invite",
+     "key": "input:date-of-birth@invite",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "invite",
+     "key": "input:email@invite",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "invite",
+     "key": "input:name@invite",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
+     "key": "object:account:joint",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:request:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:request:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:request:withdrawn",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "invite",
+     "key": "permission:holder@invite",
+     "kind": "permission",
+     "status": "open"
+    },
+    {
+     "anchor": "accept",
+     "key": "silent:dev@accept",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "invite",
+      "accept",
+      "check",
+      "done"
+     ]
+    ],
+    [
+     "already-joint",
+     [
+      null,
+      "already-joint.1"
+     ]
+    ],
+    [
+     "overdraft",
+     [
+      "invite",
+      "overdraft.1",
+      "accept",
+      "check",
+      "done"
+     ]
+    ],
+    [
+     "not-customer",
+     [
+      "invite",
+      "not-customer.1",
+      "check",
+      "done"
+     ]
+    ],
+    [
+     "decline",
+     [
+      "invite",
+      "decline.1"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "invite",
+      "no-answer.1"
+     ]
+    ],
+    [
+     "withdraw",
+     [
+      "invite",
+      "withdraw.1"
+     ]
+    ],
+    [
+     "id-fail",
+     [
+      "invite",
+      "accept",
+      "id-fail.1"
+     ]
+    ],
+    [
+     "mismatch",
+     [
+      "invite",
+      "accept",
+      "mismatch.1"
+     ]
+    ],
+    [
+     "id-down",
+     [
+      "invite",
+      "accept",
+      "id-down.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "id-down",
+    "id-fail",
+    "not-customer",
+    "overdraft"
+   ],
+   "stale": [],
+   "suggestions": {
+    "id-down": [
+     "external:idcheck@check"
+    ],
+    "id-fail": [
+     "external:idcheck@check"
+    ],
+    "not-customer": [
+     "backout@accept",
+     "silent:dev@accept"
+    ],
+    "overdraft": [
+     "external:messaging",
+     "input:date-of-birth@invite",
+     "input:email@invite",
+     "input:name@invite",
+     "permission:holder@invite"
+    ]
+   },
+   "unpredicted": [
+    "id-down",
+    "id-fail",
+    "not-customer",
+    "overdraft"
+   ]
+  },
+  "uc-pay-01": {
+   "candidates": [
+    {
+     "anchor": "saved",
+     "key": "after:payee:deleted",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "match",
+     "key": "external:network@match",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "new",
+     "key": "input:account-number@new",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "new",
+     "key": "input:name@new",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "new",
+     "key": "input:sort-code@new",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "match",
+     "key": "object:payee:established",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "new",
+      "match",
+      "pay",
+      "saved"
+     ]
+    ],
+    [
+     "bad-number",
+     [
+      "bad-number.1",
+      "new",
+      "match",
+      "pay",
+      "saved"
+     ]
+    ],
+    [
+     "exists",
+     [
+      "exists.1"
+     ]
+    ],
+    [
+     "close",
+     [
+      "new",
+      "match",
+      "close.1",
+      "close.2",
+      "pay",
+      "saved"
+     ]
+    ],
+    [
+     "no-match",
+     [
+      "new",
+      "no-match.1",
+      "no-match.2",
+      "pay",
+      "saved"
+     ]
+    ],
+    [
+     "no-match-stop",
+     [
+      "new",
+      "no-match.1",
+      "no-match-stop.1"
+     ]
+    ],
+    [
+     "check-down",
+     [
+      "new",
+      "match",
+      "check-down.1",
+      "pay",
+      "saved"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "bad-number",
+    "check-down",
+    "close",
+    "exists",
+    "no-match",
+    "no-match-stop"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bad-number": [
+     "input:account-number@new",
+     "input:name@new",
+     "input:sort-code@new"
+    ],
+    "check-down": [
+     "external:network@match"
+    ],
+    "close": [
+     "external:network@match"
+    ],
+    "exists": [
+     "input:account-number@new",
+     "input:name@new",
+     "input:sort-code@new"
+    ],
+    "no-match": [
+     "external:network@match"
+    ]
+   },
+   "unpredicted": [
+    "bad-number",
+    "check-down",
+    "close",
+    "exists",
+    "no-match",
+    "no-match-stop"
+   ]
+  },
+  "uc-pay-02": {
+   "candidates": [
+    {
+     "anchor": "pick",
+     "key": "object:payee:deleted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payee:new",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "pick",
+      "pay"
+     ]
+    ],
+    [
+     "none",
+     [
+      "none.1"
+     ]
+    ],
+    [
+     "repeat",
+     [
+      "repeat.1",
+      "pay"
+     ]
+    ],
+    [
+     "changed",
+     [
+      "changed.1"
+     ]
+    ],
+    [
+     "delete",
+     [
+      "delete.1"
+     ]
+    ],
+    [
+     "still-new",
+     [
+      null,
+      "still-new.1",
+      "pay"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "changed",
+    "repeat"
+   ]
+  },
+  "uc-pay-03": {
+   "candidates": [
+    {
+     "anchor": "due",
+     "key": "external:fraud-engine@due",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "external:messaging",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "external:network@due",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "setup",
+     "key": "input:amount@setup",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "setup",
+     "key": "input:date@setup",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "setup",
+     "key": "object:payee:deleted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "setup",
+     "key": "object:payee:new",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "saved",
+     "key": "object:payment:awaiting-approval",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:held",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "saved",
+     "key": "object:payment:processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:returned",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "due"
+     ]
+    ],
+    [
+     "weekend",
+     [
+      "weekend.1",
+      "sca",
+      "saved",
+      "due"
+     ]
+    ],
+    [
+     "recurring",
+     [
+      "recurring.1",
+      "sca",
+      "saved",
+      "due"
+     ]
+    ],
+    [
+     "edit",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "edit.1"
+     ]
+    ],
+    [
+     "cancel",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "cancel.1"
+     ]
+    ],
+    [
+     "short-on-day",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "short-on-day.1",
+      "short-on-day.2"
+     ]
+    ],
+    [
+     "limit-on-day",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "due",
+      "limit-on-day.1"
+     ]
+    ],
+    [
+     "held-on-day",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "held-on-day.1"
+     ]
+    ],
+    [
+     "net-down-day",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "net-down-day.1"
+     ]
+    ],
+    [
+     "over-limit-setup",
+     [
+      "over-limit-setup.1",
+      "setup",
+      "sca",
+      "saved",
+      "due"
+     ]
+    ],
+    [
+     "new-payee",
+     [
+      "setup",
+      null,
+      "new-payee.1",
+      "sca",
+      "saved",
+      "due"
+     ]
+    ],
+    [
+     "non-instant",
+     [
+      "setup",
+      "sca",
+      "saved",
+      "due",
+      "non-instant.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "recurring"
+   ],
+   "stale": [],
+   "suggestions": {
+    "limit-on-day": [
+     "external:fraud-engine@due",
+     "external:messaging",
+     "external:network@due"
+    ],
+    "non-instant": [
+     "external:fraud-engine@due",
+     "external:messaging",
+     "external:network@due"
+    ],
+    "recurring": [
+     "input:amount@setup",
+     "input:date@setup"
+    ],
+    "short-on-day": [
+     "external:fraud-engine@due",
+     "external:messaging",
+     "external:network@due"
+    ],
+    "weekend": [
+     "input:amount@setup",
+     "input:date@setup"
+    ]
+   },
+   "unpredicted": [
+    "cancel",
+    "edit",
+    "recurring",
+    "short-on-day"
+   ]
+  },
+  "uc-pay-04": {
+   "candidates": [
+    {
+     "anchor": "cancel",
+     "key": "after:payment:scheduled",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "cancel",
+     "key": "backout@cancel",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "cancel",
+     "key": "object:payment:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "cancel",
+     "key": "object:payment:failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "cancel",
+     "key": "object:payment:none",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "cancel",
+     "key": "object:payment:processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "cancel",
+     "key": "reverse:payment:cancelled>scheduled",
+     "kind": "reverse",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "find",
+      "cancel"
+     ]
+    ],
+    [
+     "direct-debit",
+     [
+      "direct-debit.1",
+      "cancel"
+     ]
+    ],
+    [
+     "joint-other",
+     [
+      "joint-other.1",
+      "cancel"
+     ]
+    ],
+    [
+     "too-late",
+     [
+      "find",
+      null,
+      "too-late.1"
+     ]
+    ],
+    [
+     "series",
+     [
+      "find",
+      "series.1"
+     ]
+    ],
+    [
+     "back-out",
+     [
+      "find",
+      "back-out.1"
+     ]
+    ],
+    [
+     "mistake",
+     [
+      "find",
+      "cancel",
+      "mistake.1"
+     ]
+    ],
+    [
+     "nothing",
+     [
+      null,
+      "nothing.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "direct-debit",
+    "series"
+   ],
+   "stale": [],
+   "suggestions": {
+    "back-out": [
+     "backout@cancel"
+    ],
+    "series": [
+     "backout@cancel"
+    ]
+   },
+   "unpredicted": [
+    "back-out",
+    "direct-debit",
+    "series"
+   ]
+  },
+  "uc-pay-05": {
+   "candidates": [
+    {
+     "anchor": "ref",
+     "key": "input:reference@ref",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "biller",
+     "key": "object:payee:deleted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "biller",
+     "key": "object:payee:new",
+     "kind": "object",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "biller",
+      "ref",
+      "pay"
+     ]
+    ],
+    [
+     "not-found",
+     [
+      "not-found.1"
+     ]
+    ],
+    [
+     "known",
+     [
+      "known.1",
+      "pay"
+     ]
+    ],
+    [
+     "bad-ref",
+     [
+      "biller",
+      "bad-ref.1",
+      "ref",
+      "pay"
+     ]
+    ],
+    [
+     "scan",
+     [
+      "biller",
+      "scan.1",
+      "pay"
+     ]
+    ],
+    [
+     "late",
+     [
+      "biller",
+      "ref",
+      "late.1"
+     ]
+    ],
+    [
+     "regular",
+     [
+      "biller",
+      "ref",
+      "pay",
+      "regular.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "bad-ref",
+    "known",
+    "late",
+    "not-found"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bad-ref": [
+     "input:reference@ref"
+    ],
+    "scan": [
+     "input:reference@ref"
+    ]
+   },
+   "unpredicted": [
+    "bad-ref",
+    "known",
+    "late",
+    "not-found",
+    "regular",
+    "scan"
+   ]
+  },
+  "uc-pay-06": {
+   "candidates": [
+    {
+     "anchor": "review",
+     "key": "backout@review",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "external:core",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "external:fraud-engine@send",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "send",
+     "key": "external:network@send",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "amount",
+     "key": "input:amount@amount",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "amount",
+     "key": "input:reference@amount",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "amount",
+     "key": "object:payee:deleted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "amount",
+     "key": "object:payee:new",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:awaiting-approval",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:held",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:returned",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:scheduled",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "amount",
+      "review",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "short",
+     [
+      "short.1",
+      "amount",
+      "review",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "limit",
+     [
+      "limit.1",
+      "amount",
+      "review",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "cooling",
+     [
+      null,
+      "cooling.1",
+      "amount",
+      "review",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "next-day",
+     [
+      "next-day.1",
+      "review",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "purpose",
+     [
+      "amount",
+      "purpose.1",
+      "purpose.2",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "scam",
+     [
+      "amount",
+      "purpose.1",
+      "scam.1"
+     ]
+    ],
+    [
+     "duplicate",
+     [
+      "amount",
+      "duplicate.1",
+      "sca",
+      "send"
+     ]
+    ],
+    [
+     "small",
+     [
+      "amount",
+      "review",
+      "small.1",
+      "send"
+     ]
+    ],
+    [
+     "joint",
+     [
+      "amount",
+      "joint.1"
+     ]
+    ],
+    [
+     "held",
+     [
+      "amount",
+      "review",
+      "sca",
+      "held.1"
+     ]
+    ],
+    [
+     "net-down",
+     [
+      "amount",
+      "review",
+      "sca",
+      "net-down.1",
+      "net-down.2"
+     ]
+    ],
+    [
+     "unknown-result",
+     [
+      "amount",
+      "review",
+      "sca",
+      "unknown-result.1"
+     ]
+    ],
+    [
+     "returned",
+     [
+      "amount",
+      "review",
+      "sca",
+      "send",
+      "returned.1"
+     ]
+    ],
+    [
+     "wrong-person",
+     [
+      "amount",
+      "review",
+      "sca",
+      "send",
+      "wrong-person.1"
+     ]
+    ],
+    [
+     "refused",
+     [
+      "amount",
+      "review",
+      "sca",
+      "refused.1"
+     ]
+    ],
+    [
+     "later",
+     [
+      "later.1"
+     ]
+    ],
+    [
+     "cancel-queued",
+     [
+      "amount",
+      "review",
+      "sca",
+      "net-down.1",
+      "net-down.2",
+      "cancel-queued.1"
+     ]
+    ],
+    [
+     "recent-device",
+     [
+      "recent-device.1",
+      "amount",
+      "review",
+      "sca",
+      "send"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "duplicate",
+    "purpose",
+    "scam",
+    "short",
+    "unknown-result"
+   ],
+   "stale": [],
+   "suggestions": {
+    "duplicate": [
+     "backout@review"
+    ],
+    "limit": [
+     "input:amount@amount",
+     "input:reference@amount"
+    ],
+    "next-day": [
+     "input:amount@amount",
+     "input:reference@amount"
+    ],
+    "purpose": [
+     "backout@review"
+    ],
+    "recent-device": [
+     "input:amount@amount",
+     "input:reference@amount"
+    ],
+    "short": [
+     "input:amount@amount",
+     "input:reference@amount"
+    ],
+    "unknown-result": [
+     "external:core",
+     "external:fraud-engine@send",
+     "external:network@send"
+    ],
+    "wrong-person": [
+     "external:core",
+     "external:fraud-engine@send",
+     "external:network@send"
+    ]
+   },
+   "unpredicted": [
+    "cancel-queued",
+    "duplicate",
+    "purpose",
+    "scam",
+    "short",
+    "small",
+    "unknown-result",
+    "wrong-person"
+   ]
+  },
+  "uc-support-01": {
+   "candidates": [
+    {
+     "anchor": "ask",
+     "key": "agent:bot@ask",
+     "kind": "agent",
+     "status": "open"
+    },
+    {
+     "anchor": "ask",
+     "key": "input:message@ask",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "person",
+     "key": "object:chat:ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "person",
+     "key": "object:chat:message",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "resolve",
+     "key": "object:chat:queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "resolve",
+     "key": "race:chat:ended",
+     "kind": "race",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "resolve"
+     ]
+    ],
+    [
+     "signed-out",
+     [
+      "open",
+      "signed-out.1",
+      "ask",
+      "person",
+      "join",
+      "resolve"
+     ]
+    ],
+    [
+     "bot-enough",
+     [
+      "open",
+      "ask",
+      "bot-enough.1"
+     ]
+    ],
+    [
+     "bot-wrong",
+     [
+      "open",
+      "ask",
+      "bot-wrong.1",
+      "person",
+      "join",
+      "resolve"
+     ]
+    ],
+    [
+     "bot-action",
+     [
+      "open",
+      "ask",
+      "bot-action.1"
+     ]
+    ],
+    [
+     "urgent",
+     [
+      "open",
+      "urgent.1",
+      "join",
+      "resolve"
+     ]
+    ],
+    [
+     "sensitive",
+     [
+      "open",
+      "sensitive.1",
+      "ask",
+      "person",
+      "join",
+      "resolve"
+     ]
+    ],
+    [
+     "closed",
+     [
+      "open",
+      "ask",
+      "closed.1"
+     ]
+    ],
+    [
+     "leaves",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "leaves.1",
+      "resolve"
+     ]
+    ],
+    [
+     "verify",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "verify.1",
+      "resolve"
+     ]
+    ],
+    [
+     "transfer",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "transfer.1",
+      "resolve"
+     ]
+    ],
+    [
+     "drop",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "drop.1",
+      "resolve"
+     ]
+    ],
+    [
+     "complaint",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "resolve",
+      "complaint.1"
+     ]
+    ],
+    [
+     "idle",
+     [
+      "open",
+      "ask",
+      "person",
+      "join",
+      "idle.1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "drop",
+    "sensitive"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bot-action": [
+     "agent:bot@ask",
+     "input:message@ask"
+    ],
+    "bot-wrong": [
+     "agent:bot@ask",
+     "input:message@ask"
+    ],
+    "complaint": [
+     "race:chat:ended"
+    ],
+    "drop": [
+     "race:chat:ended"
+    ],
+    "sensitive": [
+     "agent:bot@ask",
+     "input:message@ask"
+    ],
+    "verify": [
+     "race:chat:ended"
+    ]
+   },
+   "unpredicted": [
+    "bot-action",
+    "bot-wrong",
+    "complaint",
+    "drop",
+    "sensitive",
+    "signed-out",
+    "verify"
+   ]
+  }
+ },
+ "warnings": []
+}

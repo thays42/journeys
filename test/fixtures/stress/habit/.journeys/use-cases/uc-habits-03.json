@@ -1,0 +1,209 @@
+{
+ "id": "uc-habits-03",
+ "title": "Skip a day without breaking the streak",
+ "trigger": "I am ill or away and cannot do it today.",
+ "outcome": "Today is marked skipped and the streak is kept.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Press and hold the habit on Today.",
+   "response": "A menu opens with Skip today.",
+   "screen": "Today",
+   "ends": {
+    "screen": "Habit menu"
+   },
+   "surface": "phone"
+  },
+  {
+   "id": "skip",
+   "action": "Tap Skip today.",
+   "response": "Today is marked skipped; the streak is unchanged; it says 2 skips left this month.",
+   "screen": "Habit menu",
+   "ends": {
+    "screen": "Today"
+   },
+   "transitions": [
+    {
+     "object": "day",
+     "from": "pending",
+     "to": "skipped"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "none-left",
+   "at": "skip",
+   "when": "No skips are left this month.",
+   "steps": [
+    {
+     "id": "nl1",
+     "action": "Tap Skip today.",
+     "response": "Skip is greyed out; it says when skips come back.",
+     "screen": "Habit menu",
+     "screenState": "no-skips"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not skipped."
+   },
+   "start": {
+    "objects": {
+     "skips": "none-left"
+    }
+   }
+  },
+  {
+   "id": "skip-past",
+   "at": "skip",
+   "when": "The day I want to skip is yesterday.",
+   "steps": [
+    {
+     "id": "sp1",
+     "action": "Open the habit, tap yesterday on the calendar, tap Skip.",
+     "response": "Yesterday is marked skipped and the streak is mended.",
+     "screen": "Habit page",
+     "screenState": "day",
+     "transitions": [
+      {
+       "object": "day",
+       "from": "missed",
+       "to": "skipped"
+      },
+      {
+       "object": "streak",
+       "from": "broken",
+       "to": "running"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Yesterday skipped."
+   },
+   "start": {
+    "objects": {
+     "day": "missed",
+     "streak": "broken"
+    }
+   }
+  },
+  {
+   "id": "unskip",
+   "at": "skip",
+   "when": "I did it after all.",
+   "steps": [
+    {
+     "id": "us1",
+     "action": "Tick the habit.",
+     "response": "The skip is replaced by a tick and the skip is given back.",
+     "screen": "Today",
+     "transitions": [
+      {
+       "object": "day",
+       "from": "skipped",
+       "to": "ticked"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Ticked instead."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "already-done",
+   "at": "open",
+   "when": "Today is already ticked.",
+   "steps": [
+    {
+     "id": "ad1",
+     "action": "Press and hold the habit.",
+     "response": "Skip today is not offered.",
+     "screen": "Today",
+     "ends": {
+      "screen": "Habit menu",
+      "screenState": "done"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Nothing to skip."
+   },
+   "start": {
+    "objects": {
+     "day": "ticked"
+    }
+   }
+  },
+  {
+   "id": "weekly",
+   "at": "open",
+   "when": "The habit is N times a week.",
+   "steps": [
+    {
+     "id": "wk1",
+     "action": "Press and hold the habit.",
+     "response": "It offers Skip this week instead.",
+     "screen": "Today",
+     "ends": {
+      "screen": "Habit menu",
+      "screenState": "weekly"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "answers": [
+    "variant:schedule:times-a-week"
+   ]
+  },
+  {
+   "id": "double-skip",
+   "at": "skip",
+   "when": "I skipped the same day on the tablet while it was offline.",
+   "steps": [
+    {
+     "id": "ds1",
+     "action": "Tap Skip today.",
+     "response": "When the devices meet, the day is skipped once and one skip is used.",
+     "screen": "Habit menu",
+     "transitions": [
+      {
+       "object": "day",
+       "from": "pending",
+       "to": "skipped"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Skipped once."
+   },
+   "on": "condition:changed-elsewhere"
+  }
+ ],
+ "start": {
+  "objects": {
+   "habit": "active",
+   "day": "pending",
+   "streak": "running",
+   "skips": "some-left"
+  }
+ },
+ "variants": {
+  "schedule": [
+   "daily",
+   "weekdays",
+   "times-a-week"
+  ]
+ }
+}

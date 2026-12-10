@@ -1,0 +1,221 @@
+{
+  "id": "uc-queue-04",
+  "title": "Take back an accept",
+  "goal": "control",
+  "origin": "spec",
+  "trigger": "I accepted a draft yesterday and it was wrong.",
+  "outcome": "The model is as it was before the accept, and the draft is back to be changed or rejected.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "start": {
+    "objects": {
+      "draft": "accepted",
+      "branch": "handled",
+      "screen-state": "reached"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "owner",
+      "action": "Open History.",
+      "response": "Newest first: \"Accepted 'already' on Share a list with Alex · 4 ops · Undo\".",
+      "screen": "History",
+      "screenState": "list",
+      "objects": [
+        "draft",
+        "branch",
+        "screen-state"
+      ]
+    },
+    {
+      "id": "undo",
+      "actor": "owner",
+      "action": "Click Undo on that entry.",
+      "response": "The inverse ops are applied. The entry says \"Undone\".",
+      "screen": "History",
+      "screenState": "list",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "accepted",
+          "to": "ready"
+        }
+      ],
+      "ends": {
+        "screen": "Map",
+        "screenState": "draft-lane"
+      }
+    },
+    {
+      "id": "check",
+      "actor": "owner",
+      "action": "Look at the Map.",
+      "response": "The extension is a blue draft lane again; the branch is open, with a draft.",
+      "screen": "Map",
+      "screenState": "draft-lane"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "toast",
+      "at": "open",
+      "when": "The owner is still looking at the toast.",
+      "answers": [
+        "undo-from-toast"
+      ],
+      "steps": [
+        {
+          "id": "t1",
+          "actor": "owner",
+          "action": "Click Undo on \"Accepted.\"",
+          "response": "Same as from History.",
+          "screen": "Toast",
+          "screenState": "undo",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "accepted",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "check"
+      }
+    },
+    {
+      "id": "changed",
+      "at": "undo",
+      "when": "Something the accept wrote has changed since.",
+      "steps": [
+        {
+          "id": "c1",
+          "actor": "owner",
+          "action": "Click Undo.",
+          "response": "Refused: \"Step 'open' of uc-lists-01 was edited after this accept.\" No offer to undo that first, or to undo the rest.",
+          "screen": "History",
+          "screenState": "refused"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Ask Claude to remove it, or use git."
+      }
+    },
+    {
+      "id": "depends",
+      "at": "undo",
+      "when": "A later accept built on this one: an extension nested inside the one being undone.",
+      "answers": [
+        "undo-order"
+      ],
+      "steps": [
+        {
+          "id": "dp1",
+          "actor": "owner",
+          "action": "Click Undo.",
+          "response": "The inverse op's own target is unchanged, so by the spec it applies, and the nested extension's \"at\" points at nothing.",
+          "screen": "History",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "accepted",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "A model that fails validate."
+      }
+    },
+    {
+      "id": "reject",
+      "at": "undo",
+      "when": "The entry is a rejection.",
+      "answers": [
+        "undo-reject"
+      ],
+      "steps": [
+        {
+          "id": "r1",
+          "actor": "owner",
+          "action": "Click Undo on \"Rejected\".",
+          "response": "History holds the whole draft, so it could come back as ready. The spec does not say Undo applies to a reject.",
+          "screen": "History",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "draft#rej",
+              "from": "none",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Draft back, if allowed."
+      }
+    },
+    {
+      "id": "direct",
+      "at": "undo",
+      "when": "The entry is a direct edit or a bulk decision.",
+      "answers": [
+        "undo-direct"
+      ],
+      "steps": [
+        {
+          "id": "de1",
+          "actor": "owner",
+          "action": "Click Undo on \"Marked 4 branches not applicable\".",
+          "response": "Four files go back. One entry or four? The spec records \"each direct edit\".",
+          "screen": "History",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "branch#b",
+              "from": "not-applicable",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Decisions removed."
+      }
+    },
+    {
+      "id": "redo",
+      "at": "check",
+      "when": "The undo was the mistake.",
+      "mode": "after",
+      "answers": [
+        "redo"
+      ],
+      "steps": [
+        {
+          "id": "rd1",
+          "actor": "owner",
+          "action": "Open History, look for Redo on \"Undone\".",
+          "response": "The spec tests \"undo and redo\" but gives no action. Accepting the returned draft does the same.",
+          "screen": "History",
+          "screenState": "list"
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-05"
+      }
+    }
+  ],
+  "decisions": {}
+}

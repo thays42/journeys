@@ -1,0 +1,311 @@
+{
+ "id": "uc-park-02",
+ "title": "Extend a session",
+ "goal": "legal",
+ "trigger": "Lunch runs long and the parking is about to end.",
+ "outcome": "The session ends later; the city's system knows.",
+ "start": {
+  "objects": {
+   "session": "running",
+   "zone": "paid"
+  }
+ },
+ "steps": [
+  {
+   "id": "warn",
+   "action": "Ten minutes before the end, send a warning.",
+   "response": "\"Your parking ends in 10 minutes.\"",
+   "actor": "clock",
+   "viewer": "driver",
+   "uses": [
+    "push"
+   ],
+   "screen": "Notification",
+   "objects": [
+    "session"
+   ]
+  },
+  {
+   "id": "open",
+   "action": "Tap the warning.",
+   "response": "The session opens with its countdown and Extend.",
+   "actor": "driver",
+   "screen": "Notification",
+   "ends": {
+    "screen": "Session"
+   }
+  },
+  {
+   "id": "more",
+   "action": "Tap Extend, pick the extra time.",
+   "response": "The new end time and the price are shown.",
+   "screen": "Session",
+   "ends": {
+    "screen": "Extend sheet"
+   }
+  },
+  {
+   "id": "pay",
+   "action": "Pay.",
+   "include": "uc-pay-01"
+  },
+  {
+   "id": "extended",
+   "action": "Move the end time and tell the city's system.",
+   "response": "The countdown shows the new time.",
+   "actor": "system",
+   "viewer": "driver",
+   "uses": [
+    "city"
+   ],
+   "screen": "Session",
+   "transitions": [
+    {
+     "object": "session",
+     "from": "running",
+     "to": "running"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "notif-off",
+   "at": "warn",
+   "when": "Notifications are turned off for the app.",
+   "steps": [
+    {
+     "id": "no1",
+     "action": "Ten minutes before the end, try to warn.",
+     "response": "Nothing reaches the driver; the countdown turns amber only inside the app.",
+     "actor": "clock",
+     "screen": "Session"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No warning; they have to remember."
+   },
+   "on": "condition:notifications-off"
+  },
+  {
+   "id": "early",
+   "at": "warn",
+   "when": "They want to extend before any warning (the meeting runs long).",
+   "steps": [
+    {
+     "id": "ea1",
+     "action": "Open the app.",
+     "response": "The running session is shown.",
+     "actor": "driver",
+     "screen": "Session"
+    }
+   ],
+   "end": {
+    "rejoin": "more"
+   }
+  },
+  {
+   "id": "ignored",
+   "at": "open",
+   "when": "They don't see the warning, or ignore it.",
+   "steps": [
+    {
+     "id": "ig1",
+     "action": "At the end time, end the session and say so.",
+     "response": "\"Your parking ended at 14:35.\"",
+     "actor": "clock",
+     "viewer": "driver",
+     "uses": [
+      "push"
+     ],
+     "screen": "Notification",
+     "transitions": [
+      {
+       "object": "session",
+       "from": "running",
+       "to": "expired"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "The session expired; the car is unpaid."
+   },
+   "answers": [
+    "silent:driver@open"
+   ]
+  },
+  {
+   "id": "too-late",
+   "at": "open",
+   "when": "They open the app after the session has run out.",
+   "steps": [
+    {
+     "id": "tl1",
+     "action": "Tap the warning.",
+     "response": "The session shows as expired, with Start a new one.",
+     "screen": "Notification",
+     "ends": {
+      "screen": "Session",
+      "screenState": "expired"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-park-01"
+   },
+   "start": {
+    "objects": {
+     "session": "expired"
+    }
+   }
+  },
+  {
+   "id": "at-max",
+   "at": "more",
+   "when": "The session is already at the zone's maximum stay.",
+   "steps": [
+    {
+     "id": "am1",
+     "action": "Look for Extend.",
+     "response": "Extend is off: \"Maximum 2 hours here. Move the car.\"",
+     "screen": "Session",
+     "screenState": "at-max"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not extended."
+   }
+  },
+  {
+   "id": "capped",
+   "at": "more",
+   "when": "They ask for more than is left to the maximum stay.",
+   "steps": [
+    {
+     "id": "cp1",
+     "action": "Tap Extend.",
+     "response": "Only the minutes left to the maximum are offered.",
+     "screen": "Session",
+     "ends": {
+      "screen": "Extend sheet",
+      "screenState": "capped"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "into-free",
+   "at": "more",
+   "when": "The extra time would run past 8pm, when parking turns free.",
+   "steps": [
+    {
+     "id": "xf1",
+     "action": "Tap Extend, pick the extra time.",
+     "response": "They pay only until 8pm.",
+     "screen": "Session",
+     "ends": {
+      "screen": "Extend sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "pay-fails",
+   "at": "pay",
+   "when": "The payment fails or they give up on it.",
+   "steps": [
+    {
+     "id": "pf1",
+     "action": "Close the pay sheet.",
+     "response": "The session keeps its old end time.",
+     "screen": "Session"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not extended."
+   }
+  },
+  {
+   "id": "city-down",
+   "at": "extended",
+   "when": "The city's system doesn't confirm the new end time.",
+   "steps": [
+    {
+     "id": "xc1",
+     "action": "Move the end time and keep trying the city.",
+     "response": "The countdown shows the new time, marked \"Confirming with the city\".",
+     "actor": "system",
+     "uses": [
+      "city"
+     ],
+     "screen": "Session",
+     "screenState": "syncing",
+     "transitions": [
+      {
+       "object": "session",
+       "from": "running",
+       "to": "running"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Extended from the payment time."
+   },
+   "answers": [
+    "external:city@extended"
+   ]
+  },
+  {
+   "id": "no-warn",
+   "at": "warn",
+   "when": "The session ends at the moment parking turns free anyway.",
+   "steps": [
+    {
+     "id": "nw1",
+     "action": "Send no warning.",
+     "response": "Nothing is sent; the session just ends at 8pm.",
+     "actor": "clock",
+     "screen": "Session"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to extend."
+   },
+   "answers": [
+    "object:zone:free"
+   ]
+  },
+  {
+   "id": "elsewhere",
+   "at": "more",
+   "when": "Someone else on the account has just extended the same session from another phone.",
+   "steps": [
+    {
+     "id": "el1",
+     "action": "Tap Extend.",
+     "response": "The session shows the new end time first: \"Extended by Kim until 15:05\".",
+     "screen": "Session"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Already extended; no second payment."
+   },
+   "on": "condition:other-device"
+  }
+ ]
+}

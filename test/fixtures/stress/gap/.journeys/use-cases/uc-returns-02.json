@@ -1,0 +1,446 @@
+{
+  "id": "uc-returns-02",
+  "title": "Swap a size in store for an online order",
+  "goal": "serve-store",
+  "personas": [
+    "dee",
+    "jordan"
+  ],
+  "group": "returns",
+  "status": "wanted",
+  "origin": "public knowledge",
+  "trigger": "Jordan walks up to the till with a shirt bought online and a queue behind.",
+  "outcome": "Jordan leaves with the right size in under two minutes; stock and the order are right.",
+  "frequency": {
+    "cadence": "daily",
+    "by": "claude",
+    "confirmed": false
+  },
+  "start": {
+    "seed": "order-picked-up",
+    "objects": {
+      "order": "picked-up",
+      "payment": "captured",
+      "return": "none",
+      "variant": "in-stock"
+    }
+  },
+  "steps": [
+    {
+      "id": "show",
+      "actor": "jordan",
+      "action": "Show the order email at the till.",
+      "response": "",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "order-confirmed",
+      "views": [
+        {
+          "viewer": "dee",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan"
+        }
+      ]
+    },
+    {
+      "id": "scan",
+      "actor": "dee",
+      "action": "Scan the barcode in the email.",
+      "response": "The order's items, each marked returnable or not.",
+      "surface": "handheld",
+      "screen": "Associate return",
+      "screenState": "scan",
+      "objects": [
+        "order"
+      ],
+      "requires": "associate",
+      "views": [
+        {
+          "viewer": "jordan",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "order-confirmed"
+        }
+      ]
+    },
+    {
+      "id": "exchange",
+      "actor": "dee",
+      "action": "Scan the shirt's tag, choose Exchange, scan the new size from the floor.",
+      "response": "\"Even exchange. Nothing to pay.\"",
+      "surface": "handheld",
+      "screen": "Associate return",
+      "screenState": "scan",
+      "objects": [
+        "return",
+        "variant"
+      ],
+      "transitions": [
+        {
+          "object": "return",
+          "from": "none",
+          "to": "started"
+        }
+      ],
+      "requires": "associate",
+      "ends": {
+        "screen": "Associate return",
+        "screenState": "exchange"
+      }
+    },
+    {
+      "id": "confirm",
+      "actor": "dee",
+      "action": "Confirm.",
+      "response": "Done; the old shirt goes back into store stock and a receipt is emailed.",
+      "surface": "handheld",
+      "screen": "Associate return",
+      "screenState": "exchange",
+      "objects": [
+        "return",
+        "variant"
+      ],
+      "transitions": [
+        {
+          "object": "return",
+          "from": "started",
+          "to": "exchanged"
+        }
+      ],
+      "requires": "associate"
+    },
+    {
+      "id": "receipt",
+      "actor": "system",
+      "action": "Send the exchange receipt.",
+      "response": "",
+      "surface": "email",
+      "screen": "Email",
+      "screenState": "exchange-receipt",
+      "objects": [
+        "order"
+      ],
+      "viewer": "jordan"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-receipt",
+      "at": "scan",
+      "when": "Jordan has no email to show (it was a gift).",
+      "steps": [
+        {
+          "id": "no-receipt_1",
+          "actor": "dee",
+          "action": "Search by phone number, then by the card used.",
+          "response": "No order found: \"Return without receipt: store credit at the lowest recent price.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "ends": {
+            "screen": "Associate return",
+            "screenState": "no-receipt"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "exchange"
+      }
+    },
+    {
+      "id": "ship-home",
+      "at": "exchange",
+      "when": "The store does not have the new size.",
+      "steps": [
+        {
+          "id": "ship-home_1",
+          "actor": "dee",
+          "action": "Choose Exchange, then Ship to customer.",
+          "response": "A new online order at no charge, sent to Jordan's saved address.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "objects": [
+            "return",
+            "order",
+            "variant"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": "none",
+              "to": "started"
+            },
+            {
+              "object": "order#new",
+              "from": "none",
+              "to": "placed"
+            }
+          ],
+          "ends": {
+            "screen": "Associate return",
+            "screenState": "ship-to-home"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "confirm"
+      }
+    },
+    {
+      "id": "dearer",
+      "at": "exchange",
+      "when": "Jordan picks a different, dearer shirt.",
+      "steps": [
+        {
+          "id": "dearer_1",
+          "actor": "dee",
+          "action": "Scan the other shirt.",
+          "response": "\"$12.40 to pay.\" The card reader lights up.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "objects": [
+            "return",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": "none",
+              "to": "started"
+            }
+          ],
+          "ends": {
+            "screen": "Associate return",
+            "screenState": "pay-difference"
+          }
+        },
+        {
+          "id": "dearer_2",
+          "actor": "jordan",
+          "action": "Tap a card on the reader.",
+          "response": "Approved.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "pay-difference",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment#difference",
+              "from": "none",
+              "to": "pending"
+            },
+            {
+              "object": "payment#difference",
+              "from": "pending",
+              "to": "authorized"
+            },
+            {
+              "object": "payment#difference",
+              "from": "authorized",
+              "to": "captured"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "confirm"
+      }
+    },
+    {
+      "id": "card-declined",
+      "at": "dearer_2",
+      "when": "The card is declined.",
+      "steps": [
+        {
+          "id": "card-declined_1",
+          "actor": "jordan",
+          "action": "Tap a card.",
+          "response": "Declined.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "pay-difference",
+          "objects": [
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "payment#difference",
+              "from": "none",
+              "to": "pending"
+            },
+            {
+              "object": "payment#difference",
+              "from": "pending",
+              "to": "declined"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "dearer_2"
+      }
+    },
+    {
+      "id": "past-window",
+      "at": "exchange",
+      "when": "The order is past the 30-day window.",
+      "steps": [
+        {
+          "id": "past-window_1",
+          "actor": "dee",
+          "action": "Scan the tag.",
+          "response": "\"Outside the return window. Keyholder override needed.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "ends": {
+            "screen": "Associate return",
+            "screenState": "outside-window"
+          }
+        },
+        {
+          "id": "past-window_2",
+          "actor": "dee",
+          "action": "Enter the keyholder PIN.",
+          "response": "The exchange carries on.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "requires": "keyholder"
+        }
+      ],
+      "end": {
+        "rejoin": "exchange"
+      },
+      "note": "The PIN step requires the keyholder role. `requires` on an extension step makes no candidate.",
+      "answers": [
+        "object:order:return-closed"
+      ]
+    },
+    {
+      "id": "refund",
+      "at": "exchange",
+      "when": "Jordan wants the money back, not another size.",
+      "steps": [
+        {
+          "id": "refund_1",
+          "actor": "dee",
+          "action": "Choose Refund.",
+          "response": "\"$34.95 back to Visa 4421.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "objects": [
+            "return",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": "none",
+              "to": "started"
+            },
+            {
+              "object": "return",
+              "from": "started",
+              "to": "refunded"
+            },
+            {
+              "object": "payment",
+              "from": "captured",
+              "to": "partially-refunded"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Refunded at the till."
+      },
+      "answers": [
+        "variant:wants:refund"
+      ]
+    },
+    {
+      "id": "refund-afterpay",
+      "at": "refund_1",
+      "when": "The order was paid with Afterpay.",
+      "steps": [
+        {
+          "id": "refund-afterpay_1",
+          "actor": "dee",
+          "action": "Choose Refund.",
+          "response": "\"Refund goes to Afterpay. It can take up to 10 days to show.\"",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "scan",
+          "objects": [
+            "return",
+            "payment"
+          ],
+          "transitions": [
+            {
+              "object": "return",
+              "from": "none",
+              "to": "started"
+            },
+            {
+              "object": "return",
+              "from": "started",
+              "to": "refunded"
+            },
+            {
+              "object": "payment",
+              "from": "captured",
+              "to": "partially-refunded"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Refunded through Afterpay."
+      },
+      "answers": [
+        "variant:paid-with:afterpay"
+      ]
+    },
+    {
+      "id": "offline-confirm",
+      "at": "confirm",
+      "when": "The handheld loses its connection at Confirm.",
+      "steps": [
+        {
+          "id": "offline-confirm_1",
+          "actor": "dee",
+          "action": "Confirm.",
+          "response": "A spinner, then \"Couldn't save. Try again.\" Dee cannot tell whether the exchange was recorded.",
+          "surface": "handheld",
+          "screen": "Associate return",
+          "screenState": "exchange"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Unknown. Dee re-scans, and may create a second exchange."
+      },
+      "on": "condition:offline"
+    }
+  ],
+  "decisions": {},
+  "variants": {
+    "wants": [
+      "exchange",
+      "refund"
+    ],
+    "paid-with": [
+      "card",
+      "afterpay"
+    ]
+  }
+}

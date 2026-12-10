@@ -1,0 +1,279 @@
+{
+  "id": "uc-keep-01",
+  "title": "Save a graph and come back to it",
+  "goal": "keep",
+  "trigger": "The homework is not finished and she wants to carry on tomorrow.",
+  "outcome": "The graph opens tomorrow as she left it.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "objects": {
+      "graph": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "save",
+      "action": "Click Save.",
+      "response": "A box asks for a name, filled in with \"Untitled graph\".",
+      "screen": "Calculator",
+      "ends": {
+        "screen": "Save dialog"
+      }
+    },
+    {
+      "id": "name",
+      "action": "Type \"Homework 3\" and confirm.",
+      "response": "Saved. The name shows in the top bar and the address becomes the graph's own.",
+      "screen": "Save dialog",
+      "ends": {
+        "screen": "Calculator"
+      },
+      "inputs": [
+        "name"
+      ],
+      "transitions": [
+        {
+          "object": "graph",
+          "from": "none",
+          "to": "saved"
+        }
+      ]
+    },
+    {
+      "id": "reopen",
+      "action": "The next day, open My graphs and pick Homework 3.",
+      "response": "The graph opens as she left it: lines, sliders and window.",
+      "screen": "My graphs",
+      "ends": {
+        "screen": "Calculator"
+      },
+      "objects": [
+        "graph"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "signed-out",
+      "at": "save",
+      "on": "condition:signed-out",
+      "when": "She has no account, or is not signed in.",
+      "steps": [
+        {
+          "id": "so1",
+          "action": "Click Save.",
+          "response": "The box says \"Sign in to save\" and promises the graph will still be here after.",
+          "ends": {
+            "screen": "Save dialog",
+            "screenState": "sign-in-needed"
+          }
+        },
+        {
+          "id": "so2",
+          "action": "Sign in, or create an account, with email and password.",
+          "response": "She is back on her graph, untouched, with the name box open.",
+          "screen": "Sign in",
+          "ends": {
+            "screen": "Save dialog"
+          },
+          "inputs": [
+            "email",
+            "password"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "wrong-password",
+      "at": "so2",
+      "when": "The email or password is wrong.",
+      "steps": [
+        {
+          "id": "wp1",
+          "action": "Submit a wrong password.",
+          "response": "\"Wrong email or password\", with a reset link. The graph is still open behind.",
+          "screen": "Sign in",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "wrong"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "walks-away",
+      "at": "so2",
+      "when": "She does not want an account.",
+      "steps": [
+        {
+          "id": "wa1",
+          "action": "Close the sign-in box.",
+          "response": "Back on the graph. It stays in this browser; a hint offers Share as a way to keep a link without an account.",
+          "screen": "Sign in",
+          "ends": {
+            "screen": "Calculator"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not saved to an account."
+      }
+    },
+    {
+      "id": "offline",
+      "at": "name",
+      "on": "condition:offline",
+      "when": "There is no connection when she confirms.",
+      "steps": [
+        {
+          "id": "of1",
+          "action": "Confirm the name.",
+          "response": "\"Couldn't save. Your graph is kept in this browser; we'll try again when you are back online.\"",
+          "ends": {
+            "screen": "Save dialog",
+            "screenState": "failed"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not saved to the account yet."
+      }
+    },
+    {
+      "id": "no-name",
+      "at": "name",
+      "when": "She clears the name and confirms.",
+      "answers": [
+        "input:name@name"
+      ],
+      "steps": [
+        {
+          "id": "nn1",
+          "action": "Confirm with an empty name.",
+          "response": "Saved as \"Untitled graph\". A second one becomes \"Untitled graph 2\".",
+          "ends": {
+            "screen": "Calculator"
+          },
+          "transitions": [
+            {
+              "object": "graph",
+              "from": "none",
+              "to": "saved"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "edit-after",
+      "at": "name",
+      "mode": "after",
+      "when": "She changes the graph after saving it.",
+      "steps": [
+        {
+          "id": "ea1",
+          "action": "Add another line.",
+          "response": "The top bar shows \"Unsaved changes\" beside the name. Closing the tab now asks first.",
+          "screen": "Calculator",
+          "transitions": [
+            {
+              "object": "graph",
+              "from": "saved",
+              "to": "changed"
+            }
+          ]
+        },
+        {
+          "id": "ea2",
+          "action": "Click Save.",
+          "response": "Saved over the same graph, no name box.",
+          "transitions": [
+            {
+              "object": "graph",
+              "from": "changed",
+              "to": "saved"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "expired",
+      "at": "reopen",
+      "when": "The next day she is signed out on this device, or uses another one.",
+      "steps": [
+        {
+          "id": "xp1",
+          "action": "Open My graphs.",
+          "response": "The sign-in box shows first; after signing in she lands on My graphs, not the home page.",
+          "screen": "Sign in",
+          "ends": {
+            "screen": "My graphs"
+          },
+          "inputs": [
+            "email",
+            "password"
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "wrong-account",
+      "at": "reopen",
+      "when": "She signed in with a different account from the one she saved with.",
+      "steps": [
+        {
+          "id": "wr1",
+          "action": "Open My graphs.",
+          "response": "\"Nothing saved yet\", with the signed-in email shown large so she can see it is the wrong account, and Switch account.",
+          "screen": "My graphs",
+          "screenState": "empty"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "She does not find the graph until she switches account."
+      }
+    },
+    {
+      "id": "other-tab",
+      "at": "ea2",
+      "on": "condition:other-tab",
+      "when": "The same graph was saved from another tab or device since she opened it.",
+      "steps": [
+        {
+          "id": "ot1",
+          "action": "Click Save.",
+          "response": "\"This graph was changed elsewhere at 16:02.\" She chooses: keep mine, open the other, or save mine as a copy. Nothing is overwritten silently.",
+          "ends": {
+            "screen": "Save dialog",
+            "screenState": "failed"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Both versions are safe; she picked one."
+      }
+    }
+  ]
+}

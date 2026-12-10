@@ -1,0 +1,1121 @@
+{
+ "conditionQuestions": {
+  "condition:changed-elsewhere": "open",
+  "condition:first-run": "open",
+  "condition:notifications-off": "open",
+  "condition:offline": "open",
+  "condition:signed-out": "open",
+  "condition:zone-changed": "open"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Habit form:name-missing": "handled",
+  "screen:Habit form:same-name": "handled",
+  "screen:Habit menu:weekly": "handled",
+  "screen:Habit page:day-locked": "handled",
+  "screen:Reminder:several": "handled",
+  "screen:Sign in:wrong": "handled",
+  "screen:Today:all-done": "open",
+  "screen:Widget:all-done": "handled"
+ },
+ "uncaused": [
+  "day:skipped>pending",
+  "reminder:off>on"
+ ],
+ "unreached": [
+  "Archived list:empty",
+  "Habit page:archived",
+  "Today:all-done"
+ ],
+ "useCases": {
+  "uc-habits-01": {
+   "candidates": [
+    {
+     "anchor": "save",
+     "key": "after:habit:archived",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "after:habit:deleted",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "remind",
+     "key": "backout@remind",
+     "kind": "backout",
+     "status": "handled"
+    },
+    {
+     "anchor": "remind",
+     "key": "external:notifier@remind",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "name",
+     "key": "input:name@name",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "remind",
+     "key": "object:reminder:off",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:schedule:times-a-week",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:schedule:weekdays",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "name",
+      "schedule",
+      "remind",
+      "save"
+     ]
+    ],
+    [
+     "weekdays",
+     [
+      "open",
+      "name",
+      "w1",
+      "remind",
+      "save"
+     ]
+    ],
+    [
+     "n-per-week",
+     [
+      "open",
+      "name",
+      "n1",
+      "remind",
+      "save"
+     ]
+    ],
+    [
+     "no-name",
+     [
+      "open",
+      "name",
+      "schedule",
+      "remind",
+      "nn1",
+      "save"
+     ]
+    ],
+    [
+     "no-reminder",
+     [
+      "open",
+      "name",
+      "schedule",
+      "nr1",
+      "save"
+     ]
+    ],
+    [
+     "notif-off",
+     [
+      "open",
+      "name",
+      "schedule",
+      "no1",
+      "no2",
+      "save"
+     ]
+    ],
+    [
+     "not-today",
+     [
+      "open",
+      "name",
+      "schedule",
+      "remind",
+      "nt1"
+     ]
+    ],
+    [
+     "same-name",
+     [
+      "open",
+      "name",
+      "schedule",
+      "remind",
+      "sn1",
+      "save"
+     ]
+    ],
+    [
+     "cancel",
+     [
+      "open",
+      "ca1",
+      "ca2"
+     ]
+    ],
+    [
+     "first",
+     [
+      "f1",
+      "name",
+      "schedule",
+      "remind",
+      "save"
+     ]
+    ],
+    [
+     "long-name",
+     [
+      "open",
+      "ln1",
+      "schedule",
+      "remind",
+      "save"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "same-name"
+   ],
+   "stale": [],
+   "suggestions": {
+    "long-name": [
+     "input:name@name"
+    ]
+   },
+   "unpredicted": [
+    "cancel",
+    "long-name",
+    "not-today",
+    "same-name"
+   ]
+  },
+  "uc-habits-02": {
+   "candidates": [
+    {
+     "anchor": "see",
+     "key": "after:day:pending",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "see",
+     "key": "backout@see",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "look",
+     "key": "external:widget-host@look",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:skipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:ticked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "look",
+     "key": "object:habit:archived",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "look",
+     "key": "object:habit:deleted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "look",
+     "key": "object:habit:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "look",
+     "key": "object:streak:broken",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "reverse:day:ticked>pending",
+     "kind": "reverse",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:schedule:times-a-week",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:schedule:weekdays",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "look",
+      "tick",
+      "see"
+     ]
+    ],
+    [
+     "late",
+     [
+      "look",
+      null,
+      "l1",
+      "l2"
+     ]
+    ],
+    [
+     "too-late",
+     [
+      "look",
+      null,
+      "tl1"
+     ]
+    ],
+    [
+     "undo",
+     [
+      "look",
+      "tick",
+      "u1"
+     ]
+    ],
+    [
+     "weekly-target",
+     [
+      "look",
+      "wt1",
+      "see"
+     ]
+    ],
+    [
+     "not-due",
+     [
+      "nd1",
+      "nd2"
+     ]
+    ],
+    [
+     "stale-widget",
+     [
+      "sw1",
+      "look",
+      "tick",
+      "see"
+     ]
+    ],
+    [
+     "travel",
+     [
+      "look",
+      "tr1",
+      "see"
+     ]
+    ],
+    [
+     "broken",
+     [
+      null,
+      "b1",
+      "tick",
+      "see"
+     ]
+    ],
+    [
+     "other-device",
+     [
+      "look",
+      null,
+      "od1"
+     ]
+    ],
+    [
+     "no-habits",
+     [
+      "nh1"
+     ]
+    ],
+    [
+     "all-done",
+     [
+      "look",
+      "tick",
+      "ad1"
+     ]
+    ],
+    [
+     "no-widget",
+     [
+      "nw1"
+     ]
+    ],
+    [
+     "archived-elsewhere",
+     [
+      "look",
+      null,
+      "ae1"
+     ]
+    ],
+    [
+     "lost-day",
+     [
+      "look",
+      "ld1",
+      "see"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "all-done"
+   ],
+   "stale": [],
+   "suggestions": {
+    "all-done": [
+     "backout@see"
+    ],
+    "no-habits": [
+     "external:widget-host@look"
+    ]
+   },
+   "unpredicted": [
+    "all-done"
+   ]
+  },
+  "uc-habits-03": {
+   "candidates": [
+    {
+     "anchor": "skip",
+     "key": "after:day:pending",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "skip",
+     "key": "object:day:missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "skip",
+     "key": "object:day:skipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "skip",
+     "key": "object:day:ticked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:habit:archived",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:habit:deleted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:habit:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:skips:none-left",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:streak:broken",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "skip",
+     "key": "reverse:day:skipped>pending",
+     "kind": "reverse",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:schedule:times-a-week",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:schedule:weekdays",
+     "kind": "variant",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "skip"
+     ]
+    ],
+    [
+     "none-left",
+     [
+      "open",
+      null,
+      "nl1"
+     ]
+    ],
+    [
+     "skip-past",
+     [
+      "open",
+      null,
+      "sp1"
+     ]
+    ],
+    [
+     "unskip",
+     [
+      "open",
+      "skip",
+      "us1"
+     ]
+    ],
+    [
+     "already-done",
+     [
+      null,
+      "ad1"
+     ]
+    ],
+    [
+     "weekly",
+     [
+      "wk1",
+      "skip"
+     ]
+    ],
+    [
+     "double-skip",
+     [
+      "open",
+      "ds1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": []
+  },
+  "uc-habits-04": {
+   "candidates": [
+    {
+     "anchor": "save",
+     "key": "edit:habit",
+     "kind": "edit",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:habit:archived",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:habit:deleted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:habit:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:reminder:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:reminder:off",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "change",
+      "save"
+     ]
+    ],
+    [
+     "archive",
+     [
+      "open",
+      "ar1",
+      "ar2"
+     ]
+    ],
+    [
+     "restore",
+     [
+      null,
+      "re1"
+     ]
+    ],
+    [
+     "delete",
+     [
+      "open",
+      "de1",
+      "de2"
+     ]
+    ],
+    [
+     "reminder-only",
+     [
+      "open",
+      "ro1",
+      "save"
+     ]
+    ],
+    [
+     "streak-changes",
+     [
+      "open",
+      "change",
+      "sc1"
+     ]
+    ],
+    [
+     "cancel",
+     [
+      "open",
+      "change",
+      "c1"
+     ]
+    ],
+    [
+     "edited-elsewhere",
+     [
+      "open",
+      "change",
+      "ee1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "cancel",
+    "reminder-only"
+   ]
+  },
+  "uc-remind-01": {
+   "candidates": [
+    {
+     "anchor": "done",
+     "key": "after:day:pending",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "fire",
+     "key": "external:notifier@fire",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
+     "key": "object:day:missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
+     "key": "object:day:skipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
+     "key": "object:day:ticked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "fire",
+     "key": "object:habit:archived",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "fire",
+     "key": "object:habit:deleted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fire",
+     "key": "object:habit:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fire",
+     "key": "object:reminder:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fire",
+     "key": "object:reminder:off",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
+     "key": "reverse:day:ticked>pending",
+     "kind": "reverse",
+     "status": "open"
+    },
+    {
+     "anchor": "done",
+     "key": "silent:pat@done",
+     "kind": "silent",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "fire",
+      "done"
+     ]
+    ],
+    [
+     "already-ticked",
+     [
+      null,
+      "at1"
+     ]
+    ],
+    [
+     "notif-off",
+     [
+      "nf1",
+      "nf2"
+     ]
+    ],
+    [
+     "ignored",
+     [
+      "fire",
+      "ig1"
+     ]
+    ],
+    [
+     "skip",
+     [
+      "fire",
+      "sk1"
+     ]
+    ],
+    [
+     "open-app",
+     [
+      "fire",
+      "oa1"
+     ]
+    ],
+    [
+     "travel",
+     [
+      "tv1",
+      "done"
+     ]
+    ],
+    [
+     "not-due",
+     [
+      "nd1"
+     ]
+    ],
+    [
+     "both-devices",
+     [
+      "fire",
+      "bd1"
+     ]
+    ],
+    [
+     "snooze",
+     [
+      "fire",
+      "sz1",
+      "done"
+     ]
+    ],
+    [
+     "several",
+     [
+      "sv1",
+      "done"
+     ]
+    ],
+    [
+     "focus",
+     [
+      "fo1",
+      "done"
+     ]
+    ],
+    [
+     "late-done",
+     [
+      "fire",
+      null,
+      "ld1"
+     ]
+    ],
+    [
+     "archived",
+     [
+      null,
+      "ah1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "several"
+   ],
+   "stale": [],
+   "suggestions": {
+    "not-due": [
+     "external:notifier@fire"
+    ],
+    "open-app": [
+     "silent:pat@done"
+    ],
+    "several": [
+     "external:notifier@fire"
+    ],
+    "snooze": [
+     "silent:pat@done"
+    ],
+    "travel": [
+     "external:notifier@fire"
+    ]
+   },
+   "unpredicted": [
+    "not-due",
+    "open-app",
+    "several",
+    "snooze"
+   ]
+  },
+  "uc-sync-01": {
+   "candidates": [
+    {
+     "anchor": "tick",
+     "key": "after:day:pending",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "backout@signin",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "input:email@signin",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "input:password@signin",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:missed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:skipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:ticked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:habit:archived",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:habit:deleted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:habit:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:sync:failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:sync:pending",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "reverse:day:ticked>pending",
+     "kind": "reverse",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "signin",
+      "see",
+      "tick"
+     ]
+    ],
+    [
+     "no-account",
+     [
+      "na1",
+      "signin",
+      "see",
+      "tick"
+     ]
+    ],
+    [
+     "tablet-has-data",
+     [
+      "th1",
+      "th2",
+      "see",
+      "tick"
+     ]
+    ],
+    [
+     "offline",
+     [
+      "signin",
+      "see",
+      "of1"
+     ]
+    ],
+    [
+     "conflict",
+     [
+      "signin",
+      "see",
+      null,
+      "cf1"
+     ]
+    ],
+    [
+     "sync-fails",
+     [
+      "signin",
+      null,
+      "sf1",
+      "see",
+      "tick"
+     ]
+    ],
+    [
+     "signed-out",
+     [
+      "signin",
+      "see",
+      "so1"
+     ]
+    ],
+    [
+     "different-zone",
+     [
+      "signin",
+      "dz1",
+      "tick"
+     ]
+    ],
+    [
+     "wrong-password",
+     [
+      "wp1",
+      "signin",
+      "see",
+      "tick"
+     ]
+    ],
+    [
+     "no-such-account",
+     [
+      "ns1",
+      "signin",
+      "see",
+      "tick"
+     ]
+    ],
+    [
+     "deleted-elsewhere",
+     [
+      "signin",
+      "see",
+      null,
+      "dl1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "no-account": [
+     "backout@signin",
+     "input:email@signin",
+     "input:password@signin"
+    ],
+    "tablet-has-data": [
+     "backout@signin",
+     "input:email@signin",
+     "input:password@signin"
+    ]
+   },
+   "unpredicted": [
+    "no-account",
+    "tablet-has-data"
+   ]
+  }
+ },
+ "warnings": [
+  "uc-remind-01 not-due: answers variant:schedule:weekdays, which is not asked here",
+  "uc-sync-01 tick: sync is failed, step says from synced"
+ ]
+}

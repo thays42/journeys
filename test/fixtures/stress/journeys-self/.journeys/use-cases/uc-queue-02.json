@@ -1,0 +1,340 @@
+{
+  "id": "uc-queue-02",
+  "title": "Deal with a draft that went stale",
+  "goal": "control",
+  "origin": "spec",
+  "trigger": "I changed something the draft also changes.",
+  "outcome": "The parts of the draft that still apply are in the spec; the owner chose what happened to the rest.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "start": {
+    "objects": {
+      "draft": "ready",
+      "request": "done",
+      "branch": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "edit",
+      "actor": "owner",
+      "action": "On the Map, edit the response of step 1 in place.",
+      "response": "The field warns: \"The draft 'already' changes this step; saving will make it stale.\"",
+      "screen": "Map",
+      "screenState": "editing",
+      "objects": [
+        "draft",
+        "branch"
+      ],
+      "ends": {
+        "screen": "Map",
+        "screenState": "stale-warning"
+      }
+    },
+    {
+      "id": "save",
+      "actor": "owner",
+      "action": "Save anyway.",
+      "response": "Saved. The draft lane turns amber and lists the one op of four that no longer applies.",
+      "screen": "Map",
+      "screenState": "stale-warning",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "ready",
+          "to": "stale"
+        }
+      ],
+      "ends": {
+        "screen": "Map",
+        "screenState": "stale-lane"
+      }
+    },
+    {
+      "id": "rest",
+      "actor": "owner",
+      "action": "Click Accept the rest.",
+      "response": "The dialog shows three ops that apply and one that does not, and what the three write and close.",
+      "screen": "Map",
+      "screenState": "stale-lane",
+      "ends": {
+        "screen": "Accept dialog",
+        "screenState": "rest"
+      }
+    },
+    {
+      "id": "accept",
+      "actor": "owner",
+      "action": "Click Accept.",
+      "response": "Three ops are written. (The spec does not say what the draft is now, or where the fourth op goes.)",
+      "screen": "Accept dialog",
+      "screenState": "rest",
+      "transitions": [
+        {
+          "object": "draft",
+          "from": "stale",
+          "to": "accepted"
+        }
+      ],
+      "ends": {
+        "screen": "Toast",
+        "screenState": "undo"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "heeds",
+      "at": "save",
+      "when": "The owner heeds the warning.",
+      "answers": [
+        "warning-heeded"
+      ],
+      "steps": [
+        {
+          "id": "h1",
+          "actor": "owner",
+          "action": "Cancel the edit.",
+          "response": "Nothing saved; the draft stays ready.",
+          "screen": "Map",
+          "screenState": "stale-warning",
+          "ends": {
+            "screen": "Map",
+            "screenState": "draft-lane"
+          }
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-05"
+      }
+    },
+    {
+      "id": "sibling",
+      "at": "edit",
+      "when": "The change was another draft being accepted, with an op on the same step.",
+      "answers": [
+        "other-draft-accepted"
+      ],
+      "steps": [
+        {
+          "id": "sb1",
+          "actor": "owner",
+          "action": "Accept the other draft.",
+          "response": "Its dialog does not say that accepting it makes this one stale.",
+          "screen": "Accept dialog",
+          "screenState": "summary",
+          "transitions": [
+            {
+              "object": "draft#other",
+              "from": "ready",
+              "to": "accepted"
+            },
+            {
+              "object": "draft",
+              "from": "ready",
+              "to": "stale"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "rest"
+      }
+    },
+    {
+      "id": "outside",
+      "at": "edit",
+      "when": "The change was made in an editor.",
+      "answers": [
+        "extension:outside"
+      ],
+      "steps": [
+        {
+          "id": "o1",
+          "actor": "worktree",
+          "action": "Save the use case file.",
+          "response": "The lane turns amber; the Inbox adds \"Changed outside Journeys\".",
+          "screen": "Map",
+          "screenState": "stale-lane",
+          "viewer": "owner",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "ready",
+              "to": "stale"
+            },
+            {
+              "object": "outside-change",
+              "from": "none",
+              "to": "unseen"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "rest"
+      }
+    },
+    {
+      "id": "put-back",
+      "at": "rest",
+      "when": "The owner would rather have the draft whole.",
+      "steps": [
+        {
+          "id": "pb1",
+          "actor": "owner",
+          "action": "Open History, undo the edit to step 1.",
+          "response": "The target matches again; the lane turns blue.",
+          "screen": "History",
+          "screenState": "list",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "stale",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-05"
+      }
+    },
+    {
+      "id": "redraft",
+      "at": "rest",
+      "when": "The op that no longer applies is the point of the draft.",
+      "steps": [
+        {
+          "id": "rd1",
+          "actor": "owner",
+          "action": "Click Re-draft.",
+          "response": "A new request with the same scope is queued. The amber lane stays until the new draft lands.",
+          "screen": "Map",
+          "screenState": "stale-lane",
+          "transitions": [
+            {
+              "object": "request#new",
+              "from": "none",
+              "to": "queued"
+            }
+          ]
+        },
+        {
+          "id": "rd2",
+          "actor": "claude",
+          "action": "Claim it, read the model as it is now, write a new draft.",
+          "response": "A blue lane replaces the amber one.",
+          "screen": "Map",
+          "screenState": "draft-lane",
+          "viewer": "owner",
+          "transitions": [
+            {
+              "object": "request#new",
+              "from": "queued",
+              "to": "working"
+            },
+            {
+              "object": "request#new",
+              "from": "working",
+              "to": "done"
+            },
+            {
+              "object": "draft",
+              "from": "stale",
+              "to": "replaced"
+            },
+            {
+              "object": "draft#new",
+              "from": "none",
+              "to": "ready"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-queue-05"
+      }
+    },
+    {
+      "id": "reject",
+      "at": "rest",
+      "when": "The owner's edit made the draft pointless.",
+      "steps": [
+        {
+          "id": "rj1",
+          "actor": "owner",
+          "action": "Click Reject.",
+          "response": "The lane goes.",
+          "screen": "Map",
+          "screenState": "stale-lane",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "stale",
+              "to": "rejected"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Draft rejected."
+      }
+    },
+    {
+      "id": "orphans",
+      "at": "accept",
+      "when": "The ops that apply only make sense with the one that does not.",
+      "answers": [
+        "ops-depend"
+      ],
+      "steps": [
+        {
+          "id": "or1",
+          "actor": "owner",
+          "action": "Click Accept.",
+          "response": "A new Share sheet state is written; the extension that shows it is not. The state is unreached, and an Inbox row says so.",
+          "screen": "Accept dialog",
+          "screenState": "rest",
+          "transitions": [
+            {
+              "object": "draft",
+              "from": "stale",
+              "to": "accepted"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Half a change in the spec."
+      }
+    },
+    {
+      "id": "none-apply",
+      "at": "rest",
+      "when": "No op applies any more.",
+      "answers": [
+        "ops-none"
+      ],
+      "steps": [
+        {
+          "id": "na1",
+          "actor": "owner",
+          "action": "Look for Accept the rest.",
+          "response": "It has nothing to apply. Re-draft or Reject.",
+          "screen": "Map",
+          "screenState": "stale-lane"
+        }
+      ],
+      "end": {
+        "rejoin": "rest"
+      }
+    }
+  ],
+  "decisions": {}
+}

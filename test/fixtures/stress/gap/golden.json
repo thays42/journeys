@@ -1,0 +1,2657 @@
+{
+ "conditionQuestions": {
+  "condition:account=guest": "open",
+  "condition:offline": "open",
+  "condition:sale-boundary": "open",
+  "condition:slow-network": "open",
+  "condition:store-closed": "open"
+ },
+ "refErrors": [],
+ "screenQuestions": {
+  "screen:Associate order lookup:id-mismatch": "handled",
+  "screen:Associate order lookup:not-found": "handled",
+  "screen:Associate pickup queue:empty": "open",
+  "screen:Associate pickup queue:item-not-found": "handled",
+  "screen:Associate return:no-receipt": "handled",
+  "screen:Associate return:outside-window": "handled",
+  "screen:Associate return:pay-difference": "handled",
+  "screen:Associate return:ship-to-home": "handled",
+  "screen:Cart:promo-rejected": "handled",
+  "screen:Category page:no-results": "handled",
+  "screen:Checkout payment:timed-out": "handled",
+  "screen:Checkout payment:wallet-sheet": "handled",
+  "screen:Checkout shipping:address-invalid": "handled",
+  "screen:Checkout shipping:address-suggested": "handled",
+  "screen:Checkout shipping:pickup-unavailable": "open",
+  "screen:Email:pickup-reminder": "handled",
+  "screen:Order status:delayed": "handled",
+  "screen:Product page:all-sold-out": "open",
+  "screen:Product page:pickup-unavailable": "handled",
+  "screen:Product page:size-unselected": "handled",
+  "screen:Returns:exchange-out-of-stock": "handled",
+  "screen:Returns:exchange-size-picker": "handled",
+  "screen:Returns:not-eligible": "handled",
+  "screen:Sign in:locked": "handled",
+  "screen:Sign in:wrong-password": "handled"
+ },
+ "uncaused": [
+  "cart:abandoned>active",
+  "cart:active>empty",
+  "line:in-bag>removed",
+  "line:saved-for-later>in-bag",
+  "payment:partially-refunded>refunded"
+ ],
+ "unreached": [
+  "Associate pickup queue:empty",
+  "Category page:results",
+  "Checkout shipping:pickup-unavailable",
+  "Order status:ready-for-pickup",
+  "Order status:shipped",
+  "Product page:all-sold-out"
+ ],
+ "useCases": {
+  "uc-bag-01": {
+   "candidates": [
+    {
+     "anchor": "signin",
+     "key": "input:email@signin",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "input:password@signin",
+     "kind": "input",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:cart:converted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:cart:empty",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:cart:merged",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "tidy",
+     "key": "object:line:in-bag",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:price-changed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:quantity-reduced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:unavailable",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "signin",
+      "open",
+      "tidy",
+      "checkout"
+     ]
+    ],
+    [
+     "wrong-password",
+     [
+      "wrong-password_1",
+      "signin",
+      "open",
+      "tidy",
+      "checkout"
+     ]
+    ],
+    [
+     "locked",
+     [
+      "locked_1"
+     ]
+    ],
+    [
+     "same-variant",
+     [
+      "same-variant_1",
+      "tidy",
+      "checkout"
+     ]
+    ],
+    [
+     "old-bag",
+     [
+      "signin",
+      "old-bag_1",
+      "checkout"
+     ]
+    ],
+    [
+     "all-sold-out",
+     [
+      "signin",
+      "all-sold-out_1"
+     ]
+    ],
+    [
+     "fewer-left",
+     [
+      "signin",
+      "fewer-left_1",
+      "tidy",
+      "checkout"
+     ]
+    ],
+    [
+     "notify-me",
+     [
+      "signin",
+      "open",
+      "notify-me_1",
+      "checkout"
+     ]
+    ],
+    [
+     "never-signs-in",
+     [
+      "never-signs-in_1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "locked"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "locked",
+    "notify-me"
+   ]
+  },
+  "uc-checkout-01": {
+   "candidates": [
+    {
+     "anchor": "email",
+     "key": "after:order:in-review",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
+     "anchor": "address",
+     "key": "external:address-check@address",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "external:processor@authorise",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "address",
+     "key": "input:address@address",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "pay",
+     "key": "input:card@pay",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "guest",
+     "key": "input:email@guest",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:cart:converted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:cart:empty",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:cart:merged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:line:none",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:line:price-changed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:line:quantity-reduced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:line:removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "guest",
+     "key": "object:line:unavailable",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:order:in-review",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:order:processing",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "email",
+     "key": "object:order:ready-for-pickup",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "email",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:payment:captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:payment:challenge",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:payment:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:payment:partially-captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:payment:voided",
+     "kind": "object",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "has-account",
+     [
+      "has-account_1",
+      "address",
+      "delivery",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "address-suggested",
+     [
+      "guest",
+      "address-suggested_1",
+      "address-suggested_2",
+      "delivery",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "address-unknown",
+     [
+      "guest",
+      "address-unknown_1",
+      "delivery",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "declined",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "declined_1",
+      "declined_2",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "third-decline",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "third-decline_1"
+     ]
+    ],
+    [
+     "3ds",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "3ds_1",
+      "3ds_2",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "3ds-timeout",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "3ds_1",
+      "3ds-timeout_1",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "no-answer",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "no-answer_1"
+     ]
+    ],
+    [
+     "late-auth",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "no-answer_1",
+      "late-auth_1"
+     ]
+    ],
+    [
+     "sold-out",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "sold-out_1",
+      "sold-out_2",
+      "guest",
+      "address",
+      "delivery",
+      "pay",
+      "authorise",
+      "email"
+     ]
+    ],
+    [
+     "fraud-hold",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "pay",
+      "fraud-hold_1",
+      "fraud-hold_2"
+     ]
+    ],
+    [
+     "review-fails",
+     [
+      "guest",
+      "address",
+      "delivery",
+      "pay",
+      "fraud-hold_1",
+      "review-fails_1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [
+    "condition:account=member",
+    "screen:Checkout payment:bnpl-redirect",
+    "screen:Checkout payment:reward-applied",
+    "screen:Checkout payment:wallet-sheet",
+    "screen:Checkout shipping:pickup-store-chooser",
+    "screen:Checkout shipping:pickup-unavailable",
+    "screen:Email:back-in-stock",
+    "screen:Email:delivered",
+    "screen:Email:exchange-receipt",
+    "screen:Email:pickup-reminder",
+    "screen:Email:ready-for-pickup",
+    "screen:Email:refund-issued",
+    "screen:Email:return-received",
+    "screen:Email:shipped",
+    "screen:Sign in:locked"
+   ],
+   "suggestions": {
+    "has-account": [
+     "input:email@guest"
+    ]
+   },
+   "unpredicted": [
+    "has-account"
+   ]
+  },
+  "uc-checkout-02": {
+   "candidates": [
+    {
+     "anchor": "email",
+     "key": "after:order:in-review",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "backout@approve",
+     "kind": "backout",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "external:afterpay@approve",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "promo",
+     "key": "input:code@promo",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:cart:converted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:cart:empty",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:cart:merged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:line:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:line:price-changed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:line:quantity-reduced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:line:removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "promo",
+     "key": "object:line:unavailable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:order:in-review",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:order:processing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "email",
+     "key": "object:order:ready-for-pickup",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "email",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:challenge",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:partially-captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "reward",
+     "key": "object:payment:pending",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:voided",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "reward",
+     "key": "object:reward:applied",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:reward:available",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "reward",
+     "key": "object:reward:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "reward",
+     "key": "object:reward:pending",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:reward:reinstated",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "reward",
+     "key": "permission:member@reward",
+     "kind": "permission",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:pay-with:apple-pay",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "code-expired",
+     [
+      "code-expired_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "sale-items-only",
+     [
+      "sale-items-only_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "code-already-on",
+     [
+      "code-already-on_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "code-used",
+     [
+      "code-used_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "timed-out",
+     [
+      "promo",
+      "timed-out_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "reward-expired",
+     [
+      "promo",
+      "checkout",
+      "reward-expired_1",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "reward-covers-all",
+     [
+      "promo",
+      "checkout",
+      "reward-covers-all_1"
+     ]
+    ],
+    [
+     "under-minimum",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "under-minimum_1"
+     ]
+    ],
+    [
+     "apple-pay",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "apple-pay_1",
+      "email"
+     ]
+    ],
+    [
+     "wallet-address",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "wallet-address_1",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "sale-ended",
+     [
+      "promo",
+      "sale-ended_1",
+      "checkout",
+      "reward",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "bnpl-declined",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "choose",
+      "bnpl-declined_1",
+      "choose",
+      "approve",
+      "email"
+     ]
+    ],
+    [
+     "tab-closed",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "choose",
+      "tab-closed_1"
+     ]
+    ],
+    [
+     "no-redirect",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "choose",
+      "no-redirect_1"
+     ]
+    ],
+    [
+     "pays-twice",
+     [
+      "promo",
+      "checkout",
+      "reward",
+      "choose",
+      "no-redirect_1",
+      "pays-twice_1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "code-expired",
+    "code-used",
+    "sale-items-only"
+   ],
+   "stale": [],
+   "suggestions": {
+    "code-already-on": [
+     "input:code@promo"
+    ],
+    "code-expired": [
+     "input:code@promo"
+    ],
+    "code-used": [
+     "input:code@promo"
+    ],
+    "sale-items-only": [
+     "input:code@promo"
+    ]
+   },
+   "unpredicted": [
+    "code-already-on",
+    "code-expired",
+    "code-used",
+    "pays-twice",
+    "sale-items-only",
+    "timed-out"
+   ]
+  },
+  "uc-orders-01": {
+   "candidates": [
+    {
+     "anchor": "deliver1",
+     "key": "external:carrier@deliver1",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "deliver2",
+     "key": "external:carrier@deliver2",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "scan1",
+     "key": "external:carrier@scan1",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "external:warehouse@ship1",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "ship2",
+     "key": "external:warehouse@ship2",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:partially-cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:partially-shipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:placed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:ready-for-pickup",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "deliver2",
+     "key": "object:order:return-closed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:payment:captured",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:payment:challenge",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:payment:partially-captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ship2",
+     "key": "object:payment:partially-refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:payment:pending",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ship2",
+     "key": "object:payment:refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:payment:voided",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "deliver1",
+     "key": "object:shipment:exception",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "deliver1",
+     "key": "object:shipment:lost",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:maya@open",
+     "kind": "silent",
+     "status": "open"
+    },
+    {
+     "anchor": "track",
+     "key": "silent:maya@track",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "no-scan",
+     [
+      "ship1",
+      "no-scan_1",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "lookup",
+     [
+      "ship1",
+      "scan1",
+      "lookup_1",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "no-match",
+     [
+      "ship1",
+      "scan1",
+      "no-match_1",
+      "lookup_1",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "signed-in",
+     [
+      "ship1",
+      "scan1",
+      "signed-in_1",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "ran-out",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ran-out_1",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "address-problem",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ship2",
+      "address-problem_1",
+      "address-problem_2",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "no-call",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ship2",
+      "address-problem_1",
+      "no-call_1"
+     ]
+    ],
+    [
+     "not-there",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ship2",
+      "not-there_1"
+     ]
+    ],
+    [
+     "lost",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ship2",
+      "lost_1",
+      "deliver1",
+      "deliver2",
+      "open"
+     ]
+    ],
+    [
+     "no-fit",
+     [
+      "ship1",
+      "scan1",
+      "track",
+      "ship2",
+      "deliver1",
+      "deliver2",
+      "no-fit_1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "lookup": [
+     "silent:maya@track"
+    ],
+    "no-fit": [
+     "silent:maya@open"
+    ]
+   },
+   "unpredicted": [
+    "lookup",
+    "no-fit",
+    "no-match"
+   ]
+  },
+  "uc-orders-02": {
+   "candidates": [
+    {
+     "anchor": "confirm",
+     "key": "external:warehouse@confirm",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:order:delivered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:order:in-review",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:order:none",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:order:partially-shipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:order:processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:order:ready-for-pickup",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:challenge",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:partially-captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:pending",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:voided",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:reward:expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:reward:reinstated",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:paid-with:afterpay",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "open",
+      "confirm",
+      "email"
+     ]
+    ],
+    [
+     "too-late",
+     [
+      "too-late_1"
+     ]
+    ],
+    [
+     "change-size",
+     [
+      "change-size_1"
+     ]
+    ],
+    [
+     "warehouse-started",
+     [
+      "open",
+      "warehouse-started_1",
+      "warehouse-started_2"
+     ]
+    ],
+    [
+     "paid-afterpay",
+     [
+      "open",
+      "paid-afterpay_1"
+     ]
+    ],
+    [
+     "one-shipped",
+     [
+      "open",
+      "one-shipped_1"
+     ]
+    ],
+    [
+     "no-account",
+     [
+      "no-account_1",
+      "confirm",
+      "email"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "change-size"
+   ]
+  },
+  "uc-pickup-01": {
+   "candidates": [
+    {
+     "anchor": "pick",
+     "key": "external:processor@pick",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "checkout",
+     "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "checkout",
+     "key": "object:cart:converted",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "checkout",
+     "key": "object:cart:empty",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "checkout",
+     "key": "object:cart:merged",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:line:none",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:line:price-changed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:line:quantity-reduced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:line:removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:line:unavailable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:in-review",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:partially-cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:partially-shipped",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "handover",
+     "key": "object:order:picked-up",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "handover",
+     "key": "object:order:pickup-expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "handover",
+     "key": "object:order:processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "handover",
+     "key": "object:order:return-closed",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payment:partially-captured",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payment:partially-refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payment:refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payment:voided",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:variant:discontinued",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "ready-email",
+     "key": "object:variant:in-stock",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:variant:low-stock",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose-store",
+     "key": "object:variant:out-of-stock",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "handover",
+     "key": "silent:dee@handover",
+     "kind": "silent",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "silent:dee@pick",
+     "kind": "silent",
+     "status": "handled"
+    },
+    {
+     "anchor": "arrive",
+     "key": "silent:jordan@arrive",
+     "kind": "silent",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "no-size-here",
+     [
+      "no-size-here_1",
+      "no-size-here_2",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "closing-soon",
+     [
+      "closing-soon_1",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "mixed-bag",
+     [
+      "choose-store",
+      "mixed-bag_1",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "not-on-shelf",
+     [
+      "choose-store",
+      "checkout",
+      "not-on-shelf_1",
+      "not-on-shelf_2"
+     ]
+    ],
+    [
+     "one-missing",
+     [
+      "choose-store",
+      "checkout",
+      "one-missing_1",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "not-picked",
+     [
+      "choose-store",
+      "checkout",
+      "not-picked_1",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "early",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "early_1",
+      "early_2",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handover"
+     ]
+    ],
+    [
+     "never-comes",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "never-comes_1",
+      "never-comes_2"
+     ]
+    ],
+    [
+     "partner",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "partner_1"
+     ]
+    ],
+    [
+     "code-used",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "code-used_1"
+     ]
+    ],
+    [
+     "handheld-offline",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "handheld-offline_1"
+     ]
+    ],
+    [
+     "too-small",
+     [
+      "choose-store",
+      "checkout",
+      "pick",
+      "ready-email",
+      "arrive",
+      "too-small_1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "no-size-here",
+    "partner"
+   ],
+   "stale": [
+    "condition:sale-boundary",
+    "condition:slow-network",
+    "object:payment:challenge",
+    "object:payment:declined",
+    "screen:Associate order lookup:not-found",
+    "screen:Associate pickup queue:empty",
+    "screen:Checkout shipping:address-invalid",
+    "screen:Checkout shipping:address-suggested",
+    "screen:Email:back-in-stock",
+    "screen:Email:delivered",
+    "screen:Email:exchange-receipt",
+    "screen:Email:refund-issued",
+    "screen:Email:return-received",
+    "screen:Product page:all-sold-out",
+    "screen:Product page:size-unselected"
+   ],
+   "suggestions": {
+    "early": [
+     "silent:jordan@arrive"
+    ],
+    "handheld-offline": [
+     "silent:dee@handover"
+    ],
+    "partner": [
+     "silent:dee@handover"
+    ]
+   },
+   "unpredicted": [
+    "early",
+    "mixed-bag",
+    "no-size-here",
+    "partner"
+   ]
+  },
+  "uc-returns-01": {
+   "candidates": [
+    {
+     "anchor": "drop-off",
+     "key": "external:carrier@drop-off",
+     "kind": "external",
+     "status": "open"
+    },
+    {
+     "anchor": "check",
+     "key": "external:processor@check",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "check",
+     "key": "external:warehouse@check",
+     "kind": "external",
+     "status": "handled"
+    },
+    {
+     "anchor": "choose",
+     "key": "input:items@choose",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "choose",
+     "key": "input:reason@choose",
+     "kind": "input",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:order:partially-shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:order:ready-for-pickup",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:order:return-closed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "check",
+     "key": "object:payment:partially-refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "check",
+     "key": "object:payment:refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose",
+     "key": "object:return:exchanged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "drop-off",
+     "key": "object:return:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "choose",
+     "key": "object:return:refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "check",
+     "key": "object:return:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:maya@open",
+     "kind": "silent",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:paid-with:reward-and-afterpay",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:wants:exchange",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "start",
+      "choose",
+      "drop-off",
+      "check",
+      "open"
+     ]
+    ],
+    [
+     "final-sale",
+     [
+      "final-sale_1",
+      "choose",
+      "drop-off",
+      "check",
+      "open"
+     ]
+    ],
+    [
+     "too-late",
+     [
+      "too-late_1"
+     ]
+    ],
+    [
+     "exchange",
+     [
+      "start",
+      "exchange_1",
+      "drop-off",
+      "check",
+      "open"
+     ]
+    ],
+    [
+     "size-gone",
+     [
+      "start",
+      "size-gone_1",
+      "choose",
+      "drop-off",
+      "check",
+      "open"
+     ]
+    ],
+    [
+     "bundle-discount",
+     [
+      "start",
+      "bundle-discount_1",
+      "drop-off",
+      "check",
+      "open"
+     ]
+    ],
+    [
+     "never-posts",
+     [
+      "start",
+      "choose",
+      "never-posts_1"
+     ]
+    ],
+    [
+     "worn",
+     [
+      "start",
+      "choose",
+      "drop-off",
+      "worn_1"
+     ]
+    ],
+    [
+     "reward-afterpay",
+     [
+      "start",
+      "choose",
+      "drop-off",
+      "reward-afterpay_1",
+      "open"
+     ]
+    ],
+    [
+     "card-closed",
+     [
+      "start",
+      "choose",
+      "drop-off",
+      "card-closed_1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "final-sale",
+    "size-gone"
+   ],
+   "stale": [],
+   "suggestions": {
+    "bundle-discount": [
+     "input:items@choose",
+     "input:reason@choose"
+    ]
+   },
+   "unpredicted": [
+    "bundle-discount",
+    "final-sale",
+    "size-gone"
+   ]
+  },
+  "uc-returns-02": {
+   "candidates": [
+    {
+     "anchor": "show",
+     "key": "object:order:cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "show",
+     "key": "object:order:ready-for-pickup",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "scan",
+     "key": "object:order:return-closed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "show",
+     "key": "object:order:shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "show",
+     "key": "object:payment:partially-refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "show",
+     "key": "object:payment:refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "show",
+     "key": "object:return:in-transit",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:return:label-issued",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:return:refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "exchange",
+     "key": "object:variant:discontinued",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "show",
+     "key": "object:variant:in-stock",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "exchange",
+     "key": "object:variant:low-stock",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "exchange",
+     "key": "object:variant:out-of-stock",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "scan",
+     "key": "silent:dee@scan",
+     "kind": "silent",
+     "status": "open"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:paid-with:afterpay",
+     "kind": "variant",
+     "status": "handled"
+    },
+    {
+     "anchor": "uc",
+     "key": "variant:wants:refund",
+     "kind": "variant",
+     "status": "handled"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "show",
+      "scan",
+      "exchange",
+      "confirm",
+      "receipt"
+     ]
+    ],
+    [
+     "no-receipt",
+     [
+      "show",
+      "no-receipt_1",
+      "exchange",
+      "confirm",
+      "receipt"
+     ]
+    ],
+    [
+     "ship-home",
+     [
+      "show",
+      "scan",
+      "ship-home_1",
+      "confirm",
+      "receipt"
+     ]
+    ],
+    [
+     "dearer",
+     [
+      "show",
+      "scan",
+      "dearer_1",
+      "dearer_2",
+      "confirm",
+      "receipt"
+     ]
+    ],
+    [
+     "card-declined",
+     [
+      "show",
+      "scan",
+      "dearer_1",
+      "card-declined_1",
+      "dearer_2",
+      "confirm",
+      "receipt"
+     ]
+    ],
+    [
+     "past-window",
+     [
+      "show",
+      "scan",
+      "past-window_1",
+      "past-window_2",
+      "exchange",
+      "confirm",
+      "receipt"
+     ]
+    ],
+    [
+     "refund",
+     [
+      "show",
+      "scan",
+      "refund_1"
+     ]
+    ],
+    [
+     "refund-afterpay",
+     [
+      "show",
+      "scan",
+      "refund-afterpay_1"
+     ]
+    ],
+    [
+     "offline-confirm",
+     [
+      "show",
+      "scan",
+      "exchange",
+      "offline-confirm_1"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "card-declined",
+    "dearer",
+    "no-receipt",
+    "ship-home"
+   ],
+   "stale": [],
+   "suggestions": {
+    "no-receipt": [
+     "silent:dee@scan"
+    ]
+   },
+   "unpredicted": [
+    "card-declined",
+    "dearer",
+    "no-receipt",
+    "ship-home"
+   ]
+  },
+  "uc-shop-01": {
+   "candidates": [
+    {
+     "anchor": "add",
+     "key": "after:cart:empty",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:active",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:converted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:merged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:price-changed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:quantity-reduced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:unavailable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "filter",
+     "key": "object:variant:discontinued",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "filter",
+     "key": "object:variant:low-stock",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "filter",
+     "key": "object:variant:out-of-stock",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "add",
+     "key": "reverse:cart:active>empty",
+     "kind": "reverse",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "filter",
+      "style",
+      "guide",
+      "add"
+     ]
+    ],
+    [
+     "no-results",
+     [
+      "no-results_1",
+      "no-results_2",
+      "style",
+      "guide",
+      "add"
+     ]
+    ],
+    [
+     "other-colour",
+     [
+      "filter",
+      "other-colour_1",
+      "other-colour_2",
+      "guide",
+      "add"
+     ]
+    ],
+    [
+     "low-stock",
+     [
+      "filter",
+      "low-stock_1",
+      "guide",
+      "add"
+     ]
+    ],
+    [
+     "no-size",
+     [
+      "filter",
+      "style",
+      "guide",
+      "no-size_1",
+      "add"
+     ]
+    ],
+    [
+     "out-of-stock",
+     [
+      "filter",
+      "style",
+      "guide",
+      "out-of-stock_1",
+      "out-of-stock_2"
+     ]
+    ],
+    [
+     "bad-email",
+     [
+      "filter",
+      "style",
+      "guide",
+      "out-of-stock_1",
+      "bad-email_1",
+      "out-of-stock_2"
+     ]
+    ],
+    [
+     "last-pair",
+     [
+      "filter",
+      "style",
+      "guide",
+      "last-pair_1",
+      "last-pair_2",
+      "out-of-stock_2"
+     ]
+    ]
+   ],
+   "screenOnly": [
+    "no-results",
+    "no-size"
+   ],
+   "stale": [],
+   "suggestions": {},
+   "unpredicted": [
+    "bad-email",
+    "no-results",
+    "no-size"
+   ]
+  },
+  "uc-shop-02": {
+   "candidates": [
+    {
+     "anchor": "add",
+     "key": "after:cart:empty",
+     "kind": "after",
+     "status": "open"
+    },
+    {
+     "anchor": "restock",
+     "key": "external:warehouse@restock",
+     "kind": "external",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:active",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:converted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:cart:merged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:price-changed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:quantity-reduced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:unavailable",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restock",
+     "key": "object:variant:discontinued",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "restock",
+     "key": "object:variant:in-stock",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restock",
+     "key": "object:variant:low-stock",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:variant:out-of-stock",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "add",
+     "key": "reverse:cart:active>empty",
+     "kind": "reverse",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "silent:maya@open",
+     "kind": "silent",
+     "status": "open"
+    }
+   ],
+   "layers": [
+    "sketch",
+    "screens",
+    "people",
+    "objects",
+    "conditions"
+   ],
+   "scenarios": [
+    [
+     "main",
+     [
+      "restock",
+      "open",
+      "add"
+     ]
+    ],
+    [
+     "too-few",
+     [
+      "too-few_1"
+     ]
+    ],
+    [
+     "gone-again",
+     [
+      "restock",
+      "gone-again_1"
+     ]
+    ],
+    [
+     "sale-over",
+     [
+      "restock",
+      "sale-over_1",
+      "add"
+     ]
+    ],
+    [
+     "unsubscribe",
+     [
+      "restock",
+      "unsubscribe_1"
+     ]
+    ]
+   ],
+   "screenOnly": [],
+   "stale": [],
+   "suggestions": {
+    "sale-over": [
+     "silent:maya@open"
+    ],
+    "too-few": [
+     "external:warehouse@restock"
+    ]
+   },
+   "unpredicted": [
+    "too-few"
+   ]
+  }
+ },
+ "warnings": [
+  "uc-bag-01 old-bag_1: cart#guest is merged, step says from active",
+  "uc-bag-01 tidy: line#dearer is in-bag, step says from price-changed",
+  "uc-bag-01 tidy: line#dearer is in-bag, step says from price-changed",
+  "uc-bag-01 tidy: line#gone is in-bag, step says from unavailable",
+  "uc-bag-01 tidy: line#gone is in-bag, step says from unavailable",
+  "uc-checkout-01 authorise: payment is authorized, step says from pending",
+  "uc-checkout-01 pay: payment is declined, step says from none",
+  "uc-checkout-01 pay: payment is pending, step says from none",
+  "uc-checkout-02 approve: reward#this is expired, step says from applied",
+  "uc-checkout-02 choose: payment is declined, step says from none",
+  "uc-checkout-02 timed-out: answers extension:session-expired, which is not asked here",
+  "uc-orders-01 deliver1: shipment#1 is label-created, step says from in-transit",
+  "uc-orders-01 deliver1: shipment#1 is lost, step says from in-transit",
+  "uc-orders-01 deliver2: order is partially-cancelled, step says from shipped",
+  "uc-orders-01 deliver2: shipment#2 is none, step says from label-created",
+  "uc-orders-02 one-shipped_1: order is placed, step says from partially-shipped",
+  "uc-pickup-01 early: answers screen:Associate order lookup:not-ready, which is not asked here",
+  "uc-pickup-01 handover: order is partially-cancelled, step says from ready-for-pickup",
+  "uc-pickup-01 pick: order is ready-for-pickup, step says from placed",
+  "uc-pickup-01 pick: payment is captured, step says from authorized",
+  "uc-pickup-01 pick: payment is none, step says from authorized",
+  "uc-returns-02 dearer_2: payment#difference is declined, step says from none"
+ ]
+}

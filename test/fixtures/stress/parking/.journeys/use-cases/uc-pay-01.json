@@ -1,0 +1,179 @@
+{
+ "id": "uc-pay-01",
+ "title": "Pay for parking time",
+ "level": "subfunction",
+ "personas": [
+  "driver"
+ ],
+ "outcome": "The price is charged once and a receipt is kept.",
+ "start": {
+  "objects": {
+   "payment": "none"
+  }
+ },
+ "steps": [
+  {
+   "id": "review",
+   "action": "Check the price and the payment method, tap Pay.",
+   "response": "The payment is sent.",
+   "actor": "driver",
+   "screen": "Pay sheet"
+  },
+  {
+   "id": "charge",
+   "action": "Charge the saved card or wallet.",
+   "response": "Payment confirmed; the receipt is kept.",
+   "actor": "system",
+   "viewer": "driver",
+   "uses": [
+    "payments"
+   ],
+   "screen": "Pay sheet",
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "none",
+     "to": "charged"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-method",
+   "at": "review",
+   "when": "No card or wallet is saved.",
+   "steps": [
+    {
+     "id": "nm1",
+     "action": "Tap Add a card.",
+     "response": "The card form opens.",
+     "screen": "Pay sheet",
+     "screenState": "no-method",
+     "ends": {
+      "screen": "Add card"
+     }
+    },
+    {
+     "id": "nm2",
+     "action": "Enter the card.",
+     "response": "The card is saved and selected.",
+     "screen": "Add card",
+     "inputs": [
+      "card"
+     ],
+     "uses": [
+      "payments"
+     ],
+     "ends": {
+      "screen": "Pay sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "on": "condition:first-run"
+  },
+  {
+   "id": "other-method",
+   "at": "review",
+   "when": "They want to pay with the wallet, not the card.",
+   "steps": [
+    {
+     "id": "om1",
+     "action": "Tap the method, pick the wallet.",
+     "response": "The wallet is selected.",
+     "screen": "Pay sheet"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "cancel",
+   "at": "review",
+   "when": "They change their mind and close the sheet.",
+   "steps": [
+    {
+     "id": "ca1",
+     "action": "Close the sheet.",
+     "response": "Nothing is charged.",
+     "screen": "Pay sheet"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid."
+   }
+  },
+  {
+   "id": "declined",
+   "at": "charge",
+   "when": "The card is declined.",
+   "steps": [
+    {
+     "id": "de1",
+     "action": "Refuse the charge.",
+     "response": "\"Card declined. Try another method.\"",
+     "actor": "system",
+     "screen": "Pay sheet",
+     "ends": {
+      "screen": "Pay sheet",
+      "screenState": "declined"
+     },
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "none",
+       "to": "declined"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "review"
+   }
+  },
+  {
+   "id": "slow",
+   "at": "charge",
+   "when": "The payment provider doesn't answer in time.",
+   "steps": [
+    {
+     "id": "sl1",
+     "action": "Keep asking for a minute, then give up.",
+     "response": "\"We could not confirm the payment. You have not been charged.\"",
+     "actor": "system",
+     "screen": "Pay sheet",
+     "screenState": "checking"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not paid; a charge that lands later is refunded."
+   }
+  },
+  {
+   "id": "bank-check",
+   "at": "charge",
+   "when": "The bank asks the driver to confirm the payment.",
+   "steps": [
+    {
+     "id": "bc1",
+     "action": "Confirm in the bank's page.",
+     "response": "The bank approves.",
+     "actor": "driver",
+     "screen": "Bank check",
+     "ends": {
+      "screen": "Pay sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  }
+ ]
+}
