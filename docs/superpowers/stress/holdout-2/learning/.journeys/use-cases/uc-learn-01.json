@@ -1,0 +1,169 @@
+{
+ "id": "uc-learn-01",
+ "title": "Watch a lecture",
+ "trigger": "A module has opened.",
+ "outcome": "The lecture is watched and marked complete.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "The student opens the module and picks the lecture.",
+   "response": "The player opens.",
+   "screen": "Module",
+   "ends": {
+    "screen": "Player"
+   },
+   "objects": [
+    "module"
+   ]
+  },
+  {
+   "id": "play",
+   "action": "Plays the video.",
+   "response": "The video plays; progress is remembered.",
+   "screen": "Player",
+   "objects": [
+    "captions"
+   ]
+  },
+  {
+   "id": "finish",
+   "action": "Watches to the end.",
+   "response": "The lecture is marked complete; the next item is offered.",
+   "screen": "Player",
+   "ends": {
+    "screen": "Player",
+    "screenState": "complete"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "not-released",
+   "at": "open",
+   "when": "The module has not been released yet.",
+   "steps": [
+    {
+     "id": "not-released_1",
+     "action": "Opens the module.",
+     "response": "It is locked, with the date it opens.",
+     "screen": "Course home",
+     "ends": {
+      "screen": "Module",
+      "screenState": "locked"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not yet."
+   },
+   "start": {
+    "objects": {
+     "module": "scheduled"
+    }
+   }
+  },
+  {
+   "id": "captions-on",
+   "at": "play",
+   "when": "The student wants captions or the transcript.",
+   "steps": [
+    {
+     "id": "captions-on_1",
+     "action": "Turns captions on, or opens the transcript.",
+     "response": "Captions show; the transcript follows the video and each line can be jumped to.",
+     "screen": "Player",
+     "ends": {
+      "screen": "Player",
+      "screenState": "captions"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "captions-not-ready",
+   "at": "play",
+   "when": "The captions are still being generated.",
+   "steps": [
+    {
+     "id": "captions-not-ready_1",
+     "action": "Turns captions on.",
+     "response": "Captions are not ready; the student can ask to be told when they are.",
+     "screen": "Player",
+     "ends": {
+      "screen": "Player",
+      "screenState": "captions-pending"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "captions": "none"
+    }
+   }
+  },
+  {
+   "id": "resume",
+   "at": "open",
+   "when": "The student watched part of it before.",
+   "steps": [
+    {
+     "id": "resume_1",
+     "action": "Opens the lecture.",
+     "response": "It offers to resume where they stopped.",
+     "screen": "Module",
+     "ends": {
+      "screen": "Player",
+      "screenState": "resume"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "slow",
+   "at": "play",
+   "when": "The connection is slow.",
+   "steps": [
+    {
+     "id": "slow_1",
+     "action": "Plays.",
+     "response": "The quality drops to keep playing; audio only is offered.",
+     "screen": "Player",
+     "ends": {
+      "screen": "Player",
+      "screenState": "low-quality"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ],
+ "personas": [
+  "sam"
+ ],
+ "start": {
+  "objects": {
+   "module": "released",
+   "enrolment": "active",
+   "captions": "automatic"
+  }
+ },
+ "decisions": {
+  "object:captions:corrected": {
+   "decision": "not-applicable",
+   "by": "owner",
+   "reason": "Corrected captions play the same way."
+  }
+ }
+}

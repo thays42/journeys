@@ -1,0 +1,361 @@
+{
+ "id": "uc-integrity-01",
+ "title": "Handle an academic integrity case",
+ "trigger": "A submission looks copied.",
+ "outcome": "The case has an outcome, the student knows it, and the grade reflects it.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "The instructor opens a case from the flagged submission, attaching the similarity report.",
+   "response": "The case is created; the grade is withheld; the student is told.",
+   "screen": "Similarity report",
+   "ends": {
+    "screen": "Case file"
+   },
+   "actor": "ines",
+   "requires": "teach",
+   "uses": [
+    "mail"
+   ],
+   "transitions": [
+    {
+     "object": "case",
+     "to": "open",
+     "from": "none"
+    },
+    {
+     "object": "grade",
+     "to": "withheld",
+     "from": "draft"
+    }
+   ]
+  },
+  {
+   "id": "respond",
+   "action": "The student reads the allegation and the evidence and responds by the date given.",
+   "response": "The response is added to the case.",
+   "screen": "My case",
+   "ends": {
+    "screen": "My case",
+    "screenState": "responded"
+   },
+   "actor": "sam",
+   "inputs": [
+    "response"
+   ],
+   "transitions": [
+    {
+     "object": "case",
+     "to": "responded",
+     "from": "open"
+    }
+   ]
+  },
+  {
+   "id": "decide",
+   "action": "The instructor records the outcome: upheld, with a penalty.",
+   "response": "The grade is changed; the student is told; the outcome is kept on file.",
+   "screen": "Case file",
+   "screenState": "responded",
+   "ends": {
+    "screen": "Case file",
+    "screenState": "decided"
+   },
+   "actor": "ines",
+   "inputs": [
+    "penalty"
+   ],
+   "transitions": [
+    {
+     "object": "case",
+     "to": "upheld"
+    },
+    {
+     "object": "grade",
+     "to": "released",
+     "from": "withheld"
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "action": "The instructor closes the case.",
+   "response": "The case is read-only.",
+   "screen": "Case file",
+   "screenState": "decided",
+   "ends": {
+    "screen": "Case file",
+    "screenState": "closed"
+   },
+   "transitions": [
+    {
+     "object": "case",
+     "to": "closed"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "dismissed",
+   "at": "decide",
+   "when": "There was no breach.",
+   "steps": [
+    {
+     "id": "dismissed_1",
+     "action": "The instructor dismisses the case.",
+     "response": "The grade is released as it was; the student is told; nothing stays on their file.",
+     "screen": "Case file",
+     "screenState": "responded",
+     "ends": {
+      "screen": "Case file",
+      "screenState": "closed"
+     },
+     "transitions": [
+      {
+       "object": "case",
+       "to": "dismissed",
+       "from": "responded"
+      },
+      {
+       "object": "grade",
+       "to": "released",
+       "from": "withheld"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "no-response",
+   "at": "respond",
+   "when": "The student does not respond by the date.",
+   "steps": [
+    {
+     "id": "no-response_1",
+     "action": "The date passes.",
+     "response": "The case goes on without a response; this is noted.",
+     "screen": "Case file",
+     "screenState": "no-response",
+     "actor": "clock",
+     "viewer": "ines",
+     "transitions": [
+      {
+       "object": "case",
+       "to": "no-response",
+       "from": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "answers": [
+    "silent:sam@respond"
+   ]
+  },
+  {
+   "id": "appeal",
+   "at": "decide",
+   "when": "The student appeals the outcome.",
+   "steps": [
+    {
+     "id": "appeal_1",
+     "action": "The student appeals.",
+     "response": "The case is marked under appeal and sent to the university's panel; the penalty waits.",
+     "screen": "My case",
+     "screenState": "outcome",
+     "ends": {
+      "screen": "My case",
+      "screenState": "under-appeal"
+     },
+     "actor": "sam",
+     "transitions": [
+      {
+       "object": "case",
+       "to": "appealed",
+       "from": "upheld"
+      }
+     ],
+     "views": [
+      {
+       "viewer": "ines",
+       "screen": "Case file",
+       "screenState": "under-appeal"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Under appeal, decided outside."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "student-dropped",
+   "at": "respond",
+   "when": "The student has dropped the course.",
+   "steps": [
+    {
+     "id": "student-dropped_1",
+     "action": "The student opens the case from the email.",
+     "response": "They can still read and respond to the case, though not the course.",
+     "screen": "Email",
+     "ends": {
+      "screen": "My case"
+     },
+     "transitions": [
+      {
+       "object": "case",
+       "to": "responded",
+       "from": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "enrolment": "dropped"
+    }
+   }
+  },
+  {
+   "id": "grade-already-sent",
+   "at": "decide",
+   "when": "The final grade was already sent to the records system.",
+   "steps": [
+    {
+     "id": "grade-already-sent_1",
+     "action": "The instructor records the outcome.",
+     "response": "A grade change is needed.",
+     "screen": "Case file",
+     "screenState": "responded",
+     "ends": {
+      "screen": "Case file",
+      "screenState": "decided"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-grade-02",
+    "text": "A correction is sent."
+   },
+   "start": {
+    "objects": {
+     "final": "synced"
+    }
+   }
+  },
+  {
+   "id": "two-students",
+   "at": "open",
+   "when": "Two students' submissions match each other.",
+   "steps": [
+    {
+     "id": "two-students_1",
+     "action": "The instructor opens a case for both.",
+     "response": "Each student sees only their own part; the other is not named to them.",
+     "screen": "Similarity report",
+     "ends": {
+      "screen": "Case file"
+     },
+     "transitions": [
+      {
+       "object": "case",
+       "to": "open",
+       "from": "none"
+      },
+      {
+       "object": "grade",
+       "to": "withheld",
+       "from": "draft"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "ta-finds-it",
+   "at": "open",
+   "when": "A TA is the one who sees the similarity.",
+   "answers": [
+    "permission:teach@open"
+   ],
+   "steps": [
+    {
+     "id": "ta-finds-it_1",
+     "action": "The TA marks the submission for the instructor with a note.",
+     "response": "The instructor is told; the TA cannot open a case.",
+     "screen": "Similarity report",
+     "actor": "tariq"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "never-decided",
+   "at": "decide",
+   "when": "The instructor does not decide.",
+   "answers": [
+    "silent:ines@decide"
+   ],
+   "steps": [
+    {
+     "id": "never-decided_1",
+     "action": "Fourteen days pass.",
+     "response": "The instructor is reminded and the department is told; the grade stays withheld and the final grade is sent as pending.",
+     "screen": "Email",
+     "actor": "clock",
+     "viewer": "ines"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  }
+ ],
+ "personas": [
+  "ines",
+  "tariq",
+  "sam"
+ ],
+ "start": {
+  "objects": {
+   "submission": "submitted",
+   "report": "flagged",
+   "grade": "draft",
+   "case": "none",
+   "enrolment": "active"
+  }
+ },
+ "decisions": {
+  "object:submission:submitted": {
+   "decision": "not-applicable",
+   "by": "owner",
+   "reason": "Artefact of the submitted>submitted transition."
+  },
+  "object:report:pending": {
+   "decision": "open",
+   "by": "owner",
+   "reason": "Cases that do not start from a similarity report (a quiz, a forum post) need their own interview."
+  },
+  "condition:other-device": {
+   "decision": "not-applicable",
+   "by": "owner",
+   "reason": "One instructor owns a case."
+  }
+ }
+}

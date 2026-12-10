@@ -1,0 +1,1147 @@
+{
+ "project": "Hearth: a shared household budget",
+ "surfaces": {
+  "phone": {
+   "label": "Phone app"
+  },
+  "web": {
+   "label": "Web"
+  }
+ },
+ "screens": {
+  "Accounts": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "empty": {
+     "label": "Empty",
+     "when": "condition:no-data"
+    },
+    "importing": {
+     "label": "Importing"
+    },
+    "link-failed": {
+     "label": "Link failed"
+    },
+    "expired": {
+     "label": "Expired",
+     "when": "object:connection:expired"
+    },
+    "closed": {
+     "label": "Closed",
+     "when": "object:account:closed"
+    },
+    "gap": {
+     "label": "Gap"
+    },
+    "lost": {
+     "label": "Connection lost",
+     "when": "object:connection:revoked"
+    }
+   }
+  },
+  "Budgets": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "none-set": {
+     "label": "None set",
+     "when": "condition:no-data"
+    },
+    "out-of-date": {
+     "label": "Out of date",
+     "when": "condition:out-of-date"
+    },
+    "badge": {
+     "label": "Badge",
+     "when": "condition:notifications-off"
+    }
+   }
+  },
+  "Bills": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "empty": {
+     "label": "Empty",
+     "when": "condition:no-data"
+    },
+    "suggestion": {
+     "label": "Suggestion"
+    }
+   }
+  },
+  "Transaction detail": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "hidden-duplicate": {
+     "label": "Hidden duplicate",
+     "when": "object:transaction:hidden"
+    },
+    "duplicate": {
+     "label": "Duplicate"
+    },
+    "pending": {
+     "label": "Pending",
+     "when": "object:transaction:pending"
+    },
+    "refund": {
+     "label": "Refund"
+    },
+    "foreign": {
+     "label": "Foreign",
+     "when": "condition:currency=foreign"
+    },
+    "transfer": {
+     "label": "Transfer"
+    },
+    "changed-by-other": {
+     "label": "Changed by other",
+     "when": "condition:changed-elsewhere"
+    },
+    "split": {
+     "label": "Split",
+     "when": "object:split:open"
+    }
+   }
+  },
+  "Invite page": {
+   "surface": "web",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "cancelled": {
+     "label": "Cancelled",
+     "when": "object:invite:cancelled"
+    },
+    "other-household": {
+     "label": "Other household"
+    },
+    "expired": {
+     "label": "Expired",
+     "when": "object:invite:expired"
+    }
+   }
+  },
+  "Bank list": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "searching": {
+     "label": "Searching",
+     "ask": false
+    },
+    "no-results": {
+     "label": "No results"
+    }
+   }
+  },
+  "Transactions": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "filtered": {
+     "label": "Filtered",
+     "ask": false
+    },
+    "all-caught-up": {
+     "label": "All caught up"
+    }
+   }
+  },
+  "Household": {
+   "surface": "web",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "alone": {
+     "label": "Alone"
+    },
+    "invited": {
+     "label": "Invited"
+    },
+    "member-view": {
+     "label": "Member view"
+    },
+    "full": {
+     "label": "Full"
+    },
+    "invite-expired": {
+     "label": "Invite expired",
+     "when": "object:invite:expired"
+    }
+   }
+  },
+  "Bank consent": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    }
+   },
+   "external": true
+  },
+  "Choose accounts": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "already-linked": {
+     "label": "Already linked"
+    },
+    "none-returned": {
+     "label": "None returned"
+    }
+   }
+  },
+  "Notification": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    }
+   },
+   "external": true
+  },
+  "Account settings": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "private": {
+     "label": "Private",
+     "when": "object:account:private"
+    },
+    "share-history": {
+     "label": "Share history"
+    }
+   }
+  },
+  "Privacy confirm": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "with-splits": {
+     "label": "With splits"
+    },
+    "with-bills": {
+     "label": "With bills"
+    }
+   },
+   "kind": "confirm"
+  },
+  "Category picker": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "split": {
+     "label": "Split"
+    }
+   }
+  },
+  "Split sheet": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "pending": {
+     "label": "Pending"
+    },
+    "private-warning": {
+     "label": "Private warning",
+     "when": "condition:private-account"
+    },
+    "uneven": {
+     "label": "Uneven"
+    },
+    "foreign": {
+     "label": "Foreign",
+     "when": "condition:currency=foreign"
+    }
+   }
+  },
+  "Balances": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "disputed": {
+     "label": "Disputed",
+     "when": "object:split:disputed"
+    },
+    "waiting": {
+     "label": "Waiting",
+     "when": "object:settlement:claimed"
+    },
+    "to-confirm": {
+     "label": "To confirm"
+    },
+    "all-square": {
+     "label": "All square"
+    },
+    "simplified": {
+     "label": "Simplified",
+     "when": "condition:members=three-four"
+    }
+   }
+  },
+  "Add expense": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    }
+   }
+  },
+  "Settle up": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "partial": {
+     "label": "Partial"
+    },
+    "currency": {
+     "label": "Other currency"
+    }
+   }
+  },
+  "Budget form": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "editing": {
+     "label": "Editing",
+     "ask": false
+    },
+    "invalid": {
+     "label": "Invalid"
+    },
+    "conflict": {
+     "label": "Conflict",
+     "when": "condition:changed-elsewhere"
+    }
+   }
+  },
+  "Budget detail": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "over": {
+     "label": "Over",
+     "when": "object:budget:over"
+    },
+    "with-private": {
+     "label": "With private",
+     "when": "condition:private-account"
+    },
+    "close": {
+     "label": "Close",
+     "when": "object:budget:close"
+    },
+    "back-under": {
+     "label": "Back under"
+    }
+   }
+  },
+  "Bill form": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "invalid": {
+     "label": "Invalid"
+    }
+   }
+  },
+  "Bill detail": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "paid": {
+     "label": "Paid",
+     "when": "object:bill:paid"
+    },
+    "paid-by-hand": {
+     "label": "Paid by hand"
+    },
+    "match-question": {
+     "label": "Match question"
+    },
+    "which-one": {
+     "label": "Which one"
+    },
+    "overdue": {
+     "label": "Overdue",
+     "when": "object:bill:overdue"
+    },
+    "cant-check": {
+     "label": "Cant check",
+     "when": "condition:out-of-date"
+    },
+    "ended": {
+     "label": "Ended",
+     "when": "object:bill:ended"
+    }
+   }
+  },
+  "Invite form": {
+   "surface": "web",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "invalid": {
+     "label": "Invalid"
+    }
+   },
+   "requires": "admin"
+  },
+  "Sign in": {
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    }
+   },
+   "kind": "sign-in"
+  },
+  "Remove member": {
+   "surface": "web",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    },
+    "leaving": {
+     "label": "Leaving"
+    },
+    "last-admin": {
+     "label": "Last admin"
+    },
+    "with-balance": {
+     "label": "With balance"
+    },
+    "with-bills": {
+     "label": "With bills"
+    }
+   },
+   "kind": "confirm"
+  },
+  "Removed notice": {
+   "surface": "phone",
+   "states": {
+    "default": {
+     "label": "Default",
+     "default": true
+    }
+   }
+  }
+ },
+ "personas": {
+  "priya": {
+   "label": "Priya",
+   "description": "Set the household up; pays most shared bills",
+   "roles": [
+    "admin",
+    "member"
+   ]
+  },
+  "dan": {
+   "label": "Dan",
+   "description": "Priya's partner; has his own accounts, one of them private",
+   "roles": [
+    "member"
+   ]
+  },
+  "noor": {
+   "label": "Noor",
+   "description": "A housemate about to join; not a member yet"
+  }
+ },
+ "actors": {
+  "aggregator": {
+   "label": "Bank aggregator",
+   "kind": "external"
+  },
+  "bank": {
+   "label": "The bank",
+   "kind": "external"
+  },
+  "categoriser": {
+   "label": "Auto-categoriser",
+   "kind": "agent"
+  },
+  "push": {
+   "label": "Push notifications",
+   "kind": "external"
+  },
+  "email": {
+   "label": "Email",
+   "kind": "external"
+  },
+  "clock": {
+   "label": "Clock",
+   "kind": "timer"
+  }
+ },
+ "objects": {
+  "connection": {
+   "label": "Bank connection",
+   "description": "Consent through the aggregator to read one bank",
+   "mode": true,
+   "states": {
+    "active": {},
+    "expired": {},
+    "revoked": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "expired",
+     "cause": "timer"
+    },
+    {
+     "from": "expired",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "revoked",
+     "cause": "external"
+    },
+    {
+     "from": "revoked",
+     "to": "active"
+    },
+    {
+     "from": "*",
+     "to": "none"
+    }
+   ]
+  },
+  "account": {
+   "label": "Account",
+   "description": "A linked bank account; shared with the household or private to one member",
+   "states": {
+    "shared": {},
+    "private": {},
+    "closed": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "shared"
+    },
+    {
+     "from": "none",
+     "to": "private"
+    },
+    {
+     "from": "shared",
+     "to": "private"
+    },
+    {
+     "from": "private",
+     "to": "shared"
+    },
+    {
+     "from": "shared",
+     "to": "closed",
+     "cause": "external"
+    },
+    {
+     "from": "private",
+     "to": "closed",
+     "cause": "external"
+    },
+    {
+     "from": "*",
+     "to": "none"
+    }
+   ]
+  },
+  "transaction": {
+   "label": "Transaction",
+   "description": "One imported or hand-entered movement of money",
+   "states": {
+    "pending": {},
+    "posted": {},
+    "hidden": {},
+    "excluded": {},
+    "refunded": {},
+    "dropped": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "pending",
+     "cause": "external"
+    },
+    {
+     "from": "none",
+     "to": "posted",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "posted",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "dropped",
+     "cause": "external"
+    },
+    {
+     "from": "posted",
+     "to": "hidden"
+    },
+    {
+     "from": "hidden",
+     "to": "posted"
+    },
+    {
+     "from": "posted",
+     "to": "excluded"
+    },
+    {
+     "from": "excluded",
+     "to": "posted"
+    },
+    {
+     "from": "posted",
+     "to": "refunded",
+     "cause": "external"
+    }
+   ]
+  },
+  "category": {
+   "label": "Category of a transaction",
+   "description": "Guessed by the categoriser until a member confirms or changes it",
+   "states": {
+    "guessed": {},
+    "uncategorised": {},
+    "confirmed": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "guessed"
+    },
+    {
+     "from": "none",
+     "to": "uncategorised"
+    },
+    {
+     "from": "guessed",
+     "to": "confirmed"
+    },
+    {
+     "from": "uncategorised",
+     "to": "confirmed"
+    },
+    {
+     "from": "confirmed",
+     "to": "confirmed"
+    }
+   ]
+  },
+  "split": {
+   "label": "Split",
+   "description": "Who shares one expense and in what parts",
+   "states": {
+    "open": {},
+    "disputed": {},
+    "settled": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "disputed"
+    },
+    {
+     "from": "disputed",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "none"
+    },
+    {
+     "from": "disputed",
+     "to": "none"
+    },
+    {
+     "from": "open",
+     "to": "settled"
+    },
+    {
+     "from": "settled",
+     "to": "open",
+     "cause": "derived",
+     "on": "object:transaction:refunded"
+    }
+   ]
+  },
+  "settlement": {
+   "label": "Settlement",
+   "description": "One payment between two members that clears their balance",
+   "states": {
+    "claimed": {},
+    "confirmed": {},
+    "rejected": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "claimed"
+    },
+    {
+     "from": "claimed",
+     "to": "confirmed",
+     "cause": [
+      "actor",
+      "external"
+     ]
+    },
+    {
+     "from": "claimed",
+     "to": "rejected"
+    },
+    {
+     "from": "none",
+     "to": "confirmed"
+    },
+    {
+     "from": "rejected",
+     "to": "claimed"
+    }
+   ]
+  },
+  "budget": {
+   "label": "Budget",
+   "description": "A monthly limit for one category, and where spending stands against it",
+   "states": {
+    "under": {},
+    "close": {},
+    "over": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "under"
+    },
+    {
+     "from": "none",
+     "to": "over"
+    },
+    {
+     "from": "under",
+     "to": "close",
+     "cause": "derived",
+     "on": "object:transaction:posted"
+    },
+    {
+     "from": "under",
+     "to": "over",
+     "cause": "derived",
+     "on": "object:transaction:posted"
+    },
+    {
+     "from": "close",
+     "to": "over",
+     "cause": "derived",
+     "on": "object:transaction:posted"
+    },
+    {
+     "from": "close",
+     "to": "under",
+     "cause": [
+      "derived",
+      "timer"
+     ],
+     "on": "object:transaction:refunded"
+    },
+    {
+     "from": "over",
+     "to": "under",
+     "cause": [
+      "derived",
+      "timer"
+     ],
+     "on": "object:transaction:refunded"
+    },
+    {
+     "from": "over",
+     "to": "close",
+     "cause": "derived",
+     "on": "object:transaction:refunded"
+    },
+    {
+     "from": "under",
+     "to": "under"
+    },
+    {
+     "from": "*",
+     "to": "none"
+    }
+   ]
+  },
+  "bill": {
+   "label": "Bill",
+   "description": "One planned payment with a due date",
+   "states": {
+    "planned": {},
+    "paid": {},
+    "overdue": {},
+    "ended": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "planned"
+    },
+    {
+     "from": "planned",
+     "to": "paid",
+     "cause": [
+      "derived",
+      "actor"
+     ],
+     "on": "object:transaction:posted"
+    },
+    {
+     "from": "planned",
+     "to": "overdue",
+     "cause": "timer"
+    },
+    {
+     "from": "overdue",
+     "to": "paid",
+     "cause": [
+      "derived",
+      "actor"
+     ],
+     "on": "object:transaction:posted"
+    },
+    {
+     "from": "paid",
+     "to": "planned"
+    },
+    {
+     "from": "planned",
+     "to": "ended"
+    },
+    {
+     "from": "paid",
+     "to": "ended"
+    },
+    {
+     "from": "overdue",
+     "to": "ended"
+    }
+   ]
+  },
+  "invite": {
+   "label": "Invite",
+   "states": {
+    "sent": {},
+    "accepted": {
+     "final": true
+    },
+    "expired": {},
+    "cancelled": {
+     "final": true
+    },
+    "declined": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "sent"
+    },
+    {
+     "from": "sent",
+     "to": "accepted"
+    },
+    {
+     "from": "sent",
+     "to": "expired",
+     "cause": "timer"
+    },
+    {
+     "from": "sent",
+     "to": "cancelled"
+    },
+    {
+     "from": "sent",
+     "to": "declined"
+    },
+    {
+     "from": "expired",
+     "to": "sent"
+    }
+   ]
+  },
+  "member": {
+   "label": "Member",
+   "description": "A person in the household; one of them is admin",
+   "states": {
+    "member": {},
+    "admin": {},
+    "gone": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "member"
+    },
+    {
+     "from": "member",
+     "to": "admin"
+    },
+    {
+     "from": "admin",
+     "to": "member"
+    },
+    {
+     "from": "member",
+     "to": "gone"
+    },
+    {
+     "from": "admin",
+     "to": "gone"
+    }
+   ]
+  }
+ },
+ "conditions": {
+  "offline": {
+   "label": "No connection on the phone",
+   "surfaces": [
+    "phone"
+   ]
+  },
+  "notifications-off": {
+   "label": "Notifications are off or denied",
+   "concerns": [
+    "actor:push"
+   ]
+  },
+  "no-data": {
+   "label": "First run: nothing linked or set up yet",
+   "concerns": [
+    "screen:Budgets",
+    "screen:Bills",
+    "screen:Balances",
+    "screen:Transactions"
+   ]
+  },
+  "changed-elsewhere": {
+   "label": "Another member or device changes the same thing",
+   "concerns": [
+    "object:budget",
+    "object:split",
+    "object:category",
+    "object:bill",
+    "object:settlement"
+   ]
+  },
+  "out-of-date": {
+   "label": "An account that feeds this has an expired connection",
+   "concerns": [
+    "object:budget",
+    "object:bill"
+   ]
+  },
+  "currency": {
+   "label": "Currency of the transaction",
+   "values": [
+    "home",
+    "foreign"
+   ],
+   "concerns": [
+    "object:transaction",
+    "object:category",
+    "object:split",
+    "object:settlement"
+   ]
+  },
+  "private-account": {
+   "label": "The money moved through a private account",
+   "concerns": [
+    "object:category",
+    "object:split",
+    "object:budget",
+    "object:bill"
+   ]
+  },
+  "members": {
+   "label": "Household size",
+   "values": [
+    "two",
+    "three-four"
+   ],
+   "concerns": [
+    "object:split",
+    "object:settlement"
+   ]
+  }
+ },
+ "rules": {
+  "r-offline": {
+   "text": "Offline, the phone shows what it last loaded, marked 'Offline'; nothing can be added or changed until the connection is back.",
+   "decides": "condition:offline"
+  },
+  "r-push": {
+   "text": "Every push is also an in-app notice with a badge; if the push fails or is off, the member sees it the next time they open the app.",
+   "decides": [
+    "external:push@*",
+    "condition:notifications-off"
+   ]
+  },
+  "r-last-write": {
+   "text": "When two people change the same thing, the last save wins; the screen refreshes and says who changed it.",
+   "decides": "condition:changed-elsewhere"
+  },
+  "r-aggregator": {
+   "text": "If the aggregator is slow or fails during an import, the app keeps what it has, shows 'Last updated' with the time, and tries again within the hour.",
+   "decides": "external:aggregator@*"
+  },
+  "r-guess": {
+   "text": "A guessed category counts in budgets until a member changes it; wrong or missing guesses are fixed in review.",
+   "decides": "agent:categoriser@*",
+   "appliesTo": {
+    "useCases": [
+     "uc-accounts-01",
+     "uc-accounts-02",
+     "uc-budget-02"
+    ]
+   }
+  },
+  "r-pending": {
+   "text": "A pending transaction counts in budgets and balances at its pending amount, marked 'Pending', and is corrected when it posts or is dropped.",
+   "decides": "object:transaction:pending",
+   "appliesTo": {
+    "useCases": [
+     "uc-accounts-01",
+     "uc-accounts-02",
+     "uc-budget-02"
+    ]
+   }
+  },
+  "r-foreign": {
+   "text": "A foreign transaction shows both amounts; budgets, splits and settlements use the home amount at the bank's posted rate.",
+   "decides": "condition:currency=foreign"
+  },
+  "r-private": {
+   "text": "A private account's transactions are seen only by its owner and count in no shared total. If one is split or matched to a bill, the others see that one item's merchant, date and amount.",
+   "decides": "condition:private-account"
+  },
+  "r-out-of-date": {
+   "text": "Anything worked out from an account whose connection has expired shows 'Out of date since' with the date.",
+   "decides": "condition:out-of-date"
+  },
+  "r-zero-sum": {
+   "text": "Balances between members always add up to zero."
+  },
+  "r-one-admin": {
+   "text": "A household always has exactly one admin."
+  }
+ },
+ "extensions": [
+  {
+   "id": "signed-out",
+   "at": "*",
+   "when": "The session has expired.",
+   "steps": [
+    {
+     "id": "so1",
+     "action": "Sign in again.",
+     "response": "The app returns to where the member was; nothing typed is lost.",
+     "screen": "Sign in"
+    }
+   ],
+   "end": {
+    "rejoin": "resume"
+   }
+  }
+ ]
+}

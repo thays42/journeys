@@ -1,0 +1,1607 @@
+{
+ "uc-assign-01": {
+  "candidates": [
+   {
+    "key": "object:submission:late",
+    "kind": "object",
+    "anchor": "submit",
+    "q": "other way out: submission draft -> late",
+    "status": "open"
+   },
+   {
+    "key": "object:report:flagged",
+    "kind": "object",
+    "anchor": "check",
+    "q": "other way out: report pending -> flagged",
+    "status": "handled",
+    "ext": [
+     "high-similarity"
+    ]
+   },
+   {
+    "key": "object:report:uncheckable",
+    "kind": "object",
+    "anchor": "check",
+    "q": "other way out: report pending -> uncheckable",
+    "status": "handled",
+    "ext": [
+     "cannot-check"
+    ]
+   },
+   {
+    "key": "object:assignment:due",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: assignment may be due, not open, at the start",
+    "status": "handled",
+    "ext": [
+     "late"
+    ]
+   },
+   {
+    "key": "object:assignment:open",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: assignment may be open, not open, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: enrolment may be dropped, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: enrolment may be completed, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:submission:submitted",
+    "kind": "object",
+    "anchor": "submit",
+    "q": "while held: submission submitted -> submitted (actor)",
+    "status": "handled",
+    "ext": [
+     "resubmit"
+    ]
+   },
+   {
+    "key": "object:assignment:published",
+    "kind": "object",
+    "anchor": "open",
+    "q": "not yet: assignment may still be published, not open",
+    "status": "handled",
+    "ext": [
+     "not-open"
+    ]
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "submit",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "external:plagiarism@check",
+    "kind": "external",
+    "anchor": "check",
+    "q": "plagiarism slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "service-down",
+     "cannot-check"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "has-extension"
+  ],
+  "stale": []
+ },
+ "uc-assign-02": {
+  "candidates": [
+   {
+    "key": "object:extension:granted",
+    "kind": "object",
+    "anchor": "ask",
+    "q": "other way out: extension none -> granted",
+    "status": "handled",
+    "ext": [
+     "unasked",
+     "granted-after-late"
+    ]
+   },
+   {
+    "key": "object:extension:denied",
+    "kind": "object",
+    "anchor": "grant",
+    "q": "other way out: extension requested -> denied",
+    "status": "handled",
+    "ext": [
+     "denied"
+    ]
+   },
+   {
+    "key": "object:extension:withdrawn",
+    "kind": "object",
+    "anchor": "grant",
+    "q": "other way out: extension requested -> withdrawn",
+    "status": "handled",
+    "ext": [
+     "none-waiting",
+     "withdraws"
+    ]
+   },
+   {
+    "key": "object:assignment:due",
+    "kind": "object",
+    "anchor": "ask",
+    "q": "already moved: assignment may be due, not open, at the start",
+    "status": "handled",
+    "ext": [
+     "no-answer"
+    ]
+   },
+   {
+    "key": "object:assignment:open",
+    "kind": "object",
+    "anchor": "ask",
+    "q": "already moved: assignment may be open, not open, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:assignment:published",
+    "kind": "object",
+    "anchor": "ask",
+    "q": "not yet: assignment may still be published, not open",
+    "status": "open"
+   },
+   {
+    "key": "input:reason@ask",
+    "kind": "input",
+    "anchor": "ask",
+    "q": "reason empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:new-date@ask",
+    "kind": "input",
+    "anchor": "ask",
+    "q": "new-date empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-date"
+    ]
+   },
+   {
+    "key": "silent:ines@grant",
+    "kind": "silent",
+    "anchor": "grant",
+    "q": "ines never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-answer"
+    ]
+   },
+   {
+    "key": "input:new-date@grant",
+    "kind": "input",
+    "anchor": "grant",
+    "q": "new-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@told",
+    "kind": "silent",
+    "anchor": "told",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "after-submitting"
+  ],
+  "stale": []
+ },
+ "uc-course-01": {
+  "candidates": [
+   {
+    "key": "object:captions:missing",
+    "kind": "object",
+    "anchor": "process",
+    "q": "other way out: captions none -> missing",
+    "status": "handled",
+    "ext": [
+     "no-speech"
+    ]
+   },
+   {
+    "key": "object:course:none",
+    "kind": "object",
+    "anchor": "publish",
+    "q": "other way out: course draft -> none",
+    "status": "open"
+   },
+   {
+    "key": "object:module:released",
+    "kind": "object",
+    "anchor": "module",
+    "q": "while held: module scheduled -> released (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:course:ended",
+    "kind": "object",
+    "anchor": "publish",
+    "q": "while held: course published -> ended (timer)",
+    "status": "open"
+   },
+   {
+    "key": "reverse:course:published>draft",
+    "kind": "reverse",
+    "anchor": "publish",
+    "q": "they take it back: course published -> draft",
+    "status": "handled",
+    "ext": [
+     "unpublish"
+    ]
+   },
+   {
+    "key": "after:course:draft",
+    "kind": "after",
+    "anchor": "publish",
+    "q": "afterwards they change it: course published -> draft",
+    "status": "handled",
+    "ext": [
+     "unpublish"
+    ]
+   },
+   {
+    "key": "after:captions:corrected",
+    "kind": "after",
+    "anchor": "publish",
+    "q": "afterwards they change it: captions automatic -> corrected",
+    "status": "handled",
+    "ext": [
+     "captions-wrong"
+    ]
+   },
+   {
+    "key": "input:title@module",
+    "kind": "input",
+    "anchor": "module",
+    "q": "title empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:release-date@module",
+    "kind": "input",
+    "anchor": "module",
+    "q": "release-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "agent:captioner@process",
+    "kind": "agent",
+    "anchor": "process",
+    "q": "captioner refuses, is wrong, partial, or silent",
+    "status": "handled",
+    "ext": [
+     "captions-wrong",
+     "no-speech"
+    ]
+   },
+   {
+    "key": "backout@reading",
+    "kind": "backout",
+    "anchor": "reading",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "change-after-publish"
+  ],
+  "stale": []
+ },
+ "uc-course-02": {
+  "candidates": [
+   {
+    "key": "object:assignment:open",
+    "kind": "object",
+    "anchor": "publish",
+    "q": "while held: assignment published -> open (timer)",
+    "status": "handled",
+    "ext": [
+     "change-after-submissions"
+    ]
+   },
+   {
+    "key": "reverse:assignment:published>draft",
+    "kind": "reverse",
+    "anchor": "publish",
+    "q": "they take it back: assignment published -> draft",
+    "status": "open"
+   },
+   {
+    "key": "after:assignment:draft",
+    "kind": "after",
+    "anchor": "publish",
+    "q": "afterwards they change it: assignment published -> draft",
+    "status": "open"
+   },
+   {
+    "key": "input:brief@new",
+    "kind": "input",
+    "anchor": "new",
+    "q": "brief empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "backout@rubric",
+    "kind": "backout",
+    "anchor": "rubric",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "no-rubric"
+    ]
+   },
+   {
+    "key": "input:points@rubric",
+    "kind": "input",
+    "anchor": "rubric",
+    "q": "points empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "rubric-total"
+    ]
+   },
+   {
+    "key": "input:open-date@dates",
+    "kind": "input",
+    "anchor": "dates",
+    "q": "open-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:deadline@dates",
+    "kind": "input",
+    "anchor": "dates",
+    "q": "deadline empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-dates"
+    ]
+   },
+   {
+    "key": "backout@check",
+    "kind": "backout",
+    "anchor": "check",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-course-03": {
+  "candidates": [
+   {
+    "key": "object:quiz:open",
+    "kind": "object",
+    "anchor": "publish",
+    "q": "while held: quiz published -> open (timer)",
+    "status": "open"
+   },
+   {
+    "key": "reverse:quiz:published>draft",
+    "kind": "reverse",
+    "anchor": "publish",
+    "q": "they take it back: quiz published -> draft",
+    "status": "open"
+   },
+   {
+    "key": "after:quiz:draft",
+    "kind": "after",
+    "anchor": "publish",
+    "q": "afterwards they change it: quiz published -> draft",
+    "status": "open"
+   },
+   {
+    "key": "input:questions@new",
+    "kind": "input",
+    "anchor": "new",
+    "q": "questions empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "no-answer-key"
+    ]
+   },
+   {
+    "key": "input:time-limit@time",
+    "kind": "input",
+    "anchor": "time",
+    "q": "time-limit empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:window@time",
+    "kind": "input",
+    "anchor": "time",
+    "q": "window empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "window-too-short"
+    ]
+   },
+   {
+    "key": "backout@preview",
+    "kind": "backout",
+    "anchor": "preview",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "wrong-question"
+  ],
+  "stale": []
+ },
+ "uc-course-04": {
+  "candidates": [
+   {
+    "key": "object:course:published",
+    "kind": "object",
+    "anchor": "pick",
+    "q": "not yet: course may still be published, not ended",
+    "status": "open"
+   },
+   {
+    "key": "reverse:course:draft>none",
+    "kind": "reverse",
+    "anchor": "confirm",
+    "q": "they take it back: course draft -> none",
+    "status": "open"
+   },
+   {
+    "key": "after:course:none",
+    "kind": "after",
+    "anchor": "confirm",
+    "q": "afterwards they change it: course draft -> none",
+    "status": "open"
+   },
+   {
+    "key": "backout@choose",
+    "kind": "backout",
+    "anchor": "choose",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "backout@shift",
+    "kind": "backout",
+    "anchor": "shift",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "backout@confirm",
+    "kind": "backout",
+    "anchor": "confirm",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "not-their-course"
+  ],
+  "stale": []
+ },
+ "uc-enrol-01": {
+  "candidates": [
+   {
+    "key": "object:enrolment:pending",
+    "kind": "object",
+    "anchor": "roster",
+    "q": "other way out: enrolment none -> pending",
+    "status": "handled",
+    "ext": [
+     "no-account"
+    ]
+   },
+   {
+    "key": "object:enrolment:requested",
+    "kind": "object",
+    "anchor": "roster",
+    "q": "other way out: enrolment none -> requested",
+    "status": "open"
+   },
+   {
+    "key": "object:course:draft",
+    "kind": "object",
+    "anchor": "roster",
+    "q": "already moved: course may be draft, not published, at the start",
+    "status": "handled",
+    "ext": [
+     "not-published"
+    ]
+   },
+   {
+    "key": "object:course:ended",
+    "kind": "object",
+    "anchor": "roster",
+    "q": "already moved: course may be ended, not published, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "roster",
+    "q": "while held: enrolment active -> dropped (external/actor)",
+    "status": "handled",
+    "ext": [
+     "removed-from-roster"
+    ]
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "roster",
+    "q": "while held: enrolment active -> completed (timer)",
+    "status": "open"
+   },
+   {
+    "key": "external:registration@roster",
+    "kind": "external",
+    "anchor": "roster",
+    "q": "registration slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "unknown-course"
+    ]
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "tell",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "backout@tell",
+    "kind": "backout",
+    "anchor": "tell",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "never-opens"
+  ],
+  "stale": []
+ },
+ "uc-enrol-02": {
+  "candidates": [
+   {
+    "key": "object:enrolment:pending",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: enrolment none -> pending",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:requested",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: enrolment none -> requested",
+    "status": "handled",
+    "ext": [
+     "needs-approval"
+    ]
+   },
+   {
+    "key": "object:course:draft",
+    "kind": "object",
+    "anchor": "code",
+    "q": "already moved: course may be draft, not published, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:course:ended",
+    "kind": "object",
+    "anchor": "code",
+    "q": "already moved: course may be ended, not published, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:code:expired",
+    "kind": "object",
+    "anchor": "code",
+    "q": "while held: code active -> expired (timer)",
+    "status": "handled",
+    "ext": [
+     "expired-code"
+    ]
+   },
+   {
+    "key": "object:code:used-up",
+    "kind": "object",
+    "anchor": "code",
+    "q": "while held: code active -> used-up (derived)",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "while held: enrolment active -> dropped (external/actor)",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "while held: enrolment active -> completed (timer)",
+    "status": "open"
+   },
+   {
+    "key": "after:code:revoked",
+    "kind": "after",
+    "anchor": "confirm",
+    "q": "afterwards they change it: code active -> revoked",
+    "status": "open"
+   },
+   {
+    "key": "input:expiry@code",
+    "kind": "input",
+    "anchor": "code",
+    "q": "expiry empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:uses@code",
+    "kind": "input",
+    "anchor": "code",
+    "q": "uses empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:code@enter",
+    "kind": "input",
+    "anchor": "enter",
+    "q": "code empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-code"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "both-ways",
+   "no-codes-yet"
+  ],
+  "stale": []
+ },
+ "uc-enrol-03": {
+  "candidates": [
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "drop",
+    "q": "other way out: enrolment active -> completed",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:active",
+    "kind": "object",
+    "anchor": "drop",
+    "q": "while held: enrolment dropped -> active (external)",
+    "status": "handled",
+    "ext": [
+     "re-enrol"
+    ]
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "drop",
+    "q": "not yet: enrolment may still be dropped, not active",
+    "status": "handled",
+    "ext": [
+     "code-student",
+     "instructor-removes"
+    ]
+   },
+   {
+    "key": "external:registration@drop",
+    "kind": "external",
+    "anchor": "drop",
+    "q": "registration slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@roster",
+    "kind": "silent",
+    "anchor": "roster",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "mid-quiz",
+   "forum-posts"
+  ],
+  "stale": []
+ },
+ "uc-forum-01": {
+  "candidates": [
+   {
+    "key": "object:post:visible",
+    "kind": "object",
+    "anchor": "post",
+    "q": "while held: post visible -> visible (actor)",
+    "status": "handled",
+    "ext": [
+     "anonymous",
+     "edit-delete",
+     "wrong-answer"
+    ]
+   },
+   {
+    "key": "reverse:thread:resolved>answered",
+    "kind": "reverse",
+    "anchor": "resolve",
+    "q": "they take it back: thread resolved -> answered",
+    "status": "open"
+   },
+   {
+    "key": "after:thread:answered",
+    "kind": "after",
+    "anchor": "resolve",
+    "q": "afterwards they change it: thread resolved -> answered",
+    "status": "open"
+   },
+   {
+    "key": "after:post:flagged",
+    "kind": "after",
+    "anchor": "resolve",
+    "q": "afterwards they change it: post visible -> flagged",
+    "status": "handled",
+    "ext": [
+     "flagged"
+    ]
+   },
+   {
+    "key": "after:post:deleted",
+    "kind": "after",
+    "anchor": "resolve",
+    "q": "afterwards they change it: post visible -> deleted",
+    "status": "open"
+   },
+   {
+    "key": "input:question@post",
+    "kind": "input",
+    "anchor": "post",
+    "q": "question empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam#other@reply",
+    "kind": "silent",
+    "anchor": "reply",
+    "q": "sam#other never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-reply"
+    ]
+   },
+   {
+    "key": "silent:sam@resolve",
+    "kind": "silent",
+    "anchor": "resolve",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "backout@resolve",
+    "kind": "backout",
+    "anchor": "resolve",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "never-resolved"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "similar-exists",
+   "image-no-alt",
+   "first-post"
+  ],
+  "stale": []
+ },
+ "uc-forum-02": {
+  "candidates": [
+   {
+    "key": "object:post:visible",
+    "kind": "object",
+    "anchor": "flag",
+    "q": "other way out: post visible -> visible",
+    "status": "handled",
+    "ext": [
+     "post-is-fine"
+    ]
+   },
+   {
+    "key": "object:post:deleted",
+    "kind": "object",
+    "anchor": "flag",
+    "q": "other way out: post visible -> deleted",
+    "status": "open"
+   },
+   {
+    "key": "object:post:flagged",
+    "kind": "object",
+    "anchor": "flag",
+    "q": "already there: already flagged",
+    "status": "open"
+   },
+   {
+    "key": "input:reason@flag",
+    "kind": "input",
+    "anchor": "flag",
+    "q": "reason empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:tariq@queue",
+    "kind": "silent",
+    "anchor": "queue",
+    "q": "tariq never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "nobody-looks"
+    ]
+   },
+   {
+    "key": "input:reason@hide",
+    "kind": "input",
+    "anchor": "hide",
+    "q": "reason empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@notice",
+    "kind": "silent",
+    "anchor": "notice",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "escalate",
+   "many-flags",
+   "ta-post"
+  ],
+  "stale": []
+ },
+ "uc-grade-01": {
+  "candidates": [
+   {
+    "key": "object:grade:withheld",
+    "kind": "object",
+    "anchor": "release",
+    "q": "other way out: grade draft -> withheld",
+    "status": "handled",
+    "ext": [
+     "under-case"
+    ]
+   },
+   {
+    "key": "object:assignment:closed",
+    "kind": "object",
+    "anchor": "queue",
+    "q": "already moved: assignment may be closed, not due, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:submission:submitted",
+    "kind": "object",
+    "anchor": "queue",
+    "q": "already moved: submission may be submitted, not submitted, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:assignment:open",
+    "kind": "object",
+    "anchor": "queue",
+    "q": "not yet: assignment may still be open, not due",
+    "status": "open"
+   },
+   {
+    "key": "object:report:pending",
+    "kind": "object",
+    "anchor": "queue",
+    "q": "not yet: report may still be pending, not ready",
+    "status": "handled",
+    "ext": [
+     "report-pending"
+    ]
+   },
+   {
+    "key": "input:feedback@mark",
+    "kind": "input",
+    "anchor": "mark",
+    "q": "feedback empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@release",
+    "kind": "silent",
+    "anchor": "release",
+    "q": "ines never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "never-released"
+    ]
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "release",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "permission:teach@release",
+    "kind": "permission",
+    "anchor": "release",
+    "q": "someone without teach",
+    "status": "handled",
+    "ext": [
+     "ta-cannot-release"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "waive-penalty",
+   "regrade"
+  ],
+  "stale": []
+ },
+ "uc-grade-02": {
+  "candidates": [
+   {
+    "key": "object:final:rejected",
+    "kind": "object",
+    "anchor": "accept",
+    "q": "other way out: final locked -> rejected",
+    "status": "handled",
+    "ext": [
+     "rejected"
+    ]
+   },
+   {
+    "key": "object:course:published",
+    "kind": "object",
+    "anchor": "review",
+    "q": "not yet: course may still be published, not ended",
+    "status": "open"
+   },
+   {
+    "key": "reverse:final:synced>locked",
+    "kind": "reverse",
+    "anchor": "accept",
+    "q": "they take it back: final synced -> locked",
+    "status": "handled",
+    "ext": [
+     "change-after-sync"
+    ]
+   },
+   {
+    "key": "after:final:locked",
+    "kind": "after",
+    "anchor": "accept",
+    "q": "afterwards they change it: final synced -> locked",
+    "status": "handled",
+    "ext": [
+     "change-after-sync",
+     "held-grade",
+     "past-deadline"
+    ]
+   },
+   {
+    "key": "external:records@send",
+    "kind": "external",
+    "anchor": "send",
+    "q": "records slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "records-down"
+    ]
+   },
+   {
+    "key": "external:records@accept",
+    "kind": "external",
+    "anchor": "accept",
+    "q": "records slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "rejected",
+     "records-down"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "missing-grades"
+  ],
+  "stale": []
+ },
+ "uc-integrity-01": {
+  "candidates": [
+   {
+    "key": "object:grade:released",
+    "kind": "object",
+    "anchor": "open",
+    "q": "other way out: grade draft -> released",
+    "status": "handled",
+    "ext": [
+     "dismissed"
+    ]
+   },
+   {
+    "key": "object:case:no-response",
+    "kind": "object",
+    "anchor": "respond",
+    "q": "other way out: case open -> no-response",
+    "status": "handled",
+    "ext": [
+     "no-response"
+    ]
+   },
+   {
+    "key": "object:case:dismissed",
+    "kind": "object",
+    "anchor": "decide",
+    "q": "other way out: case responded -> dismissed",
+    "status": "handled",
+    "ext": [
+     "dismissed"
+    ]
+   },
+   {
+    "key": "object:case:appealed",
+    "kind": "object",
+    "anchor": "close",
+    "q": "other way out: case upheld -> appealed",
+    "status": "handled",
+    "ext": [
+     "appeal"
+    ]
+   },
+   {
+    "key": "object:submission:submitted",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: submission may be submitted, not submitted, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: enrolment may be dropped, not active, at the start",
+    "status": "handled",
+    "ext": [
+     "student-dropped"
+    ]
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: enrolment may be completed, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:report:pending",
+    "kind": "object",
+    "anchor": "open",
+    "q": "not yet: report may still be pending, not flagged",
+    "status": "open"
+   },
+   {
+    "key": "object:grade:withheld",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already there: already withheld",
+    "status": "open"
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "open",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "permission:teach@open",
+    "kind": "permission",
+    "anchor": "open",
+    "q": "someone without teach",
+    "status": "handled",
+    "ext": [
+     "ta-finds-it"
+    ]
+   },
+   {
+    "key": "silent:sam@respond",
+    "kind": "silent",
+    "anchor": "respond",
+    "q": "sam never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-response"
+    ]
+   },
+   {
+    "key": "input:response@respond",
+    "kind": "input",
+    "anchor": "respond",
+    "q": "response empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@decide",
+    "kind": "silent",
+    "anchor": "decide",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "input:penalty@decide",
+    "kind": "input",
+    "anchor": "decide",
+    "q": "penalty empty, out of range or malformed",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "grade-already-sent",
+   "two-students"
+  ],
+  "stale": []
+ },
+ "uc-learn-01": {
+  "candidates": [
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: enrolment may be dropped, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: enrolment may be completed, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:captions:corrected",
+    "kind": "object",
+    "anchor": "play",
+    "q": "already moved: captions may be corrected, not automatic, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:module:scheduled",
+    "kind": "object",
+    "anchor": "open",
+    "q": "not yet: module may still be scheduled, not released",
+    "status": "handled",
+    "ext": [
+     "not-released"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-learn-02": {
+  "candidates": [
+   {
+    "key": "object:download:paused",
+    "kind": "object",
+    "anchor": "download",
+    "q": "other way out: download downloading -> paused",
+    "status": "handled",
+    "ext": [
+     "download-interrupted"
+    ]
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "download",
+    "q": "already moved: enrolment may be dropped, not active, at the start",
+    "status": "handled",
+    "ext": [
+     "dropped-meanwhile"
+    ]
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "download",
+    "q": "already moved: enrolment may be completed, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:download:expired",
+    "kind": "object",
+    "anchor": "download",
+    "q": "while held: download stored -> expired (timer)",
+    "status": "handled",
+    "ext": [
+     "download-expired"
+    ]
+   },
+   {
+    "key": "object:module:scheduled",
+    "kind": "object",
+    "anchor": "download",
+    "q": "not yet: module may still be scheduled, not released",
+    "status": "open"
+   },
+   {
+    "key": "object:connection:offline",
+    "kind": "object",
+    "anchor": "watch",
+    "q": "already there: already offline",
+    "status": "handled",
+    "ext": [
+     "download-interrupted",
+     "dropped-meanwhile"
+    ]
+   },
+   {
+    "key": "after:download:none",
+    "kind": "after",
+    "anchor": "sync",
+    "q": "afterwards they change it: download stored -> none",
+    "status": "handled",
+    "ext": [
+     "frees-space"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-live-01": {
+  "candidates": [
+   {
+    "key": "object:session:cancelled",
+    "kind": "object",
+    "anchor": "begin",
+    "q": "other way out: session scheduled -> cancelled",
+    "status": "handled",
+    "ext": [
+     "cancelled"
+    ]
+   },
+   {
+    "key": "object:session:no-recording",
+    "kind": "object",
+    "anchor": "recording",
+    "q": "other way out: session ended -> no-recording",
+    "status": "handled",
+    "ext": [
+     "no-recording"
+    ]
+   },
+   {
+    "key": "input:time@schedule",
+    "kind": "input",
+    "anchor": "schedule",
+    "q": "time empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "remind",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "backout@remind",
+    "kind": "backout",
+    "anchor": "remind",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@begin",
+    "kind": "silent",
+    "anchor": "begin",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "external:video@begin",
+    "kind": "external",
+    "anchor": "begin",
+    "q": "video slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@join",
+    "kind": "silent",
+    "anchor": "join",
+    "q": "sam never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "missed"
+    ]
+   },
+   {
+    "key": "external:video@join",
+    "kind": "external",
+    "anchor": "join",
+    "q": "video slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "provider-down"
+    ]
+   },
+   {
+    "key": "external:video@attend",
+    "kind": "external",
+    "anchor": "attend",
+    "q": "video slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "connection-lost"
+    ]
+   },
+   {
+    "key": "backout@attend",
+    "kind": "backout",
+    "anchor": "attend",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "leaves-early"
+    ]
+   },
+   {
+    "key": "silent:ines@end",
+    "kind": "silent",
+    "anchor": "end",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "external:video@end",
+    "kind": "external",
+    "anchor": "end",
+    "q": "video slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "backout@end",
+    "kind": "backout",
+    "anchor": "end",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:video@recording",
+    "kind": "external",
+    "anchor": "recording",
+    "q": "video slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "no-recording"
+    ]
+   },
+   {
+    "key": "agent:captioner@recording",
+    "kind": "agent",
+    "anchor": "recording",
+    "q": "captioner refuses, is wrong, partial, or silent",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "mic-denied",
+   "live-captions",
+   "recording-ready"
+  ],
+  "stale": []
+ },
+ "uc-quiz-01": {
+  "candidates": [
+   {
+    "key": "object:attempt:sealed",
+    "kind": "object",
+    "anchor": "submit",
+    "q": "other way out: attempt running -> sealed",
+    "status": "handled",
+    "ext": [
+     "never-reconnects"
+    ]
+   },
+   {
+    "key": "object:quiz:closed",
+    "kind": "object",
+    "anchor": "start",
+    "q": "already moved: quiz may be closed, not open, at the start",
+    "status": "handled",
+    "ext": [
+     "window-closed"
+    ]
+   },
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "start",
+    "q": "already moved: enrolment may be dropped, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "start",
+    "q": "already moved: enrolment may be completed, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:connection:offline",
+    "kind": "object",
+    "anchor": "start",
+    "q": "already moved: connection may be offline, not online, at the start",
+    "status": "handled",
+    "ext": [
+     "connection-drops",
+     "never-reconnects"
+    ]
+   },
+   {
+    "key": "object:attempt:scored",
+    "kind": "object",
+    "anchor": "score",
+    "q": "while held: attempt scored -> scored (actor)",
+    "status": "handled",
+    "ext": [
+     "no-attempts"
+    ]
+   },
+   {
+    "key": "object:quiz:published",
+    "kind": "object",
+    "anchor": "start",
+    "q": "not yet: quiz may still be published, not open",
+    "status": "handled",
+    "ext": [
+     "not-open-yet"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "time-up",
+   "extra-time",
+   "closes-browser",
+   "second-device"
+  ],
+  "stale": []
+ },
+ "uc-quiz-02": {
+  "candidates": [
+   {
+    "key": "object:enrolment:dropped",
+    "kind": "object",
+    "anchor": "add",
+    "q": "already moved: enrolment may be dropped, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:enrolment:completed",
+    "kind": "object",
+    "anchor": "add",
+    "q": "already moved: enrolment may be completed, not active, at the start",
+    "status": "open"
+   },
+   {
+    "key": "after:accommodation:removed",
+    "kind": "after",
+    "anchor": "see",
+    "q": "afterwards they change it: accommodation active -> removed",
+    "status": "handled",
+    "ext": [
+     "removed"
+    ]
+   },
+   {
+    "key": "input:extra-time@add",
+    "kind": "input",
+    "anchor": "add",
+    "q": "extra-time empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@see",
+    "kind": "silent",
+    "anchor": "see",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "mid-attempt",
+   "past-window",
+   "ta-view"
+  ],
+  "stale": []
+ },
+ "uc-sub-01": {
+  "candidates": [
+   {
+    "key": "backout@start",
+    "kind": "backout",
+    "anchor": "start",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:idp",
+    "kind": "external",
+    "anchor": "auth",
+    "q": "idp slow, fails or disagrees (asked once)",
+    "status": "handled",
+    "ext": [
+     "idp-down"
+    ]
+   },
+   {
+    "key": "backout@auth",
+    "kind": "backout",
+    "anchor": "auth",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "gives-up"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-sub-02": {
+  "candidates": [
+   {
+    "key": "input:file@pick",
+    "kind": "input",
+    "anchor": "pick",
+    "q": "file empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-file"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "cancel"
+  ],
+  "stale": []
+ }
+}

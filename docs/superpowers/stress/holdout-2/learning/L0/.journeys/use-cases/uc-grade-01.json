@@ -1,0 +1,141 @@
+{
+ "id": "uc-grade-01",
+ "title": "Grade submissions with the rubric",
+ "trigger": "The deadline has passed.",
+ "outcome": "Every student has a grade and feedback, released together.",
+ "steps": [
+  {
+   "id": "queue",
+   "action": "A TA opens the grading queue for the assignment.",
+   "response": "Submissions are listed, with late and similarity marks."
+  },
+  {
+   "id": "mark",
+   "action": "Opens a submission, picks a level for each criterion and writes feedback.",
+   "response": "The total is worked out, any late penalty taken off, and saved as a draft grade."
+  },
+  {
+   "id": "rest",
+   "action": "Does the same for the others.",
+   "response": "The queue shows all graded."
+  },
+  {
+   "id": "release",
+   "action": "The instructor releases the grades.",
+   "response": "Students are told and see their grade, the rubric and the feedback."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-submission",
+   "at": "mark",
+   "when": "A student did not submit.",
+   "steps": [
+    {
+     "id": "no-submission_1",
+     "action": "Opens the student.",
+     "response": "No work; the TA can give zero or mark it excused."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "report-pending",
+   "at": "mark",
+   "when": "The similarity report is not back yet.",
+   "steps": [
+    {
+     "id": "report-pending_1",
+     "action": "Opens the submission.",
+     "response": "A note says the report is pending; grading is allowed."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "someone-else-grading",
+   "at": "mark",
+   "when": "Another grader has the same submission open.",
+   "steps": [
+    {
+     "id": "someone-else-grading_1",
+     "action": "Opens the submission.",
+     "response": "It shows who is grading it; read-only until they leave."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "waive-penalty",
+   "at": "mark",
+   "when": "The grader wants to waive the late penalty.",
+   "steps": [
+    {
+     "id": "waive-penalty_1",
+     "action": "Removes the penalty with a note.",
+     "response": "The full mark stands; the note is kept."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "ta-cannot-release",
+   "at": "release",
+   "when": "A TA tries to release.",
+   "steps": [
+    {
+     "id": "ta-cannot-release_1",
+     "action": "The TA looks for Release.",
+     "response": "Only the instructor can release; the TA can mark grading as done."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "regrade",
+   "at": "release",
+   "when": "A student disputes the grade.",
+   "steps": [
+    {
+     "id": "regrade_1",
+     "action": "The student asks for a regrade with a reason.",
+     "response": "The request shows in the queue."
+    },
+    {
+     "id": "regrade_2",
+     "action": "The instructor changes the grade, or not, and answers.",
+     "response": "The student is told; the change is logged."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Answered."
+   }
+  },
+  {
+   "id": "under-case",
+   "at": "release",
+   "when": "A submission is under an integrity case.",
+   "steps": [
+    {
+     "id": "under-case_1",
+     "action": "The instructor releases.",
+     "response": "That student's grade is held back; they see \"grade withheld\"."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ]
+}

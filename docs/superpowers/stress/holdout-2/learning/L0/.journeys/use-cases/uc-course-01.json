@@ -1,0 +1,111 @@
+{
+ "id": "uc-course-01",
+ "title": "Build and publish a course",
+ "trigger": "A new term is coming and the instructor has a course to teach.",
+ "outcome": "Enrolled students see the course; modules open on their release dates.",
+ "steps": [
+  {
+   "id": "create",
+   "action": "Instructor creates a course from their teaching list for the term.",
+   "response": "An empty course opens, as a draft."
+  },
+  {
+   "id": "module",
+   "action": "Adds a module with a title and a release date.",
+   "response": "The module shows in the outline with its date."
+  },
+  {
+   "id": "video",
+   "action": "Uploads a lecture video to the module.",
+   "response": "The video is processed and captions are generated."
+  },
+  {
+   "id": "reading",
+   "action": "Adds a reading: a file or a link.",
+   "response": "The reading is listed under the module."
+  },
+  {
+   "id": "publish",
+   "action": "Publishes the course.",
+   "response": "Students see the course; each module opens on its release date."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "upload-fail",
+   "at": "video",
+   "when": "The upload fails, or the file is not a video the platform can play.",
+   "steps": [
+    {
+     "id": "upload-fail_1",
+     "action": "Uploads the video.",
+     "response": "The upload stops with the reason; the part already sent is kept."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "captions-wrong",
+   "at": "video",
+   "when": "The generated captions are wrong.",
+   "steps": [
+    {
+     "id": "captions-wrong_1",
+     "action": "Opens the caption editor and corrects the lines.",
+     "response": "Corrected captions replace the generated ones."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "empty-module",
+   "at": "publish",
+   "when": "A module has no content or no release date.",
+   "steps": [
+    {
+     "id": "empty-module_1",
+     "action": "Publishes.",
+     "response": "A warning lists the empty modules; the instructor can publish anyway or go back."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "date-outside-term",
+   "at": "module",
+   "when": "The release date is before today or after the term ends.",
+   "steps": [
+    {
+     "id": "date-outside-term_1",
+     "action": "Sets the date.",
+     "response": "The date is refused with the term dates shown."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "change-after-publish",
+   "at": "publish",
+   "when": "The instructor moves a release date after students have seen it.",
+   "steps": [
+    {
+     "id": "change-after-publish_1",
+     "action": "Changes the date of a module.",
+     "response": "Students are told the new date; a module already open stays open."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Date changed."
+   }
+  }
+ ]
+}

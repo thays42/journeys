@@ -1,0 +1,86 @@
+{
+ "id": "uc-quiz-02",
+ "title": "Give a student extra time",
+ "trigger": "A student has a documented need for more time on timed work.",
+ "outcome": "Every quiz in the course gives that student the extra time.",
+ "steps": [
+  {
+   "id": "add",
+   "action": "The instructor opens the student in the roster and adds an accommodation: time and a half on quizzes.",
+   "response": "It is saved against the student for this course."
+  },
+  {
+   "id": "apply",
+   "action": "The platform applies it to every quiz, open or still to come.",
+   "response": "The student's time limit is longer on each."
+  },
+  {
+   "id": "see",
+   "action": "The student opens a quiz.",
+   "response": "The start page shows their own time limit."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "mid-attempt",
+   "at": "apply",
+   "when": "The student is in an attempt when it is added.",
+   "steps": [
+    {
+     "id": "mid-attempt_1",
+     "action": "The platform applies it.",
+     "response": "The running attempt gets the extra time at once."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "from-university",
+   "at": "add",
+   "when": "The accommodation comes from the university with the roster.",
+   "steps": [
+    {
+     "id": "from-university_1",
+     "action": "The registration system sends the roster with the accommodation.",
+     "response": "It is saved against the student for all their courses; the instructor sees it but cannot change it."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "past-window",
+   "at": "apply",
+   "when": "The longer time would run past the end of the quiz window.",
+   "steps": [
+    {
+     "id": "past-window_1",
+     "action": "The platform applies it.",
+     "response": "For this student the window ends later by the extra time."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "removed",
+   "at": "see",
+   "when": "The accommodation is removed later.",
+   "steps": [
+    {
+     "id": "removed_1",
+     "action": "The instructor removes it.",
+     "response": "Future attempts use the normal time; past attempts stand."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Removed."
+   }
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "id": "uc-enrol-02",
+ "title": "Join a course with an invite code",
+ "trigger": "A student is not on the roster (auditing, registered late, a guest).",
+ "outcome": "The student is enrolled and sees the course.",
+ "steps": [
+  {
+   "id": "code",
+   "action": "Instructor creates an invite code for the course, with an expiry and a number of uses.",
+   "response": "The code is shown to copy."
+  },
+  {
+   "id": "enter",
+   "action": "The student enters the code.",
+   "response": "The course is shown with its instructor and term."
+  },
+  {
+   "id": "confirm",
+   "action": "The student confirms.",
+   "response": "They are enrolled; the course is on their dashboard."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "bad-code",
+   "at": "enter",
+   "when": "The code is mistyped.",
+   "steps": [
+    {
+     "id": "bad-code_1",
+     "action": "Enters the code.",
+     "response": "No course matches; try again."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "expired-code",
+   "at": "enter",
+   "when": "The code has expired or all its uses are taken.",
+   "steps": [
+    {
+     "id": "expired-code_1",
+     "action": "Enters the code.",
+     "response": "The code is no longer valid; ask the instructor."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not enrolled."
+   }
+  },
+  {
+   "id": "already-enrolled",
+   "at": "enter",
+   "when": "The student is already enrolled, through registration.",
+   "steps": [
+    {
+     "id": "already-enrolled_1",
+     "action": "Enters the code.",
+     "response": "They are told they are already in and taken to the course."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to do."
+   }
+  },
+  {
+   "id": "needs-approval",
+   "at": "confirm",
+   "when": "The course asks the instructor to approve code joins.",
+   "steps": [
+    {
+     "id": "needs-approval_1",
+     "action": "Confirms.",
+     "response": "The request waits."
+    },
+    {
+     "id": "needs-approval_2",
+     "action": "The instructor approves it.",
+     "response": "The student is enrolled and told."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Enrolled after approval."
+   }
+  },
+  {
+   "id": "both-ways",
+   "at": "confirm",
+   "when": "The student joined by code and later appears on the roster.",
+   "steps": [
+    {
+     "id": "both-ways_1",
+     "action": "The registration system sends the roster.",
+     "response": "The two enrolments become one, kept as a registered one."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "One enrolment."
+   }
+  }
+ ]
+}

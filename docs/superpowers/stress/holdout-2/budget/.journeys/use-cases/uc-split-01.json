@@ -1,0 +1,326 @@
+{
+ "id": "uc-split-01",
+ "title": "Split a shared expense",
+ "trigger": "One member paid for something the household shares.",
+ "outcome": "Each member in the split knows what they owe.",
+ "steps": [
+  {
+   "id": "pick",
+   "action": "Open a transaction I paid, tap Split.",
+   "response": "A split sheet lists the members.",
+   "screen": "Transaction detail",
+   "ends": {
+    "screen": "Split sheet"
+   },
+   "actor": "priya"
+  },
+  {
+   "id": "who",
+   "action": "Choose who shares it and how: equal, amounts or percent.",
+   "response": "The shares add up to the total.",
+   "screen": "Split sheet",
+   "inputs": [
+    "shares"
+   ]
+  },
+  {
+   "id": "save",
+   "action": "Tap Save.",
+   "response": "The transaction shows 'Split 2 ways'; balances change.",
+   "screen": "Split sheet",
+   "ends": {
+    "screen": "Transaction detail",
+    "screenState": "split"
+   },
+   "uses": [
+    "push"
+   ],
+   "transitions": [
+    {
+     "object": "split",
+     "from": "none",
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "id": "seen",
+   "action": "The other member sees what they owe.",
+   "response": "A notification, and an entry in Balances.",
+   "screen": "Balances",
+   "actor": "dan"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "cash",
+   "at": "pick",
+   "when": "The expense was cash, not in any linked account.",
+   "steps": [
+    {
+     "id": "cash-1",
+     "action": "Add the expense by hand, then tap Split.",
+     "response": "The split sheet shows.",
+     "screen": "Add expense",
+     "ends": {
+      "screen": "Split sheet"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "transaction": "none"
+    }
+   }
+  },
+  {
+   "id": "pending",
+   "at": "pick",
+   "when": "The transaction is still pending.",
+   "steps": [
+    {
+     "id": "pending-1",
+     "action": "Tap Split.",
+     "response": "The sheet says 'Amounts follow the final amount'; shares are kept as proportions.",
+     "screen": "Transaction detail",
+     "screenState": "pending",
+     "ends": {
+      "screen": "Split sheet",
+      "screenState": "pending"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "transaction": "pending"
+    }
+   }
+  },
+  {
+   "id": "private",
+   "at": "pick",
+   "when": "The transaction is from a private account.",
+   "steps": [
+    {
+     "id": "private-1",
+     "action": "Tap Split.",
+     "response": "The app says 'Dan will see this one transaction: merchant, date and amount'.",
+     "screen": "Transaction detail",
+     "ends": {
+      "screen": "Split sheet",
+      "screenState": "private-warning"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "sum",
+   "at": "who",
+   "when": "The shares do not add up.",
+   "steps": [
+    {
+     "id": "sum-1",
+     "action": "Enter amounts that leave 3.00 over.",
+     "response": "'3.00 left to share'; Save is off.",
+     "screen": "Split sheet",
+     "screenState": "uneven"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "answers": [
+    "input:shares@who"
+   ]
+  },
+  {
+   "id": "foreign",
+   "at": "who",
+   "when": "The purchase was in another currency.",
+   "steps": [
+    {
+     "id": "foreign-1",
+     "action": "Choose shares.",
+     "response": "Shares are shown in home currency at the posted rate, and move if the rate does while pending.",
+     "screen": "Split sheet",
+     "screenState": "foreign"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "dispute",
+   "at": "seen",
+   "when": "The other member disagrees.",
+   "steps": [
+    {
+     "id": "dispute-1",
+     "action": "Tap 'Not mine', add a note.",
+     "response": "The split shows 'Disputed'; the payer is told and can change or remove it.",
+     "screen": "Balances",
+     "ends": {
+      "screen": "Balances",
+      "screenState": "disputed"
+     },
+     "transitions": [
+      {
+       "object": "split",
+       "from": "open",
+       "to": "disputed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not agreed."
+   }
+  },
+  {
+   "id": "refunded",
+   "at": "save",
+   "when": "The purchase is later refunded, in whole or in part.",
+   "steps": [
+    {
+     "id": "refunded-1",
+     "action": "The refund is linked to the purchase.",
+     "response": "Shares shrink in proportion; if already settled, the balance swings back.",
+     "screen": "Transaction detail",
+     "screenState": "split",
+     "actor": "system",
+     "viewer": "priya",
+     "transitions": [
+      {
+       "object": "transaction",
+       "from": "posted",
+       "to": "refunded"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Shares follow the refund."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "edit",
+   "at": "save",
+   "when": "The payer changes or removes the split later.",
+   "steps": [
+    {
+     "id": "edit-1",
+     "action": "Open the split, change the shares or tap Remove.",
+     "response": "Balances change; the other member is told.",
+     "screen": "Transaction detail",
+     "screenState": "split",
+     "ends": {
+      "screen": "Split sheet"
+     },
+     "transitions": [
+      {
+       "object": "split",
+       "from": "open",
+       "to": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Split changed."
+   },
+   "mode": "after",
+   "answers": [
+    "reverse:split:open>none",
+    "after:split:none"
+   ]
+  },
+  {
+   "id": "resolve",
+   "at": "dispute-1",
+   "when": "The payer answers the dispute.",
+   "steps": [
+    {
+     "id": "resolve-1",
+     "action": "Open the split, change the shares or remove it.",
+     "response": "The split is open again with the new shares, or gone; the other member is told.",
+     "actor": "priya",
+     "screen": "Split sheet",
+     "transitions": [
+      {
+       "object": "split",
+       "from": "disputed",
+       "to": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Dispute answered."
+   },
+   "mode": "after"
+  }
+ ],
+ "personas": [
+  "priya",
+  "dan"
+ ],
+ "start": {
+  "objects": {
+   "transaction": "posted",
+   "split": "none"
+  }
+ },
+ "decisions": {
+  "object:transaction:hidden": {
+   "decision": "not-applicable",
+   "by": "claude",
+   "reason": "A hidden duplicate cannot be opened to split.",
+   "reviewed": false
+  },
+  "object:transaction:excluded": {
+   "decision": "not-applicable",
+   "by": "claude",
+   "reason": "A transfer between own accounts is not an expense.",
+   "reviewed": false
+  },
+  "after:split:settled": {
+   "decision": "elsewhere",
+   "by": "claude",
+   "useCase": "uc-split-02",
+   "reviewed": false
+  },
+  "condition:members=three-four": {
+   "decision": "not-applicable",
+   "by": "claude",
+   "reason": "The main path already chooses who shares.",
+   "reviewed": false
+  },
+  "silent:dan@seen": {
+   "decision": "not-applicable",
+   "by": "claude",
+   "reason": "A split needs no acceptance; it stands until disputed.",
+   "reviewed": false
+  },
+  "condition:offline": {
+   "decision": "open",
+   "by": "claude",
+   "reason": "Abroad with no data is when cash expenses happen. Read-only offline may be wrong here: should adding an expense queue?",
+   "reviewed": false
+  }
+ }
+}

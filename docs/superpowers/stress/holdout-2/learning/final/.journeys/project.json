@@ -1,0 +1,1505 @@
+{
+ "project": {
+  "name": "Learning platform"
+ },
+ "surfaces": {
+  "web": {
+   "label": "Web"
+  },
+  "phone": {
+   "label": "Phone app"
+  }
+ },
+ "screens": {
+  "Teaching list": {
+   "surface": "web",
+   "states": {
+    "courses": {
+     "default": true
+    },
+    "none": {}
+   },
+   "requires": "staff"
+  },
+  "Course editor": {
+   "surface": "web",
+   "states": {
+    "outline": {
+     "default": true
+    },
+    "new": {},
+    "published": {},
+    "publish-warning": {}
+   },
+   "requires": "staff"
+  },
+  "Module editor": {
+   "surface": "web",
+   "states": {
+    "module": {
+     "default": true
+    },
+    "date-refused": {}
+   }
+  },
+  "Video upload": {
+   "surface": "web",
+   "states": {
+    "pick": {
+     "default": true
+    },
+    "uploading": {
+     "ask": false
+    },
+    "processing": {
+     "ask": false
+    },
+    "ready": {}
+   }
+  },
+  "Caption editor": {
+   "surface": "web",
+   "states": {
+    "captions": {
+     "default": true
+    },
+    "generating": {}
+   }
+  },
+  "Assignment editor": {
+   "surface": "web",
+   "states": {
+    "brief": {
+     "default": true
+    },
+    "dates": {},
+    "dates-refused": {},
+    "has-submissions": {},
+    "published": {}
+   }
+  },
+  "Rubric builder": {
+   "surface": "web",
+   "states": {
+    "rubric": {
+     "default": true
+    },
+    "total-differs": {}
+   }
+  },
+  "Quiz editor": {
+   "surface": "web",
+   "states": {
+    "questions": {
+     "default": true
+    },
+    "settings": {},
+    "no-answer-key": {},
+    "window-warning": {},
+    "published": {}
+   }
+  },
+  "Quiz preview": {
+   "surface": "web",
+   "states": {
+    "attempt": {
+     "default": true
+    }
+   }
+  },
+  "Quiz results": {
+   "surface": "web",
+   "states": {
+    "results": {
+     "default": true
+    },
+    "rescored": {}
+   }
+  },
+  "Copy course": {
+   "surface": "web",
+   "states": {
+    "what": {
+     "default": true
+    },
+    "dates": {},
+    "dates-marked": {},
+    "copying": {},
+    "needs-attention": {}
+   },
+   "kind": "confirm",
+   "requires": "teach"
+  },
+  "Invite codes": {
+   "surface": "web",
+   "states": {
+    "codes": {
+     "default": true
+    },
+    "none": {}
+   },
+   "requires": "teach"
+  },
+  "Roster": {
+   "surface": "web",
+   "states": {
+    "students": {
+     "default": true
+    },
+    "requests-waiting": {},
+    "student-dropped": {}
+   },
+   "requires": "staff"
+  },
+  "Student panel": {
+   "surface": "web",
+   "states": {
+    "student": {
+     "default": true
+    },
+    "accommodation": {},
+    "accommodation-university": {}
+   },
+   "requires": "teach"
+  },
+  "Extension requests": {
+   "surface": "web",
+   "states": {
+    "requests": {
+     "default": true
+    },
+    "none": {}
+   },
+   "requires": "teach"
+  },
+  "Grading queue": {
+   "surface": "web",
+   "states": {
+    "submissions": {
+     "default": true
+    },
+    "nothing-submitted": {},
+    "all-graded": {},
+    "regrade-requests": {}
+   },
+   "requires": "grade"
+  },
+  "Grading view": {
+   "surface": "web",
+   "states": {
+    "submission": {
+     "default": true
+    },
+    "no-submission": {},
+    "report-pending": {},
+    "someone-else": {},
+    "graded": {}
+   },
+   "requires": "grade"
+  },
+  "Gradebook": {
+   "surface": "web",
+   "states": {
+    "grades": {
+     "default": true
+    },
+    "gaps": {},
+    "locked-waiting": {},
+    "synced": {},
+    "rejected": {},
+    "grade-change": {}
+   },
+   "requires": "teach"
+  },
+  "Session scheduler": {
+   "surface": "web",
+   "states": {
+    "form": {
+     "default": true
+    }
+   },
+   "requires": "teach"
+  },
+  "Moderation queue": {
+   "surface": "web",
+   "states": {
+    "flags": {
+     "default": true
+    },
+    "none": {}
+   },
+   "requires": "moderate"
+  },
+  "Case file": {
+   "surface": "web",
+   "states": {
+    "open": {
+     "default": true
+    },
+    "responded": {},
+    "no-response": {},
+    "decided": {},
+    "under-appeal": {},
+    "closed": {}
+   },
+   "requires": "teach"
+  },
+  "Dashboard": {
+   "surface": "web",
+   "states": {
+    "courses": {
+     "default": true
+    },
+    "none": {}
+   }
+  },
+  "Course home": {
+   "surface": "web",
+   "states": {
+    "modules": {
+     "default": true
+    },
+    "not-published": {},
+    "access-ended": {}
+   }
+  },
+  "Join course": {
+   "surface": "web",
+   "states": {
+    "enter-code": {
+     "default": true
+    },
+    "no-match": {},
+    "expired": {},
+    "confirm": {},
+    "waiting-approval": {},
+    "already-in": {}
+   }
+  },
+  "Module": {
+   "surface": "web",
+   "states": {
+    "items": {
+     "default": true
+    },
+    "locked": {}
+   }
+  },
+  "Player": {
+   "surface": "web",
+   "states": {
+    "playing": {
+     "default": true
+    },
+    "captions": {},
+    "captions-pending": {},
+    "resume": {},
+    "low-quality": {},
+    "complete": {}
+   }
+  },
+  "Lecture": {
+   "surface": "phone",
+   "states": {
+    "lecture": {
+     "default": true
+    },
+    "data-prompt": {},
+    "downloading": {
+     "ask": false
+    },
+    "no-space": {}
+   }
+  },
+  "Downloads": {
+   "surface": "phone",
+   "states": {
+    "list": {
+     "default": true
+    },
+    "none": {},
+    "expired": {}
+   }
+  },
+  "Offline player": {
+   "surface": "phone",
+   "states": {
+    "playing": {
+     "default": true
+    },
+    "captions": {
+     "ask": false
+    }
+   }
+  },
+  "Quiz start": {
+   "surface": "web",
+   "states": {
+    "rules": {
+     "default": true
+    },
+    "not-open": {},
+    "closed": {},
+    "no-attempts": {},
+    "own-time": {},
+    "in-progress": {}
+   }
+  },
+  "Quiz attempt": {
+   "surface": "web",
+   "states": {
+    "question": {
+     "default": true
+    },
+    "offline": {},
+    "time-low": {},
+    "moved": {},
+    "sealed": {}
+   }
+  },
+  "Quiz submit": {
+   "surface": "web",
+   "states": {
+    "confirm": {
+     "default": true
+    },
+    "unanswered": {}
+   },
+   "kind": "confirm"
+  },
+  "Quiz result": {
+   "surface": "web",
+   "states": {
+    "score": {
+     "default": true
+    },
+    "later": {}
+   }
+  },
+  "Assignment": {
+   "surface": "web",
+   "states": {
+    "brief": {
+     "default": true
+    },
+    "not-open": {},
+    "draft": {},
+    "submitted": {},
+    "late-open": {},
+    "closed": {},
+    "own-deadline": {},
+    "graded": {},
+    "withheld": {}
+   }
+  },
+  "Submit confirm": {
+   "surface": "web",
+   "states": {
+    "confirm": {
+     "default": true
+    },
+    "late-penalty": {}
+   },
+   "kind": "confirm"
+  },
+  "Extension request": {
+   "surface": "web",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "waiting": {},
+    "granted": {},
+    "denied": {}
+   }
+  },
+  "Session": {
+   "surface": "web",
+   "states": {
+    "scheduled": {
+     "default": true
+    },
+    "waiting": {},
+    "live": {},
+    "ended": {},
+    "recording": {},
+    "error": {}
+   }
+  },
+  "Forum": {
+   "surface": "web",
+   "states": {
+    "threads": {
+     "default": true
+    },
+    "none": {}
+   }
+  },
+  "New post": {
+   "surface": "web",
+   "states": {
+    "form": {
+     "default": true
+    },
+    "similar": {},
+    "describe-image": {}
+   }
+  },
+  "Thread": {
+   "surface": "web",
+   "states": {
+    "open": {
+     "default": true
+    },
+    "resolved": {},
+    "post-hidden": {},
+    "unanswered": {}
+   }
+  },
+  "Flag post": {
+   "surface": "web",
+   "states": {
+    "reason": {
+     "default": true
+    }
+   },
+   "kind": "prompt"
+  },
+  "Notice": {
+   "surface": "web",
+   "states": {
+    "hidden": {
+     "default": true
+    },
+    "appealed": {},
+    "restored": {}
+   }
+  },
+  "My case": {
+   "surface": "web",
+   "states": {
+    "allegation": {
+     "default": true
+    },
+    "responded": {},
+    "outcome": {},
+    "under-appeal": {}
+   }
+  },
+  "Similarity report": {
+   "surface": "web",
+   "states": {
+    "report": {
+     "default": true
+    },
+    "pending": {}
+   }
+  },
+  "Email": {
+   "surface": "web",
+   "states": {
+    "message": {
+     "default": true
+    }
+   },
+   "external": true
+  },
+  "Video room": {
+   "surface": "web",
+   "states": {
+    "room": {
+     "default": true
+    }
+   },
+   "external": true
+  },
+  "University registration": {
+   "surface": "web",
+   "states": {
+    "page": {
+     "default": true
+    }
+   },
+   "external": true
+  },
+  "Sign in": {
+   "surface": "web",
+   "kind": "sign-in",
+   "states": {
+    "sign-in": {
+     "default": true
+    },
+    "failed": {}
+   }
+  },
+  "University sign-in": {
+   "surface": "web",
+   "external": true,
+   "states": {
+    "page": {
+     "default": true
+    }
+   }
+  },
+  "Upload": {
+   "surface": "web",
+   "states": {
+    "choose": {
+     "default": true
+    },
+    "uploading": {
+     "ask": false
+    },
+    "refused": {},
+    "paused": {},
+    "done": {}
+   }
+  }
+ },
+ "personas": {
+  "ines": {
+   "label": "Ines",
+   "description": "Instructor; owns the course, its dates and its grades",
+   "roles": [
+    "staff",
+    "grade",
+    "moderate",
+    "teach"
+   ]
+  },
+  "tariq": {
+   "label": "Tariq",
+   "description": "Teaching assistant; grades and moderates the forum",
+   "roles": [
+    "staff",
+    "grade",
+    "moderate"
+   ]
+  },
+  "sam": {
+   "label": "Sam",
+   "description": "Student; studies on a laptop and on the phone",
+   "roles": []
+  }
+ },
+ "actors": {
+  "registration": {
+   "label": "University registration system",
+   "kind": "external"
+  },
+  "records": {
+   "label": "University records system",
+   "kind": "external"
+  },
+  "plagiarism": {
+   "label": "Plagiarism service",
+   "kind": "external"
+  },
+  "video": {
+   "label": "Video provider (live rooms)",
+   "kind": "external"
+  },
+  "idp": {
+   "label": "University sign-in",
+   "kind": "external",
+   "askOnce": true
+  },
+  "mail": {
+   "label": "Email",
+   "kind": "external",
+   "askOnce": true
+  },
+  "captioner": {
+   "label": "Automatic captions",
+   "kind": "agent"
+  },
+  "clock": {
+   "label": "Clock",
+   "kind": "timer"
+  }
+ },
+ "objects": {
+  "course": {
+   "label": "Course",
+   "description": "One course in one term",
+   "states": {
+    "draft": {},
+    "published": {},
+    "ended": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "draft"
+    },
+    {
+     "from": "draft",
+     "to": "published"
+    },
+    {
+     "from": "published",
+     "to": "draft"
+    },
+    {
+     "from": "draft",
+     "to": "none"
+    },
+    {
+     "from": "published",
+     "to": "ended",
+     "cause": "timer"
+    }
+   ]
+  },
+  "module": {
+   "label": "Module",
+   "description": "A dated part of a course",
+   "states": {
+    "scheduled": {},
+    "released": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "scheduled"
+    },
+    {
+     "from": "scheduled",
+     "to": "released",
+     "cause": "timer"
+    },
+    {
+     "from": "scheduled",
+     "to": "scheduled"
+    }
+   ]
+  },
+  "captions": {
+   "label": "Captions",
+   "description": "Captions of one video",
+   "states": {
+    "automatic": {},
+    "corrected": {},
+    "missing": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "automatic"
+    },
+    {
+     "from": "none",
+     "to": "missing"
+    },
+    {
+     "from": "automatic",
+     "to": "corrected"
+    },
+    {
+     "from": "missing",
+     "to": "corrected"
+    }
+   ]
+  },
+  "enrolment": {
+   "label": "Enrolment",
+   "description": "One student in one course",
+   "states": {
+    "pending": {},
+    "requested": {},
+    "active": {},
+    "dropped": {},
+    "completed": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active",
+     "cause": [
+      "external",
+      "actor"
+     ]
+    },
+    {
+     "from": "none",
+     "to": "pending",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "active"
+    },
+    {
+     "from": "none",
+     "to": "requested"
+    },
+    {
+     "from": "requested",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "dropped",
+     "cause": [
+      "external",
+      "actor"
+     ]
+    },
+    {
+     "from": "dropped",
+     "to": "active",
+     "cause": "external"
+    },
+    {
+     "from": "active",
+     "to": "completed",
+     "cause": "timer"
+    }
+   ]
+  },
+  "code": {
+   "label": "Invite code",
+   "description": "A code that lets a student join",
+   "states": {
+    "active": {},
+    "expired": {},
+    "used-up": {},
+    "revoked": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active"
+    },
+    {
+     "from": "active",
+     "to": "expired",
+     "cause": "timer"
+    },
+    {
+     "from": "active",
+     "to": "used-up",
+     "cause": "derived",
+     "on": "object:enrolment:active"
+    },
+    {
+     "from": "active",
+     "to": "revoked"
+    }
+   ]
+  },
+  "quiz": {
+   "label": "Quiz",
+   "description": "A timed quiz with a window",
+   "states": {
+    "draft": {},
+    "published": {},
+    "open": {},
+    "closed": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "draft"
+    },
+    {
+     "from": "draft",
+     "to": "published"
+    },
+    {
+     "from": "published",
+     "to": "draft"
+    },
+    {
+     "from": "published",
+     "to": "open",
+     "cause": "timer"
+    },
+    {
+     "from": "open",
+     "to": "closed",
+     "cause": "timer"
+    }
+   ]
+  },
+  "attempt": {
+   "label": "Attempt",
+   "description": "One student's go at a quiz",
+   "states": {
+    "running": {},
+    "sealed": {},
+    "submitted": {},
+    "scored": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "running"
+    },
+    {
+     "from": "running",
+     "to": "submitted",
+     "cause": [
+      "actor",
+      "timer"
+     ]
+    },
+    {
+     "from": "running",
+     "to": "sealed",
+     "cause": "timer"
+    },
+    {
+     "from": "sealed",
+     "to": "submitted"
+    },
+    {
+     "from": "submitted",
+     "to": "scored"
+    },
+    {
+     "from": "scored",
+     "to": "scored"
+    }
+   ]
+  },
+  "connection": {
+   "label": "Connection",
+   "description": "Whether the device can reach the platform",
+   "states": {
+    "online": {},
+    "offline": {}
+   },
+   "transitions": [
+    {
+     "from": "online",
+     "to": "offline",
+     "cause": "external"
+    },
+    {
+     "from": "offline",
+     "to": "online",
+     "cause": "external"
+    }
+   ],
+   "mode": true
+  },
+  "accommodation": {
+   "label": "Accommodation",
+   "description": "Extra time for one student",
+   "states": {
+    "active": {},
+    "removed": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "active",
+     "cause": [
+      "actor",
+      "external"
+     ]
+    },
+    {
+     "from": "active",
+     "to": "removed"
+    }
+   ]
+  },
+  "assignment": {
+   "label": "Assignment",
+   "description": "Graded work with a deadline",
+   "states": {
+    "draft": {},
+    "published": {},
+    "open": {},
+    "due": {},
+    "closed": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "draft"
+    },
+    {
+     "from": "draft",
+     "to": "published"
+    },
+    {
+     "from": "published",
+     "to": "draft"
+    },
+    {
+     "from": "published",
+     "to": "open",
+     "cause": "timer"
+    },
+    {
+     "from": "open",
+     "to": "due",
+     "cause": "timer"
+    },
+    {
+     "from": "due",
+     "to": "closed",
+     "cause": "timer"
+    },
+    {
+     "from": "open",
+     "to": "open"
+    }
+   ]
+  },
+  "submission": {
+   "label": "Submission",
+   "description": "One student's work for an assignment",
+   "states": {
+    "draft": {},
+    "submitted": {},
+    "late": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "draft"
+    },
+    {
+     "from": "draft",
+     "to": "submitted"
+    },
+    {
+     "from": "draft",
+     "to": "late"
+    },
+    {
+     "from": "submitted",
+     "to": "submitted"
+    },
+    {
+     "from": "late",
+     "to": "submitted"
+    }
+   ]
+  },
+  "report": {
+   "label": "Similarity report",
+   "description": "What the plagiarism service says about a submission",
+   "states": {
+    "pending": {},
+    "ready": {},
+    "flagged": {},
+    "uncheckable": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "pending"
+    },
+    {
+     "from": "pending",
+     "to": "ready",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "flagged",
+     "cause": "external"
+    },
+    {
+     "from": "pending",
+     "to": "uncheckable",
+     "cause": "external"
+    }
+   ]
+  },
+  "extension": {
+   "label": "Extension",
+   "description": "A student's own deadline for one assignment",
+   "states": {
+    "requested": {},
+    "granted": {},
+    "denied": {},
+    "withdrawn": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "requested"
+    },
+    {
+     "from": "requested",
+     "to": "granted"
+    },
+    {
+     "from": "requested",
+     "to": "denied"
+    },
+    {
+     "from": "requested",
+     "to": "withdrawn"
+    },
+    {
+     "from": "none",
+     "to": "granted"
+    }
+   ]
+  },
+  "grade": {
+   "label": "Grade",
+   "description": "The grade of one submission",
+   "states": {
+    "draft": {},
+    "released": {},
+    "withheld": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "draft"
+    },
+    {
+     "from": "draft",
+     "to": "released"
+    },
+    {
+     "from": "draft",
+     "to": "withheld"
+    },
+    {
+     "from": "withheld",
+     "to": "released"
+    },
+    {
+     "from": "released",
+     "to": "released"
+    }
+   ]
+  },
+  "final": {
+   "label": "Final grade",
+   "description": "A student's grade for the course, as sent to records",
+   "states": {
+    "computed": {},
+    "locked": {},
+    "synced": {},
+    "rejected": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "computed"
+    },
+    {
+     "from": "computed",
+     "to": "locked"
+    },
+    {
+     "from": "locked",
+     "to": "synced",
+     "cause": "external"
+    },
+    {
+     "from": "locked",
+     "to": "rejected",
+     "cause": "external"
+    },
+    {
+     "from": "rejected",
+     "to": "locked"
+    },
+    {
+     "from": "synced",
+     "to": "locked"
+    }
+   ]
+  },
+  "session": {
+   "label": "Live session",
+   "description": "A scheduled live class",
+   "states": {
+    "scheduled": {},
+    "live": {},
+    "ended": {},
+    "recorded": {},
+    "no-recording": {},
+    "cancelled": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "scheduled"
+    },
+    {
+     "from": "scheduled",
+     "to": "live"
+    },
+    {
+     "from": "live",
+     "to": "ended"
+    },
+    {
+     "from": "ended",
+     "to": "recorded",
+     "cause": "external"
+    },
+    {
+     "from": "ended",
+     "to": "no-recording",
+     "cause": "external"
+    },
+    {
+     "from": "scheduled",
+     "to": "cancelled"
+    }
+   ]
+  },
+  "download": {
+   "label": "Download",
+   "description": "A lecture stored on the phone",
+   "states": {
+    "downloading": {},
+    "paused": {},
+    "stored": {},
+    "expired": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "downloading"
+    },
+    {
+     "from": "downloading",
+     "to": "stored"
+    },
+    {
+     "from": "downloading",
+     "to": "paused",
+     "cause": "derived",
+     "on": "object:connection:offline"
+    },
+    {
+     "from": "paused",
+     "to": "downloading",
+     "cause": "derived",
+     "on": "object:connection:online"
+    },
+    {
+     "from": "stored",
+     "to": "expired",
+     "cause": "timer"
+    },
+    {
+     "from": "stored",
+     "to": "none"
+    }
+   ]
+  },
+  "thread": {
+   "label": "Thread",
+   "description": "A question and its replies",
+   "states": {
+    "open": {},
+    "answered": {},
+    "resolved": {}
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "answered"
+    },
+    {
+     "from": "answered",
+     "to": "resolved"
+    }
+   ]
+  },
+  "post": {
+   "label": "Post",
+   "description": "One message in a thread",
+   "states": {
+    "visible": {},
+    "flagged": {},
+    "hidden": {},
+    "deleted": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "visible"
+    },
+    {
+     "from": "visible",
+     "to": "flagged"
+    },
+    {
+     "from": "flagged",
+     "to": "hidden"
+    },
+    {
+     "from": "flagged",
+     "to": "visible"
+    },
+    {
+     "from": "hidden",
+     "to": "visible"
+    },
+    {
+     "from": "visible",
+     "to": "visible"
+    },
+    {
+     "from": "visible",
+     "to": "deleted"
+    }
+   ]
+  },
+  "case": {
+   "label": "Integrity case",
+   "description": "An allegation against one student about one piece of work",
+   "states": {
+    "open": {},
+    "responded": {},
+    "no-response": {},
+    "upheld": {},
+    "dismissed": {},
+    "appealed": {},
+    "closed": {
+     "final": true
+    }
+   },
+   "transitions": [
+    {
+     "from": "none",
+     "to": "open"
+    },
+    {
+     "from": "open",
+     "to": "responded"
+    },
+    {
+     "from": "open",
+     "to": "no-response",
+     "cause": "timer"
+    },
+    {
+     "from": "responded",
+     "to": "upheld"
+    },
+    {
+     "from": "no-response",
+     "to": "upheld"
+    },
+    {
+     "from": "responded",
+     "to": "dismissed"
+    },
+    {
+     "from": "no-response",
+     "to": "dismissed"
+    },
+    {
+     "from": "upheld",
+     "to": "appealed"
+    },
+    {
+     "from": "upheld",
+     "to": "closed"
+    },
+    {
+     "from": "dismissed",
+     "to": "closed"
+    }
+   ]
+  }
+ },
+ "conditions": {
+  "offline": {
+   "label": "No connection",
+   "concerns": [
+    "object:attempt",
+    "object:download",
+    "object:submission",
+    "actor:video"
+   ]
+  },
+  "session-expired": {
+   "label": "The session has expired",
+   "everywhere": true
+  },
+  "mic-denied": {
+   "label": "Microphone or camera refused by the browser or phone",
+   "concerns": [
+    "actor:video"
+   ]
+  },
+  "storage-full": {
+   "label": "The phone has no room",
+   "concerns": [
+    "object:download"
+   ]
+  },
+  "quota-full": {
+   "label": "The course has used its storage",
+   "concerns": [
+    "screen:Upload"
+   ]
+  },
+  "other-device": {
+   "label": "The same thing is open on another device or by another person",
+   "concerns": [
+    "object:attempt",
+    "object:grade",
+    "object:submission",
+    "group:course"
+   ]
+  },
+  "screen-reader": {
+   "label": "The person uses a screen reader or only a keyboard",
+   "everywhere": true
+  },
+  "time-zone": {
+   "label": "The person is in another time zone than the university",
+   "concerns": [
+    "object:assignment",
+    "object:quiz",
+    "object:session",
+    "object:extension"
+   ]
+  },
+  "late-policy": {
+   "label": "Late policy of the assignment",
+   "values": [
+    "penalty",
+    "not-accepted",
+    "no-penalty"
+   ],
+   "concerns": [
+    "object:submission"
+   ]
+  },
+  "enrolment-kind": {
+   "label": "How the student got in",
+   "values": [
+    "registered",
+    "by-code"
+   ],
+   "concerns": [
+    "object:enrolment",
+    "object:final"
+   ]
+  }
+ },
+ "rules": {
+  "r-term-over": {
+   "text": "When the term ends the course is read-only for students for a year: lectures, the forum and their own work can be opened; nothing can be submitted, posted, taken or joined.",
+   "decides": [
+    "object:enrolment:completed",
+    "object:course:ended"
+   ]
+  },
+  "r-dropped": {
+   "text": "A dropped student can open nothing in the course. Whatever was in progress when the drop arrived is finished and kept.",
+   "decides": "object:enrolment:dropped",
+   "appliesTo": {
+    "groups": [
+     "learn",
+     "quiz",
+     "assign",
+     "enrol"
+    ]
+   }
+  },
+  "r-a11y": {
+   "text": "Every screen works with a keyboard and a screen reader (WCAG 2.2 AA). Timers, banners and errors are announced. Every video has captions before its module is released.",
+   "decides": "condition:screen-reader"
+  },
+  "r-mail": {
+   "text": "Every email is also a notification inside the product. Nothing depends on the email arriving.",
+   "decides": "external:mail"
+  },
+  "r-inputs": {
+   "text": "A required field left empty, out of range or malformed is refused in place with the reason; nothing is saved until it is right.",
+   "decides": "input:*"
+  },
+  "r-offline": {
+   "text": "Without a connection the page says so and keeps what was typed. Only downloads and a running quiz attempt go on working.",
+   "decides": "condition:offline"
+  },
+  "r-last-save": {
+   "text": "When two people edit the same course content, the last save wins and the other is told it changed.",
+   "decides": "condition:other-device",
+   "appliesTo": {
+    "groups": [
+     "course"
+    ]
+   }
+  },
+  "r-time-zone": {
+   "text": "Dates are kept in the university's time zone and shown in the viewer's, with the zone named.",
+   "decides": "condition:time-zone"
+  },
+  "r-no-early-grade": {
+   "text": "A student never sees a grade or feedback before it is released."
+  },
+  "r-no-people-copied": {
+   "text": "Students, submissions, grades and posts are never copied between terms."
+  },
+  "r-case-privacy": {
+   "text": "In an integrity case a student never sees another student's name or work."
+  },
+  "r-unpublish": {
+   "text": "A course, quiz or assignment can be unpublished until a student has opened it; after that it can only be edited.",
+   "decides": [
+    "reverse:*:published>draft",
+    "after:*:draft"
+   ]
+  },
+  "r-cancel": {
+   "text": "An optional step skipped leaves the default. A dialog cancelled changes nothing.",
+   "decides": "backout@*",
+   "appliesTo": {
+    "groups": [
+     "course"
+    ]
+   }
+  },
+  "r-seen-later": {
+   "text": "A change made for a person holds whether or not they open the page that shows it.",
+   "decides": [
+    "silent:sam@told",
+    "silent:sam@see",
+    "silent:sam@notice",
+    "silent:ines@roster"
+   ]
+  }
+ },
+ "extensions": [
+  {
+   "id": "session-expired",
+   "at": "*",
+   "when": "The session has expired.",
+   "on": "condition:session-expired",
+   "steps": [
+    {
+     "id": "se1",
+     "action": "Does anything that needs the platform.",
+     "response": "Asked to sign in again; afterwards the same page, with what was typed still there.",
+     "screen": "Sign in"
+    }
+   ],
+   "end": {
+    "rejoin": "resume"
+   }
+  }
+ ]
+}

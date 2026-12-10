@@ -1,0 +1,284 @@
+{
+ "id": "uc-habits-02",
+ "title": "Check off a habit from the widget",
+ "trigger": "I just did the thing.",
+ "outcome": "Today is ticked and the streak has gone up.",
+ "steps": [
+  {
+   "id": "look",
+   "action": "Look at the widget on the home screen.",
+   "response": "It lists the habits due today, each with its streak.",
+   "screen": "Widget",
+   "surface": "widget",
+   "uses": [
+    "widget-host"
+   ]
+  },
+  {
+   "id": "tick",
+   "action": "Tap the circle beside the habit.",
+   "response": "The circle fills and the streak goes up by one.",
+   "screen": "Widget"
+  },
+  {
+   "id": "see",
+   "action": "Tap the habit to open it in the app.",
+   "response": "The habit page shows the streak and a calendar of ticked days.",
+   "screen": "Widget",
+   "ends": {
+    "surface": "phone",
+    "screen": "Habit page"
+   },
+   "optional": true
+  }
+ ],
+ "extensions": [
+  {
+   "id": "late",
+   "at": "tick",
+   "when": "I did it yesterday and forgot to tick it.",
+   "steps": [
+    {
+     "id": "l1",
+     "action": "Open the habit in the app, tap yesterday on the calendar.",
+     "response": "Yesterday can be ticked.",
+     "screen": "Habit page",
+     "ends": {
+      "screen": "Habit page",
+      "screenState": "day"
+     },
+     "surface": "phone"
+    },
+    {
+     "id": "l2",
+     "action": "Tick yesterday.",
+     "response": "The streak is mended as if I had ticked on time.",
+     "screen": "Habit page",
+     "screenState": "day",
+     "ends": {
+      "screen": "Habit page",
+      "screenState": "calendar"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Yesterday ticked late."
+   }
+  },
+  {
+   "id": "too-late",
+   "at": "tick",
+   "when": "The missed day is more than a few days back.",
+   "steps": [
+    {
+     "id": "tl1",
+     "action": "Tap the old day on the calendar.",
+     "response": "It cannot be ticked; a note says how far back I can go.",
+     "screen": "Habit page",
+     "ends": {
+      "screen": "Habit page",
+      "screenState": "day-locked"
+     },
+     "surface": "phone"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Streak stays broken."
+   }
+  },
+  {
+   "id": "undo",
+   "at": "tick",
+   "when": "I ticked by mistake.",
+   "steps": [
+    {
+     "id": "u1",
+     "action": "Tap the filled circle again.",
+     "response": "It empties and the streak goes back down.",
+     "screen": "Widget"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not ticked."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "weekly-target",
+   "at": "tick",
+   "when": "The habit is N times a week.",
+   "steps": [
+    {
+     "id": "wt1",
+     "action": "Tap the circle.",
+     "response": "It shows 2 of 3 this week; the streak counts weeks, and goes up when the week is met.",
+     "screen": "Widget"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "answers": [
+    "variant:schedule:times-a-week"
+   ]
+  },
+  {
+   "id": "not-due",
+   "at": "look",
+   "when": "The habit is not scheduled today.",
+   "steps": [
+    {
+     "id": "nd1",
+     "action": "Look at the widget.",
+     "response": "The habit is not listed.",
+     "screen": "Widget"
+    },
+    {
+     "id": "nd2",
+     "action": "Open the app, tick it under Not today.",
+     "response": "It is recorded as extra and does not change the streak.",
+     "screen": "Today",
+     "surface": "phone"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Extra day recorded."
+   },
+   "answers": [
+    "variant:schedule:weekdays"
+   ]
+  },
+  {
+   "id": "stale-widget",
+   "at": "look",
+   "when": "It is past midnight and the widget still shows yesterday.",
+   "steps": [
+    {
+     "id": "sw1",
+     "action": "Tap the circle.",
+     "response": "The widget refreshes to today first; nothing is ticked.",
+     "screen": "Widget"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "answers": [
+    "external:widget-host@look"
+   ]
+  },
+  {
+   "id": "travel",
+   "at": "tick",
+   "when": "I have flown to another time zone since I last ticked.",
+   "steps": [
+    {
+     "id": "tr1",
+     "action": "Tap the circle.",
+     "response": "The tick counts for today where I am now; ticks already made keep their days.",
+     "screen": "Widget"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "broken",
+   "at": "look",
+   "when": "I missed yesterday and the streak is broken.",
+   "steps": [
+    {
+     "id": "b1",
+     "action": "Look at the widget.",
+     "response": "The streak shows 0 and a small mark says yesterday was missed.",
+     "screen": "Widget"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "other-device",
+   "at": "tick",
+   "when": "I already ticked it on the tablet.",
+   "steps": [
+    {
+     "id": "od1",
+     "action": "Look at the widget.",
+     "response": "It is already filled once the phone has synced.",
+     "screen": "Widget"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Already ticked."
+   }
+  },
+  {
+   "id": "no-habits",
+   "at": "look",
+   "when": "There are no habits yet.",
+   "steps": [
+    {
+     "id": "nh1",
+     "action": "Look at the widget.",
+     "response": "It says Add your first habit.",
+     "screen": "Widget",
+     "screenState": "empty"
+    }
+   ],
+   "end": {
+    "continues": "uc-habits-01"
+   }
+  },
+  {
+   "id": "all-done",
+   "at": "see",
+   "when": "That was the last habit due today.",
+   "steps": [
+    {
+     "id": "ad1",
+     "action": "Look at the widget.",
+     "response": "It says All done today.",
+     "screen": "Widget",
+     "screenState": "all-done"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "All done."
+   }
+  },
+  {
+   "id": "no-widget",
+   "at": "look",
+   "when": "The widget has not been added to the home screen.",
+   "steps": [
+    {
+     "id": "nw1",
+     "action": "Open the app and tick the habit on Today.",
+     "response": "The row is ticked and the streak goes up.",
+     "screen": "Today",
+     "surface": "phone"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Ticked in the app."
+   }
+  }
+ ],
+ "variants": {
+  "schedule": [
+   "daily",
+   "weekdays",
+   "times-a-week"
+  ]
+ }
+}

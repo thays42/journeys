@@ -1,0 +1,443 @@
+{
+ "id": "uc-live-01",
+ "title": "Join a live session",
+ "trigger": "The instructor runs a live class each week.",
+ "outcome": "The student took part; the recording is in the module.",
+ "steps": [
+  {
+   "id": "schedule",
+   "action": "The instructor schedules a live session in a module.",
+   "response": "It shows in the course calendar.",
+   "screen": "Session scheduler",
+   "ends": {
+    "screen": "Course editor"
+   },
+   "actor": "ines",
+   "inputs": [
+    "time"
+   ],
+   "transitions": [
+    {
+     "object": "session",
+     "to": "scheduled",
+     "from": "none"
+    }
+   ]
+  },
+  {
+   "id": "remind",
+   "action": "Ten minutes before, students are reminded.",
+   "response": "A notification with a Join link.",
+   "screen": "Email",
+   "actor": "clock",
+   "viewer": "sam",
+   "uses": [
+    "mail"
+   ]
+  },
+  {
+   "id": "begin",
+   "actor": "ines",
+   "action": "The instructor starts the session.",
+   "response": "The room opens for everyone waiting.",
+   "uses": [
+    "video"
+   ],
+   "screen": "Session",
+   "screenState": "scheduled",
+   "ends": {
+    "screen": "Video room"
+   },
+   "transitions": [
+    {
+     "object": "session",
+     "to": "live",
+     "from": "scheduled"
+    }
+   ]
+  },
+  {
+   "id": "join",
+   "action": "The student taps Join.",
+   "response": "The video provider's room opens, microphone and camera off.",
+   "screen": "Session",
+   "screenState": "live",
+   "ends": {
+    "screen": "Video room"
+   },
+   "actor": "sam",
+   "uses": [
+    "video"
+   ]
+  },
+  {
+   "id": "attend",
+   "action": "Watches, raises a hand, writes in the chat.",
+   "response": "The session runs.",
+   "screen": "Video room",
+   "uses": [
+    "video"
+   ]
+  },
+  {
+   "id": "end",
+   "action": "The instructor ends the session.",
+   "response": "The room closes for everyone.",
+   "screen": "Video room",
+   "ends": {
+    "screen": "Session",
+    "screenState": "ended"
+   },
+   "actor": "ines",
+   "uses": [
+    "video"
+   ],
+   "transitions": [
+    {
+     "object": "session",
+     "to": "ended",
+     "from": "live"
+    }
+   ]
+  },
+  {
+   "id": "recording",
+   "actor": "video",
+   "viewer": "sam",
+   "action": "The video provider delivers the recording.",
+   "response": "It is posted to the module with automatic captions.",
+   "uses": [
+    "captioner"
+   ],
+   "screen": "Session",
+   "screenState": "ended",
+   "ends": {
+    "screen": "Session",
+    "screenState": "recording"
+   },
+   "transitions": [
+    {
+     "object": "session",
+     "to": "recorded",
+     "from": "ended"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "not-started",
+   "at": "join",
+   "when": "The instructor has not started the session.",
+   "steps": [
+    {
+     "id": "not-started_1",
+     "action": "Taps Join.",
+     "response": "A waiting page; it opens the room when the instructor starts.",
+     "screen": "Session",
+     "screenState": "scheduled",
+     "ends": {
+      "screen": "Session",
+      "screenState": "waiting"
+     }
+    },
+    {
+     "id": "not-started_2",
+     "actor": "ines",
+     "action": "The instructor starts the session.",
+     "response": "The room opens.",
+     "screen": "Session",
+     "screenState": "waiting",
+     "ends": {
+      "screen": "Video room"
+     },
+     "transitions": [
+      {
+       "object": "session",
+       "to": "live",
+       "from": "scheduled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "session": "scheduled"
+    }
+   }
+  },
+  {
+   "id": "provider-down",
+   "at": "join",
+   "when": "The video provider cannot open the room.",
+   "steps": [
+    {
+     "id": "provider-down_1",
+     "action": "Taps Join.",
+     "response": "An error; the student can try again; the instructor is told students cannot join.",
+     "screen": "Session",
+     "screenState": "live",
+     "ends": {
+      "screen": "Session",
+      "screenState": "error"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Did not join."
+   },
+   "answers": [
+    "external:video@join"
+   ]
+  },
+  {
+   "id": "mic-denied",
+   "at": "attend",
+   "when": "The browser or phone refuses the microphone or camera.",
+   "steps": [
+    {
+     "id": "mic-denied_1",
+     "action": "Tries to speak.",
+     "response": "Shown how to allow it; watching and chat still work.",
+     "screen": "Video room"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "on": "condition:mic-denied"
+  },
+  {
+   "id": "missed",
+   "at": "join",
+   "when": "The student misses the session.",
+   "steps": [
+    {
+     "id": "missed_1",
+     "action": "Opens the session afterwards.",
+     "response": "The recording is offered once it is ready.",
+     "screen": "Session",
+     "screenState": "ended",
+     "ends": {
+      "screen": "Session",
+      "screenState": "recording"
+     },
+     "actor": "sam"
+    }
+   ],
+   "end": {
+    "continues": "uc-learn-01",
+    "text": "Watches the recording."
+   },
+   "answers": [
+    "silent:sam@join"
+   ],
+   "start": {
+    "objects": {
+     "session": "ended"
+    }
+   }
+  },
+  {
+   "id": "live-captions",
+   "at": "attend",
+   "when": "The student needs captions.",
+   "steps": [
+    {
+     "id": "live-captions_1",
+     "action": "Turns on live captions.",
+     "response": "Captions show in the room.",
+     "screen": "Video room"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "connection-lost",
+   "at": "attend",
+   "when": "The student's connection drops.",
+   "steps": [
+    {
+     "id": "connection-lost_1",
+     "action": "Is thrown out of the room.",
+     "response": "A Rejoin button; no waiting room the second time.",
+     "screen": "Video room",
+     "ends": {
+      "screen": "Session",
+      "screenState": "live"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "answers": [
+    "external:video@attend"
+   ],
+   "on": "condition:offline"
+  },
+  {
+   "id": "no-recording",
+   "at": "recording",
+   "when": "The recording fails.",
+   "steps": [
+    {
+     "id": "no-recording_1",
+     "action": "The instructor ends the session.",
+     "response": "The instructor is told there is no recording and can upload their own.",
+     "screen": "Video room",
+     "ends": {
+      "screen": "Session",
+      "screenState": "ended"
+     },
+     "transitions": [
+      {
+       "object": "session",
+       "to": "no-recording",
+       "from": "ended"
+      }
+     ],
+     "actor": "video",
+     "viewer": "ines"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No recording."
+   },
+   "answers": [
+    "external:video@recording"
+   ]
+  },
+  {
+   "id": "recording-ready",
+   "at": "recording",
+   "when": "The student comes back for the recording.",
+   "steps": [
+    {
+     "id": "recording-ready_1",
+     "action": "Opens the session later.",
+     "response": "The recording plays from the session page.",
+     "screen": "Session",
+     "screenState": "recording",
+     "ends": {
+      "screen": "Player"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Watched again."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "instructor-absent",
+   "at": "join",
+   "when": "The instructor never starts the session.",
+   "steps": [
+    {
+     "id": "instructor-absent_1",
+     "action": "Fifteen minutes pass in the waiting page.",
+     "response": "Students are told the session has not started; the instructor is reminded.",
+     "screen": "Session",
+     "screenState": "waiting",
+     "actor": "clock"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No session."
+   },
+   "start": {
+    "objects": {
+     "session": "scheduled"
+    }
+   }
+  },
+  {
+   "id": "leaves-early",
+   "at": "attend",
+   "when": "The student leaves before the end.",
+   "answers": [
+    "backout@attend"
+   ],
+   "steps": [
+    {
+     "id": "leaves-early_1",
+     "action": "Leaves the room.",
+     "response": "Back on the session page with Rejoin; attendance records the minutes present.",
+     "screen": "Video room",
+     "ends": {
+      "screen": "Session",
+      "screenState": "live"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Partly attended."
+   }
+  },
+  {
+   "id": "cancelled",
+   "at": "begin",
+   "when": "The instructor cancels the session.",
+   "steps": [
+    {
+     "id": "cancelled_1",
+     "action": "Cancels it with a note.",
+     "response": "Students are told; the calendar shows it as cancelled.",
+     "screen": "Session scheduler",
+     "ends": {
+      "screen": "Course editor"
+     },
+     "transitions": [
+      {
+       "object": "session",
+       "to": "cancelled",
+       "from": "scheduled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No session."
+   }
+  },
+  {
+   "id": "room-captions-missing",
+   "at": "attend",
+   "when": "The provider's room cannot be used with a screen reader.",
+   "on": "condition:screen-reader",
+   "steps": [
+    {
+     "id": "room-captions-missing_1",
+     "action": "Joins.",
+     "response": "The platform offers a plain page with the live captions and the chat beside the room.",
+     "screen": "Session",
+     "screenState": "live"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ],
+ "personas": [
+  "ines",
+  "sam"
+ ],
+ "start": {
+  "objects": {
+   "session": "none"
+  }
+ }
+}

@@ -1,0 +1,284 @@
+{
+ "id": "uc-bills-01",
+ "title": "Plan a bill and see it paid",
+ "trigger": "A bill is due every month and nobody wants to miss it.",
+ "outcome": "The bill is planned, the household is reminded, and the payment is matched to it.",
+ "steps": [
+  {
+   "id": "add",
+   "action": "Open Bills, tap Add bill.",
+   "response": "A form shows.",
+   "screen": "Bills",
+   "ends": {
+    "screen": "Bill form"
+   },
+   "actor": "priya"
+  },
+  {
+   "id": "details",
+   "action": "Enter name, amount, due date and how often.",
+   "response": "The bill shows in the calendar.",
+   "screen": "Bill form",
+   "ends": {
+    "screen": "Bills"
+   },
+   "inputs": [
+    "name",
+    "amount",
+    "due-date"
+   ]
+  },
+  {
+   "id": "remind",
+   "action": "Three days before, the app reminds the household.",
+   "response": "A notification: 'Electricity, 85, due Friday'.",
+   "screen": "Notification",
+   "actor": "clock",
+   "viewer": "priya",
+   "uses": [
+    "push"
+   ]
+  },
+  {
+   "id": "pay",
+   "action": "The payment imports from a linked account.",
+   "response": "The app matches it to the bill and marks it paid.",
+   "screen": "Bill detail",
+   "screenState": "paid",
+   "actor": "system",
+   "viewer": "priya",
+   "uses": [
+    "aggregator"
+   ]
+  },
+  {
+   "id": "next",
+   "action": "The app plans the next one.",
+   "response": "Next month's bill shows.",
+   "screen": "Bills",
+   "actor": "system"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "suggest",
+   "at": "add",
+   "when": "The app spots a payment that repeats and suggests a bill.",
+   "steps": [
+    {
+     "id": "suggest-1",
+     "action": "Tap the suggestion.",
+     "response": "The form is filled in.",
+     "screen": "Bills",
+     "screenState": "suggestion",
+     "ends": {
+      "screen": "Bill form"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "bad",
+   "at": "details",
+   "when": "The amount is empty or the date is in the past.",
+   "steps": [
+    {
+     "id": "bad-1",
+     "action": "Tap Save.",
+     "response": "The field is marked.",
+     "screen": "Bill form",
+     "screenState": "invalid"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "by-hand",
+   "at": "pay",
+   "when": "It was paid from an account that is not linked, or in cash.",
+   "steps": [
+    {
+     "id": "by-hand-1",
+     "action": "Tap Mark as paid.",
+     "response": "The bill shows 'Paid (marked by Priya)'.",
+     "screen": "Bill detail",
+     "ends": {
+      "screen": "Bill detail",
+      "screenState": "paid-by-hand"
+     },
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "differs",
+   "at": "pay",
+   "when": "The payment is a different amount.",
+   "steps": [
+    {
+     "id": "differs-1",
+     "action": "The payment imports.",
+     "response": "The app asks 'Is this the electricity bill?' Yes matches it and updates the expected amount.",
+     "screen": "Bill detail",
+     "screenState": "match-question"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "two",
+   "at": "pay",
+   "when": "Two transactions could match.",
+   "steps": [
+    {
+     "id": "two-1",
+     "action": "Open the bill and pick which payment it was.",
+     "response": "The chosen one is matched.",
+     "screen": "Bill detail",
+     "screenState": "which-one",
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "overdue",
+   "at": "pay",
+   "when": "No matching payment by the due date.",
+   "steps": [
+    {
+     "id": "overdue-1",
+     "action": "The due date passes.",
+     "response": "The bill shows 'Overdue'; the household is alerted.",
+     "screen": "Bill detail",
+     "screenState": "overdue",
+     "actor": "clock",
+     "viewer": "priya",
+     "uses": [
+      "push"
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Overdue."
+   }
+  },
+  {
+   "id": "stale",
+   "at": "pay",
+   "when": "The paying account's connection has expired.",
+   "steps": [
+    {
+     "id": "stale-1",
+     "action": "Open the bill.",
+     "response": "'Can't check: reconnect the account'.",
+     "screen": "Bill detail",
+     "screenState": "cant-check",
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "continues": "uc-accounts-02"
+   }
+  },
+  {
+   "id": "private",
+   "at": "pay",
+   "when": "It was paid from a private account.",
+   "steps": [
+    {
+     "id": "private-1",
+     "action": "The payment imports.",
+     "response": "The bill shows paid and by whom, not the account or its balance.",
+     "screen": "Bill detail",
+     "screenState": "paid"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "unmatch",
+   "at": "pay",
+   "when": "The app matched the wrong transaction.",
+   "steps": [
+    {
+     "id": "unmatch-1",
+     "action": "Open the bill, tap Not this one.",
+     "response": "The bill is unpaid again; the transaction is free.",
+     "screen": "Bill detail",
+     "screenState": "paid",
+     "ends": {
+      "screen": "Bill detail"
+     },
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Match undone."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "stop",
+   "at": "next",
+   "when": "The bill has ended.",
+   "steps": [
+    {
+     "id": "stop-1",
+     "action": "Open the bill, tap End.",
+     "response": "No further ones are planned; history stays.",
+     "screen": "Bill detail",
+     "ends": {
+      "screen": "Bill detail",
+      "screenState": "ended"
+     },
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Bill ended."
+   }
+  },
+  {
+   "id": "first",
+   "at": "add",
+   "when": "There are no bills yet.",
+   "steps": [
+    {
+     "id": "first-1",
+     "action": "Open Bills.",
+     "response": "An empty calendar with 'Add your first bill' and suggestions from repeating payments.",
+     "screen": "Bills",
+     "screenState": "empty",
+     "ends": {
+      "screen": "Bill form"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ],
+ "personas": [
+  "priya",
+  "dan"
+ ]
+}

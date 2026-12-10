@@ -1,6 +1,6 @@
 # Journeys as a product model: design
 
-Date: 2026-12-09 (revision 5: 2026-12-10)
+Date: 2026-12-09 (revision 6: 2026-12-10)
 Status: draft for approval
 
 Mockups: the canvas "Journeys: product model explorer mockups" (https://claude.ai/artifact/DCpi9P8AkzcD3jpJUxRVUW).
@@ -43,7 +43,7 @@ There are no users other than the owner. No migration is needed: the example is 
 - The server calling Claude itself (Agent SDK). The queue is designed so this can be added behind it later.
 - Migration of old `journeys/` folders or `journeys.json`.
 - The git batch: New / Changed / Removed markers, the Before | After switch, `journeys batch`, `build --compare`, the `batch:` keyword and column, and `/git/<sha>/` serving. Drafts carry the review loop this round.
-- Deferred model features (see "Stress tests folded in"): collections (a cart of lines each in its own state), several independent state sets on one object, a full mode × command table for tools such as IDEs (this round has only the `mode` flag on an object), settings as an entity, explicitly concurrent steps, leaving an extension in the middle of a step.
+- Deferred model features (see "Stress tests folded in"): collections (a cart of lines each in its own state), several independent state sets on one object, visibility per persona (a private account the others cannot see), a full mode × command table for tools such as IDEs (this round has only the `mode` flag on an object), settings as an entity, explicitly concurrent steps, leaving an extension in the middle of a step.
 
 ## Anti-goals
 
@@ -161,7 +161,7 @@ A model starts light and gets heavier as the product settles, the way a program 
 - **Strict.** `"strict": true` on a goal or a group makes each missing layer an Inbox item ("Checkout: objects not modelled"). Use it where the product is settled.
 - **New questions come together.** When a change to the model adds candidates in use cases the owner has not touched (the first object, a new condition), they arrive as one Inbox item, "List added: 14 new questions in 5 use cases", not as 14 rows. Opening it lists them; until then they do not count in the rail.
 - **Claude proposes the next layer** when the text supports it: a noun named in three use cases with no object ("the order"), a screen named in prose but not declared, "if offline" in an extension's `when`. Each proposal is a draft.
-- Layer 0 is enough for a first interview; layer 1 is enough for most small products.
+- Layer 0 is enough for a first interview. In every test, the modeller's own judgement at layer 0 wrote most of the extensions; later layers add the questions people miss. Objects (layer 3) found the most new real questions; screens (layer 1) the fewest. For a small product, stop at layer 2 plus the one or two objects that matter.
 
 ### project.json
 
@@ -327,7 +327,7 @@ An extension's steps have the same shape, so beats and previews work on them unc
 - `id`: stable, short (`offline`, `no-answer`). Cockburn labels (`1a`, `3b`, `2a.1a`, `*a`) are derived for display.
 - `at`: a step id, a step id inside an extension (nested), a range `"pick..accept"`, a list of step ids, or `"*"` (any main step). A list derives one scenario per member.
 - `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in at that step (the appointment is already within 24 hours; there is no repo). The walk takes it from there.
-- `mode`: `instead` (default: the extension replaces step `at`) or `after` (step `at` happens, then the extension).
+- `mode`: `instead` (default: the extension replaces step `at`), `after` (step `at` happens, then the extension), or `alter` (step `at` happens with its state changes, but differently: the extension's steps replace its action, response and screens, and do not repeat its transitions).
 - `end`: one of
   - `{ "rejoin": <step id> }`: any step, earlier ones included (go back); `"next"`: the step after the one where the extension left (for a range, list or `*`, after the step it left at; `"resume"` is the same); `"retry"`: the step where it left, again. Prefer `next` and `retry` to a step id: they survive inserting and reordering steps;
   - `{ "outcome": "success" | "failure", "text": "..." }`;
@@ -393,11 +393,14 @@ Walking the main scenario (states as above). Steps inside an `include` raise not
 | `object:<o>:<s>` | **While held.** For every state `c` the object sits in between steps, each `timer`, `external` or `derived` transition `c → s` (within its `surfaces`), and each `actor` transition that some other party takes in another use case (someone else acts on it meanwhile). | the step where it entered `c` |
 | `object:<o>:<s>` | **Already moved.** For each object in `start.objects` in state `c`: each transition `c → s` the main path does not take (any cause; for a `mode` object, not `actor`). | the first step that touches it |
 | `object:<o>:<s>` | **Not yet.** For each object in `start.objects` in state `c`: each `s` with a transition `s → c` caused only by a timer, outside system or derived fact (it may not have happened yet); not for `mode` objects. And the `to` of the main path's first transition of that object (it is already done). | the first step that touches it |
+| `race:<o>:<s>` | **Time or someone else first.** The step takes `c → s` by a transition that also has a `timer` or `external` cause (the quiz is submitted, or time runs out). | that step |
+| `object:<o>:none` | **There is none.** An object in `start.objects` in state `c` that is created (`none → c`): it may not exist yet (nothing to review). | the first step that touches it |
+| `object:<o>:<s>` | **Already exists.** An object in `start.objects` as `none` that the path does not create: each `s` with `none → s` (an enrolment, an accommodation already there). | as above |
 | `reverse:<o>:<t>><c>` | **Takes it back.** The path takes `c → t` (a creation `none → t` included), an `actor` transition `t → c` exists, the path does not take it later, and `object:<o>:<c>` is not already asked here (undo, reopen, unshare, forget). Not for `mode` objects. | that step |
 | `after:<o>:<s>` | **Afterwards.** For each object the path changes, the actor transitions out of the state it ends in (edit after saving, delete, leave). Not for `mode` objects, not if already asked. | the last step |
 | `backout@<step>` | **Backs out or skips.** A step marked `optional`, on an external screen, or on a screen of `kind` `confirm`, `prompt` or `sign-in`. | that step |
 | `object:<o>:<s>` from a screen | A screen state bound to an object key asks that key, when the use case changes or holds that object; otherwise it asks nothing here. | that step |
-| `condition:<c>` | `c` is in scope (`surfaces`, `concerns`, or `everywhere`) and not assumed in `start.conditions`. A condition with no scope is one Inbox item, "Where does this apply?", until scoped. | first step in scope |
+| `condition:<c>` | `c` is scoped by `concerns` (or has `"ask": "per-use-case"`), is in scope, and is not assumed in `start.conditions`. A broad condition (scoped by `surfaces` or `everywhere` only) is asked once per product instead; see below. A condition with no scope is one Inbox item, "Where does this apply?", until scoped. | first step in scope |
 | `condition:<c>=<v>` | Each non-first value of a condition with `values`, when in scope. | as above |
 | `variant:<name>:<v>` | Each non-first value of a use case's `variants`. | the use case |
 | `silent:<party>@<step>` | A step by a persona (or persona instance) when the last party to act other than `system` was someone else, and the persona did not act in the previous step: a wait. Notifications and system steps between do not remove it. | that step |
@@ -408,12 +411,15 @@ Walking the main scenario (states as above). Steps inside an `include` raise not
 
 A key is made once per use case (its first anchor). Rules and decisions can address a family with patterns (`silent:*`, `external:carrier@*`). Product-wide extensions are not candidates; they are handled where they apply. A transition whose `from` equals its `to` asks nothing.
 
-**Screen questions are asked once per screen, not per use case.** For each screen some main step shows, each state that is not default, not `ask: false`, not bound with `when`, and not shown by any main scenario is one question, `screen:<sc>:<st>`, on the Screen page and in Coverage under the screen. It is handled when any scenario (any use case's extension, or a product-wide extension) shows it; otherwise it is decided once, in `project.json`. A screen used by twelve use cases asks its states once, not twelve times. An extension whose first step shows such a state counts as predicted.
+**Broad conditions are asked once per product.** "Offline", "signed out", "notifications denied" are asked as one question each: "How does the product behave offline?". It is answered by a rule with no `appliesTo`, a product-wide extension, any extension `on` it, or a decision in `project.json`. Choosing "It varies by use case" sets `"ask": "per-use-case"`, and the question is then asked in each use case in scope. A condition scoped by `concerns` is always asked per use case.
+
+**Screen questions are asked once per screen, not per use case.** For each screen some main step shows, each state that is not default, not `ask: false`, not bound with `when`, and not shown by any main scenario is one question, `screen:<sc>:<st>`, on the Screen page and in Coverage under the screen. It is handled when any scenario (any use case's extension, or a product-wide extension) shows it; otherwise it is decided once, in `project.json`. A screen used by twelve use cases asks its states once, not twelve times. An extension whose only match is a screen state that no main scenario shows is counted apart as "screen only", not as predicted: the state was most likely declared for that extension.
 
 **Status**, in order:
 
 1. a decision in the use case (`not-applicable`, `elsewhere`, `open`);
-2. **handled**, if an extension answers it: it lists the key in `answers`; or its **first** step ends in that object state (the last state of each object in the step, not states passed through; this also answers the `after:` key, and the `reverse:` key of that transition) or ends on that screen state (`ends`, else `screen`), or a state bound to the key; or its `on` is the key; or its `start` puts the object in that state or assumes that condition. A product-wide extension's first step answers in every use case it applies to. Later matches inside the extension are shown as "touches" for the owner to confirm, not counted;
+2. **handled**, if an extension answers it: it lists the key in `answers`; or its **first** step ends in that object state (the last state of each object in the step, not states passed through; this also answers the `after:` key, and the `reverse:` key of that transition) or ends on that screen state (`ends`, else `screen`), or a state bound to the key; or its `on` is the key; or its `start` puts the object in that state (which also answers `after:` for it) or assumes that condition (a list or a map). The first step's starting screen state (`screen`, `screenState`) counts as well as where it ends; when the first step ends on a `confirm` or `prompt` screen, the second step is read too.
+   **Linked by position.** An extension that answers no key by the above, at a step that anchors open step keys (`silent:`, `external:`, `agent:`, `input:`, `backout`, `permission:`), answers them. These links show as "linked by position" with Confirm and Unlink until the owner confirms, and Coverage counts them apart; A product-wide extension's first step answers in every use case it applies to. Later matches inside the extension are shown as "touches" for the owner to confirm, not counted;
 3. a rule that applies (`rule`);
 4. **open**.
 
@@ -426,7 +432,7 @@ Per use case and per project, shown side by side, never as a ratio:
 - **Extensions** written;
 - **Open** candidates;
 - **Dismissed** (not applicable, elsewhere, rule);
-- **Unpredicted** extensions (answer no derived candidate). This is the measure of what the rule misses; the interview's "what else might this person want to do here?" is expected to find these. Extensions predicted only by a variant or condition value declared for them are counted apart ("declared"), so the number stays honest.
+- **Unpredicted** extensions (answer no derived candidate). This is the measure of what the rule misses; the interview's "what else might this person want to do here?" is expected to find these. Extensions predicted only by a variant or condition value declared for them ("declared"), only by a screen state ("screen only"), or only by position ("linked") are counted apart, so the number stays honest.
 
 The Use cases list shows Extensions and Open.
 
@@ -459,6 +465,7 @@ One list, each item with a stable key, a kind, a status and actions that clear i
 | Review comment | `comment:<id>` | Mark addressed (Reply and Ask Claude keep it open) |
 | Drift | as today, main scenario only | Clears on the next passing run; Run drift, Ask Claude to fix the app, Ask Claude to fix the spec |
 
+When one key is open in three or more use cases (`condition:offline`, `external:payments@*`), the Inbox shows it as one row, "Offline is open in 12 use cases", with Decide for all (a rule) and Open each. New questions from a model change are grouped the same way, by key as well as by change.
 An unreached state that is also an open branch is one item. Items other than drafts, questions and replies can be set aside with **Later** (stored in `later.json`, shown under a Later filter with Bring back). A grouped row comes back when a new key joins it; any other item when its key changes. Items set aside do not count in the rail.
 Ordering: drafts, questions and replies first, then by the use case's frequency.
 
@@ -731,6 +738,45 @@ Revision 5's rule, before decisions and rules (`derive5.py`); the holdout produc
 | Journeys itself | 123 → 109 | 21 → 21 of 72 |
 
 Not yet expressible, from the holdout: three parties acting on one object at one moment (the same order transitions written in three use cases with nothing checking they agree), a recording that runs for hours, the watch and phone at once, per-stage cancellation fees.
+
+**Holdout 2** (revision 5; a habit tracker, a household budget app, a university learning platform; each built in passes from layer 0 to layer 4, with a frozen copy after each pass, then judged).
+
+| Layer added | Words (habit / budget / learning) | Open questions after it | What it found |
+|---|---|---|---|
+| 0. Sketch | 2,280 / 3,100 / 5,970 | 0 / 0 / 0 | the modeller wrote 47 / 82 / 104 extensions unaided |
+| 1. Screens | +790 / +720 / +2,030 | 1 / 13 / 7 | almost nothing; its screen questions mostly answered by extensions written for them |
+| 2. People and systems | +260 / +560 / +1,660 | 3 / 51 / 41 | the most precise layer (judge: 31 real, 11 not) |
+| 3. Objects | +690 / +1,050 / +2,210 | 24 / 93 / 94 | the most real new questions (about 11 per product; judge: 60 real, 31 not) |
+| 4. Conditions | +230 / +610 / +1,010 | 28 / 127 / 124 | the worst: the same product-wide conditions asked in each use case (learning: 88 questions for 3) |
+
+Judged real share of open questions: 29% (habit), 49% (budget), 54% (learning). Judged prediction: 70%, 50%, 55% (the tool claimed 78%, 75%, 79%; the gap was screen states declared for the extension that matched them, and coincidence).
+
+| Finding (revision 5) | Evidence | Change (revision 6) |
+|---|---|---|
+| Questions sat open beside the extension written for them | 18 of 39 layer-2 questions already had an extension (budget); 12 unpredicted (judge) | Linked by position, confirmed by the owner |
+| The first step was read too narrowly | 7 unpredicted: the starting screen state, a confirm screen before the change, `start` and `after:` | Read the starting state, through confirm screens; `start` answers `after:` |
+| Objects that may not exist, or already exist, were never asked | 5 unpredicted (nothing to review, an existing enrolment, an accommodation) | "There is none", "Already exists" |
+| A transition time can also cause asked nothing | the timed quiz's time-up | `race:` |
+| Broad conditions flooded every use case | 80 of 88 layer-4 questions were four keys (learning) | Broad conditions once per product; "varies by use case" opts in |
+| Screen-only matches flattered prediction | 17 extensions (judge) | Counted apart as "screen only" |
+| A step that happens differently had to repeat its state changes | 12 of 17 walk warnings (learning) | `mode: "alter"` |
+| The reference script asked self-transitions and listed product-wide extensions as questions | all three | Fixed in `derive6.py` |
+| Layer 1 alone is not enough for a small product | habit: one question at layer 1 | Guidance: layer 2 plus the objects that matter |
+
+Revision 6's rule, before decisions and rules (`derive6.py`); all products are now in-sample:
+
+| Model | Open, rev 5 → rev 6 | Unpredicted, rev 5 → rev 6 |
+|---|---|---|
+| Habit tracker | 28 → 32 | 13 → 5 of 60 |
+| Budget | 126 → 81 | 23 → 6 of 93 |
+| Learning | 124 → 104 | 27 → 26 of 144 |
+| Food delivery | 170 → 131 | 34 → 29 of 115 |
+| Fitness | 92 → 92 | 26 → 13 of 119 |
+| Calculator | 11 → 2 | 10 → 9 of 29 |
+| Messenger | 101 → 93 | 13 → 18 of 86 (10 now "screen only") |
+| IDE | 186 → 178 | 8 → 9 of 78 |
+
+Each product also gains 1–3 product-level condition questions and its screen questions (8–73, mostly handled).
 
 Still deferred: collections, several state sets on one object, the full mode × command table, settings as an entity, concurrent steps, leaving an extension mid-step. The use-case model fits transaction-shaped work well and the core edit-run loop of an IDE less well; Journeys targets the former.
 

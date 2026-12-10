@@ -1,0 +1,191 @@
+{
+ "id": "uc-accounts-03",
+ "title": "Keep an account private",
+ "trigger": "A member does not want the others to see one account.",
+ "outcome": "Only the member sees the account, its balance and its transactions.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open the account's settings.",
+   "response": "It shows 'Shared with the household'.",
+   "screen": "Account settings",
+   "actor": "dan"
+  },
+  {
+   "id": "switch",
+   "action": "Switch to Private.",
+   "response": "The app says what the others will stop seeing, and what stays.",
+   "screen": "Account settings",
+   "ends": {
+    "screen": "Privacy confirm"
+   }
+  },
+  {
+   "id": "confirm",
+   "action": "Confirm.",
+   "response": "The others no longer see the account, its balance or its transactions.",
+   "screen": "Privacy confirm",
+   "ends": {
+    "screen": "Account settings",
+    "screenState": "private"
+   },
+   "views": [
+    {
+     "viewer": "priya",
+     "surface": "phone",
+     "screen": "Accounts"
+    }
+   ],
+   "transitions": [
+    {
+     "object": "account",
+     "from": "shared",
+     "to": "private"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "share",
+   "at": "open",
+   "when": "The account is private and the member wants to share it.",
+   "steps": [
+    {
+     "id": "share-1",
+     "action": "Switch to Shared.",
+     "response": "The app asks 'Share past transactions too, or only from today?'",
+     "screen": "Account settings",
+     "screenState": "private",
+     "ends": {
+      "screen": "Account settings",
+      "screenState": "share-history"
+     },
+     "transitions": [
+      {
+       "object": "account",
+       "from": "private",
+       "to": "shared"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Shared."
+   },
+   "start": {
+    "objects": {
+     "account": "private"
+    }
+   }
+  },
+  {
+   "id": "splits",
+   "at": "switch",
+   "when": "Some of its transactions are split with others.",
+   "steps": [
+    {
+     "id": "splits-1",
+     "action": "Switch to Private.",
+     "response": "'3 split transactions stay visible to the people in the split.'",
+     "screen": "Account settings",
+     "ends": {
+      "screen": "Privacy confirm",
+      "screenState": "with-splits"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "bills",
+   "at": "switch",
+   "when": "The account pays a planned bill.",
+   "steps": [
+    {
+     "id": "bills-1",
+     "action": "Switch to Private.",
+     "response": "'Bills paid from it still show as paid, without the account.'",
+     "screen": "Account settings",
+     "ends": {
+      "screen": "Privacy confirm",
+      "screenState": "with-bills"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "back-out",
+   "at": "confirm",
+   "when": "The member changes their mind.",
+   "steps": [
+    {
+     "id": "back-out-1",
+     "action": "Tap Cancel.",
+     "response": "The account stays shared.",
+     "screen": "Privacy confirm",
+     "ends": {
+      "screen": "Account settings"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Still shared."
+   }
+  },
+  {
+   "id": "budgets",
+   "at": "confirm",
+   "when": "Its spending counted in shared budgets.",
+   "steps": [
+    {
+     "id": "budgets-1",
+     "action": "Others open Budgets.",
+     "response": "Shared totals drop by what that account spent.",
+     "screen": "Budgets",
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Private; totals changed."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "admin",
+   "at": "confirm",
+   "when": "The admin looks for the account.",
+   "steps": [
+    {
+     "id": "admin-1",
+     "action": "The admin opens Accounts.",
+     "response": "The private account is not listed; the admin has no override.",
+     "screen": "Accounts",
+     "actor": "priya"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Private from the admin too."
+   },
+   "mode": "after"
+  }
+ ],
+ "personas": [
+  "dan",
+  "priya"
+ ],
+ "start": {
+  "objects": {
+   "account": "shared"
+  }
+ }
+}

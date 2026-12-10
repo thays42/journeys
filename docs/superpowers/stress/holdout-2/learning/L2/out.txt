@@ -1,0 +1,104 @@
+use case           cands  open  hand   n/a  else  rule  exts  unpr
+uc-assign-01           2     1     1     0     0     0     8     3
+uc-assign-02           5     3     2     0     0     0     7     4
+uc-course-01           4     3     1     0     0     0     6     1
+uc-course-02           6     3     3     0     0     0     4     0
+uc-course-03           4     2     2     0     0     0     3     1
+uc-course-04           3     3     0     0     0     0     4     1
+uc-enrol-01            3     2     1     0     0     0     6     3
+uc-enrol-02            3     2     1     0     0     0     6     2
+uc-enrol-03            2     2     0     0     0     0     6     5
+uc-forum-01            4     2     2     0     0     0     9     7
+uc-forum-02            4     3     1     0     0     0     7     4
+uc-grade-01            4     2     2     0     0     0     9     3
+uc-grade-02            2     0     2     0     0     0     6     3
+uc-integrity-01        6     4     2     0     0     0     7     4
+uc-learn-01            0     0     0     0     0     0     5     0
+uc-learn-02            0     0     0     0     0     0     6     2
+uc-live-01            11     6     5     0     0     0    10     3
+uc-quiz-01             0     0     0     0     0     0    11     4
+uc-quiz-02             2     2     0     0     0     0     5     4
+uc-sub-01              3     1     2     0     0     0     3     0
+uc-sub-02              1     0     1     0     0     0     4     1
+TOTAL candidates 69 status {'open': 41, 'handled': 28} kinds {'external': 14, 'input': 24, 'silent': 13, 'agent': 2, 'backout': 14, 'permission': 2}
+extensions 132, unpredicted 55
+unreached 6, uncaused 0, stale decisions 0, warnings 0, unscoped conditions 0
+screen questions (once per screen) 74: {'handled': 69, 'open': 5}
+reference errors 0; layers {'screens+people': 17, 'screens': 4}
+-- screen questions:
+   screen:Case file:under-appeal open
+   screen:Extension request:granted open
+   screen:Offline player:captions open
+   screen:Similarity report:pending open
+   screen:Video upload:failed open
+-- reference errors:
+
+-- unpredicted:
+   uc-assign-01 has-extension: The student has an extension.
+   uc-assign-01 resubmit: The student submits again before the deadline.
+   uc-assign-01 high-similarity: The report shows high similarity.
+   uc-assign-02 denied: The instructor says no.
+   uc-assign-02 unasked: The instructor gives an extension without being asked, to one student or everyon
+   uc-assign-02 after-submitting: The student has already submitted.
+   uc-assign-02 granted-after-late: The extension is granted after the student already submitted late.
+   uc-course-01 change-after-publish: The instructor moves a release date after students have seen it.
+   uc-course-03 wrong-question: A question turns out to be wrong after students took the quiz.
+   uc-course-04 not-their-course: Someone else taught the old course.
+   uc-enrol-01 no-account: A student on the roster has never signed in to the platform.
+   uc-enrol-01 removed-from-roster: A later roster no longer lists a student who was enrolled.
+   uc-enrol-01 never-opens: The student never opens the course.
+   uc-enrol-02 both-ways: The student joined by code and later appears on the roster.
+   uc-enrol-02 no-codes-yet: The instructor has made no codes before.
+   uc-enrol-03 mid-quiz: The student is in a timed quiz when the drop arrives.
+   uc-enrol-03 re-enrol: The student re-registers before the add/drop date.
+   uc-enrol-03 code-student: The student joined by invite code and is not in registration.
+   uc-enrol-03 forum-posts: The student has forum posts.
+   uc-enrol-03 instructor-removes: The instructor removes a student (a guest who should not be there).
+   uc-forum-01 similar-exists: A similar question is already there.
+   uc-forum-01 anonymous: The student does not want their name shown.
+   uc-forum-01 edit-delete: The student edits or deletes their post.
+   uc-forum-01 flagged: Someone flags the post.
+   uc-forum-01 image-no-alt: The post has an image with no description.
+   uc-forum-01 first-post: The forum has no threads yet.
+   uc-forum-01 wrong-answer: A student's reply is wrong.
+   uc-forum-02 post-is-fine: The post is fine.
+   uc-forum-02 escalate: The post is serious: harassment, or it shares answers to graded work.
+   uc-forum-02 many-flags: Three people flag the same post.
+   uc-forum-02 ta-post: The flagged post is by a TA.
+   uc-grade-01 waive-penalty: The grader wants to waive the late penalty.
+   uc-grade-01 regrade: A student disputes the grade.
+   uc-grade-01 under-case: A submission is under an integrity case.
+   uc-grade-02 missing-grades: A student has ungraded or missing work.
+   uc-grade-02 held-grade: A student has an open integrity case.
+   uc-grade-02 past-deadline: The university's deadline for grades has passed.
+   uc-integrity-01 dismissed: There was no breach.
+   uc-integrity-01 student-dropped: The student has dropped the course.
+   uc-integrity-01 grade-already-sent: The final grade was already sent to the records system.
+   uc-integrity-01 two-students: Two students' submissions match each other.
+   uc-learn-02 download-interrupted: The connection drops during the download.
+   uc-learn-02 dropped-meanwhile: The student dropped the course since downloading.
+   uc-live-01 mic-denied: The browser or phone refuses the microphone or camera.
+   uc-live-01 live-captions: The student needs captions.
+   uc-live-01 recording-ready: The student comes back for the recording.
+   uc-quiz-01 time-up: Time runs out.
+   uc-quiz-01 extra-time: The student has an accommodation for extra time.
+   uc-quiz-01 closes-browser: The student closes the browser or the device dies.
+   uc-quiz-01 second-device: The student opens the same attempt on another device.
+   uc-quiz-02 mid-attempt: The student is in an attempt when it is added.
+   uc-quiz-02 past-window: The longer time would run past the end of the quiz window.
+   uc-quiz-02 removed: The accommodation is removed later.
+   uc-quiz-02 ta-view: A TA looks at the same student.
+   uc-sub-02 cancel: The person cancels the upload.
+-- unreached:
+   Video upload:failed
+   Case file:under-appeal
+   Offline player:captions
+   Extension request:form
+   Extension request:granted
+   Similarity report:pending
+-- uncaused:
+
+-- stale decisions:
+
+-- warnings:
+

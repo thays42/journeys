@@ -1,0 +1,159 @@
+{
+ "id": "uc-enrol-01",
+ "title": "Get enrolled through registration",
+ "trigger": "A student registers for the course with the university.",
+ "outcome": "The student sees the course on their dashboard.",
+ "steps": [
+  {
+   "id": "roster",
+   "action": "The registration system sends the roster for the course.",
+   "response": "Each student on it is matched to an account and enrolled.",
+   "actor": "registration",
+   "viewer": "sam"
+  },
+  {
+   "id": "tell",
+   "action": "The platform tells the student they are enrolled.",
+   "response": "An email; the course is on the dashboard.",
+   "screen": "Email",
+   "actor": "system",
+   "uses": [
+    "mail"
+   ]
+  },
+  {
+   "id": "signin",
+   "actor": "sam",
+   "action": "The student signs in.",
+   "response": "Signed in.",
+   "include": "uc-sub-01"
+  },
+  {
+   "id": "open",
+   "action": "The student opens the course.",
+   "response": "The course home shows the modules released so far.",
+   "screen": "Dashboard",
+   "ends": {
+    "screen": "Course home"
+   },
+   "actor": "sam"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-account",
+   "at": "roster",
+   "when": "A student on the roster has never signed in to the platform.",
+   "steps": [
+    {
+     "id": "no-account_1",
+     "action": "The registration system sends the roster.",
+     "response": "An account is prepared for the student; the enrolment waits for their first sign-in."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "not-published",
+   "at": "open",
+   "when": "The course is not published yet.",
+   "steps": [
+    {
+     "id": "not-published_1",
+     "action": "Opens the course.",
+     "response": "A page says when the course opens.",
+     "screen": "Dashboard",
+     "ends": {
+      "screen": "Course home",
+      "screenState": "not-published"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Nothing to see yet."
+   }
+  },
+  {
+   "id": "late-roster",
+   "at": "roster",
+   "when": "The student registered late and the roster has not arrived.",
+   "steps": [
+    {
+     "id": "late-roster_1",
+     "action": "The student looks for the course.",
+     "response": "It is not there; the help text says to ask the instructor for an invite code.",
+     "screen": "Dashboard",
+     "screenState": "none",
+     "actor": "sam"
+    }
+   ],
+   "end": {
+    "continues": "uc-enrol-02",
+    "text": "Joins with a code meanwhile."
+   }
+  },
+  {
+   "id": "removed-from-roster",
+   "at": "roster",
+   "when": "A later roster no longer lists a student who was enrolled.",
+   "steps": [
+    {
+     "id": "removed-from-roster_1",
+     "action": "The registration system sends the roster.",
+     "response": "The student is treated as dropped."
+    }
+   ],
+   "end": {
+    "continues": "uc-enrol-03",
+    "text": "Dropped."
+   }
+  },
+  {
+   "id": "unknown-course",
+   "at": "roster",
+   "when": "The roster is for a course the platform does not have, or cannot be read.",
+   "answers": [
+    "external:registration@roster"
+   ],
+   "steps": [
+    {
+     "id": "unknown-course_1",
+     "action": "The registration system sends the roster.",
+     "response": "It is held; the university's administrator is told; nobody is enrolled from it."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not enrolled."
+   }
+  },
+  {
+   "id": "never-opens",
+   "at": "open",
+   "when": "The student never opens the course.",
+   "answers": [
+    "silent:sam@open"
+   ],
+   "steps": [
+    {
+     "id": "never-opens_1",
+     "action": "Two weeks pass.",
+     "response": "The instructor's roster marks the student as never signed in.",
+     "screen": "Roster",
+     "actor": "clock",
+     "viewer": "sam"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Enrolled, never came."
+   }
+  }
+ ],
+ "personas": [
+  "sam"
+ ]
+}

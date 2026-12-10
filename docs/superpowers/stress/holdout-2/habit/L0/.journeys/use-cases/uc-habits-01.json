@@ -1,0 +1,167 @@
+{
+ "id": "uc-habits-01",
+ "title": "Create a habit",
+ "trigger": "I want to start doing something regularly.",
+ "outcome": "The habit is on Today and on the widget, with a reminder set.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Tap New habit on Today.",
+   "response": "The new-habit form opens."
+  },
+  {
+   "id": "name",
+   "action": "Type a name.",
+   "response": "The name shows in the preview row."
+  },
+  {
+   "id": "schedule",
+   "action": "Pick how often: every day.",
+   "response": "Every day is selected."
+  },
+  {
+   "id": "remind",
+   "action": "Set a reminder time.",
+   "response": "The time shows under the schedule."
+  },
+  {
+   "id": "save",
+   "action": "Tap Save.",
+   "response": "The habit shows on Today with a streak of 0."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "weekdays",
+   "at": "schedule",
+   "when": "The habit is for some days of the week.",
+   "steps": [
+    {
+     "id": "w1",
+     "action": "Pick Certain days, tap Mon, Wed, Fri.",
+     "response": "Those days are selected."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "n-per-week",
+   "at": "schedule",
+   "when": "The habit is N times a week, any days.",
+   "steps": [
+    {
+     "id": "n1",
+     "action": "Pick Times a week, set 3.",
+     "response": "3 times a week is selected."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "no-name",
+   "at": "save",
+   "when": "The name is empty.",
+   "steps": [
+    {
+     "id": "nn1",
+     "action": "Tap Save.",
+     "response": "Save is greyed out; the name field is marked."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "no-reminder",
+   "at": "remind",
+   "when": "I do not want a reminder.",
+   "steps": [
+    {
+     "id": "nr1",
+     "action": "Leave the reminder off.",
+     "response": "No time is shown."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "notif-off",
+   "at": "remind",
+   "when": "Notifications are turned off for the app.",
+   "steps": [
+    {
+     "id": "no1",
+     "action": "Set a reminder time.",
+     "response": "A note says notifications are off, with a button to turn them on."
+    },
+    {
+     "id": "no2",
+     "action": "Tap Turn on, allow notifications.",
+     "response": "The time is kept."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "not-today",
+   "at": "save",
+   "when": "The schedule does not include today.",
+   "steps": [
+    {
+     "id": "nt1",
+     "action": "Tap Save.",
+     "response": "The habit is saved; Today says it starts on Monday."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Created, not due today."
+   }
+  },
+  {
+   "id": "same-name",
+   "at": "save",
+   "when": "A habit with that name already exists.",
+   "steps": [
+    {
+     "id": "sn1",
+     "action": "Tap Save.",
+     "response": "A note says there is already a habit with this name; I can save anyway or rename."
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "cancel",
+   "at": "name..remind",
+   "when": "I change my mind.",
+   "steps": [
+    {
+     "id": "ca1",
+     "action": "Tap Back.",
+     "response": "A prompt asks whether to discard."
+    },
+    {
+     "id": "ca2",
+     "action": "Tap Discard.",
+     "response": "Back on Today, nothing added."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No habit created."
+   }
+  }
+ ]
+}

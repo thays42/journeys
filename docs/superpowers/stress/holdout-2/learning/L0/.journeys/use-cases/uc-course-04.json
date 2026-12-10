@@ -1,0 +1,98 @@
+{
+ "id": "uc-course-04",
+ "title": "Copy a course to a new term",
+ "trigger": "The instructor teaches the same course again.",
+ "outcome": "A draft course for the new term with last term's content and shifted dates.",
+ "steps": [
+  {
+   "id": "pick",
+   "action": "Instructor opens last term's course and chooses Copy to a new term.",
+   "response": "The copy dialog asks for the term and what to copy."
+  },
+  {
+   "id": "choose",
+   "action": "Picks the term and the content: modules, quizzes, assignments and rubrics.",
+   "response": "Students, submissions, grades and forum posts are never copied; this is stated."
+  },
+  {
+   "id": "shift",
+   "action": "Asks to shift the dates to the new term.",
+   "response": "Every release date and deadline is moved by the gap between the terms and listed for review."
+  },
+  {
+   "id": "confirm",
+   "action": "Confirms the copy.",
+   "response": "A new draft course opens."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "date-on-holiday",
+   "at": "shift",
+   "when": "A shifted date lands outside the new term or on a holiday.",
+   "steps": [
+    {
+     "id": "date-on-holiday_1",
+     "action": "Reviews the dates.",
+     "response": "The bad dates are marked."
+    },
+    {
+     "id": "date-on-holiday_2",
+     "action": "Fixes each one.",
+     "response": "All dates are inside the term."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "long-copy",
+   "at": "confirm",
+   "when": "The course has many large videos and the copy takes minutes.",
+   "steps": [
+    {
+     "id": "long-copy_1",
+     "action": "Confirms.",
+     "response": "The copy runs in the background; the instructor is told when the draft is ready."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Copied."
+   }
+  },
+  {
+   "id": "not-their-course",
+   "at": "pick",
+   "when": "Someone else taught the old course.",
+   "steps": [
+    {
+     "id": "not-their-course_1",
+     "action": "Looks for the course.",
+     "response": "Only courses they taught are offered; they can ask the other instructor to share it."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not copied."
+   }
+  },
+  {
+   "id": "dangling",
+   "at": "confirm",
+   "when": "Copied content points at things that were not copied (an old forum thread, a live session recording).",
+   "steps": [
+    {
+     "id": "dangling_1",
+     "action": "Confirms.",
+     "response": "The new course opens with a list of links that need attention."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Copied, with a list to fix."
+   }
+  }
+ ]
+}

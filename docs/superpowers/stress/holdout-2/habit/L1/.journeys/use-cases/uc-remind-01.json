@@ -1,0 +1,204 @@
+{
+ "id": "uc-remind-01",
+ "title": "Get a reminder and tick from it",
+ "trigger": "It is the time I chose.",
+ "outcome": "I was reminded and ticked the habit without opening the app.",
+ "steps": [
+  {
+   "id": "fire",
+   "action": "The reminder time arrives.",
+   "response": "A notification shows the habit name with Done and Skip.",
+   "screen": "Reminder",
+   "surface": "phone"
+  },
+  {
+   "id": "done",
+   "action": "Tap Done on the notification.",
+   "response": "The habit is ticked, the streak goes up, the notification goes away.",
+   "screen": "Reminder"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "already-ticked",
+   "at": "fire",
+   "when": "The habit is already ticked today.",
+   "steps": [
+    {
+     "id": "at1",
+     "action": "The reminder time arrives.",
+     "response": "No notification is sent."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to remind."
+   }
+  },
+  {
+   "id": "notif-off",
+   "at": "fire",
+   "when": "Notifications have been turned off in the phone settings.",
+   "steps": [
+    {
+     "id": "nf1",
+     "action": "The reminder time arrives.",
+     "response": "Nothing shows."
+    },
+    {
+     "id": "nf2",
+     "action": "Open the app later.",
+     "response": "A banner says reminders cannot be shown, with a link to settings.",
+     "screen": "Today",
+     "screenState": "notif-off"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not reminded."
+   }
+  },
+  {
+   "id": "ignored",
+   "at": "done",
+   "when": "I do not react.",
+   "steps": [
+    {
+     "id": "ig1",
+     "action": "Leave the notification.",
+     "response": "It stays until midnight, then goes; the day counts as missed.",
+     "screen": "Reminder"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Missed."
+   }
+  },
+  {
+   "id": "skip",
+   "at": "done",
+   "when": "I cannot do it today.",
+   "steps": [
+    {
+     "id": "sk1",
+     "action": "Tap Skip on the notification.",
+     "response": "The day is skipped if a skip is left.",
+     "screen": "Reminder"
+    }
+   ],
+   "end": {
+    "continues": "uc-habits-03"
+   }
+  },
+  {
+   "id": "open-app",
+   "at": "done",
+   "when": "I tap the notification itself.",
+   "steps": [
+    {
+     "id": "oa1",
+     "action": "Tap the notification.",
+     "response": "The app opens on the habit.",
+     "screen": "Reminder",
+     "ends": {
+      "screen": "Habit page"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "In the app."
+   }
+  },
+  {
+   "id": "travel",
+   "at": "fire",
+   "when": "I am in another time zone.",
+   "steps": [
+    {
+     "id": "tv1",
+     "action": "The reminder time arrives, local time.",
+     "response": "The notification shows at the chosen time where I am now.",
+     "screen": "Reminder"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "not-due",
+   "at": "fire",
+   "when": "The habit is not scheduled today.",
+   "steps": [
+    {
+     "id": "nd1",
+     "action": "The reminder time arrives.",
+     "response": "No notification is sent."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to remind."
+   }
+  },
+  {
+   "id": "both-devices",
+   "at": "done",
+   "when": "The reminder also shows on the tablet.",
+   "steps": [
+    {
+     "id": "bd1",
+     "action": "Tap Done on the phone.",
+     "response": "The tablet notification goes away after it syncs.",
+     "screen": "Reminder",
+     "views": [
+      {
+       "surface": "tablet",
+       "screen": "Reminder"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Ticked once."
+   }
+  },
+  {
+   "id": "snooze",
+   "at": "done",
+   "when": "Not now, later.",
+   "steps": [
+    {
+     "id": "sz1",
+     "action": "Tap Later.",
+     "response": "It comes back in an hour.",
+     "screen": "Reminder"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "several",
+   "at": "fire",
+   "when": "Three habits have the same reminder time.",
+   "steps": [
+    {
+     "id": "sv1",
+     "action": "The reminder time arrives.",
+     "response": "One notification lists the three, each with Done.",
+     "screen": "Reminder",
+     "screenState": "several",
+     "surface": "phone"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "id": "uc-enrol-02",
+ "title": "Join a course with an invite code",
+ "trigger": "A student is not on the roster (auditing, registered late, a guest).",
+ "outcome": "The student is enrolled and sees the course.",
+ "steps": [
+  {
+   "id": "code",
+   "action": "Instructor creates an invite code for the course, with an expiry and a number of uses.",
+   "response": "The code is shown to copy.",
+   "screen": "Invite codes",
+   "actor": "ines",
+   "inputs": [
+    "expiry",
+    "uses"
+   ],
+   "transitions": [
+    {
+     "object": "code",
+     "to": "active",
+     "from": "none"
+    }
+   ]
+  },
+  {
+   "id": "signin",
+   "actor": "sam",
+   "action": "The student signs in.",
+   "response": "Signed in.",
+   "include": "uc-sub-01"
+  },
+  {
+   "id": "enter",
+   "action": "The student enters the code.",
+   "response": "The course is shown with its instructor and term.",
+   "screen": "Join course",
+   "ends": {
+    "screen": "Join course",
+    "screenState": "confirm"
+   },
+   "actor": "sam",
+   "inputs": [
+    "code"
+   ]
+  },
+  {
+   "id": "confirm",
+   "action": "The student confirms.",
+   "response": "They are enrolled; the course is on their dashboard.",
+   "screen": "Join course",
+   "screenState": "confirm",
+   "ends": {
+    "screen": "Course home"
+   },
+   "transitions": [
+    {
+     "object": "enrolment",
+     "to": "active",
+     "from": "none"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "bad-code",
+   "at": "enter",
+   "when": "The code is mistyped.",
+   "steps": [
+    {
+     "id": "bad-code_1",
+     "action": "Enters the code.",
+     "response": "No course matches; try again.",
+     "screen": "Join course",
+     "ends": {
+      "screen": "Join course",
+      "screenState": "no-match"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "answers": [
+    "input:code@enter"
+   ]
+  },
+  {
+   "id": "expired-code",
+   "at": "enter",
+   "when": "The code has expired or all its uses are taken.",
+   "steps": [
+    {
+     "id": "expired-code_1",
+     "action": "Enters the code.",
+     "response": "The code is no longer valid; ask the instructor.",
+     "screen": "Join course",
+     "ends": {
+      "screen": "Join course",
+      "screenState": "expired"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not enrolled."
+   },
+   "start": {
+    "objects": {
+     "code": "expired"
+    }
+   }
+  },
+  {
+   "id": "already-enrolled",
+   "at": "enter",
+   "when": "The student is already enrolled, through registration.",
+   "steps": [
+    {
+     "id": "already-enrolled_1",
+     "action": "Enters the code.",
+     "response": "They are told they are already in and taken to the course.",
+     "screen": "Join course",
+     "ends": {
+      "screen": "Join course",
+      "screenState": "already-in"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to do."
+   },
+   "start": {
+    "objects": {
+     "enrolment": "active"
+    }
+   }
+  },
+  {
+   "id": "needs-approval",
+   "at": "confirm",
+   "when": "The course asks the instructor to approve code joins.",
+   "steps": [
+    {
+     "id": "needs-approval_1",
+     "action": "Confirms.",
+     "response": "The request waits.",
+     "screen": "Join course",
+     "screenState": "confirm",
+     "ends": {
+      "screen": "Join course",
+      "screenState": "waiting-approval"
+     },
+     "transitions": [
+      {
+       "object": "enrolment",
+       "to": "requested",
+       "from": "none"
+      }
+     ]
+    },
+    {
+     "id": "needs-approval_2",
+     "action": "The instructor approves it.",
+     "response": "The student is enrolled and told.",
+     "screen": "Roster",
+     "screenState": "requests-waiting",
+     "ends": {
+      "screen": "Roster"
+     },
+     "actor": "ines",
+     "transitions": [
+      {
+       "object": "enrolment",
+       "to": "active",
+       "from": "requested"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Enrolled after approval."
+   }
+  },
+  {
+   "id": "both-ways",
+   "at": "confirm",
+   "when": "The student joined by code and later appears on the roster.",
+   "steps": [
+    {
+     "id": "both-ways_1",
+     "action": "The registration system sends the roster.",
+     "response": "The two enrolments become one, kept as a registered one.",
+     "screen": "Roster",
+     "actor": "registration",
+     "viewer": "ines"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "One enrolment."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "no-codes-yet",
+   "at": "code",
+   "when": "The instructor has made no codes before.",
+   "steps": [
+    {
+     "id": "no-codes-yet_1",
+     "action": "Opens invite codes.",
+     "response": "An empty page explains what a code is for.",
+     "screen": "Invite codes",
+     "screenState": "none",
+     "ends": {
+      "screen": "Invite codes",
+      "screenState": "codes"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "code-revoked",
+   "at": "enter",
+   "when": "The code leaked and the instructor revoked it.",
+   "start": {
+    "objects": {
+     "code": "revoked"
+    }
+   },
+   "steps": [
+    {
+     "id": "code-revoked_1",
+     "action": "Enters the code.",
+     "response": "The code is no longer valid; students who already joined with it stay.",
+     "screen": "Join course",
+     "ends": {
+      "screen": "Join course",
+      "screenState": "expired"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not enrolled."
+   }
+  }
+ ],
+ "personas": [
+  "ines",
+  "sam"
+ ],
+ "start": {
+  "objects": {
+   "course": "published",
+   "enrolment": "none",
+   "code": "none"
+  }
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "id": "uc-habits-04",
+ "title": "Edit or archive a habit",
+ "trigger": "The habit no longer fits my week.",
+ "outcome": "The habit has the new schedule and the history is kept.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open the habit, tap Edit.",
+   "response": "The form opens with the current values."
+  },
+  {
+   "id": "change",
+   "action": "Change the schedule from every day to weekdays.",
+   "response": "Weekdays are selected."
+  },
+  {
+   "id": "save",
+   "action": "Tap Save.",
+   "response": "The habit is updated; past days keep the ticks they had and the streak is kept."
+  }
+ ],
+ "extensions": [
+  {
+   "id": "archive",
+   "at": "change",
+   "when": "I want to stop the habit for now.",
+   "steps": [
+    {
+     "id": "ar1",
+     "action": "Tap Archive.",
+     "response": "A prompt asks to confirm."
+    },
+    {
+     "id": "ar2",
+     "action": "Confirm.",
+     "response": "The habit leaves Today and the widget; its reminder stops; its history is kept."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Archived."
+   }
+  },
+  {
+   "id": "restore",
+   "at": "open",
+   "when": "The habit is archived and I want it back.",
+   "steps": [
+    {
+     "id": "re1",
+     "action": "Open Archived in settings, tap Restore.",
+     "response": "The habit is back on Today; the streak starts again from 0."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Restored."
+   }
+  },
+  {
+   "id": "delete",
+   "at": "change",
+   "when": "I want it gone for good.",
+   "steps": [
+    {
+     "id": "de1",
+     "action": "Tap Delete.",
+     "response": "A prompt warns that the history will be lost."
+    },
+    {
+     "id": "de2",
+     "action": "Confirm.",
+     "response": "The habit and its history are removed on every device."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Deleted."
+   }
+  },
+  {
+   "id": "reminder-only",
+   "at": "change",
+   "when": "I only want to change the reminder time.",
+   "steps": [
+    {
+     "id": "ro1",
+     "action": "Change the reminder time.",
+     "response": "The new time shows."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "streak-changes",
+   "at": "save",
+   "when": "The new schedule would change what counts as a missed day.",
+   "steps": [
+    {
+     "id": "sc1",
+     "action": "Tap Save.",
+     "response": "A note says the new schedule applies from today; the streak so far is kept."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Saved."
+   }
+  },
+  {
+   "id": "cancel",
+   "at": "save",
+   "when": "I change my mind.",
+   "steps": [
+    {
+     "id": "c1",
+     "action": "Tap Back, then Discard.",
+     "response": "Nothing is changed."
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not changed."
+   }
+  },
+  {
+   "id": "edited-elsewhere",
+   "at": "save",
+   "when": "The habit was edited on the tablet meanwhile.",
+   "steps": [
+    {
+     "id": "ee1",
+     "action": "Tap Save.",
+     "response": "The latest save wins; the other device shows the new values."
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Saved; the other edit is lost."
+   }
+  }
+ ]
+}

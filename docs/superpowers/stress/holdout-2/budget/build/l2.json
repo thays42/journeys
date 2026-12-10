@@ -1,0 +1,455 @@
+{
+ "uc-accounts-01": {
+  "candidates": [
+   {
+    "key": "external:aggregator@bank",
+    "kind": "external",
+    "anchor": "bank",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:bank@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "bank slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:aggregator@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "backout@consent",
+    "kind": "backout",
+    "anchor": "consent",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:aggregator@import",
+    "kind": "external",
+    "anchor": "import",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "agent:categoriser@import",
+    "kind": "agent",
+    "anchor": "import",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "no-bank",
+   "cancel",
+   "slow"
+  ],
+  "stale": []
+ },
+ "uc-accounts-02": {
+  "candidates": [
+   {
+    "key": "external:aggregator@expire",
+    "kind": "external",
+    "anchor": "expire",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:push@notify",
+    "kind": "external",
+    "anchor": "notify",
+    "q": "push slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "backout@notify",
+    "kind": "backout",
+    "anchor": "notify",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "silent:dan@open",
+    "kind": "silent",
+    "anchor": "open",
+    "q": "dan never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "backout@open",
+    "kind": "backout",
+    "anchor": "open",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:bank@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "bank slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "external:aggregator@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "backout@consent",
+    "kind": "backout",
+    "anchor": "consent",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:aggregator@backfill",
+    "kind": "external",
+    "anchor": "backfill",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "agent:categoriser@backfill",
+    "kind": "agent",
+    "anchor": "backfill",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "early",
+   "refused",
+   "dupes",
+   "no-push"
+  ],
+  "stale": []
+ },
+ "uc-accounts-03": {
+  "candidates": [
+   {
+    "key": "backout@confirm",
+    "kind": "backout",
+    "anchor": "confirm",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "back-out",
+   "budgets",
+   "admin"
+  ],
+  "stale": []
+ },
+ "uc-bills-01": {
+  "candidates": [
+   {
+    "key": "input:name@details",
+    "kind": "input",
+    "anchor": "details",
+    "q": "name empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:amount@details",
+    "kind": "input",
+    "anchor": "details",
+    "q": "amount empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:due-date@details",
+    "kind": "input",
+    "anchor": "details",
+    "q": "due-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "external:push@remind",
+    "kind": "external",
+    "anchor": "remind",
+    "q": "push slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "backout@remind",
+    "kind": "backout",
+    "anchor": "remind",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:aggregator@pay",
+    "kind": "external",
+    "anchor": "pay",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "suggest",
+   "private",
+   "unmatch",
+   "first"
+  ],
+  "stale": []
+ },
+ "uc-budget-01": {
+  "candidates": [
+   {
+    "key": "input:amount@amount",
+    "kind": "input",
+    "anchor": "amount",
+    "q": "amount empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "backout@alert",
+    "kind": "backout",
+    "anchor": "alert",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "exists",
+   "remove"
+  ],
+  "stale": []
+ },
+ "uc-budget-02": {
+  "candidates": [
+   {
+    "key": "external:aggregator@import",
+    "kind": "external",
+    "anchor": "import",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "agent:categoriser@import",
+    "kind": "agent",
+    "anchor": "import",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "open"
+   },
+   {
+    "key": "external:push@alert",
+    "kind": "external",
+    "anchor": "alert",
+    "q": "push slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "backout@alert",
+    "kind": "backout",
+    "anchor": "alert",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "backout@open",
+    "kind": "backout",
+    "anchor": "open",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "over",
+   "storm",
+   "wrong",
+   "month-end"
+  ],
+  "stale": []
+ },
+ "uc-household-01": {
+  "candidates": [
+   {
+    "key": "permission:admin@open",
+    "kind": "permission",
+    "anchor": "open",
+    "q": "someone without admin",
+    "status": "open"
+   },
+   {
+    "key": "external:email@email",
+    "kind": "external",
+    "anchor": "email",
+    "q": "email slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "input:email@email",
+    "kind": "input",
+    "anchor": "email",
+    "q": "email empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:noor@accept",
+    "kind": "silent",
+    "anchor": "accept",
+    "q": "noor never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "input:name@accept",
+    "kind": "input",
+    "anchor": "accept",
+    "q": "name empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:password@accept",
+    "kind": "input",
+    "anchor": "accept",
+    "q": "password empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "backout@link",
+    "kind": "backout",
+    "anchor": "link",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "cancel",
+   "has-account",
+   "decline",
+   "bounced"
+  ],
+  "stale": []
+ },
+ "uc-household-02": {
+  "candidates": [
+   {
+    "key": "permission:admin@open",
+    "kind": "permission",
+    "anchor": "open",
+    "q": "someone without admin",
+    "status": "open"
+   },
+   {
+    "key": "backout@confirm",
+    "kind": "backout",
+    "anchor": "confirm",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:email@told",
+    "kind": "external",
+    "anchor": "told",
+    "q": "email slow, fails or disagrees",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "back-out",
+   "joint",
+   "back"
+  ],
+  "stale": []
+ },
+ "uc-split-01": {
+  "candidates": [
+   {
+    "key": "input:shares@who",
+    "kind": "input",
+    "anchor": "who",
+    "q": "shares empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "external:push@save",
+    "kind": "external",
+    "anchor": "save",
+    "q": "push slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "silent:dan@seen",
+    "kind": "silent",
+    "anchor": "seen",
+    "q": "dan never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "cash",
+   "refunded",
+   "edit"
+  ],
+  "stale": []
+ },
+ "uc-split-02": {
+  "candidates": [
+   {
+    "key": "external:push@pay",
+    "kind": "external",
+    "anchor": "pay",
+    "q": "push slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "input:amount@pay",
+    "kind": "input",
+    "anchor": "pay",
+    "q": "amount empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:dan@confirm",
+    "kind": "silent",
+    "anchor": "confirm",
+    "q": "dan never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "nothing",
+   "owed-marks",
+   "imported",
+   "no-confirm",
+   "not-received",
+   "new-split"
+  ],
+  "stale": []
+ },
+ "uc-tx-01": {
+  "candidates": [
+   {
+    "key": "agent:categoriser@open",
+    "kind": "agent",
+    "anchor": "open",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "open"
+   },
+   {
+    "key": "backout@always",
+    "kind": "backout",
+    "anchor": "always",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "none",
+   "private",
+   "posted",
+   "no-guess"
+  ],
+  "stale": []
+ }
+}

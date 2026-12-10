@@ -1,0 +1,106 @@
+{
+ "id": "uc-sub-01",
+ "title": "Sign in with the university account",
+ "trigger": "Any use case that needs to know who the person is.",
+ "outcome": "The person is signed in.",
+ "level": "subfunction",
+ "personas": [
+  "sam",
+  "ines",
+  "tariq"
+ ],
+ "steps": [
+  {
+   "id": "start",
+   "action": "Opens the platform and chooses Sign in.",
+   "response": "They are sent to the university's sign-in page.",
+   "screen": "Sign in",
+   "ends": {
+    "screen": "University sign-in"
+   }
+  },
+  {
+   "id": "auth",
+   "action": "Signs in there.",
+   "response": "The university sends them back.",
+   "screen": "University sign-in",
+   "uses": [
+    "idp"
+   ]
+  },
+  {
+   "id": "land",
+   "action": "The platform starts a session.",
+   "response": "The dashboard, or the page they first asked for.",
+   "screen": "Dashboard",
+   "actor": "system"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "idp-down",
+   "at": "auth",
+   "when": "The university sign-in does not answer.",
+   "answers": [
+    "external:idp"
+   ],
+   "steps": [
+    {
+     "id": "idp-down_1",
+     "action": "Chooses Sign in.",
+     "response": "The platform says the university sign-in is not answering and to try later.",
+     "screen": "Sign in",
+     "ends": {
+      "screen": "Sign in",
+      "screenState": "failed"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not signed in."
+   }
+  },
+  {
+   "id": "unknown-person",
+   "at": "land",
+   "when": "The university knows the person but the platform has never seen them.",
+   "steps": [
+    {
+     "id": "unknown-person_1",
+     "action": "The platform starts a session.",
+     "response": "An account is made from the university's details; the dashboard is empty.",
+     "screen": "Dashboard",
+     "screenState": "none"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Signed in, no courses."
+   }
+  },
+  {
+   "id": "gives-up",
+   "at": "auth",
+   "when": "The person leaves the university page without signing in.",
+   "answers": [
+    "backout@auth"
+   ],
+   "steps": [
+    {
+     "id": "gives-up_1",
+     "action": "Goes back.",
+     "response": "The sign-in page again.",
+     "screen": "University sign-in",
+     "ends": {
+      "screen": "Sign in"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not signed in."
+   }
+  }
+ ]
+}

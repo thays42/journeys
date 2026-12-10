@@ -1,0 +1,768 @@
+{
+ "uc-assign-01": {
+  "candidates": [
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "submit",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "external:plagiarism@check",
+    "kind": "external",
+    "anchor": "check",
+    "q": "plagiarism slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "service-down",
+     "cannot-check"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "has-extension",
+   "resubmit",
+   "high-similarity"
+  ],
+  "stale": []
+ },
+ "uc-assign-02": {
+  "candidates": [
+   {
+    "key": "input:reason@ask",
+    "kind": "input",
+    "anchor": "ask",
+    "q": "reason empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:new-date@ask",
+    "kind": "input",
+    "anchor": "ask",
+    "q": "new-date empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-date"
+    ]
+   },
+   {
+    "key": "silent:ines@grant",
+    "kind": "silent",
+    "anchor": "grant",
+    "q": "ines never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-answer"
+    ]
+   },
+   {
+    "key": "input:new-date@grant",
+    "kind": "input",
+    "anchor": "grant",
+    "q": "new-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@told",
+    "kind": "silent",
+    "anchor": "told",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "denied",
+   "unasked",
+   "after-submitting",
+   "granted-after-late"
+  ],
+  "stale": []
+ },
+ "uc-course-01": {
+  "candidates": [
+   {
+    "key": "input:title@module",
+    "kind": "input",
+    "anchor": "module",
+    "q": "title empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:release-date@module",
+    "kind": "input",
+    "anchor": "module",
+    "q": "release-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "agent:captioner@process",
+    "kind": "agent",
+    "anchor": "process",
+    "q": "captioner refuses, is wrong, partial, or silent",
+    "status": "handled",
+    "ext": [
+     "captions-wrong",
+     "no-speech"
+    ]
+   },
+   {
+    "key": "backout@reading",
+    "kind": "backout",
+    "anchor": "reading",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "change-after-publish"
+  ],
+  "stale": []
+ },
+ "uc-course-02": {
+  "candidates": [
+   {
+    "key": "input:brief@new",
+    "kind": "input",
+    "anchor": "new",
+    "q": "brief empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "backout@rubric",
+    "kind": "backout",
+    "anchor": "rubric",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "no-rubric"
+    ]
+   },
+   {
+    "key": "input:points@rubric",
+    "kind": "input",
+    "anchor": "rubric",
+    "q": "points empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "rubric-total"
+    ]
+   },
+   {
+    "key": "input:open-date@dates",
+    "kind": "input",
+    "anchor": "dates",
+    "q": "open-date empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:deadline@dates",
+    "kind": "input",
+    "anchor": "dates",
+    "q": "deadline empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-dates"
+    ]
+   },
+   {
+    "key": "backout@check",
+    "kind": "backout",
+    "anchor": "check",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-course-03": {
+  "candidates": [
+   {
+    "key": "input:questions@new",
+    "kind": "input",
+    "anchor": "new",
+    "q": "questions empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "no-answer-key"
+    ]
+   },
+   {
+    "key": "input:time-limit@time",
+    "kind": "input",
+    "anchor": "time",
+    "q": "time-limit empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:window@time",
+    "kind": "input",
+    "anchor": "time",
+    "q": "window empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "window-too-short"
+    ]
+   },
+   {
+    "key": "backout@preview",
+    "kind": "backout",
+    "anchor": "preview",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "wrong-question"
+  ],
+  "stale": []
+ },
+ "uc-course-04": {
+  "candidates": [
+   {
+    "key": "backout@choose",
+    "kind": "backout",
+    "anchor": "choose",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "backout@shift",
+    "kind": "backout",
+    "anchor": "shift",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "backout@confirm",
+    "kind": "backout",
+    "anchor": "confirm",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "not-their-course"
+  ],
+  "stale": []
+ },
+ "uc-enrol-01": {
+  "candidates": [
+   {
+    "key": "external:registration@roster",
+    "kind": "external",
+    "anchor": "roster",
+    "q": "registration slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "unknown-course"
+    ]
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "tell",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "backout@tell",
+    "kind": "backout",
+    "anchor": "tell",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "no-account",
+   "removed-from-roster",
+   "never-opens"
+  ],
+  "stale": []
+ },
+ "uc-enrol-02": {
+  "candidates": [
+   {
+    "key": "input:expiry@code",
+    "kind": "input",
+    "anchor": "code",
+    "q": "expiry empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:uses@code",
+    "kind": "input",
+    "anchor": "code",
+    "q": "uses empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:code@enter",
+    "kind": "input",
+    "anchor": "enter",
+    "q": "code empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-code"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "both-ways",
+   "no-codes-yet"
+  ],
+  "stale": []
+ },
+ "uc-enrol-03": {
+  "candidates": [
+   {
+    "key": "external:registration@drop",
+    "kind": "external",
+    "anchor": "drop",
+    "q": "registration slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@roster",
+    "kind": "silent",
+    "anchor": "roster",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "mid-quiz",
+   "re-enrol",
+   "code-student",
+   "forum-posts",
+   "instructor-removes"
+  ],
+  "stale": []
+ },
+ "uc-forum-01": {
+  "candidates": [
+   {
+    "key": "input:question@post",
+    "kind": "input",
+    "anchor": "post",
+    "q": "question empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam#other@reply",
+    "kind": "silent",
+    "anchor": "reply",
+    "q": "sam#other never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-reply"
+    ]
+   },
+   {
+    "key": "silent:sam@resolve",
+    "kind": "silent",
+    "anchor": "resolve",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "backout@resolve",
+    "kind": "backout",
+    "anchor": "resolve",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "never-resolved"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "similar-exists",
+   "anonymous",
+   "edit-delete",
+   "flagged",
+   "image-no-alt",
+   "first-post",
+   "wrong-answer"
+  ],
+  "stale": []
+ },
+ "uc-forum-02": {
+  "candidates": [
+   {
+    "key": "input:reason@flag",
+    "kind": "input",
+    "anchor": "flag",
+    "q": "reason empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:tariq@queue",
+    "kind": "silent",
+    "anchor": "queue",
+    "q": "tariq never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "nobody-looks"
+    ]
+   },
+   {
+    "key": "input:reason@hide",
+    "kind": "input",
+    "anchor": "hide",
+    "q": "reason empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@notice",
+    "kind": "silent",
+    "anchor": "notice",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "post-is-fine",
+   "escalate",
+   "many-flags",
+   "ta-post"
+  ],
+  "stale": []
+ },
+ "uc-grade-01": {
+  "candidates": [
+   {
+    "key": "input:feedback@mark",
+    "kind": "input",
+    "anchor": "mark",
+    "q": "feedback empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@release",
+    "kind": "silent",
+    "anchor": "release",
+    "q": "ines never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "never-released"
+    ]
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "release",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "permission:teach@release",
+    "kind": "permission",
+    "anchor": "release",
+    "q": "someone without teach",
+    "status": "handled",
+    "ext": [
+     "ta-cannot-release"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "waive-penalty",
+   "regrade",
+   "under-case"
+  ],
+  "stale": []
+ },
+ "uc-grade-02": {
+  "candidates": [
+   {
+    "key": "external:records@send",
+    "kind": "external",
+    "anchor": "send",
+    "q": "records slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "records-down"
+    ]
+   },
+   {
+    "key": "external:records@accept",
+    "kind": "external",
+    "anchor": "accept",
+    "q": "records slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "rejected",
+     "records-down"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "missing-grades",
+   "held-grade",
+   "past-deadline"
+  ],
+  "stale": []
+ },
+ "uc-integrity-01": {
+  "candidates": [
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "open",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "permission:teach@open",
+    "kind": "permission",
+    "anchor": "open",
+    "q": "someone without teach",
+    "status": "handled",
+    "ext": [
+     "ta-finds-it"
+    ]
+   },
+   {
+    "key": "silent:sam@respond",
+    "kind": "silent",
+    "anchor": "respond",
+    "q": "sam never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-response"
+    ]
+   },
+   {
+    "key": "input:response@respond",
+    "kind": "input",
+    "anchor": "respond",
+    "q": "response empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:ines@decide",
+    "kind": "silent",
+    "anchor": "decide",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "input:penalty@decide",
+    "kind": "input",
+    "anchor": "decide",
+    "q": "penalty empty, out of range or malformed",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "dismissed",
+   "student-dropped",
+   "grade-already-sent",
+   "two-students"
+  ],
+  "stale": []
+ },
+ "uc-learn-01": {
+  "candidates": [],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-learn-02": {
+  "candidates": [],
+  "unpredicted": [
+   "download-interrupted",
+   "dropped-meanwhile"
+  ],
+  "stale": []
+ },
+ "uc-live-01": {
+  "candidates": [
+   {
+    "key": "input:time@schedule",
+    "kind": "input",
+    "anchor": "schedule",
+    "q": "time empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "external:mail",
+    "kind": "external",
+    "anchor": "remind",
+    "q": "mail slow, fails or disagrees (asked once)",
+    "status": "open"
+   },
+   {
+    "key": "backout@remind",
+    "kind": "backout",
+    "anchor": "remind",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@join",
+    "kind": "silent",
+    "anchor": "join",
+    "q": "sam never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "missed"
+    ]
+   },
+   {
+    "key": "external:video@join",
+    "kind": "external",
+    "anchor": "join",
+    "q": "video slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "provider-down"
+    ]
+   },
+   {
+    "key": "external:video@attend",
+    "kind": "external",
+    "anchor": "attend",
+    "q": "video slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "connection-lost"
+    ]
+   },
+   {
+    "key": "backout@attend",
+    "kind": "backout",
+    "anchor": "attend",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "leaves-early"
+    ]
+   },
+   {
+    "key": "silent:ines@end",
+    "kind": "silent",
+    "anchor": "end",
+    "q": "ines never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "external:video@end",
+    "kind": "external",
+    "anchor": "end",
+    "q": "video slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "no-recording"
+    ]
+   },
+   {
+    "key": "agent:captioner@end",
+    "kind": "agent",
+    "anchor": "end",
+    "q": "captioner refuses, is wrong, partial, or silent",
+    "status": "open"
+   },
+   {
+    "key": "backout@end",
+    "kind": "backout",
+    "anchor": "end",
+    "q": "they back out or skip",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "mic-denied",
+   "live-captions",
+   "recording-ready"
+  ],
+  "stale": []
+ },
+ "uc-quiz-01": {
+  "candidates": [],
+  "unpredicted": [
+   "time-up",
+   "extra-time",
+   "closes-browser",
+   "second-device"
+  ],
+  "stale": []
+ },
+ "uc-quiz-02": {
+  "candidates": [
+   {
+    "key": "input:extra-time@add",
+    "kind": "input",
+    "anchor": "add",
+    "q": "extra-time empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "silent:sam@see",
+    "kind": "silent",
+    "anchor": "see",
+    "q": "sam never acts, or acts late",
+    "status": "open"
+   }
+  ],
+  "unpredicted": [
+   "mid-attempt",
+   "past-window",
+   "removed",
+   "ta-view"
+  ],
+  "stale": []
+ },
+ "uc-sub-01": {
+  "candidates": [
+   {
+    "key": "backout@start",
+    "kind": "backout",
+    "anchor": "start",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "external:idp",
+    "kind": "external",
+    "anchor": "auth",
+    "q": "idp slow, fails or disagrees (asked once)",
+    "status": "handled",
+    "ext": [
+     "idp-down"
+    ]
+   },
+   {
+    "key": "backout@auth",
+    "kind": "backout",
+    "anchor": "auth",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "gives-up"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-sub-02": {
+  "candidates": [
+   {
+    "key": "input:file@pick",
+    "kind": "input",
+    "anchor": "pick",
+    "q": "file empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad-file"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "cancel"
+  ],
+  "stale": []
+ }
+}

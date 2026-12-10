@@ -1,0 +1,407 @@
+{
+ "id": "uc-tx-01",
+ "title": "Review new transactions and fix categories",
+ "trigger": "New transactions have come in; some guessed categories are wrong.",
+ "outcome": "Every new transaction has the right category.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open Transactions, To review.",
+   "response": "New transactions show, each with a guessed category.",
+   "screen": "Transactions",
+   "actor": "priya",
+   "uses": [
+    "categoriser"
+   ]
+  },
+  {
+   "id": "look",
+   "action": "Open one with the wrong category.",
+   "response": "The detail shows merchant, amount, account, who paid and the category.",
+   "screen": "Transactions",
+   "ends": {
+    "screen": "Transaction detail"
+   }
+  },
+  {
+   "id": "fix",
+   "action": "Pick the right category.",
+   "response": "The category changes; budget totals move.",
+   "screen": "Category picker",
+   "ends": {
+    "screen": "Transaction detail"
+   },
+   "transitions": [
+    {
+     "object": "category",
+     "to": "confirmed"
+    }
+   ]
+  },
+  {
+   "id": "always",
+   "action": "Tick 'Always for this merchant'.",
+   "response": "A merchant rule is saved; past ones from that merchant change too.",
+   "screen": "Transaction detail",
+   "optional": true
+  },
+  {
+   "id": "done",
+   "action": "Mark all as reviewed.",
+   "response": "To review is empty.",
+   "screen": "Transactions",
+   "ends": {
+    "screen": "Transactions",
+    "screenState": "all-caught-up"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "none",
+   "at": "open",
+   "when": "There is nothing new.",
+   "steps": [
+    {
+     "id": "none-1",
+     "action": "Open To review.",
+     "response": "'All caught up.'",
+     "screen": "Transactions",
+     "screenState": "all-caught-up"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to do."
+   }
+  },
+  {
+   "id": "private",
+   "at": "open",
+   "when": "Some new ones are from the member's own private account.",
+   "steps": [
+    {
+     "id": "private-1",
+     "action": "Open To review.",
+     "response": "They show with a lock; nobody else sees them.",
+     "screen": "Transactions"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "on": "condition:private-account"
+  },
+  {
+   "id": "dup",
+   "at": "look",
+   "when": "The same purchase shows twice.",
+   "steps": [
+    {
+     "id": "dup-1",
+     "action": "Tap Duplicate, pick the one to keep.",
+     "response": "The other is hidden; totals drop.",
+     "screen": "Transaction detail",
+     "screenState": "duplicate",
+     "transitions": [
+      {
+       "object": "transaction",
+       "from": "posted",
+       "to": "hidden"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "pending",
+   "at": "look",
+   "when": "The transaction is still pending.",
+   "steps": [
+    {
+     "id": "pending-1",
+     "action": "Open it.",
+     "response": "It shows 'Pending: the amount may change'. A category set now carries over to the posted one.",
+     "screen": "Transaction detail",
+     "screenState": "pending"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "transaction": "pending"
+    }
+   }
+  },
+  {
+   "id": "refund",
+   "at": "look",
+   "when": "It is a refund.",
+   "steps": [
+    {
+     "id": "refund-1",
+     "action": "Tap 'Refund of', pick the original purchase.",
+     "response": "The refund takes the original's category and nets against it.",
+     "screen": "Transaction detail",
+     "screenState": "refund",
+     "transitions": [
+      {
+       "object": "transaction#original",
+       "from": "posted",
+       "to": "refunded"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "transaction#original": "posted"
+    }
+   }
+  },
+  {
+   "id": "foreign",
+   "at": "look",
+   "when": "It was paid in another currency.",
+   "steps": [
+    {
+     "id": "foreign-1",
+     "action": "Open it.",
+     "response": "It shows both amounts and the rate used; while pending the rate is an estimate.",
+     "screen": "Transaction detail",
+     "screenState": "foreign"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "transfer",
+   "at": "look",
+   "when": "It is a transfer between the household's own accounts.",
+   "steps": [
+    {
+     "id": "transfer-1",
+     "action": "Mark it as a transfer.",
+     "response": "It is left out of budgets.",
+     "screen": "Transaction detail",
+     "screenState": "transfer",
+     "transitions": [
+      {
+       "object": "transaction",
+       "from": "posted",
+       "to": "excluded"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "done"
+   }
+  },
+  {
+   "id": "two-cats",
+   "at": "fix",
+   "when": "One purchase covers two categories.",
+   "steps": [
+    {
+     "id": "two-cats-1",
+     "action": "Tap Split by category, give each part an amount.",
+     "response": "Each part counts in its own budget.",
+     "screen": "Category picker",
+     "screenState": "split"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "both",
+   "at": "fix",
+   "when": "Another member already changed the category.",
+   "steps": [
+    {
+     "id": "both-1",
+     "action": "Open it.",
+     "response": "It shows 'Dan set this to Groceries'. The last change wins; the history is kept.",
+     "screen": "Transaction detail",
+     "screenState": "changed-by-other"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "posted",
+   "at": "fix",
+   "when": "A pending one later posts with a different amount (a tip, a hotel hold).",
+   "steps": [
+    {
+     "id": "posted-1",
+     "action": "The bank posts the final amount.",
+     "response": "The app replaces the pending amount, keeps the category, and budget totals move.",
+     "screen": "Transaction detail",
+     "actor": "bank",
+     "viewer": "priya",
+     "transitions": [
+      {
+       "object": "transaction",
+       "from": "pending",
+       "to": "posted"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Posted amount in place."
+   },
+   "mode": "after",
+   "start": {
+    "objects": {
+     "transaction": "pending"
+    }
+   }
+  },
+  {
+   "id": "no-guess",
+   "at": "open",
+   "when": "The categoriser has no guess for a merchant it has not seen.",
+   "steps": [
+    {
+     "id": "no-guess-1",
+     "action": "Open To review.",
+     "response": "The transaction shows 'Uncategorised' at the top; it counts in no budget until someone picks."
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "objects": {
+     "category": "uncategorised"
+    }
+   },
+   "answers": [
+    "agent:categoriser@open"
+   ]
+  },
+  {
+   "id": "dropped",
+   "at": "look",
+   "when": "A pending one never posts: a hold is released.",
+   "steps": [
+    {
+     "id": "dropped-1",
+     "action": "The bank drops the pending transaction.",
+     "response": "It disappears from the list and from budget totals; a category or split set on it goes with it.",
+     "actor": "bank",
+     "viewer": "priya",
+     "screen": "Transactions",
+     "transitions": [
+      {
+       "object": "transaction",
+       "from": "pending",
+       "to": "dropped"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Gone."
+   },
+   "start": {
+    "objects": {
+     "transaction": "pending"
+    }
+   }
+  },
+  {
+   "id": "refund-rate",
+   "at": "look",
+   "when": "A purchase abroad is refunded at a different exchange rate.",
+   "steps": [
+    {
+     "id": "refund-rate-1",
+     "action": "Tap 'Refund of', pick the original.",
+     "response": "The two home amounts differ; the difference stays in the category as a small cost or gain, labelled Exchange difference.",
+     "screen": "Transaction detail",
+     "screenState": "refund"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "start": {
+    "conditions": {
+     "currency": "foreign"
+    }
+   }
+  },
+  {
+   "id": "restore",
+   "at": "dup-1",
+   "when": "It was not a duplicate after all (two coffees, same price).",
+   "steps": [
+    {
+     "id": "restore-1",
+     "action": "Open Hidden, tap Restore.",
+     "response": "The transaction is back and counts again.",
+     "screen": "Transaction detail",
+     "screenState": "hidden-duplicate",
+     "ends": {
+      "screen": "Transaction detail"
+     },
+     "transitions": [
+      {
+       "object": "transaction",
+       "from": "hidden",
+       "to": "posted"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Restored."
+   },
+   "mode": "after"
+  }
+ ],
+ "personas": [
+  "priya",
+  "dan"
+ ],
+ "start": {
+  "objects": {
+   "transaction": "posted",
+   "category": "guessed"
+  }
+ },
+ "decisions": {
+  "object:category:confirmed": {
+   "decision": "not-applicable",
+   "by": "claude",
+   "reason": "Same as the 'both' extension.",
+   "reviewed": false
+  },
+  "backout@always": {
+   "decision": "not-applicable",
+   "by": "claude",
+   "reason": "Not ticking it changes only this transaction.",
+   "reviewed": false
+  }
+ }
+}

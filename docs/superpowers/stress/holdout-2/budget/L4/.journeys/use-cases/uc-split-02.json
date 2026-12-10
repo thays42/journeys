@@ -1,0 +1,312 @@
+{
+ "id": "uc-split-02",
+ "title": "Settle up",
+ "trigger": "One member owes another after a few splits.",
+ "outcome": "The balance between them is zero.",
+ "steps": [
+  {
+   "id": "open",
+   "action": "Open Balances.",
+   "response": "It shows who owes whom, net.",
+   "screen": "Balances",
+   "actor": "priya"
+  },
+  {
+   "id": "start",
+   "action": "Tap Settle up with Dan.",
+   "response": "The amount and Dan's payment details show.",
+   "screen": "Balances",
+   "ends": {
+    "screen": "Settle up"
+   }
+  },
+  {
+   "id": "pay",
+   "action": "Pay Dan by bank transfer outside the app, then tap 'I've paid'.",
+   "response": "The balance shows 'Waiting for Dan to confirm'.",
+   "screen": "Settle up",
+   "ends": {
+    "screen": "Balances",
+    "screenState": "waiting"
+   },
+   "inputs": [
+    "amount"
+   ],
+   "uses": [
+    "push"
+   ],
+   "transitions": [
+    {
+     "object": "settlement",
+     "from": "none",
+     "to": "claimed"
+    }
+   ]
+  },
+  {
+   "id": "confirm",
+   "action": "Dan confirms he got it.",
+   "response": "The balance is zero; the splits are marked settled.",
+   "screen": "Balances",
+   "screenState": "to-confirm",
+   "ends": {
+    "screen": "Balances",
+    "screenState": "all-square"
+   },
+   "actor": "dan",
+   "transitions": [
+    {
+     "object": "settlement",
+     "from": "claimed",
+     "to": "confirmed"
+    },
+    {
+     "object": "split",
+     "from": "open",
+     "to": "settled"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "nothing",
+   "at": "open",
+   "when": "Nobody owes anything.",
+   "steps": [
+    {
+     "id": "nothing-1",
+     "action": "Open Balances.",
+     "response": "'All square.'",
+     "screen": "Balances",
+     "screenState": "all-square"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to do."
+   },
+   "start": {
+    "objects": {
+     "split": "settled"
+    }
+   }
+  },
+  {
+   "id": "ring",
+   "at": "start",
+   "when": "Three or four members owe each other in a ring.",
+   "steps": [
+    {
+     "id": "ring-1",
+     "action": "Open Balances.",
+     "response": "The app shows the fewest payments that clear everything.",
+     "screen": "Balances",
+     "screenState": "simplified"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "owed-marks",
+   "at": "start",
+   "when": "The member who is owed got the money and records it first.",
+   "steps": [
+    {
+     "id": "owed-marks-1",
+     "action": "Dan taps 'Priya paid me'.",
+     "response": "The balance is zero with no confirmation step.",
+     "screen": "Balances",
+     "ends": {
+      "screen": "Balances",
+      "screenState": "all-square"
+     },
+     "actor": "dan",
+     "transitions": [
+      {
+       "object": "settlement",
+       "from": "none",
+       "to": "confirmed"
+      },
+      {
+       "object": "split",
+       "from": "open",
+       "to": "settled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Settled."
+   }
+  },
+  {
+   "id": "partial",
+   "at": "pay",
+   "when": "The member pays only part.",
+   "steps": [
+    {
+     "id": "partial-1",
+     "action": "Change the amount before tapping paid.",
+     "response": "The balance drops by that much once confirmed.",
+     "screen": "Settle up",
+     "screenState": "partial"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "imported",
+   "at": "pay",
+   "when": "The transfer shows up as an imported transaction in both accounts.",
+   "steps": [
+    {
+     "id": "imported-1",
+     "action": "The app matches the transfer to the settlement.",
+     "response": "It is kept out of budgets, and the settlement is confirmed without Dan.",
+     "screen": "Balances",
+     "screenState": "all-square",
+     "actor": "system",
+     "viewer": "priya",
+     "uses": [
+      "aggregator"
+     ],
+     "transitions": [
+      {
+       "object": "settlement",
+       "from": "claimed",
+       "to": "confirmed"
+      },
+      {
+       "object": "split",
+       "from": "open",
+       "to": "settled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Settled by matching."
+   },
+   "mode": "after"
+  },
+  {
+   "id": "no-confirm",
+   "at": "confirm",
+   "when": "Dan does not confirm.",
+   "steps": [
+    {
+     "id": "no-confirm-1",
+     "action": "Wait a week.",
+     "response": "Dan is reminded; the payer sees 'Not confirmed yet'.",
+     "screen": "Balances",
+     "screenState": "waiting",
+     "actor": "clock",
+     "viewer": "priya",
+     "uses": [
+      "push"
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not settled yet."
+   }
+  },
+  {
+   "id": "not-received",
+   "at": "confirm",
+   "when": "Dan says he did not get it.",
+   "steps": [
+    {
+     "id": "not-received-1",
+     "action": "Dan taps 'Not received'.",
+     "response": "The balance goes back to owed; the payer is told.",
+     "screen": "Balances",
+     "screenState": "to-confirm",
+     "ends": {
+      "screen": "Balances"
+     },
+     "actor": "dan",
+     "transitions": [
+      {
+       "object": "settlement",
+       "from": "claimed",
+       "to": "rejected"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not settled."
+   }
+  },
+  {
+   "id": "new-split",
+   "at": "confirm",
+   "when": "A new split is added while the settlement waits.",
+   "steps": [
+    {
+     "id": "new-split-1",
+     "action": "Dan adds a split.",
+     "response": "The settlement covers only what was owed when it started; the new split starts a new balance.",
+     "screen": "Balances",
+     "screenState": "waiting",
+     "actor": "dan",
+     "transitions": [
+      {
+       "object": "split#new",
+       "from": "none",
+       "to": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "abroad",
+   "at": "pay",
+   "when": "The two are abroad and one pays the other back in the local currency.",
+   "steps": [
+    {
+     "id": "abroad-1",
+     "action": "Enter the amount paid and pick the currency.",
+     "response": "The app converts at the day rate and shows what is left, if anything.",
+     "screen": "Settle up",
+     "screenState": "currency",
+     "transitions": [
+      {
+       "object": "settlement",
+       "from": "none",
+       "to": "claimed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "on": "condition:currency=foreign"
+  }
+ ],
+ "personas": [
+  "priya",
+  "dan"
+ ],
+ "start": {
+  "objects": {
+   "split": "open",
+   "settlement": "none"
+  }
+ }
+}

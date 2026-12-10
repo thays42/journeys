@@ -1,0 +1,198 @@
+{
+ "id": "uc-course-02",
+ "title": "Set up an assignment with a rubric",
+ "trigger": "The course needs graded written work.",
+ "outcome": "Students see the assignment from its open date, with the rubric and the deadline.",
+ "steps": [
+  {
+   "id": "new",
+   "action": "Instructor adds an assignment to a module and writes the brief.",
+   "response": "The assignment is saved as a draft.",
+   "screen": "Course editor",
+   "ends": {
+    "screen": "Assignment editor"
+   },
+   "inputs": [
+    "brief"
+   ],
+   "transitions": [
+    {
+     "object": "assignment",
+     "to": "draft",
+     "from": "none"
+    }
+   ]
+  },
+  {
+   "id": "rubric",
+   "action": "Builds a rubric: criteria, levels and points.",
+   "response": "The rubric total is shown beside the assignment total.",
+   "screen": "Rubric builder",
+   "ends": {
+    "screen": "Assignment editor"
+   },
+   "inputs": [
+    "points"
+   ],
+   "optional": true
+  },
+  {
+   "id": "dates",
+   "action": "Sets the open date, the deadline and the late policy.",
+   "response": "The dates and the policy are shown as students will see them.",
+   "screen": "Assignment editor",
+   "screenState": "dates",
+   "inputs": [
+    "open-date",
+    "deadline"
+   ]
+  },
+  {
+   "id": "check",
+   "action": "Turns on the plagiarism check.",
+   "response": "Submissions will be sent to the plagiarism service.",
+   "screen": "Assignment editor",
+   "screenState": "dates",
+   "optional": true
+  },
+  {
+   "id": "publish",
+   "action": "Publishes the assignment.",
+   "response": "Students see it from the open date.",
+   "screen": "Assignment editor",
+   "ends": {
+    "screen": "Assignment editor",
+    "screenState": "published"
+   },
+   "transitions": [
+    {
+     "object": "assignment",
+     "to": "published",
+     "from": "draft"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "rubric-total",
+   "at": "rubric",
+   "when": "The rubric points do not add up to the assignment total.",
+   "steps": [
+    {
+     "id": "rubric-total_1",
+     "action": "Saves the rubric.",
+     "response": "The difference is shown; the rubric is not saved.",
+     "screen": "Rubric builder",
+     "ends": {
+      "screen": "Rubric builder",
+      "screenState": "total-differs"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "answers": [
+    "input:points@rubric"
+   ]
+  },
+  {
+   "id": "no-rubric",
+   "at": "rubric",
+   "when": "The instructor does not want a rubric.",
+   "steps": [
+    {
+     "id": "no-rubric_1",
+     "action": "Skips the rubric.",
+     "response": "The assignment will be graded with one mark and a comment.",
+     "screen": "Assignment editor"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "answers": [
+    "backout@rubric"
+   ]
+  },
+  {
+   "id": "bad-dates",
+   "at": "dates",
+   "when": "The deadline is before the open date or after the term ends.",
+   "steps": [
+    {
+     "id": "bad-dates_1",
+     "action": "Sets the dates.",
+     "response": "The dates are refused with the reason.",
+     "screen": "Assignment editor",
+     "screenState": "dates",
+     "ends": {
+      "screen": "Assignment editor",
+      "screenState": "dates-refused"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "answers": [
+    "input:deadline@dates"
+   ]
+  },
+  {
+   "id": "change-after-submissions",
+   "at": "publish",
+   "when": "The instructor changes the rubric or the deadline after students have submitted.",
+   "steps": [
+    {
+     "id": "change-after-submissions_1",
+     "action": "Edits the rubric or deadline.",
+     "response": "A warning says how many submissions exist; a later deadline is allowed, an earlier one is refused.",
+     "screen": "Assignment editor",
+     "screenState": "published",
+     "ends": {
+      "screen": "Assignment editor",
+      "screenState": "has-submissions"
+     }
+    },
+    {
+     "id": "change-after-submissions_2",
+     "action": "Confirms.",
+     "response": "Students are told what changed; grades already given with the old rubric are marked for re-grading.",
+     "screen": "Assignment editor",
+     "screenState": "has-submissions",
+     "ends": {
+      "screen": "Assignment editor",
+      "screenState": "published"
+     },
+     "transitions": [
+      {
+       "object": "assignment",
+       "to": "open",
+       "from": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Changed."
+   },
+   "mode": "after",
+   "start": {
+    "objects": {
+     "assignment": "open"
+    }
+   }
+  }
+ ],
+ "personas": [
+  "ines"
+ ],
+ "start": {
+  "objects": {
+   "assignment": "none"
+  }
+ }
+}

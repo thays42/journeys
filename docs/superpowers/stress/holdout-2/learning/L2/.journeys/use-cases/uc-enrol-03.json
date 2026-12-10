@@ -1,0 +1,146 @@
+{
+ "id": "uc-enrol-03",
+ "title": "Drop a course mid-term",
+ "trigger": "A student withdraws from the course with the university.",
+ "outcome": "The student no longer has access; their work is kept for the record.",
+ "steps": [
+  {
+   "id": "drop",
+   "action": "The registration system reports that the student dropped.",
+   "response": "The enrolment is marked dropped with the date.",
+   "actor": "registration",
+   "viewer": "sam"
+  },
+  {
+   "id": "lock",
+   "action": "The platform ends the student's access.",
+   "response": "The course leaves their dashboard; their submissions and grades are kept.",
+   "screen": "Dashboard",
+   "actor": "system"
+  },
+  {
+   "id": "roster",
+   "action": "The instructor opens the roster.",
+   "response": "The student is shown as dropped; they are left out of grading queues and of the final grade sync.",
+   "screen": "Roster",
+   "screenState": "student-dropped",
+   "actor": "ines"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "mid-quiz",
+   "at": "lock",
+   "when": "The student is in a timed quiz when the drop arrives.",
+   "steps": [
+    {
+     "id": "mid-quiz_1",
+     "action": "The platform ends access.",
+     "response": "The attempt is left to finish; access ends when it is submitted.",
+     "screen": "Quiz attempt"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "re-enrol",
+   "at": "lock",
+   "when": "The student re-registers before the add/drop date.",
+   "steps": [
+    {
+     "id": "re-enrol_1",
+     "action": "The registration system sends the roster with the student on it again.",
+     "response": "Access returns with all their work and deadlines as they were.",
+     "screen": "Dashboard",
+     "actor": "registration"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Back in."
+   }
+  },
+  {
+   "id": "code-student",
+   "at": "drop",
+   "when": "The student joined by invite code and is not in registration.",
+   "steps": [
+    {
+     "id": "code-student_1",
+     "action": "The student chooses Leave course.",
+     "response": "They are asked to confirm; the enrolment is marked dropped.",
+     "screen": "Course home",
+     "ends": {
+      "screen": "Dashboard"
+     },
+     "actor": "sam"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "forum-posts",
+   "at": "lock",
+   "when": "The student has forum posts.",
+   "steps": [
+    {
+     "id": "forum-posts_1",
+     "action": "The platform ends access.",
+     "response": "Posts stay, shown as by a former student.",
+     "screen": "Thread"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "instructor-removes",
+   "at": "drop",
+   "when": "The instructor removes a student (a guest who should not be there).",
+   "steps": [
+    {
+     "id": "instructor-removes_1",
+     "action": "The instructor removes the student from the roster.",
+     "response": "The enrolment is marked removed; a registered student cannot be removed this way.",
+     "screen": "Roster",
+     "ends": {
+      "screen": "Roster",
+      "screenState": "student-dropped"
+     },
+     "actor": "ines"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "opens-old-link",
+   "at": "lock",
+   "when": "The student opens a link to the course after dropping.",
+   "steps": [
+    {
+     "id": "opens-old-link_1",
+     "action": "Opens the link.",
+     "response": "A page says their access ended on the drop date and what they can still get (their own submissions and grades, as a download).",
+     "screen": "Course home",
+     "screenState": "access-ended",
+     "actor": "sam"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Knows why."
+   }
+  }
+ ],
+ "personas": [
+  "sam",
+  "ines"
+ ]
+}

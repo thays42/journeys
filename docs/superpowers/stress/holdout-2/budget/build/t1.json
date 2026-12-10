@@ -1,0 +1,1740 @@
+{
+ "uc-accounts-01": {
+  "candidates": [
+   {
+    "key": "object:account:private",
+    "kind": "object",
+    "anchor": "choose",
+    "q": "other way out: account none -> private",
+    "status": "handled",
+    "ext": [
+     "private"
+    ]
+   },
+   {
+    "key": "object:transaction:pending",
+    "kind": "object",
+    "anchor": "import",
+    "q": "other way out: transaction none -> pending",
+    "status": "rule",
+    "rule": "r-pending"
+   },
+   {
+    "key": "object:category:uncategorised",
+    "kind": "object",
+    "anchor": "import",
+    "q": "other way out: category none -> uncategorised",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:connection:expired",
+    "kind": "object",
+    "anchor": "consent",
+    "q": "while held: connection active -> expired (timer)",
+    "status": "open"
+   },
+   {
+    "key": "object:connection:revoked",
+    "kind": "object",
+    "anchor": "consent",
+    "q": "while held: connection active -> revoked (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:account:closed",
+    "kind": "object",
+    "anchor": "choose",
+    "q": "while held: account shared -> closed (external)",
+    "status": "open"
+   },
+   {
+    "key": "object:account:none",
+    "kind": "object",
+    "anchor": "choose",
+    "q": "while held: account shared -> none (actor)",
+    "status": "open"
+   },
+   {
+    "key": "object:transaction:hidden",
+    "kind": "object",
+    "anchor": "import",
+    "q": "while held: transaction posted -> hidden (actor)",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:transaction:excluded",
+    "kind": "object",
+    "anchor": "import",
+    "q": "while held: transaction posted -> excluded (actor)",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:transaction:refunded",
+    "kind": "object",
+    "anchor": "import",
+    "q": "while held: transaction posted -> refunded (external)",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:category:confirmed",
+    "kind": "object",
+    "anchor": "import",
+    "q": "while held: category guessed -> confirmed (actor)",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "add",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "rule",
+    "rule": "r-last-write"
+   },
+   {
+    "key": "condition:currency=foreign",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Currency of the transaction = foreign",
+    "status": "rule",
+    "rule": "r-foreign"
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "rule",
+    "rule": "r-private"
+   },
+   {
+    "key": "external:aggregator@bank",
+    "kind": "external",
+    "anchor": "bank",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "agg-down"
+    ]
+   },
+   {
+    "key": "external:bank@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "bank slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "agg-down"
+    ]
+   },
+   {
+    "key": "external:aggregator@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "agg-down"
+    ]
+   },
+   {
+    "key": "backout@consent",
+    "kind": "backout",
+    "anchor": "consent",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "cancel"
+    ]
+   },
+   {
+    "key": "external:aggregator@import",
+    "kind": "external",
+    "anchor": "import",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "slow"
+    ]
+   },
+   {
+    "key": "agent:categoriser@import",
+    "kind": "agent",
+    "anchor": "import",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "rule",
+    "rule": "r-guess"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "no-bank"
+  ],
+  "stale": []
+ },
+ "uc-accounts-02": {
+  "candidates": [
+   {
+    "key": "object:connection:revoked",
+    "kind": "object",
+    "anchor": "expire",
+    "q": "other way out: connection active -> revoked",
+    "status": "handled",
+    "ext": [
+     "revoked"
+    ]
+   },
+   {
+    "key": "object:transaction:pending",
+    "kind": "object",
+    "anchor": "backfill",
+    "q": "other way out: transaction none -> pending",
+    "status": "rule",
+    "rule": "r-pending"
+   },
+   {
+    "key": "object:category:uncategorised",
+    "kind": "object",
+    "anchor": "backfill",
+    "q": "other way out: category none -> uncategorised",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:account:private",
+    "kind": "object",
+    "anchor": "expire",
+    "q": "already moved: account may be private, not shared, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:account:closed",
+    "kind": "object",
+    "anchor": "expire",
+    "q": "already moved: account may be closed, not shared, at the start",
+    "status": "handled",
+    "ext": [
+     "closed"
+    ]
+   },
+   {
+    "key": "object:account:none",
+    "kind": "object",
+    "anchor": "expire",
+    "q": "already moved: account may be none, not shared, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:transaction:refunded",
+    "kind": "object",
+    "anchor": "backfill",
+    "q": "while held: transaction posted -> refunded (external)",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:connection:expired",
+    "kind": "object",
+    "anchor": "expire",
+    "q": "already there: already expired",
+    "status": "handled",
+    "ext": [
+     "refused",
+     "no-push"
+    ]
+   },
+   {
+    "key": "after:transaction:hidden",
+    "kind": "after",
+    "anchor": "backfill",
+    "q": "afterwards they change it: transaction posted -> hidden",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "after:transaction:excluded",
+    "kind": "after",
+    "anchor": "backfill",
+    "q": "afterwards they change it: transaction posted -> excluded",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "after:category:confirmed",
+    "kind": "after",
+    "anchor": "backfill",
+    "q": "afterwards they change it: category guessed -> confirmed",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "expire",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:notifications-off",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Notifications are off or denied",
+    "status": "handled",
+    "ext": [
+     "no-push"
+    ]
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "rule",
+    "rule": "r-last-write"
+   },
+   {
+    "key": "condition:currency=foreign",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Currency of the transaction = foreign",
+    "status": "rule",
+    "rule": "r-foreign"
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "rule",
+    "rule": "r-private"
+   },
+   {
+    "key": "external:aggregator@expire",
+    "kind": "external",
+    "anchor": "expire",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-aggregator"
+   },
+   {
+    "key": "external:push@notify",
+    "kind": "external",
+    "anchor": "notify",
+    "q": "push slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "backout@notify",
+    "kind": "backout",
+    "anchor": "notify",
+    "q": "they back out or skip",
+    "status": "rule",
+    "rule": "r-notice-ignored"
+   },
+   {
+    "key": "silent:dan@open",
+    "kind": "silent",
+    "anchor": "open",
+    "q": "dan never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "ignored"
+    ]
+   },
+   {
+    "key": "backout@open",
+    "kind": "backout",
+    "anchor": "open",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "ignored"
+    ]
+   },
+   {
+    "key": "external:bank@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "bank slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "refused"
+    ]
+   },
+   {
+    "key": "external:aggregator@consent",
+    "kind": "external",
+    "anchor": "consent",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "refused"
+    ]
+   },
+   {
+    "key": "backout@consent",
+    "kind": "backout",
+    "anchor": "consent",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "refused"
+    ]
+   },
+   {
+    "key": "external:aggregator@backfill",
+    "kind": "external",
+    "anchor": "backfill",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "gap"
+    ]
+   },
+   {
+    "key": "agent:categoriser@backfill",
+    "kind": "agent",
+    "anchor": "backfill",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "rule",
+    "rule": "r-guess"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "early",
+   "dupes"
+  ],
+  "stale": []
+ },
+ "uc-accounts-03": {
+  "candidates": [
+   {
+    "key": "object:account:closed",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: account shared -> closed",
+    "status": "open"
+   },
+   {
+    "key": "object:account:none",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: account shared -> none",
+    "status": "open"
+   },
+   {
+    "key": "object:account:private",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "already there: already private",
+    "status": "handled",
+    "ext": [
+     "share"
+    ]
+   },
+   {
+    "key": "reverse:account:private>shared",
+    "kind": "reverse",
+    "anchor": "confirm",
+    "q": "they take it back: account private -> shared",
+    "status": "handled",
+    "ext": [
+     "share"
+    ]
+   },
+   {
+    "key": "after:account:shared",
+    "kind": "after",
+    "anchor": "confirm",
+    "q": "afterwards they change it: account private -> shared",
+    "status": "handled",
+    "ext": [
+     "share"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "open",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "backout@confirm",
+    "kind": "backout",
+    "anchor": "confirm",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "back-out"
+    ]
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "budgets",
+   "admin"
+  ],
+  "stale": []
+ },
+ "uc-bills-01": {
+  "candidates": [
+   {
+    "key": "object:bill:overdue",
+    "kind": "object",
+    "anchor": "pay",
+    "q": "other way out: bill planned -> overdue",
+    "status": "handled",
+    "ext": [
+     "overdue"
+    ]
+   },
+   {
+    "key": "object:bill:ended",
+    "kind": "object",
+    "anchor": "pay",
+    "q": "other way out: bill planned -> ended",
+    "status": "handled",
+    "ext": [
+     "stop"
+    ]
+   },
+   {
+    "key": "object:bill:paid",
+    "kind": "object",
+    "anchor": "next",
+    "q": "while held: bill planned -> paid (derived/actor)",
+    "status": "handled",
+    "ext": [
+     "by-hand",
+     "private",
+     "late"
+    ]
+   },
+   {
+    "key": "reverse:bill:paid>planned",
+    "kind": "reverse",
+    "anchor": "pay",
+    "q": "they take it back: bill paid -> planned",
+    "status": "handled",
+    "ext": [
+     "unmatch"
+    ]
+   },
+   {
+    "key": "after:bill:planned",
+    "kind": "after",
+    "anchor": "next",
+    "q": "afterwards they change it: bill paid -> planned",
+    "status": "handled",
+    "ext": [
+     "unmatch"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "add",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:notifications-off",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Notifications are off or denied",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "condition:no-data",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "First run: nothing linked or set up yet",
+    "status": "handled",
+    "ext": [
+     "first"
+    ]
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "rule",
+    "rule": "r-last-write"
+   },
+   {
+    "key": "condition:out-of-date",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "An account that feeds this has an expired connection",
+    "status": "handled",
+    "ext": [
+     "stale"
+    ]
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "handled",
+    "ext": [
+     "private"
+    ]
+   },
+   {
+    "key": "input:name@details",
+    "kind": "input",
+    "anchor": "details",
+    "q": "name empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad"
+    ]
+   },
+   {
+    "key": "input:amount@details",
+    "kind": "input",
+    "anchor": "details",
+    "q": "amount empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad"
+    ]
+   },
+   {
+    "key": "input:due-date@details",
+    "kind": "input",
+    "anchor": "details",
+    "q": "due-date empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad"
+    ]
+   },
+   {
+    "key": "external:push@remind",
+    "kind": "external",
+    "anchor": "remind",
+    "q": "push slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "backout@remind",
+    "kind": "backout",
+    "anchor": "remind",
+    "q": "they back out or skip",
+    "status": "rule",
+    "rule": "r-notice-ignored"
+   },
+   {
+    "key": "external:aggregator@pay",
+    "kind": "external",
+    "anchor": "pay",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-aggregator"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "suggest"
+  ],
+  "stale": []
+ },
+ "uc-budget-01": {
+  "candidates": [
+   {
+    "key": "object:budget:over",
+    "kind": "object",
+    "anchor": "save",
+    "q": "other way out: budget none -> over",
+    "status": "handled",
+    "ext": [
+     "already-over"
+    ]
+   },
+   {
+    "key": "object:budget:close",
+    "kind": "object",
+    "anchor": "save",
+    "q": "while held: budget under -> close (derived)",
+    "status": "open"
+   },
+   {
+    "key": "object:budget:under",
+    "kind": "object",
+    "anchor": "save",
+    "q": "while held: budget under -> under (actor)",
+    "status": "handled",
+    "ext": [
+     "exists"
+    ]
+   },
+   {
+    "key": "reverse:budget:under>none",
+    "kind": "reverse",
+    "anchor": "save",
+    "q": "they take it back: budget under -> none",
+    "status": "handled",
+    "ext": [
+     "remove"
+    ]
+   },
+   {
+    "key": "after:budget:none",
+    "kind": "after",
+    "anchor": "save",
+    "q": "afterwards they change it: budget under -> none",
+    "status": "handled",
+    "ext": [
+     "remove"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "open",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:no-data",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "First run: nothing linked or set up yet",
+    "status": "handled",
+    "ext": [
+     "first"
+    ]
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "handled",
+    "ext": [
+     "both"
+    ]
+   },
+   {
+    "key": "condition:out-of-date",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "An account that feeds this has an expired connection",
+    "status": "rule",
+    "rule": "r-out-of-date"
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "handled",
+    "ext": [
+     "private-spend"
+    ]
+   },
+   {
+    "key": "input:amount@amount",
+    "kind": "input",
+    "anchor": "amount",
+    "q": "amount empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad"
+    ]
+   },
+   {
+    "key": "backout@alert",
+    "kind": "backout",
+    "anchor": "alert",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-budget-02": {
+  "candidates": [
+   {
+    "key": "object:transaction:pending",
+    "kind": "object",
+    "anchor": "import",
+    "q": "other way out: transaction none -> pending",
+    "status": "rule",
+    "rule": "r-pending"
+   },
+   {
+    "key": "object:budget:over",
+    "kind": "object",
+    "anchor": "import",
+    "q": "other way out: budget under -> over",
+    "status": "handled",
+    "ext": [
+     "over",
+     "over-later"
+    ]
+   },
+   {
+    "key": "object:budget:under",
+    "kind": "object",
+    "anchor": "import",
+    "q": "other way out: budget under -> under",
+    "status": "handled",
+    "ext": [
+     "drops",
+     "month-end"
+    ]
+   },
+   {
+    "key": "object:budget:none",
+    "kind": "object",
+    "anchor": "import",
+    "q": "other way out: budget under -> none",
+    "status": "open"
+   },
+   {
+    "key": "object:transaction:refunded",
+    "kind": "object",
+    "anchor": "import",
+    "q": "while held: transaction posted -> refunded (external)",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "object:budget:close",
+    "kind": "object",
+    "anchor": "import",
+    "q": "not yet: budget may still be close, not under",
+    "status": "open"
+   },
+   {
+    "key": "after:transaction:hidden",
+    "kind": "after",
+    "anchor": "act",
+    "q": "afterwards they change it: transaction posted -> hidden",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "after:transaction:excluded",
+    "kind": "after",
+    "anchor": "act",
+    "q": "afterwards they change it: transaction posted -> excluded",
+    "status": "rule",
+    "rule": "r-after-import"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "import",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:notifications-off",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Notifications are off or denied",
+    "status": "handled",
+    "ext": [
+     "muted"
+    ]
+   },
+   {
+    "key": "condition:no-data",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "First run: nothing linked or set up yet",
+    "status": "rule",
+    "rule": "r-no-data"
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "rule",
+    "rule": "r-last-write"
+   },
+   {
+    "key": "condition:out-of-date",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "An account that feeds this has an expired connection",
+    "status": "rule",
+    "rule": "r-out-of-date"
+   },
+   {
+    "key": "condition:currency=foreign",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Currency of the transaction = foreign",
+    "status": "rule",
+    "rule": "r-foreign"
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "handled",
+    "ext": [
+     "private"
+    ]
+   },
+   {
+    "key": "external:aggregator@import",
+    "kind": "external",
+    "anchor": "import",
+    "q": "aggregator slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-aggregator"
+   },
+   {
+    "key": "agent:categoriser@import",
+    "kind": "agent",
+    "anchor": "import",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "handled",
+    "ext": [
+     "wrong"
+    ]
+   },
+   {
+    "key": "external:push@alert",
+    "kind": "external",
+    "anchor": "alert",
+    "q": "push slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "backout@alert",
+    "kind": "backout",
+    "anchor": "alert",
+    "q": "they back out or skip",
+    "status": "rule",
+    "rule": "r-notice-ignored"
+   },
+   {
+    "key": "backout@open",
+    "kind": "backout",
+    "anchor": "open",
+    "q": "they back out or skip",
+    "status": "rule",
+    "rule": "r-notice-ignored"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "storm"
+  ],
+  "stale": []
+ },
+ "uc-household-01": {
+  "candidates": [
+   {
+    "key": "object:invite:expired",
+    "kind": "object",
+    "anchor": "join",
+    "q": "other way out: invite sent -> expired",
+    "status": "handled",
+    "ext": [
+     "no-answer",
+     "expired-link"
+    ]
+   },
+   {
+    "key": "object:invite:cancelled",
+    "kind": "object",
+    "anchor": "join",
+    "q": "other way out: invite sent -> cancelled",
+    "status": "handled",
+    "ext": [
+     "cancel"
+    ]
+   },
+   {
+    "key": "object:invite:declined",
+    "kind": "object",
+    "anchor": "join",
+    "q": "other way out: invite sent -> declined",
+    "status": "handled",
+    "ext": [
+     "decline"
+    ]
+   },
+   {
+    "key": "after:member:admin",
+    "kind": "after",
+    "anchor": "link",
+    "q": "afterwards they change it: member member -> admin",
+    "status": "open"
+   },
+   {
+    "key": "after:member:gone",
+    "kind": "after",
+    "anchor": "link",
+    "q": "afterwards they change it: member member -> gone",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "link",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "variant:account:existing",
+    "kind": "variant",
+    "anchor": "uc",
+    "q": "account = existing",
+    "status": "handled",
+    "ext": [
+     "has-account"
+    ]
+   },
+   {
+    "key": "permission:admin@open",
+    "kind": "permission",
+    "anchor": "open",
+    "q": "someone without admin",
+    "status": "handled",
+    "ext": [
+     "not-admin"
+    ]
+   },
+   {
+    "key": "external:email@email",
+    "kind": "external",
+    "anchor": "email",
+    "q": "email slow, fails or disagrees",
+    "status": "handled",
+    "ext": [
+     "bounced"
+    ]
+   },
+   {
+    "key": "input:email@email",
+    "kind": "input",
+    "anchor": "email",
+    "q": "email empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "bad"
+    ]
+   },
+   {
+    "key": "silent:noor@accept",
+    "kind": "silent",
+    "anchor": "accept",
+    "q": "noor never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-answer"
+    ]
+   },
+   {
+    "key": "input:name@accept",
+    "kind": "input",
+    "anchor": "accept",
+    "q": "name empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "input:password@accept",
+    "kind": "input",
+    "anchor": "accept",
+    "q": "password empty, out of range or malformed",
+    "status": "open"
+   },
+   {
+    "key": "backout@link",
+    "kind": "backout",
+    "anchor": "link",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [],
+  "stale": []
+ },
+ "uc-household-02": {
+  "candidates": [
+   {
+    "key": "object:member:admin",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: member member -> admin",
+    "status": "handled",
+    "ext": [
+     "last-admin",
+     "hand-over"
+    ]
+   },
+   {
+    "key": "object:connection:expired",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: connection active -> expired",
+    "status": "open"
+   },
+   {
+    "key": "object:connection:revoked",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: connection active -> revoked",
+    "status": "open"
+   },
+   {
+    "key": "object:account:private",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: account shared -> private",
+    "status": "open"
+   },
+   {
+    "key": "object:account:closed",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: account shared -> closed",
+    "status": "open"
+   },
+   {
+    "key": "object:member:gone",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "already there: already gone",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "told",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "permission:admin@open",
+    "kind": "permission",
+    "anchor": "open",
+    "q": "someone without admin",
+    "status": "handled",
+    "ext": [
+     "self"
+    ]
+   },
+   {
+    "key": "backout@confirm",
+    "kind": "backout",
+    "anchor": "confirm",
+    "q": "they back out or skip",
+    "status": "handled",
+    "ext": [
+     "back-out"
+    ]
+   },
+   {
+    "key": "external:email@told",
+    "kind": "external",
+    "anchor": "told",
+    "q": "email slow, fails or disagrees",
+    "status": "open"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "joint",
+   "back"
+  ],
+  "stale": []
+ },
+ "uc-split-01": {
+  "candidates": [
+   {
+    "key": "object:transaction:hidden",
+    "kind": "object",
+    "anchor": "pick",
+    "q": "already moved: transaction may be hidden, not posted, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:transaction:excluded",
+    "kind": "object",
+    "anchor": "pick",
+    "q": "already moved: transaction may be excluded, not posted, at the start",
+    "status": "open"
+   },
+   {
+    "key": "object:transaction:refunded",
+    "kind": "object",
+    "anchor": "pick",
+    "q": "already moved: transaction may be refunded, not posted, at the start",
+    "status": "handled",
+    "ext": [
+     "refunded"
+    ]
+   },
+   {
+    "key": "object:transaction:pending",
+    "kind": "object",
+    "anchor": "pick",
+    "q": "not yet: transaction may still be pending, not posted",
+    "status": "handled",
+    "ext": [
+     "pending"
+    ]
+   },
+   {
+    "key": "reverse:split:open>none",
+    "kind": "reverse",
+    "anchor": "save",
+    "q": "they take it back: split open -> none",
+    "status": "handled",
+    "ext": [
+     "edit"
+    ]
+   },
+   {
+    "key": "after:split:disputed",
+    "kind": "after",
+    "anchor": "seen",
+    "q": "afterwards they change it: split open -> disputed",
+    "status": "handled",
+    "ext": [
+     "dispute"
+    ]
+   },
+   {
+    "key": "after:split:none",
+    "kind": "after",
+    "anchor": "seen",
+    "q": "afterwards they change it: split open -> none",
+    "status": "handled",
+    "ext": [
+     "edit"
+    ]
+   },
+   {
+    "key": "after:split:settled",
+    "kind": "after",
+    "anchor": "seen",
+    "q": "afterwards they change it: split open -> settled",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "pick",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:notifications-off",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Notifications are off or denied",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "condition:no-data",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "First run: nothing linked or set up yet",
+    "status": "rule",
+    "rule": "r-no-data"
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "rule",
+    "rule": "r-last-write"
+   },
+   {
+    "key": "condition:currency=foreign",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Currency of the transaction = foreign",
+    "status": "handled",
+    "ext": [
+     "foreign"
+    ]
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "handled",
+    "ext": [
+     "private"
+    ]
+   },
+   {
+    "key": "condition:members=three-four",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Household size = three-four",
+    "status": "open"
+   },
+   {
+    "key": "input:shares@who",
+    "kind": "input",
+    "anchor": "who",
+    "q": "shares empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "sum"
+    ]
+   },
+   {
+    "key": "external:push@save",
+    "kind": "external",
+    "anchor": "save",
+    "q": "push slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "silent:dan@seen",
+    "kind": "silent",
+    "anchor": "seen",
+    "q": "dan never acts, or acts late",
+    "status": "open"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   },
+   {
+    "key": "object:split:disputed",
+    "kind": "object",
+    "anchor": "seen",
+    "q": "Balances shows disputed",
+    "status": "handled",
+    "ext": [
+     "dispute"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "cash",
+   "resolve"
+  ],
+  "stale": []
+ },
+ "uc-split-02": {
+  "candidates": [
+   {
+    "key": "object:settlement:confirmed",
+    "kind": "object",
+    "anchor": "pay",
+    "q": "other way out: settlement none -> confirmed",
+    "status": "handled",
+    "ext": [
+     "owed-marks",
+     "imported",
+     "both-mark"
+    ]
+   },
+   {
+    "key": "object:settlement:rejected",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: settlement claimed -> rejected",
+    "status": "handled",
+    "ext": [
+     "not-received"
+    ]
+   },
+   {
+    "key": "object:split:disputed",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: split open -> disputed",
+    "status": "handled",
+    "ext": [
+     "disputed"
+    ]
+   },
+   {
+    "key": "object:split:open",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: split open -> open",
+    "status": "handled",
+    "ext": [
+     "new-split"
+    ]
+   },
+   {
+    "key": "object:split:none",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "other way out: split open -> none",
+    "status": "open"
+   },
+   {
+    "key": "object:split:settled",
+    "kind": "object",
+    "anchor": "confirm",
+    "q": "not yet: split may still be settled, not open",
+    "status": "handled",
+    "ext": [
+     "nothing",
+     "owed-marks",
+     "imported",
+     "both-mark"
+    ]
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "open",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:notifications-off",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Notifications are off or denied",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "condition:no-data",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "First run: nothing linked or set up yet",
+    "status": "rule",
+    "rule": "r-no-data"
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "handled",
+    "ext": [
+     "both-mark"
+    ]
+   },
+   {
+    "key": "condition:currency=foreign",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Currency of the transaction = foreign",
+    "status": "handled",
+    "ext": [
+     "abroad"
+    ]
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "rule",
+    "rule": "r-private"
+   },
+   {
+    "key": "condition:members=three-four",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Household size = three-four",
+    "status": "handled",
+    "ext": [
+     "ring"
+    ]
+   },
+   {
+    "key": "external:push@pay",
+    "kind": "external",
+    "anchor": "pay",
+    "q": "push slow, fails or disagrees",
+    "status": "rule",
+    "rule": "r-push"
+   },
+   {
+    "key": "input:amount@pay",
+    "kind": "input",
+    "anchor": "pay",
+    "q": "amount empty, out of range or malformed",
+    "status": "handled",
+    "ext": [
+     "partial"
+    ]
+   },
+   {
+    "key": "silent:dan@confirm",
+    "kind": "silent",
+    "anchor": "confirm",
+    "q": "dan never acts, or acts late",
+    "status": "handled",
+    "ext": [
+     "no-confirm"
+    ]
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "pay-again"
+  ],
+  "stale": []
+ },
+ "uc-tx-01": {
+  "candidates": [
+   {
+    "key": "object:transaction:hidden",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: transaction may be hidden, not posted, at the start",
+    "status": "handled",
+    "ext": [
+     "dup"
+    ]
+   },
+   {
+    "key": "object:transaction:excluded",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: transaction may be excluded, not posted, at the start",
+    "status": "handled",
+    "ext": [
+     "transfer"
+    ]
+   },
+   {
+    "key": "object:transaction:refunded",
+    "kind": "object",
+    "anchor": "open",
+    "q": "already moved: transaction may be refunded, not posted, at the start",
+    "status": "handled",
+    "ext": [
+     "refund"
+    ]
+   },
+   {
+    "key": "object:transaction:pending",
+    "kind": "object",
+    "anchor": "open",
+    "q": "not yet: transaction may still be pending, not posted",
+    "status": "handled",
+    "ext": [
+     "pending",
+     "posted",
+     "dropped"
+    ]
+   },
+   {
+    "key": "object:category:confirmed",
+    "kind": "object",
+    "anchor": "fix",
+    "q": "already there: already confirmed",
+    "status": "open"
+   },
+   {
+    "key": "condition:offline",
+    "kind": "condition",
+    "anchor": "open",
+    "q": "No connection on the phone",
+    "status": "rule",
+    "rule": "r-offline"
+   },
+   {
+    "key": "condition:no-data",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "First run: nothing linked or set up yet",
+    "status": "rule",
+    "rule": "r-no-data"
+   },
+   {
+    "key": "condition:changed-elsewhere",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Another member or device changes the same thing",
+    "status": "handled",
+    "ext": [
+     "both"
+    ]
+   },
+   {
+    "key": "condition:currency=foreign",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "Currency of the transaction = foreign",
+    "status": "handled",
+    "ext": [
+     "foreign"
+    ]
+   },
+   {
+    "key": "condition:private-account",
+    "kind": "condition",
+    "anchor": "uc",
+    "q": "The money moved through a private account",
+    "status": "handled",
+    "ext": [
+     "private"
+    ]
+   },
+   {
+    "key": "agent:categoriser@open",
+    "kind": "agent",
+    "anchor": "open",
+    "q": "categoriser refuses, is wrong, partial, or silent",
+    "status": "handled",
+    "ext": [
+     "no-guess"
+    ]
+   },
+   {
+    "key": "backout@always",
+    "kind": "backout",
+    "anchor": "always",
+    "q": "they back out or skip",
+    "status": "open"
+   },
+   {
+    "key": "extension:signed-out",
+    "kind": "extension",
+    "anchor": "band",
+    "q": "The session has expired.",
+    "status": "handled",
+    "ext": [
+     "signed-out"
+    ]
+   }
+  ],
+  "unpredicted": [
+   "none",
+   "restore"
+  ],
+  "stale": []
+ }
+}
