@@ -11,3 +11,5 @@ Product models written by agents to test the product model spec
 `derive2.py` and `derive3.py` are reference scripts for the rev 2 and rev 3 candidate rules:
 `python3 derive3.py <model folder> [--uc ID] [--verbose] [--json]`.
 Test material, not product code.
+- Holdout 1 (spec rev 4): `holdout-1/` (calculator, strava, delivery; `before/` written blind), judged in `holdout-1/judge.md`.
+- `derive5.py` is the rev 5 rule (screen questions once per screen, layers, reference checks). `cmp45.py <models>` compares rev 4 and rev 5.

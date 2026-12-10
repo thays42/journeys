@@ -1,0 +1,199 @@
+{
+ "id": "uc-order-01",
+ "title": "Cancel an order",
+ "goal": "put-right",
+ "origin": "brief",
+ "trigger": "Plans changed, or the order was a mistake.",
+ "outcome": "The order is stopped and Maya knows what, if anything, she pays.",
+ "frequency": {
+  "cadence": "rarely"
+ },
+ "start": {
+  "objects": {
+   "order": "placed",
+   "payment": "authorized"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "actor": "customer",
+   "action": "On the status screen, tap Cancel order.",
+   "response": "\"Cancel for free? Luigi's hasn't started yet.\"",
+   "screen": "Order status",
+   "objects": [
+    "order"
+   ],
+   "ends": {
+    "screen": "Cancel order"
+   }
+  },
+  {
+   "id": "confirm",
+   "action": "Confirm.",
+   "response": "The order is cancelled; the hold on the card is released; the restaurant's ticket disappears.",
+   "screen": "Cancel order",
+   "uses": [
+    "payments"
+   ],
+   "ends": {
+    "screen": "Order status",
+    "screenState": "cancelled"
+   },
+   "transitions": [
+    {
+     "object": "order",
+     "from": "placed",
+     "to": "cancelled"
+    },
+    {
+     "object": "payment",
+     "from": "authorized",
+     "to": "voided"
+    }
+   ],
+   "views": [
+    {
+     "viewer": "restaurant",
+     "surface": "tablet",
+     "screen": "Order ticket",
+     "screenState": "cancelled"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "cooking",
+   "at": "open",
+   "when": "The restaurant has already accepted and started cooking.",
+   "start": {
+    "objects": {
+     "order": "accepted"
+    }
+   },
+   "steps": [
+    {
+     "id": "k1",
+     "action": "Tap Cancel order.",
+     "response": "\"Luigi's is already making your food. If you cancel you'll be charged 21.00 for the food; fees and tip are returned.\"",
+     "screen": "Order status",
+     "screenState": "preparing",
+     "ends": {
+      "screen": "Cancel order",
+      "screenState": "fee-warning"
+     }
+    },
+    {
+     "id": "k2",
+     "action": "Confirm anyway.",
+     "response": "Cancelled; the food is charged, the rest released.",
+     "screen": "Cancel order",
+     "screenState": "fee-warning",
+     "uses": [
+      "payments"
+     ],
+     "ends": {
+      "screen": "Order status",
+      "screenState": "cancelled"
+     },
+     "transitions": [
+      {
+       "object": "order",
+       "from": "accepted",
+       "to": "cancelled"
+      },
+      {
+       "object": "payment",
+       "from": "authorized",
+       "to": "captured"
+      },
+      {
+       "object": "payment",
+       "from": "captured",
+       "to": "partially-refunded"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Cancelled with a charge she agreed to."
+   }
+  },
+  {
+   "id": "on-the-way",
+   "at": "open",
+   "when": "The courier has already picked the food up.",
+   "start": {
+    "objects": {
+     "order": "picked-up"
+    }
+   },
+   "steps": [
+    {
+     "id": "w1",
+     "action": "Tap Cancel order.",
+     "response": "\"Your food is on its way and can't be cancelled. Need help?\"",
+     "screen": "Order status",
+     "screenState": "on-the-way",
+     "ends": {
+      "screen": "Cancel order",
+      "screenState": "not-allowed"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Not cancelled; help is offered."
+   }
+  },
+  {
+   "id": "keep",
+   "at": "confirm",
+   "when": "She changes her mind at the warning.",
+   "steps": [
+    {
+     "id": "b1",
+     "action": "Tap Keep my order.",
+     "response": "Back to the status screen; nothing changed.",
+     "screen": "Cancel order",
+     "ends": {
+      "screen": "Order status"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Order kept."
+   }
+  },
+  {
+   "id": "just-accepted",
+   "at": "confirm",
+   "when": "The restaurant accepts in the seconds between the free-cancel screen and her confirming.",
+   "steps": [
+    {
+     "id": "j1",
+     "action": "Confirm.",
+     "response": "\"Luigi's just started your order\"; the fee warning replaces the free one, nothing is cancelled yet.",
+     "screen": "Cancel order",
+     "ends": {
+      "screen": "Cancel order",
+      "screenState": "fee-warning"
+     },
+     "transitions": [
+      {
+       "object": "order",
+       "from": "placed",
+       "to": "accepted"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  }
+ ]
+}

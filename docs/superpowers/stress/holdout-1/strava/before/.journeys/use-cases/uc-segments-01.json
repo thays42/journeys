@@ -1,0 +1,212 @@
+{
+ "id": "uc-segments-01",
+ "title": "See where I rank on a segment",
+ "goal": "compete",
+ "personas": [
+  "maya"
+ ],
+ "trigger": "Her activity shows a trophy next to 'River path climb'.",
+ "outcome": "She knows her rank and who is ahead.",
+ "frequency": {
+  "cadence": "weekly"
+ },
+ "start": {
+  "objects": {
+   "activity": "ready",
+   "effort": "ranked",
+   "visibility": "public"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "actor": "maya",
+   "surface": "phone",
+   "action": "On her activity, tap the segment 'River path climb'.",
+   "response": "Her time, her rank, a personal-record badge.",
+   "screen": "Activity",
+   "objects": [
+    "activity",
+    "effort",
+    "visibility"
+   ],
+   "ends": {
+    "screen": "Segment"
+   }
+  },
+  {
+   "id": "board",
+   "action": "Scroll the leaderboard and switch to 'Following'.",
+   "response": "The top ten and her own row; then only people she follows.",
+   "screen": "Segment"
+  },
+  {
+   "id": "compare",
+   "action": "Tap the leader's time.",
+   "response": "The leader's activity opens, start and end hidden.",
+   "screen": "Segment",
+   "ends": {
+    "screen": "Activity",
+    "screenState": "zone-hidden"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "not-matched",
+   "at": "open",
+   "when": "She ran the segment but it was not matched (GPS drift).",
+   "steps": [
+    {
+     "id": "nm1",
+     "action": "Open the segment from Explore.",
+     "response": "'You have no effort here yet', and a 'Missing an effort?' link.",
+     "screen": "Activity",
+     "ends": {
+      "screen": "Segment",
+      "screenState": "no-effort"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No rank."
+   }
+  },
+  {
+   "id": "not-public",
+   "at": "open",
+   "when": "Her activity is private or followers-only.",
+   "start": {
+    "objects": {
+     "visibility": "private"
+    }
+   },
+   "steps": [
+    {
+     "id": "np1",
+     "action": "Tap the segment.",
+     "response": "Her time shows, with 'Only you can see this. Not on the public leaderboard.'",
+     "screen": "Activity",
+     "ends": {
+      "screen": "Segment"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "She sees her time, no public rank."
+   }
+  },
+  {
+   "id": "under-review",
+   "at": "open",
+   "when": "Someone flagged her effort.",
+   "start": {
+    "objects": {
+     "effort": "flagged"
+    }
+   },
+   "steps": [
+    {
+     "id": "ur1",
+     "action": "Tap the segment.",
+     "response": "'Your effort is under review and hidden from the leaderboard.'",
+     "screen": "Activity",
+     "ends": {
+      "screen": "Segment",
+      "screenState": "under-review"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No rank until reviewed."
+   }
+  },
+  {
+   "id": "hazard",
+   "at": "open",
+   "when": "The segment was marked hazardous (a road crossing).",
+   "steps": [
+    {
+     "id": "hz1",
+     "action": "Tap the segment.",
+     "response": "Her own times show; 'No leaderboard: this segment is flagged as hazardous.'",
+     "screen": "Activity",
+     "ends": {
+      "screen": "Segment",
+      "screenState": "hazard"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No rank."
+   }
+  },
+  {
+   "id": "offline",
+   "at": "open",
+   "when": "There is no connection.",
+   "on": "condition:offline",
+   "steps": [
+    {
+     "id": "of1",
+     "action": "Tap the segment.",
+     "response": "Times saved from her last visit, marked 'as of Tuesday'.",
+     "screen": "Activity",
+     "ends": {
+      "screen": "Segment",
+      "screenState": "cached"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "An old rank."
+   }
+  },
+  {
+   "id": "paid-filter",
+   "at": "board",
+   "when": "She taps 'My age group', a subscriber filter.",
+   "steps": [
+    {
+     "id": "pd1",
+     "action": "Tap 'My age group'.",
+     "response": "A paywall.",
+     "screen": "Segment",
+     "ends": {
+      "screen": "Paywall"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-sub-01"
+   }
+  },
+  {
+   "id": "leader-hidden",
+   "at": "compare",
+   "when": "The leader's activity is followers-only.",
+   "steps": [
+    {
+     "id": "lh1",
+     "action": "Tap the leader's time.",
+     "response": "The name and time show; the activity does not open: 'Follow to see this activity'.",
+     "screen": "Segment",
+     "ends": {
+      "screen": "Profile",
+      "screenState": "private-profile"
+     }
+    }
+   ],
+   "end": {
+    "continues": "uc-social-01",
+    "outcome": "failure",
+    "text": "She cannot inspect the effort."
+   }
+  }
+ ]
+}

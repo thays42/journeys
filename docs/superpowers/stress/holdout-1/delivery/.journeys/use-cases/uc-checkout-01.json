@@ -1,0 +1,363 @@
+{
+ "id": "uc-checkout-01",
+ "title": "Check out and place the order",
+ "goal": "eat",
+ "origin": "brief",
+ "trigger": "The cart is right.",
+ "outcome": "The order is with the restaurant and the money is held.",
+ "frequency": {
+  "cadence": "weekly"
+ },
+ "start": {
+  "objects": {
+   "cart": "open",
+   "order": "none",
+   "payment": "none",
+   "restaurant": "open"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "actor": "customer",
+   "action": "Tap Checkout in the cart.",
+   "response": "Address, arrival estimate, items and total are shown.",
+   "screen": "Cart",
+   "objects": [
+    "cart",
+    "restaurant"
+   ],
+   "ends": {
+    "screen": "Checkout"
+   }
+  },
+  {
+   "id": "promo",
+   "action": "Enter a promo code.",
+   "response": "The discount shows as its own line.",
+   "screen": "Checkout",
+   "inputs": [
+    "promo-code"
+   ]
+  },
+  {
+   "id": "tip",
+   "action": "Choose a tip and write a note for the courier.",
+   "response": "The total updates.",
+   "inputs": [
+    "tip",
+    "courier-note"
+   ]
+  },
+  {
+   "id": "pay",
+   "action": "Pay.",
+   "response": "The amount is held.",
+   "include": "uc-pay-01"
+  },
+  {
+   "id": "placed",
+   "actor": "system",
+   "action": "Send the order to the restaurant.",
+   "response": "\"Order placed\"; the status screen opens and waits for the restaurant.",
+   "viewer": "customer",
+   "screen": "Checkout",
+   "ends": {
+    "screen": "Order status"
+   },
+   "transitions": [
+    {
+     "object": "order",
+     "from": "none",
+     "to": "placed"
+    },
+    {
+     "object": "cart",
+     "from": "open",
+     "to": "none"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "promo-rejected",
+   "at": "promo",
+   "when": "The code is expired, already used, or doesn't apply to this cart.",
+   "steps": [
+    {
+     "id": "p1",
+     "action": "Enter the code.",
+     "response": "\"This code can't be used: <reason>\". The total is unchanged.",
+     "screen": "Checkout",
+     "ends": {
+      "screen": "Checkout",
+      "screenState": "promo-rejected"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   },
+   "answers": [
+    "input:promo-code@promo"
+   ]
+  },
+  {
+   "id": "no-promo",
+   "at": "promo",
+   "when": "She has no code.",
+   "steps": [
+    {
+     "id": "q1",
+     "action": "Skip the promo field.",
+     "response": "Nothing changes.",
+     "screen": "Checkout"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "price-changed",
+   "at": "pay",
+   "when": "A price, a fee or the arrival estimate changed since the cart was built.",
+   "steps": [
+    {
+     "id": "c1",
+     "action": "Tap Pay.",
+     "response": "\"The total is now 31.40 (was 29.90)\"; she must confirm again.",
+     "screen": "Checkout",
+     "ends": {
+      "screen": "Checkout",
+      "screenState": "price-changed"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "restaurant-closed",
+   "at": "open",
+   "when": "The restaurant closed (or paused) before she paid.",
+   "start": {
+    "objects": {
+     "restaurant": "closed"
+    }
+   },
+   "steps": [
+    {
+     "id": "r1",
+     "action": "Tap Checkout.",
+     "response": "\"Luigi's just closed\"; she can schedule for tomorrow or find another.",
+     "screen": "Cart",
+     "ends": {
+      "screen": "Cart",
+      "screenState": "stale"
+     },
+     "transitions": [
+      {
+       "object": "cart",
+       "from": "open",
+       "to": "stale"
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "action": "Tap \"Empty cart\".",
+     "response": "The cart is cleared; the home screen shows what is open.",
+     "screen": "Cart",
+     "screenState": "stale",
+     "ends": {
+      "screen": "Home"
+     },
+     "transitions": [
+      {
+       "object": "cart",
+       "from": "stale",
+       "to": "none"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Nothing ordered, nothing charged."
+   },
+   "answers": [
+    "object:restaurant:closed"
+   ]
+  },
+  {
+   "id": "address-detail",
+   "at": "open",
+   "when": "The address has no flat number or the pin is far from the street address.",
+   "steps": [
+    {
+     "id": "a1",
+     "action": "Tap Checkout.",
+     "response": "Asks for flat, floor and door code before going on.",
+     "screen": "Checkout",
+     "inputs": [
+      "flat",
+      "door-code"
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "alcohol",
+   "at": "open",
+   "when": "The cart contains alcohol.",
+   "steps": [
+    {
+     "id": "al1",
+     "action": "Tap Checkout.",
+     "response": "\"You'll need to show ID at the door. No leave-at-door for this order.\" She confirms she is of age.",
+     "screen": "Checkout"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "not-sent",
+   "at": "placed",
+   "when": "The payment is held but the order can't be created (the restaurant just went offline, an item just sold out).",
+   "steps": [
+    {
+     "id": "n1",
+     "actor": "system",
+     "action": "Try to send the order.",
+     "response": "\"We couldn't place your order. You have not been charged.\" The hold is released.",
+     "viewer": "customer",
+     "screen": "Checkout",
+     "uses": [
+      "payments"
+     ],
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "authorized",
+       "to": "voided"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No order; the hold is released."
+   }
+  },
+  {
+   "id": "double-tap",
+   "at": "placed",
+   "when": "She taps Pay twice or the app retries on a bad connection.",
+   "steps": [
+    {
+     "id": "d1",
+     "actor": "system",
+     "action": "Send the order again.",
+     "response": "The second request is recognised; one order, one hold.",
+     "viewer": "customer",
+     "screen": "Checkout",
+     "ends": {
+      "screen": "Order status"
+     },
+     "transitions": [
+      {
+       "object": "order",
+       "from": "none",
+       "to": "placed"
+      },
+      {
+       "object": "cart",
+       "from": "open",
+       "to": "none"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "One order."
+   }
+  }
+ ],
+ "decisions": {
+  "object:order:scheduled": {
+   "decision": "elsewhere",
+   "useCase": "uc-checkout-02",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:cart:open": {
+   "decision": "not-applicable",
+   "reason": "A transition from a state to itself (an edit); it is not another way out.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:accepted": {
+   "decision": "elsewhere",
+   "useCase": "uc-track-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:rejected": {
+   "decision": "elsewhere",
+   "useCase": "uc-track-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:cancelled": {
+   "decision": "elsewhere",
+   "useCase": "uc-track-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "condition:no-payment-method": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "screen:Cart:empty": {
+   "decision": "elsewhere",
+   "useCase": "uc-browse-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "screen:Cart:below-minimum": {
+   "decision": "elsewhere",
+   "useCase": "uc-browse-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "screen:Cart:other-restaurant": {
+   "decision": "elsewhere",
+   "useCase": "uc-browse-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:payment:declined": {
+   "decision": "elsewhere",
+   "useCase": "uc-pay-01",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:undelivered": {
+   "decision": "not-applicable",
+   "reason": "This screen state belongs to another stage of the order; this use case cannot be in it.",
+   "by": "claude",
+   "reviewed": false
+  }
+ }
+}

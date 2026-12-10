@@ -1,0 +1,336 @@
+{
+ "id": "uc-group-01",
+ "title": "Order together with friends",
+ "goal": "eat",
+ "origin": "brief",
+ "trigger": "Friends are over; everyone wants something different.",
+ "outcome": "One order with everyone's dishes, labelled by name.",
+ "frequency": {
+  "cadence": "monthly"
+ },
+ "variants": {
+  "payer": [
+   "host-pays",
+   "split"
+  ]
+ },
+ "start": {
+  "objects": {
+   "group": "none",
+   "cart": "none",
+   "restaurant": "open"
+  }
+ },
+ "steps": [
+  {
+   "id": "start",
+   "actor": "customer",
+   "action": "On the restaurant's menu, tap \"Group order\".",
+   "response": "A shared cart is created with a link to invite people.",
+   "screen": "Restaurant menu",
+   "objects": [
+    "restaurant"
+   ],
+   "ends": {
+    "screen": "Group order"
+   },
+   "transitions": [
+    {
+     "object": "group",
+     "from": "none",
+     "to": "open"
+    },
+    {
+     "object": "cart",
+     "from": "none",
+     "to": "open"
+    }
+   ]
+  },
+  {
+   "id": "share",
+   "action": "Send the link to friends.",
+   "response": "The lobby shows who has joined.",
+   "screen": "Group order",
+   "views": [
+    {
+     "viewer": "customer#friend",
+     "surface": "customer",
+     "screen": "Group invite"
+    }
+   ]
+  },
+  {
+   "id": "join",
+   "actor": "customer#friend",
+   "action": "A friend opens the link and adds dishes.",
+   "response": "Their dishes appear under their name in everyone's lobby.",
+   "screen": "Group invite",
+   "ends": {
+    "screen": "Restaurant menu"
+   },
+   "transitions": [
+    {
+     "object": "cart",
+     "from": "open",
+     "to": "open"
+    }
+   ],
+   "views": [
+    {
+     "viewer": "customer",
+     "surface": "customer",
+     "screen": "Group order"
+    }
+   ]
+  },
+  {
+   "id": "lock",
+   "actor": "customer",
+   "action": "See everyone's dishes; lock the order.",
+   "response": "Nobody can add any more; the cart is ready.",
+   "screen": "Group order",
+   "ends": {
+    "screen": "Group order",
+    "screenState": "locked"
+   },
+   "transitions": [
+    {
+     "object": "group",
+     "from": "open",
+     "to": "locked"
+    }
+   ]
+  },
+  {
+   "id": "checkout",
+   "action": "Check out.",
+   "response": "The order is placed.",
+   "include": "uc-checkout-01"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "nobody-joins",
+   "at": "join",
+   "when": "A friend never opens the link or never adds anything.",
+   "answers": [
+    "silent:customer#friend@join"
+   ],
+   "steps": [
+    {
+     "id": "n1",
+     "actor": "customer",
+     "action": "Wait, then lock anyway.",
+     "response": "The lobby shows \"Sam hasn't added anything\"; Maya can lock without them or add for them.",
+     "screen": "Group order"
+    }
+   ],
+   "end": {
+    "rejoin": "lock"
+   }
+  },
+  {
+   "id": "friend-no-account",
+   "at": "join",
+   "when": "The friend has no app or no account.",
+   "steps": [
+    {
+     "id": "f1",
+     "actor": "customer#friend",
+     "action": "Open the link.",
+     "response": "A web page lets them join as a guest with just a name.",
+     "screen": "Group invite"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "late-friend",
+   "at": "join",
+   "when": "A friend opens the link after the order was locked.",
+   "start": {
+    "objects": {
+     "group": "locked"
+    }
+   },
+   "steps": [
+    {
+     "id": "l1",
+     "actor": "customer#friend",
+     "action": "Open the link.",
+     "response": "\"This group order is closed. Ask Maya to reopen it.\"",
+     "screen": "Group invite",
+     "screenState": "closed"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Friend's dishes are not in the order."
+   }
+  },
+  {
+   "id": "reopen",
+   "at": "lock",
+   "when": "Maya unlocks because someone forgot a drink.",
+   "mode": "instead",
+   "steps": [
+    {
+     "id": "r1",
+     "action": "Tap Unlock.",
+     "response": "Friends can add again.",
+     "screen": "Group order",
+     "screenState": "locked",
+     "ends": {
+      "screen": "Group order"
+     },
+     "transitions": [
+      {
+       "object": "group",
+       "from": "open",
+       "to": "locked"
+      },
+      {
+       "object": "group",
+       "from": "locked",
+       "to": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   },
+   "answers": [
+    "reverse:group:locked>open@lock"
+   ]
+  },
+  {
+   "id": "abandoned",
+   "at": "lock",
+   "when": "Maya never locks the order.",
+   "steps": [
+    {
+     "id": "a1",
+     "actor": "clock",
+     "action": "Time out the group order after two hours.",
+     "response": "Everyone sees \"This group order has expired\".",
+     "viewer": "customer",
+     "screen": "Group order",
+     "ends": {
+      "screen": "Group order",
+      "screenState": "expired"
+     },
+     "transitions": [
+      {
+       "object": "group",
+       "from": "open",
+       "to": "abandoned"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No order."
+   },
+   "answers": [
+    "silent:customer@lock"
+   ]
+  },
+  {
+   "id": "split",
+   "at": "lock",
+   "when": "Each person pays for their own dishes.",
+   "answers": [
+    "variant:payer:split"
+   ],
+   "steps": [
+    {
+     "id": "s1",
+     "action": "Lock with \"Everyone pays their own\".",
+     "response": "Each friend is asked to pay their part; the order is sent when all have paid or Maya covers the rest.",
+     "screen": "Group order",
+     "ends": {
+      "screen": "Group order",
+      "screenState": "locked"
+     },
+     "transitions": [
+      {
+       "object": "group",
+       "from": "open",
+       "to": "locked"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "actor": "customer#friend",
+     "action": "Pay their part.",
+     "response": "The lobby ticks them off.",
+     "include": "uc-pay-01"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "friend-item-gone",
+   "at": "lock",
+   "when": "A friend's dish went out of stock before the lock.",
+   "steps": [
+    {
+     "id": "g1",
+     "action": "Look at the lobby.",
+     "response": "The dish is struck through: \"No longer available\"; the friend is asked to pick another.",
+     "screen": "Group order"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "closes-during",
+   "at": "lock",
+   "when": "The restaurant closes while friends are still choosing.",
+   "origin": "candidate",
+   "steps": [
+    {
+     "id": "z1",
+     "action": "Look at the lobby.",
+     "response": "Everyone sees \"Luigi's just closed. This group order can't be placed.\"",
+     "screen": "Group order",
+     "transitions": [
+      {
+       "object": "cart",
+       "from": "open",
+       "to": "stale"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No order."
+   }
+  }
+ ],
+ "decisions": {
+  "object:cart:none": {
+   "decision": "not-applicable",
+   "reason": "A friend removing all their dishes just leaves their name with nothing under it.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:restaurant:closed": {
+   "decision": "elsewhere",
+   "useCase": "uc-browse-01",
+   "by": "claude",
+   "reviewed": false
+  }
+ }
+}

@@ -1,0 +1,216 @@
+{
+ "id": "uc-rest-03",
+ "title": "Close early or pause new orders",
+ "goal": "kitchen",
+ "origin": "brief",
+ "trigger": "The kitchen is swamped, or the gas has gone.",
+ "outcome": "No new orders arrive; the ones in hand are still finished.",
+ "frequency": {
+  "cadence": "monthly"
+ },
+ "variants": {
+  "how": [
+   "close-for-today",
+   "pause"
+  ]
+ },
+ "start": {
+  "objects": {
+   "restaurant": "open"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "actor": "restaurant",
+   "action": "Tap the status pill on the orders screen.",
+   "response": "Open, Pause, Close for today.",
+   "screen": "Orders",
+   "ends": {
+    "screen": "Hours"
+   }
+  },
+  {
+   "id": "close",
+   "action": "Tap \"Close for today\" and confirm.",
+   "response": "The restaurant shows as closed to customers at once.",
+   "screen": "Hours",
+   "requires": "manager",
+   "ends": {
+    "screen": "Hours",
+    "screenState": "closed-early"
+   },
+   "transitions": [
+    {
+     "object": "restaurant",
+     "from": "open",
+     "to": "closed"
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "actor": "system",
+   "action": "List the orders still in hand.",
+   "response": "\"3 orders still to finish\"; they stay in the queue.",
+   "viewer": "restaurant",
+   "screen": "Orders"
+  }
+ ],
+ "extensions": [
+  {
+   "id": "pause",
+   "at": "close",
+   "when": "They only need a breather.",
+   "answers": [
+    "variant:how:pause"
+   ],
+   "steps": [
+    {
+     "id": "p1",
+     "action": "Tap \"Pause 30 min\".",
+     "response": "Customers see \"Not taking orders right now\"; a countdown shows on the tablet.",
+     "screen": "Hours",
+     "ends": {
+      "screen": "Hours",
+      "screenState": "paused"
+     },
+     "transitions": [
+      {
+       "object": "restaurant",
+       "from": "open",
+       "to": "paused"
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "actor": "clock",
+     "action": "The pause runs out.",
+     "response": "The restaurant is open again; the tablet chimes.",
+     "viewer": "restaurant",
+     "screen": "Hours",
+     "screenState": "paused",
+     "ends": {
+      "screen": "Hours"
+     },
+     "transitions": [
+      {
+       "object": "restaurant",
+       "from": "paused",
+       "to": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Open again."
+   }
+  },
+  {
+   "id": "reopen",
+   "at": "finish",
+   "when": "It was a mistake, or the gas is back.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "r1",
+     "actor": "restaurant",
+     "action": "Tap \"Reopen\".",
+     "response": "Open to customers again.",
+     "screen": "Hours",
+     "screenState": "closed-early",
+     "ends": {
+      "screen": "Hours"
+     },
+     "transitions": [
+      {
+       "object": "restaurant",
+       "from": "closed",
+       "to": "open"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Open again."
+   }
+  },
+  {
+   "id": "unaccepted",
+   "at": "finish",
+   "when": "New orders are ringing that nobody has accepted yet.",
+   "steps": [
+    {
+     "id": "u1",
+     "actor": "system",
+     "action": "List them apart.",
+     "response": "\"2 new orders: accept or reject each\"; they are not cancelled silently.",
+     "viewer": "restaurant",
+     "screen": "Orders",
+     "screenState": "new-order"
+    }
+   ],
+   "end": {
+    "continues": "uc-rest-01"
+   }
+  },
+  {
+   "id": "scheduled",
+   "at": "finish",
+   "when": "Customers have scheduled orders for later today.",
+   "steps": [
+    {
+     "id": "s1",
+     "actor": "system",
+     "action": "Show today's scheduled orders.",
+     "response": "\"4 scheduled orders will be cancelled and the customers told. Close anyway?\"",
+     "viewer": "restaurant",
+     "screen": "Hours",
+     "screenState": "closed-early"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Scheduled customers are told early."
+   }
+  },
+  {
+   "id": "carts",
+   "at": "close",
+   "when": "Customers have this restaurant in their cart right now.",
+   "steps": [
+    {
+     "id": "k1",
+     "action": "Close.",
+     "response": "Their carts say \"Luigi's just closed\" the next time they look.",
+     "screen": "Hours",
+     "ends": {
+      "screen": "Hours",
+      "screenState": "closed-early"
+     },
+     "transitions": [
+      {
+       "object": "restaurant",
+       "from": "open",
+       "to": "closed"
+      }
+     ],
+     "views": [
+      {
+       "viewer": "customer",
+       "surface": "customer",
+       "screen": "Cart",
+       "screenState": "stale"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ]
+}

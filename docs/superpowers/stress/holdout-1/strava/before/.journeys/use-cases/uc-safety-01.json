@@ -1,0 +1,437 @@
+{
+ "id": "uc-safety-01",
+ "title": "Share a live beacon with a contact while out alone",
+ "goal": "safe",
+ "personas": [
+  "maya",
+  "jo"
+ ],
+ "trigger": "A long trail run on her own.",
+ "outcome": "Jo can see where she is until she is back.",
+ "frequency": {
+  "cadence": "weekly"
+ },
+ "start": {
+  "objects": {
+   "subscription": "active",
+   "beacon": "none",
+   "recording": "none",
+   "activity": "none",
+   "visibility": "none"
+  },
+  "conditions": {
+   "plan": "subscriber"
+  }
+ },
+ "steps": [
+  {
+   "id": "setup",
+   "actor": "maya",
+   "surface": "phone",
+   "action": "Turn Beacon on and enter Jo's mobile number.",
+   "response": "'Jo will get a text with a link when you start.'",
+   "screen": "Beacon",
+   "inputs": [
+    "contact-phone"
+   ]
+  },
+  {
+   "id": "start",
+   "action": "Start a run.",
+   "response": "Recording starts. A text goes to Jo: 'Maya started a run. Follow her live.'",
+   "screen": "Record",
+   "uses": [
+    "gps",
+    "sms"
+   ],
+   "ends": {
+    "screen": "Record",
+    "screenState": "recording"
+   },
+   "transitions": [
+    {
+     "object": "recording",
+     "from": "none",
+     "to": "recording"
+    },
+    {
+     "object": "beacon",
+     "from": "none",
+     "to": "live"
+    }
+   ]
+  },
+  {
+   "id": "watch",
+   "actor": "jo",
+   "surface": "web",
+   "action": "Open the link.",
+   "response": "A map with Maya's dot, moving; her phone's battery level.",
+   "screen": "Beacon link",
+   "objects": [
+    "beacon"
+   ]
+  },
+  {
+   "id": "run",
+   "actor": "maya",
+   "surface": "phone",
+   "action": "Run for two hours.",
+   "response": "Her position is sent every 15 seconds.",
+   "screen": "Record",
+   "screenState": "recording",
+   "objects": [
+    "recording",
+    "beacon",
+    "subscription"
+   ],
+   "views": [
+    {
+     "viewer": "jo",
+     "surface": "web",
+     "screen": "Beacon link"
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "include": "uc-record-01",
+   "from": "stop",
+   "to": "name",
+   "action": "Stop and save the run.",
+   "response": "The run is saved."
+  },
+  {
+   "id": "done",
+   "actor": "system",
+   "viewer": "jo",
+   "surface": "web",
+   "action": "End the beacon.",
+   "response": "Jo's page: 'Maya finished at 8:12'.",
+   "screen": "Beacon link",
+   "screenState": "ended",
+   "transitions": [
+    {
+     "object": "beacon",
+     "from": "live",
+     "to": "ended"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "lapsed",
+   "at": "setup",
+   "when": "Her subscription lapsed last week.",
+   "on": "condition:plan=free",
+   "start": {
+    "objects": {
+     "subscription": "lapsed"
+    },
+    "conditions": {
+     "plan": "free"
+    }
+   },
+   "steps": [
+    {
+     "id": "lp1",
+     "action": "Open Beacon.",
+     "response": "'Beacon is for subscribers. Your subscription ended on 2 December.'",
+     "screen": "Beacon",
+     "screenState": "locked"
+    }
+   ],
+   "end": {
+    "continues": "uc-sub-01",
+    "outcome": "failure",
+    "text": "No beacon on this run."
+   }
+  },
+  {
+   "id": "bad-number",
+   "at": "setup",
+   "when": "The number is not a mobile number.",
+   "answers": [
+    "input:contact-phone@setup"
+   ],
+   "steps": [
+    {
+     "id": "bn1",
+     "action": "Type the number.",
+     "response": "'Check the number.' Nothing is saved.",
+     "screen": "Beacon"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "text-fails",
+   "at": "start",
+   "when": "The text cannot be delivered.",
+   "answers": [
+    "external:sms@start"
+   ],
+   "steps": [
+    {
+     "id": "tf1",
+     "action": "Start the run.",
+     "response": "Recording starts. 'Could not text Jo. Share the link yourself?' with a share button.",
+     "screen": "Record",
+     "ends": {
+      "screen": "Beacon",
+      "screenState": "not-sent"
+     },
+     "transitions": [
+      {
+       "object": "recording",
+       "from": "none",
+       "to": "recording"
+      },
+      {
+       "object": "beacon",
+       "from": "none",
+       "to": "live"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "watch-only",
+   "at": "start",
+   "when": "She starts the run on her watch with no phone.",
+   "steps": [
+    {
+     "id": "wo1",
+     "surface": "watch",
+     "action": "Press Start on the watch.",
+     "response": "'Beacon needs your phone.' The run records; no text is sent.",
+     "screen": "Watch record",
+     "transitions": [
+      {
+       "object": "recording",
+       "from": "none",
+       "to": "recording"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No beacon on this run."
+   }
+  },
+  {
+   "id": "never-opens",
+   "at": "watch",
+   "when": "Jo never opens the link.",
+   "answers": [
+    "silent:jo@watch"
+   ],
+   "steps": [
+    {
+     "id": "no1",
+     "actor": "jo",
+     "action": "Ignore the text.",
+     "response": "Nothing happens; the link works until she finishes.",
+     "screen": "Beacon link"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nobody watched."
+   }
+  },
+  {
+   "id": "opens-late",
+   "at": "watch",
+   "when": "Jo opens the link after she is home.",
+   "start": {
+    "objects": {
+     "beacon": "ended"
+    }
+   },
+   "steps": [
+    {
+     "id": "ol1",
+     "actor": "jo",
+     "action": "Open the link.",
+     "response": "'Maya finished at 8:12.' No map.",
+     "screen": "Beacon link",
+     "screenState": "ended"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "He knows she is back."
+   }
+  },
+  {
+   "id": "forwarded",
+   "at": "watch",
+   "when": "Jo forwards the link to her sister.",
+   "steps": [
+    {
+     "id": "fw1",
+     "actor": "jo#sister",
+     "action": "Open the forwarded link.",
+     "response": "Anyone with the link sees the same page, until the run ends.",
+     "screen": "Beacon link"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "no-data",
+   "at": "run",
+   "when": "Her phone has no data connection in the hills.",
+   "steps": [
+    {
+     "id": "nd1",
+     "actor": "system",
+     "viewer": "jo",
+     "surface": "web",
+     "action": "Positions stop arriving.",
+     "response": "Jo's page: 'Last seen 12 minutes ago' at the last point; the run still records.",
+     "screen": "Beacon link",
+     "screenState": "lost",
+     "transitions": [
+      {
+       "object": "beacon",
+       "from": "live",
+       "to": "lost"
+      }
+     ]
+    },
+    {
+     "id": "nd2",
+     "action": "The connection returns.",
+     "response": "The dot jumps to where she is; the gap fills in.",
+     "screen": "Beacon link",
+     "transitions": [
+      {
+       "object": "beacon",
+       "from": "lost",
+       "to": "live"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "stops-moving",
+   "at": "run",
+   "when": "She stops moving for fifteen minutes.",
+   "steps": [
+    {
+     "id": "sm1",
+     "actor": "system",
+     "viewer": "jo",
+     "surface": "web",
+     "action": "Keep sending the same position.",
+     "response": "Jo's page: 'Not moving since 7:40'. No alarm is raised; Jo decides what to do.",
+     "screen": "Beacon link",
+     "screenState": "stopped"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "phone-dies",
+   "at": "run",
+   "when": "Her phone battery runs out.",
+   "on": "condition:low-battery",
+   "steps": [
+    {
+     "id": "pd1",
+     "actor": "system",
+     "viewer": "jo",
+     "surface": "web",
+     "action": "Send a last position with the battery level.",
+     "response": "Jo's page: 'Last seen 7:40. Phone battery was 2 %.'",
+     "screen": "Beacon link",
+     "screenState": "lost",
+     "transitions": [
+      {
+       "object": "beacon",
+       "from": "live",
+       "to": "lost"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Jo cannot see her."
+   }
+  },
+  {
+   "id": "lapses-mid-run",
+   "at": "run",
+   "when": "Her subscription ends during the run.",
+   "steps": [
+    {
+     "id": "lm1",
+     "actor": "store",
+     "viewer": "maya",
+     "surface": "phone",
+     "action": "The store reports the subscription ended.",
+     "response": "The beacon keeps working until this run is saved.",
+     "screen": "Record",
+     "screenState": "recording",
+     "transitions": [
+      {
+       "object": "subscription",
+       "from": "active",
+       "to": "lapsed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "never-ends",
+   "at": "done",
+   "when": "She forgets to stop the recording.",
+   "steps": [
+    {
+     "id": "ne1",
+     "actor": "clock",
+     "viewer": "jo",
+     "surface": "web",
+     "action": "Twenty-four hours pass.",
+     "response": "The link stops working: 'This beacon has expired'.",
+     "screen": "Beacon link",
+     "screenState": "expired",
+     "transitions": [
+      {
+       "object": "beacon",
+       "from": "live",
+       "to": "expired"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Expired."
+   }
+  }
+ ]
+}

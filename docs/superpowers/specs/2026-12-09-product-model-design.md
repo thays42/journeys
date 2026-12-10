@@ -1,6 +1,6 @@
 # Journeys as a product model: design
 
-Date: 2026-12-09 (revision 4: 2026-12-10)
+Date: 2026-12-09 (revision 5: 2026-12-10)
 Status: draft for approval
 
 Mockups: the canvas "Journeys: product model explorer mockups" (https://claude.ai/artifact/DCpi9P8AkzcD3jpJUxRVUW).
@@ -51,7 +51,7 @@ There are no users other than the owner. No migration is needed: the example is 
 - **Claude's guesses passing as facts.** Anything Claude wrote that the owner has not reviewed must look different everywhere it is shown.
 - **Silent writes.** Nothing changes the spec without the owner seeing what it writes: an in-place edit names its file; Accept lists what it changes and the count changes.
 - **Being bound to the agent for small fixes.** Every text field the owner reads, the owner can edit without Claude.
-- **Ceremony for small products.** A tip calculator must stay a few lines per use case. Everything not needed has a default.
+- **Ceremony for small products.** A tip calculator must stay a few lines per use case. Everything not needed has a default, and a product can stop at any layer (see Layers).
 
 ## Constraints
 
@@ -129,14 +129,14 @@ One word per idea, used everywhere (UI, CLI, schema, skills):
 
 ### Defaults and what is required
 
-The smallest valid use case is an id, a title and steps, each with an action, a response and a screen. Everything else has a default:
+The smallest valid use case is an id, a title and steps, each with an action. Everything else is optional or has a default:
 
 | Field | Default |
 |---|---|
 | step `id` | written by the tool on first save (`s1`, `s2`, …; never renumbered) |
 | step `actor` | the previous step's actor; on step 1, the only persona, else the use case's first persona |
 | step `surface` | the screen's `surface`, else the only surface, else the previous step's |
-| step `screen` | the previous step's `ends.screen`, else its `screen` |
+| step `screen` | the previous step's `ends.screen`, else its `screen`; none in a layer-0 use case |
 | an extension's first step | "previous step" is the step at `at`: its actor and surface; its `screen` (`mode: instead`) or where it ends (`mode: after`) |
 | use case `personas` | the goal's personas, else the only persona |
 | use case `goal`, `group` | none; with no goals, the Use cases list groups by product area; `group` is read from the id `uc-<group>-<nn>` |
@@ -144,6 +144,24 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
 | `personas`, `actors`, `goals`, `objects`, `conditions`, `rules`, `groups` | empty; `init` writes none of them |
 | screen `states` | one default state; a screen named by a step but not declared is created on save |
 | screen `status` | derived: missing when it has no preview |
+
+### Layers
+
+A model starts light and gets heavier as the product settles, the way a program gains types. Each layer is optional. A use case's layers are read from what it contains; there is no setting.
+
+| Layer | Written | Turns on |
+|---|---|---|
+| 0. Sketch | use case title, `trigger`, `outcome`; steps with `action` (and `response`); extensions with `at`, `when`, steps and `end` | scenarios, the Map, a text Walkthrough, Unpredicted |
+| 1. Screens | `screen` on steps; screen states | previews, Live, missing screens, unreached states, screen questions |
+| 2. People and systems | more than one persona, actors, `uses`, `requires`, `inputs`, `optional` | `silent:`, `agent:`, `external:`, `permission:`, `input:`, `backout` |
+| 3. Objects | `transitions` on steps, `start.objects` | object questions, uncaused transitions, the Object lens |
+| 4. Conditions and rules | conditions, rules | condition questions; one decision closing many |
+
+- **Missing means unknown, not none.** A use case with no objects is not asked object questions, and it is not shown as having none. Coverage and the Use cases list show the layers a use case has as chips, and a missing layer as "not modelled", never as zero open.
+- **Strict.** `"strict": true` on a goal or a group makes each missing layer an Inbox item ("Checkout: objects not modelled"). Use it where the product is settled.
+- **New questions come together.** When a change to the model adds candidates in use cases the owner has not touched (the first object, a new condition), they arrive as one Inbox item, "List added: 14 new questions in 5 use cases", not as 14 rows. Opening it lists them; until then they do not count in the rail.
+- **Claude proposes the next layer** when the text supports it: a noun named in three use cases with no object ("the order"), a screen named in prose but not declared, "if offline" in an extension's `when`. Each proposal is a draft.
+- Layer 0 is enough for a first interview; layer 1 is enough for most small products.
 
 ### project.json
 
@@ -225,14 +243,15 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
   The actor `system` (the product's own back end) is built in.
   `askOnce: true` on an external or agent actor asks "slow, fails or disagrees" once per use case (key `external:<actor>`), not at every step that uses it. Use it for an engine the product calls all the time (an R session, a search index).
 - **Instances of a persona.** A step's actor may be `"patient#other"`: another person with the same persona (the patient who cancels and frees a slot). It counts as a different party for `silent:`.
-- **Screen states** may be bound with `when` to an object state (`object:list:shared`), a condition (`condition:offline`) or a condition value (`condition:plan=free`): the state is that fact seen on this screen. `"ask": false` marks a state that is a mode of the screen, not a question (searching, selection, editing): it is never a candidate. A screen may be `"external": true` (a page the product does not own: a payment page, an identity provider, a terminal): it is never missing or unreached. A screen may `requires` a role: only that role reaches it.
+- **Screen states** may be bound with `when` to an object state (`object:list:shared`), a condition (`condition:offline`) or a condition value (`condition:plan=free`): the state is that fact seen on this screen. `"ask": false` marks a state that is a mode of the screen, not a question (searching, selection, editing): it is never a candidate. A screen may be `"external": true` (a page the product does not own: a payment page, an identity provider, a terminal): it is never missing or unreached. A screen may `requires` a role: only that role reaches it. A screen may have `kind`: `confirm`, `prompt` or `sign-in` (a gate the user can back out of).
 - **Objects**: a state may be `final`. `"mode": true` marks an object whose states are modes the product is in rather than results of what the user does (an R session: idle, busy, debugging; a connection). A mode object is asked only what timers, outside systems and derived facts can do to it, never every exit the user could take. A transition has:
   - `from`: a state, `"none"` (the object is created), or `"*"` (any state that is not final); `except` lists states `*` leaves out;
   - `to`: a state, or `"none"` (the object is destroyed); `to` may equal `from` (rescheduling changes the time, not the state); such a transition asks nothing by itself;
   - `cause`: `actor` (default: a step takes it), `timer`, `external`, or `derived` with `on` (another fact: `"on": "object:draft:accepted"`). Timer and external transitions may name `surfaces` where they can happen. A transition may list several causes.
-- **Conditions** are facts about the world, the device or the account, not about one object. `surfaces` limits a condition to use cases on those surfaces. `concerns` (a list of `object:`, `screen:`, `actor:`, `group:` references) limits it to use cases that touch one of them. `values` makes the condition a setting with several values; the first is assumed in main scenarios.
+- **Conditions** are facts about the world, the device or the account, not about one object. `surfaces` limits a condition to use cases on those surfaces. `concerns` (a list of `object:`, `screen:`, `actor:`, `group:` references) limits it to use cases that change that object, show that screen, use that actor, or are in that group. `values` makes the condition a setting with several values; the first is assumed in main scenarios.
 - **Conditions with no scope.** A condition that truly applies everywhere sets `"everywhere": true` and is asked in every use case; otherwise it needs `surfaces` or `concerns` before it is asked.
 - **Rules** decide candidates for many use cases at once with one sentence. `decides` is a candidate key or a pattern (`object:order:*`, `external:carrier@*`). `appliesTo` limits it by `groups`, `goals`, `useCases`, `surfaces` (all given must match). A rule with no `decides` is an **invariant**: a statement drafts must not break; `validate` checks the ones it can.
+- **Decisions on screen questions** live in `project.json` under `decisions`, because a screen question is asked once per screen (see Candidates).
 - **Product-wide extensions** in `project.json` (`at: "*"`, with `appliesTo`) are written behaviour that can happen at any step: steps the user sees. They appear in every use case they apply to, as one collapsed lane and one scenario, and they are handled by definition. Their first step answers object, screen and condition keys in every use case they apply to. A use case turns one off with a decision `not-applicable` on `extension:<id>`. Choose a rule when one sentence decides it ("offline, lists are read-only"); choose a product-wide extension when there are steps to show (crash and restore).
 
 ### Use case file
@@ -298,6 +317,7 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
 - `uses`: external or agent actors the step depends on without them being its actor ("Click Push" uses `git-host`).
 - `inputs`: fields the actor enters (`["bill", "people"]`).
 - `requires`: a role the actor needs.
+- `optional`: the actor may skip this step (a prompt, an optional field).
 - `include`: a use case id (usually a sub-function), with optional `from` and `to` step ids. The step stands for that part of the included main scenario: shown collapsed; object states continue from the included path's end; the included use case's candidates are asked there, not here.
 
 An extension's steps have the same shape, so beats and previews work on them unchanged.
@@ -372,9 +392,11 @@ Walking the main scenario (states as above). Steps inside an `include` raise not
 | `object:<o>:<s>` | **Other ways out.** At every transition the main path takes out of a state `c` (including middle states inside one step), each other transition `c → s` (also `* → s`), within the transition's `surfaces`. For a `mode` object, only timer, external and derived ones. | the step taking the transition |
 | `object:<o>:<s>` | **While held.** For every state `c` the object sits in between steps, each `timer`, `external` or `derived` transition `c → s` (within its `surfaces`), and each `actor` transition that some other party takes in another use case (someone else acts on it meanwhile). | the step where it entered `c` |
 | `object:<o>:<s>` | **Already moved.** For each object in `start.objects` in state `c`: each transition `c → s` the main path does not take (any cause; for a `mode` object, not `actor`). | the first step that touches it |
-| `object:<o>:<s>` | **Not yet.** For each object in `start.objects` in state `c`: each `s` with a timer, external or derived transition `s → c` (it may not have happened yet). And the `to` of the main path's first transition of that object (it is already done). | the first step that touches it |
-| `reverse:<o>:<t>><c>@<step>` | **Takes it back.** The step takes `c → t`, an `actor` transition `t → c` exists, and the main path does not take it later (undo, reopen, unshare). Not for `mode` objects. | that step |
-| `screen:<sc>:<st>` | A main step shows screen `sc` (`screen` or `ends`), and `st` is a non-default state, not `ask: false`, not shown by the main path, and not bound with `when`. A state bound to an object key asks that key instead, when the use case touches the object; otherwise it asks nothing here. | that step |
+| `object:<o>:<s>` | **Not yet.** For each object in `start.objects` in state `c`: each `s` with a transition `s → c` caused only by a timer, outside system or derived fact (it may not have happened yet); not for `mode` objects. And the `to` of the main path's first transition of that object (it is already done). | the first step that touches it |
+| `reverse:<o>:<t>><c>` | **Takes it back.** The path takes `c → t` (a creation `none → t` included), an `actor` transition `t → c` exists, the path does not take it later, and `object:<o>:<c>` is not already asked here (undo, reopen, unshare, forget). Not for `mode` objects. | that step |
+| `after:<o>:<s>` | **Afterwards.** For each object the path changes, the actor transitions out of the state it ends in (edit after saving, delete, leave). Not for `mode` objects, not if already asked. | the last step |
+| `backout@<step>` | **Backs out or skips.** A step marked `optional`, on an external screen, or on a screen of `kind` `confirm`, `prompt` or `sign-in`. | that step |
+| `object:<o>:<s>` from a screen | A screen state bound to an object key asks that key, when the use case changes or holds that object; otherwise it asks nothing here. | that step |
 | `condition:<c>` | `c` is in scope (`surfaces`, `concerns`, or `everywhere`) and not assumed in `start.conditions`. A condition with no scope is one Inbox item, "Where does this apply?", until scoped. | first step in scope |
 | `condition:<c>=<v>` | Each non-first value of a condition with `values`, when in scope. | as above |
 | `variant:<name>:<v>` | Each non-first value of a use case's `variants`. | the use case |
@@ -384,12 +406,14 @@ Walking the main scenario (states as above). Steps inside an `include` raise not
 | `permission:<role>@<step>` | A step `requires` a role that one of the use case's or goal's personas lacks, and the step's screen does not itself require that role. | that step |
 | `input:<field>@<step>` | Each field in a step's `inputs`: "empty, out of range, or malformed". | that step |
 
-A key is made once per use case (its first anchor). Rules and decisions can address a family with patterns (`silent:*`, `external:carrier@*`). Product-wide extensions are not candidates; they are handled where they apply.
+A key is made once per use case (its first anchor). Rules and decisions can address a family with patterns (`silent:*`, `external:carrier@*`). Product-wide extensions are not candidates; they are handled where they apply. A transition whose `from` equals its `to` asks nothing.
+
+**Screen questions are asked once per screen, not per use case.** For each screen some main step shows, each state that is not default, not `ask: false`, not bound with `when`, and not shown by any main scenario is one question, `screen:<sc>:<st>`, on the Screen page and in Coverage under the screen. It is handled when any scenario (any use case's extension, or a product-wide extension) shows it; otherwise it is decided once, in `project.json`. A screen used by twelve use cases asks its states once, not twelve times. An extension whose first step shows such a state counts as predicted.
 
 **Status**, in order:
 
 1. a decision in the use case (`not-applicable`, `elsewhere`, `open`);
-2. **handled**, if an extension answers it: it lists the key in `answers`; or its **first** step ends in that object state (the last state of each object in the step, not states passed through) or ends on that screen state (`ends`, else `screen`), or a state bound to the key; or its `on` is the key; or its `start` puts the object in that state. A product-wide extension's first step answers in every use case it applies to. Later matches inside the extension are shown as "touches" for the owner to confirm, not counted;
+2. **handled**, if an extension answers it: it lists the key in `answers`; or its **first** step ends in that object state (the last state of each object in the step, not states passed through; this also answers the `after:` key, and the `reverse:` key of that transition) or ends on that screen state (`ends`, else `screen`), or a state bound to the key; or its `on` is the key; or its `start` puts the object in that state or assumes that condition. A product-wide extension's first step answers in every use case it applies to. Later matches inside the extension are shown as "touches" for the owner to confirm, not counted;
 3. a rule that applies (`rule`);
 4. **open**.
 
@@ -423,6 +447,9 @@ One list, each item with a stable key, a kind, a status and actions that clear i
 | Request waiting, stalled, failed, or asking | `request:<id>` | Answer, Decide (closes the branch it asks about), Cancel, Retry |
 | Reply from Claude | `reply:<request id>` | Mark read |
 | Open branches of a use case | `branches:<use case>` | Decide in Coverage, Ask Claude to draft them. Branches kept open on purpose (a decision `open`) are counted apart and do not keep the row |
+| New questions from a model change | `new:<change id>` | Show them (they join their use cases' rows), Later |
+| Missing layer in a strict goal or group | `layer:<use case>:<layer>` | Ask Claude to draft it, Not strict here |
+| Next layer proposed by Claude | a draft | as drafts |
 | Unreviewed Claude values of a use case | `unreviewed:<use case>` | Review all, review one, change |
 | Changed outside Journeys | `outside:<file>`, or `outside:git` for many files at once | Mark seen |
 | Goal with no use case | `goal:<goal>` | Propose use cases, Plan an interview |
@@ -547,14 +574,14 @@ The mockups are the reference for layout and copy. Fixed rules:
 ### Screens
 
 - **Inbox.** The single queue (see Inbox items). Filter buttons by kind with counts, plus Later. Each row has its clearing actions.
-- **Coverage.** Branch items, open by default, grouped by use case or by candidate (so one rule can close a key across use cases). Shows the four coverage numbers. Rows can be selected and decided together, or turned into a rule with a preview of its reach. Each decided row has Reopen. Keywords: `uc:`, `candidate:`, `kind:` (`object`, `screen`, `condition`, `variant`, `silent`, `agent`, `external`, `permission`, `input`, `extension`), `decision:` (`open`, `handled`, `not-applicable`, `elsewhere`, `rule`, `draft`), `by:`, `reviewed:`. A second tab lists **Unpredicted** extensions.
+- **Coverage.** Branch items, open by default, grouped by use case or by candidate (so one rule can close a key across use cases). Shows the four coverage numbers. Rows can be selected and decided together, or turned into a rule with a preview of its reach. Each decided row has Reopen. Keywords: `uc:`, `candidate:`, `kind:` (`object`, `reverse`, `after`, `screen`, `condition`, `variant`, `silent`, `agent`, `external`, `permission`, `input`, `backout`), `layer:`, `decision:` (`open`, `handled`, `not-applicable`, `elsewhere`, `rule`, `draft`), `by:`, `reviewed:`. A second tab lists **Unpredicted** extensions.
 - **History.** Accepted, rejected and undone drafts and direct edits, newest first, each with what it changed and Undo where possible.
-- **Use cases.** One list, grouped by Persona › Goal (default), Product area, or None, with the filter field and keywords as today. Columns: use case (title, then id), status, extensions, open, screens (walkable or missing count). Sub-functions are listed under their own heading. No frequency column.
+- **Use cases.** One list, grouped by Persona › Goal (default), Product area, or None, with the filter field and keywords as today. Columns: use case (title, then id), status, layers (chips: Screens, People, Objects, Conditions; a missing one is outlined, "not modelled"), extensions, open, screens (walkable or missing count). Sub-functions are listed under their own heading. No frequency column.
 - **Use case.** Tabs: Definition `1`, Walkthrough `2`, Map `3`.
   - *Definition*: everything in the file, including extensions and decisions.
   - *Walkthrough*: as today (step list, stage, player, Mock | Live, Frames | Video, surface switch, the "Why this use case" panel), plus a Scenario switch. Drafts appear as blue dashed scenarios with Accept, Revise and Reject. Steps with `views` offer a viewer switch. Live and Frames | Video apply to the main scenario only this round.
   - *Map*: main steps down the left; each extension a lane beside the step where it starts, listing its steps and how it ends, rejoins or continues; open branches and drafts as lanes at their step. Lanes collapse. Extensions at a range, list or `*`, and product-wide extensions, sit in a band above step 1. Repeats and backward rejoins are back arrows. An include is one collapsed step linking to the sub-function. Steps with `views` show each viewer's screen. Every step and lane can take keyboard focus and has a pencil.
-- **Screens / Screen.** Missing first, ranked as screens to build is today. A screen shows its states as tiles, with the scenarios that reach each; unreached, not-drawn and draft states marked.
+- **Screens / Screen.** Missing first, ranked as screens to build is today. A screen shows its states as tiles, with the scenarios that reach each; unreached, not-drawn and draft states marked. A state that is an open screen question has its actions on the tile: Draft an extension (pick the use case), Not applicable, Mark as mode.
 - **Objects / Object.** States and transitions. The Object page draws the lifecycle as a lane-style or list layout, not a free diagram; each transition names the steps that take it, or its cause; uncaused ones are items.
 - **Conditions.** List with scope (surfaces, concerns, values) and, per condition, the use cases where it is a candidate and their decisions. Add, rename, change scope directly.
 
@@ -585,6 +612,7 @@ The mockups are the reference for layout and copy. Fixed rules:
 ## Testing
 
 - `node --test`, as today.
+- Layers: a layer-0 model (actions only) validates and derives scenarios with no candidates; adding the first object produces one "new questions" item.
 - Model: scenario derivation (rejoin forward, back, next and retry, end, continues, nested, `after`, range, list per member and `*`, product-wide, include with `from`/`to`, extension `start`), the walk (instances, chained transitions, self-transitions, `from` omitted and disagreeing), candidates per kind and per question, status order, unreached and uncaused, Inbox keys and grouping, coverage numbers on the example.
 - The stress-test models are kept as fixtures (`test/fixtures/stress/`); tests pin their candidate and unpredicted counts, so a change to the rule shows its effect.
 - Drafts: ops apply, stale per op, accept the rest, undo and redo, reject.
@@ -674,6 +702,35 @@ Revision 4's rule on the round-3 models, before decisions and rules (reference s
 | Clinic C / D | 24 / 30 | 23 / 38 | 7 / 8 → 9 / 8 |
 
 Unpredicted rises in three products because matching is now strict (end states only), not because questions were lost. The models were written to revision 3; they do not yet use `start`, `askOnce`, `mode`, `next` or persona instances, which revision 4 adds for them.
+
+**Holdout** (revision 4; three products none of the revisions had seen: a graphing calculator, a fitness tracker, a food delivery marketplace; each modelled blind before running the rule, then judged by a separate reviewer).
+Real share of open candidates: 28% (calculator), 30% (fitness), 20% (delivery). The rule predicted 52%, 69% and 69% of the written extensions; 83 of 88 handled keys were genuine. Of 82 unpredicted extensions, 37 were within reach of a simple rule and 45 needed an interview (poles and huge values; a forwarded safety link; stacked offers, alcohol, fraud). The modellers' and the judge's classifications agreed on about four in five items.
+
+| Finding (revision 4) | Evidence | Change (revision 5) |
+|---|---|---|
+| A screen shared by many use cases had its states asked in each | 34 of 69 noise candidates (judge); 17 of 25 open (calculator) | Screen questions asked once per screen |
+| Conditions scoped by an object reached every use case touching it | 11 noise (judge) | `concerns: object:x` means use cases that change `x` |
+| "Not yet" on mode objects and two-cause transitions | 8 noise (judge) | Not yet only through non-actor causes; not for mode objects |
+| The rule missed how the actor leaves what the path made | 8 unpredicted (forget, undo kudos, cancel trial, edit after) | "Takes it back" for creations; "Afterwards" |
+| Backing out at a gate was never asked | 6 unpredicted (walks away, deny, no promo) | `backout`, screen `kind`, step `optional` |
+| "Takes it back" duplicated "other ways out" | 4 of 5 judged | Not asked when the same state is already asked |
+| The reference script ignored `everywhere`, extension `start`, product-wide answers; self-transitions asked; no reference checks | all three modellers | Fixed in `derive5.py` |
+| Heavy structure for small products; the calculator was half structure | calculator | Layers |
+
+Revision 5's rule, before decisions and rules (`derive5.py`); the holdout products are now in-sample:
+
+| Model | Open, rev 4 → rev 5 | Unpredicted, rev 4 → rev 5 |
+|---|---|---|
+| Calculator | 25 → 11 | 13 → 10 of 29 |
+| Fitness tracker | 114 → 92 | 35 → 26 of 119 |
+| Food delivery | 243 → 170 | 34 → 34 of 115 |
+| Messenger | 132 → 101 | 16 → 13 of 86 |
+| Clothing store | 193 → 160 | 13 → 13 of 91 |
+| Trip planner | 115 → 90 | 17 → 14 of 79 |
+| IDE | 254 → 186 | 8 → 8 of 78 |
+| Journeys itself | 123 → 109 | 21 → 21 of 72 |
+
+Not yet expressible, from the holdout: three parties acting on one object at one moment (the same order transitions written in three use cases with nothing checking they agree), a recording that runs for hours, the watch and phone at once, per-stage cancellation fees.
 
 Still deferred: collections, several state sets on one object, the full mode × command table, settings as an entity, concurrent steps, leaving an extension mid-step. The use-case model fits transaction-shaped work well and the core edit-run loop of an IDE less well; Journeys targets the former.
 

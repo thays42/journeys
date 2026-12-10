@@ -1,0 +1,334 @@
+{
+ "id": "uc-upload-01",
+ "title": "Upload and process a saved activity",
+ "level": "subfunction",
+ "personas": [
+  "maya"
+ ],
+ "start": {
+  "objects": {
+   "activity": "queued",
+   "effort": "none"
+  }
+ },
+ "steps": [
+  {
+   "id": "send",
+   "actor": "system",
+   "viewer": "maya",
+   "surface": "phone",
+   "action": "Send the recorded file to the server.",
+   "response": "The activity shows 'Uploading'.",
+   "screen": "Activity",
+   "screenState": "queued",
+   "transitions": [
+    {
+     "object": "activity",
+     "from": "queued",
+     "to": "uploading"
+    }
+   ]
+  },
+  {
+   "id": "process",
+   "action": "Work out distance, splits and the map; cut the map at privacy zones; match segments.",
+   "response": "The activity shows 'Processing', then its numbers.",
+   "screen": "Activity",
+   "screenState": "processing",
+   "uses": [
+    "maps"
+   ],
+   "transitions": [
+    {
+     "object": "activity",
+     "from": "uploading",
+     "to": "processing"
+    },
+    {
+     "object": "activity",
+     "from": "processing",
+     "to": "ready"
+    },
+    {
+     "object": "effort",
+     "from": "none",
+     "to": "ranked"
+    }
+   ]
+  },
+  {
+   "id": "tell",
+   "action": "Tell the athlete it is ready.",
+   "response": "Push: 'Your run is ready'.",
+   "screen": "Activity",
+   "uses": [
+    "push"
+   ]
+  },
+  {
+   "id": "look",
+   "actor": "maya",
+   "action": "Open the activity.",
+   "response": "Splits, map and segment results show.",
+   "screen": "Activity",
+   "objects": [
+    "activity"
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "offline",
+   "at": "send",
+   "when": "There is no data connection.",
+   "on": "condition:offline",
+   "steps": [
+    {
+     "id": "o1",
+     "action": "Keep the file on the device.",
+     "response": "The activity stays 'Waiting to upload' and is sent when a connection returns.",
+     "screen": "Activity",
+     "screenState": "queued"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "drops",
+   "at": "send",
+   "when": "The connection drops part-way through the upload.",
+   "steps": [
+    {
+     "id": "d1",
+     "action": "Stop, keep what was sent.",
+     "response": "Back to 'Waiting to upload'; resumes by itself.",
+     "screen": "Activity",
+     "screenState": "queued",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "queued",
+       "to": "uploading"
+      },
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "queued"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "corrupt",
+   "at": "process",
+   "when": "The file cannot be read.",
+   "steps": [
+    {
+     "id": "c1",
+     "action": "Fail processing.",
+     "response": "'We could not process this activity', with Try again and Export file.",
+     "screen": "Activity",
+     "screenState": "failed",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "processing"
+      },
+      {
+       "object": "activity",
+       "from": "processing",
+       "to": "failed"
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "actor": "maya",
+     "action": "Tap Try again.",
+     "response": "It fails again; she is pointed to support.",
+     "screen": "Activity",
+     "screenState": "failed",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "failed",
+       "to": "processing"
+      },
+      {
+       "object": "activity",
+       "from": "processing",
+       "to": "failed"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No splits or map; the raw file is kept."
+   }
+  },
+  {
+   "id": "no-points",
+   "at": "process",
+   "when": "The file has no GPS points (indoors, or no signal the whole time).",
+   "steps": [
+    {
+     "id": "n1",
+     "action": "Process time, heart rate and steps only.",
+     "response": "The activity shows numbers but no map and no segments.",
+     "screen": "Activity",
+     "ends": {
+      "screen": "Activity",
+      "screenState": "no-map"
+     },
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "processing"
+      },
+      {
+       "object": "activity",
+       "from": "processing",
+       "to": "ready"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "tell"
+   }
+  },
+  {
+   "id": "slow",
+   "at": "process",
+   "when": "Processing is backed up for several minutes.",
+   "steps": [
+    {
+     "id": "s1",
+     "action": "Queue the work.",
+     "response": "'Processing' stays; she can leave the screen.",
+     "screen": "Activity",
+     "screenState": "processing",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "processing"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "action": "Finish later.",
+     "response": "The numbers appear.",
+     "screen": "Activity",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "processing",
+       "to": "ready"
+      },
+      {
+       "object": "effort",
+       "from": "none",
+       "to": "ranked"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "tell"
+   }
+  },
+  {
+   "id": "duplicate",
+   "at": "process",
+   "when": "The same outing is already there (watch and phone both recorded, or it was also imported).",
+   "steps": [
+    {
+     "id": "du1",
+     "action": "Detect the overlap in time and place.",
+     "response": "The newer copy is marked 'Duplicate' and kept out of feeds and leaderboards; she can keep either or both.",
+     "screen": "Activity",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "processing"
+      },
+      {
+       "object": "activity",
+       "from": "processing",
+       "to": "ready"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "One copy counts."
+   }
+  },
+  {
+   "id": "impossible",
+   "at": "process",
+   "when": "The speeds are not human (recorded in a car).",
+   "steps": [
+    {
+     "id": "i1",
+     "action": "Match segments but hold the efforts back.",
+     "response": "The activity is ready; a note says 'Looks like a vehicle: not on leaderboards. Trim it?'",
+     "screen": "Activity",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "processing"
+      },
+      {
+       "object": "activity",
+       "from": "processing",
+       "to": "ready"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "tell"
+   }
+  },
+  {
+   "id": "deleted",
+   "at": "process",
+   "when": "She deletes the activity while it is still uploading.",
+   "steps": [
+    {
+     "id": "x1",
+     "actor": "maya",
+     "action": "Delete it from the Activity screen.",
+     "response": "The upload is cancelled; nothing is published.",
+     "screen": "Activity",
+     "transitions": [
+      {
+       "object": "activity",
+       "from": "uploading",
+       "to": "deleted"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Deleted."
+   }
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "id": "uc-pay-01",
+ "title": "Pay",
+ "level": "subfunction",
+ "personas": [
+  "customer"
+ ],
+ "origin": "brief",
+ "outcome": "The amount is held on the customer's card or wallet.",
+ "variants": {
+  "method": [
+   "card",
+   "wallet"
+  ]
+ },
+ "start": {
+  "objects": {
+   "payment": "none"
+  }
+ },
+ "steps": [
+  {
+   "id": "choose",
+   "actor": "customer",
+   "action": "Check the total and the saved card.",
+   "response": "The total with fees, tip and discount is shown next to the card.",
+   "screen": "Checkout"
+  },
+  {
+   "id": "confirm",
+   "action": "Tap Pay.",
+   "response": "The amount is held on the card.",
+   "screen": "Checkout",
+   "uses": [
+    "payments"
+   ],
+   "transitions": [
+    {
+     "object": "payment",
+     "from": "none",
+     "to": "authorized"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "declined",
+   "at": "confirm",
+   "when": "The card is declined.",
+   "steps": [
+    {
+     "id": "d1",
+     "action": "Tap Pay.",
+     "response": "\"Your card was declined\"; choose another method or try again. Nothing is ordered.",
+     "screen": "Checkout",
+     "ends": {
+      "screen": "Checkout",
+      "screenState": "payment-declined"
+     },
+     "uses": [
+      "payments"
+     ],
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "none",
+       "to": "declined"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "bank-check",
+   "at": "confirm",
+   "when": "The bank asks for a confirmation (3-D Secure).",
+   "mode": "instead",
+   "steps": [
+    {
+     "id": "b1",
+     "action": "Tap Pay.",
+     "response": "The bank's page opens.",
+     "screen": "Checkout",
+     "ends": {
+      "screen": "Bank check"
+     }
+    },
+    {
+     "id": "b2",
+     "actor": "payments",
+     "action": "Approve in the banking app.",
+     "response": "Back in the app; the amount is held.",
+     "viewer": "customer",
+     "screen": "Bank check",
+     "ends": {
+      "screen": "Checkout"
+     },
+     "transitions": [
+      {
+       "object": "payment",
+       "from": "none",
+       "to": "authorized"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Paid after the bank check."
+   }
+  },
+  {
+   "id": "processor-down",
+   "at": "confirm",
+   "when": "The processor doesn't answer.",
+   "answers": [
+    "external:payments@confirm"
+   ],
+   "steps": [
+    {
+     "id": "x1",
+     "action": "Tap Pay.",
+     "response": "Spinner for 20 s, then \"We couldn't reach the payment service. You have not been charged.\"",
+     "screen": "Checkout",
+     "screenState": "paying",
+     "uses": [
+      "payments"
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "wallet",
+   "at": "choose",
+   "when": "She pays with the phone's wallet instead of a card.",
+   "answers": [
+    "variant:method:wallet"
+   ],
+   "steps": [
+    {
+     "id": "w1",
+     "action": "Pick the wallet.",
+     "response": "The wallet sheet slides up with the total.",
+     "screen": "Checkout"
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "no-method",
+   "at": "choose",
+   "when": "No payment method is saved yet.",
+   "on": "condition:no-payment-method",
+   "steps": [
+    {
+     "id": "m1",
+     "action": "Open checkout.",
+     "response": "\"Add a card or use the wallet\".",
+     "screen": "Checkout",
+     "screenState": "no-payment-method"
+    },
+    {
+     "id": "m2",
+     "action": "Enter card details.",
+     "response": "The card is checked and saved.",
+     "inputs": [
+      "card-number",
+      "expiry",
+      "cvc"
+     ],
+     "uses": [
+      "payments"
+     ],
+     "ends": {
+      "screen": "Checkout"
+     }
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  }
+ ]
+}

@@ -1,0 +1,394 @@
+{
+ "id": "uc-clubs-01",
+ "title": "Run a club challenge",
+ "goal": "club",
+ "personas": [
+  "tom",
+  "maya"
+ ],
+ "trigger": "December: the club goes quiet.",
+ "outcome": "Members rode more; the final board is fair.",
+ "frequency": {
+  "cadence": "monthly"
+ },
+ "start": {
+  "objects": {
+   "challenge": "none",
+   "entry": "none",
+   "visibility": "followers"
+  }
+ },
+ "steps": [
+  {
+   "id": "new",
+   "actor": "tom",
+   "surface": "web",
+   "action": "On the club page, click New challenge.",
+   "response": "A form.",
+   "screen": "Club",
+   "requires": "club-admin",
+   "ends": {
+    "screen": "New challenge"
+   }
+  },
+  {
+   "id": "set",
+   "action": "Name it 'December 200', pick ride distance 200 km, 1 to 31 December, publish.",
+   "response": "Members are told.",
+   "screen": "New challenge",
+   "requires": "club-admin",
+   "inputs": [
+    "name",
+    "target",
+    "dates"
+   ],
+   "uses": [
+    "push"
+   ],
+   "ends": {
+    "surface": "web",
+    "screen": "Challenge",
+    "screenState": "upcoming"
+   },
+   "transitions": [
+    {
+     "object": "challenge",
+     "from": "none",
+     "to": "draft"
+    },
+    {
+     "object": "challenge",
+     "from": "draft",
+     "to": "upcoming"
+    }
+   ]
+  },
+  {
+   "id": "join",
+   "actor": "maya",
+   "surface": "phone",
+   "action": "Open the notification and tap Join.",
+   "response": "'You're in. Starts 1 December.'",
+   "screen": "Challenge",
+   "screenState": "upcoming",
+   "transitions": [
+    {
+     "object": "entry",
+     "from": "none",
+     "to": "joined"
+    }
+   ]
+  },
+  {
+   "id": "begin",
+   "actor": "clock",
+   "viewer": "maya",
+   "action": "The start date arrives.",
+   "response": "The board opens; rides now count.",
+   "screen": "Challenge",
+   "transitions": [
+    {
+     "object": "challenge",
+     "from": "upcoming",
+     "to": "running"
+    }
+   ]
+  },
+  {
+   "id": "ride",
+   "actor": "maya",
+   "action": "Record rides through the month.",
+   "response": "Each uploaded ride adds to her total within minutes; the board shows her rank.",
+   "screen": "Challenge",
+   "objects": [
+    "entry",
+    "visibility"
+   ]
+  },
+  {
+   "id": "finish",
+   "actor": "clock",
+   "viewer": "maya",
+   "action": "The end date passes.",
+   "response": "Final standings; everyone past 200 km gets a badge.",
+   "screen": "Challenge",
+   "screenState": "ended",
+   "uses": [
+    "push"
+   ],
+   "transitions": [
+    {
+     "object": "challenge",
+     "from": "running",
+     "to": "ended"
+    },
+    {
+     "object": "entry",
+     "from": "joined",
+     "to": "finished"
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "actor": "tom",
+   "surface": "web",
+   "action": "Open the final board and post congratulations.",
+   "response": "The post is in the club feed.",
+   "screen": "Challenge",
+   "screenState": "ended",
+   "inputs": [
+    "post"
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "not-admin",
+   "at": "new",
+   "when": "A plain member opens the club page.",
+   "answers": [
+    "permission:club-admin@new"
+   ],
+   "steps": [
+    {
+     "id": "na1",
+     "actor": "maya",
+     "action": "Open the club page.",
+     "response": "There is no New challenge button.",
+     "screen": "Club"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Members cannot create challenges."
+   }
+  },
+  {
+   "id": "bad-dates",
+   "at": "set",
+   "when": "The end is before the start, or the start is in the past.",
+   "answers": [
+    "input:dates@set"
+   ],
+   "steps": [
+    {
+     "id": "bd1",
+     "action": "Click Publish.",
+     "response": "The date fields are marked; nothing is published.",
+     "screen": "New challenge",
+     "screenState": "invalid"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "nobody",
+   "at": "join",
+   "when": "Nobody joins.",
+   "answers": [
+    "silent:maya@join"
+   ],
+   "steps": [
+    {
+     "id": "nb1",
+     "actor": "tom",
+     "surface": "web",
+     "action": "Look at the challenge a week later.",
+     "response": "'0 joined', and a Remind members button.",
+     "screen": "Challenge",
+     "screenState": "upcoming"
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "An empty challenge."
+   }
+  },
+  {
+   "id": "late-join",
+   "at": "join",
+   "when": "She joins on the 10th.",
+   "start": {
+    "objects": {
+     "challenge": "running"
+    }
+   },
+   "steps": [
+    {
+     "id": "lj1",
+     "actor": "maya",
+     "surface": "phone",
+     "action": "Tap Join.",
+     "response": "Her rides since the 1st are counted.",
+     "screen": "Challenge",
+     "transitions": [
+      {
+       "object": "entry",
+       "from": "none",
+       "to": "joined"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "ride"
+   }
+  },
+  {
+   "id": "changed",
+   "at": "begin",
+   "when": "Tom changes the target after people joined.",
+   "steps": [
+    {
+     "id": "ch1",
+     "actor": "tom",
+     "surface": "web",
+     "action": "Edit the challenge to 300 km.",
+     "response": "Members are told of the change.",
+     "screen": "Challenge",
+     "screenState": "upcoming",
+     "transitions": [
+      {
+       "object": "challenge",
+       "from": "upcoming",
+       "to": "upcoming"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "cancel",
+   "at": "begin",
+   "when": "Tom cancels it.",
+   "steps": [
+    {
+     "id": "cn1",
+     "actor": "tom",
+     "surface": "web",
+     "action": "Cancel the challenge and confirm.",
+     "response": "Members are told; the page says 'Cancelled'.",
+     "screen": "Challenge",
+     "ends": {
+      "surface": "web",
+      "screen": "Challenge",
+      "screenState": "cancelled"
+     },
+     "transitions": [
+      {
+       "object": "challenge",
+       "from": "upcoming",
+       "to": "cancelled"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Cancelled."
+   }
+  },
+  {
+   "id": "leave",
+   "at": "ride",
+   "when": "She leaves the challenge.",
+   "steps": [
+    {
+     "id": "lv1",
+     "action": "Tap Leave.",
+     "response": "She is off the board; her rides are untouched.",
+     "screen": "Challenge",
+     "transitions": [
+      {
+       "object": "entry",
+       "from": "joined",
+       "to": "none"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Left."
+   }
+  },
+  {
+   "id": "wrong-sport",
+   "at": "ride",
+   "when": "She records a run.",
+   "steps": [
+    {
+     "id": "ws1",
+     "action": "Record a run.",
+     "response": "It does not count; the challenge page says which sports do.",
+     "screen": "Challenge"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "manual",
+   "at": "ride",
+   "when": "Someone adds a 500 km ride by hand, or rides in a car.",
+   "steps": [
+    {
+     "id": "mn1",
+     "actor": "maya#cheat",
+     "action": "Add a manual activity.",
+     "response": "It does not count: 'Only recorded rides count'. Flagged rides are left out too.",
+     "screen": "Challenge"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "private-rides",
+   "at": "ride",
+   "when": "Her rides are private.",
+   "start": {
+    "objects": {
+     "visibility": "private"
+    }
+   },
+   "steps": [
+    {
+     "id": "pr1",
+     "action": "Record a private ride.",
+     "response": "The distance counts; the ride itself cannot be opened from the board.",
+     "screen": "Challenge"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "late-upload",
+   "at": "finish",
+   "when": "A ride from the 31st uploads on 2 January (her watch had not synced).",
+   "steps": [
+    {
+     "id": "lu1",
+     "actor": "system",
+     "viewer": "maya",
+     "action": "Keep the board provisional for three days.",
+     "response": "'Final on 3 January.' The late ride counts.",
+     "screen": "Challenge"
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  }
+ ]
+}

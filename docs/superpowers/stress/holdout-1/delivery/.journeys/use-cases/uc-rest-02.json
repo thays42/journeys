@@ -1,0 +1,400 @@
+{
+ "id": "uc-rest-02",
+ "title": "Deal with an item that ran out on a live order",
+ "goal": "kitchen",
+ "personas": [
+  "restaurant",
+  "customer"
+ ],
+ "origin": "brief",
+ "trigger": "The last portion just went to the dining room.",
+ "outcome": "The customer chose what to do; the kitchen cooks the agreed order.",
+ "frequency": {
+  "cadence": "weekly"
+ },
+ "variants": {
+  "choice": [
+   "substitute",
+   "remove",
+   "cancel-order"
+  ]
+ },
+ "start": {
+  "objects": {
+   "order": "accepted",
+   "menu-item": "available",
+   "substitution": "none",
+   "payment": "authorized"
+  }
+ },
+ "steps": [
+  {
+   "id": "mark",
+   "actor": "restaurant",
+   "action": "On the ticket, tap the item, \"Out of stock\", and suggest substitutes.",
+   "response": "The item is off the menu for everyone; the customer is asked; a three-minute countdown starts.",
+   "screen": "Order ticket",
+   "screenState": "accepted",
+   "objects": [
+    "order"
+   ],
+   "uses": [
+    "sms"
+   ],
+   "ends": {
+    "screen": "Out of stock",
+    "screenState": "waiting-customer"
+   },
+   "transitions": [
+    {
+     "object": "menu-item",
+     "from": "available",
+     "to": "out-of-stock"
+    },
+    {
+     "object": "substitution",
+     "from": "none",
+     "to": "requested"
+    }
+   ],
+   "views": [
+    {
+     "viewer": "customer",
+     "surface": "customer",
+     "screen": "Substitution"
+    }
+   ]
+  },
+  {
+   "id": "choose",
+   "actor": "customer",
+   "action": "Pick one of the suggested substitutes.",
+   "response": "The total is adjusted; the kitchen is told.",
+   "screen": "Substitution",
+   "uses": [
+    "payments"
+   ],
+   "ends": {
+    "screen": "Order status",
+    "screenState": "preparing"
+   },
+   "transitions": [
+    {
+     "object": "substitution",
+     "from": "requested",
+     "to": "answered"
+    }
+   ],
+   "views": [
+    {
+     "viewer": "restaurant",
+     "surface": "tablet",
+     "screen": "Out of stock",
+     "screenState": "resolved"
+    }
+   ]
+  },
+  {
+   "id": "cook",
+   "actor": "restaurant",
+   "action": "See the answer, carry on cooking.",
+   "response": "The ticket shows the changed item in bold.",
+   "screen": "Out of stock",
+   "screenState": "resolved",
+   "ends": {
+    "screen": "Order ticket",
+    "screenState": "accepted"
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "id": "no-reply",
+   "at": "choose",
+   "when": "The customer doesn't answer in three minutes.",
+   "answers": [
+    "silent:customer@choose"
+   ],
+   "steps": [
+    {
+     "id": "n1",
+     "actor": "clock",
+     "action": "Time out the question.",
+     "response": "The item is removed and its price taken off; both sides are told.",
+     "viewer": "customer",
+     "screen": "Substitution",
+     "ends": {
+      "screen": "Substitution",
+      "screenState": "expired"
+     },
+     "transitions": [
+      {
+       "object": "substitution",
+       "from": "requested",
+       "to": "expired"
+      }
+     ],
+     "views": [
+      {
+       "viewer": "restaurant",
+       "surface": "tablet",
+       "screen": "Out of stock",
+       "screenState": "no-answer"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "remove",
+   "at": "choose",
+   "when": "The customer removes the item.",
+   "answers": [
+    "variant:choice:remove"
+   ],
+   "steps": [
+    {
+     "id": "r1",
+     "action": "Tap \"Just remove it\".",
+     "response": "The price is taken off the hold.",
+     "screen": "Substitution",
+     "uses": [
+      "payments"
+     ],
+     "ends": {
+      "screen": "Order status",
+      "screenState": "preparing"
+     },
+     "transitions": [
+      {
+       "object": "substitution",
+       "from": "requested",
+       "to": "answered"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "cancel",
+   "at": "choose",
+   "when": "Without that item the customer doesn't want the order.",
+   "answers": [
+    "variant:choice:cancel-order"
+   ],
+   "steps": [
+    {
+     "id": "c1",
+     "action": "Tap \"Cancel my order\".",
+     "response": "Cancelled at no cost, since the restaurant couldn't fulfil it.",
+     "screen": "Substitution",
+     "uses": [
+      "payments"
+     ],
+     "ends": {
+      "screen": "Order status",
+      "screenState": "cancelled"
+     },
+     "transitions": [
+      {
+       "object": "substitution",
+       "from": "requested",
+       "to": "answered"
+      },
+      {
+       "object": "order",
+       "from": "accepted",
+       "to": "cancelled"
+      },
+      {
+       "object": "payment",
+       "from": "authorized",
+       "to": "voided"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Order cancelled, free."
+   }
+  },
+  {
+   "id": "only-item",
+   "at": "mark",
+   "when": "It was the only item on the order.",
+   "steps": [
+    {
+     "id": "o1",
+     "action": "Tap \"Out of stock\".",
+     "response": "The tablet says \"This cancels the order\" and asks to confirm.",
+     "screen": "Order ticket",
+     "screenState": "accepted",
+     "transitions": [
+      {
+       "object": "menu-item",
+       "from": "available",
+       "to": "out-of-stock"
+      },
+      {
+       "object": "order",
+       "from": "accepted",
+       "to": "cancelled"
+      },
+      {
+       "object": "payment",
+       "from": "authorized",
+       "to": "voided"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "Order cancelled by the restaurant."
+   }
+  },
+  {
+   "id": "several",
+   "at": "mark",
+   "when": "Several items are out at once.",
+   "steps": [
+    {
+     "id": "m1",
+     "action": "Mark each item.",
+     "response": "The customer gets one question listing all of them, not one per item.",
+     "screen": "Order ticket",
+     "screenState": "accepted",
+     "ends": {
+      "screen": "Out of stock"
+     }
+    },
+    {
+     "id": "m2",
+     "action": "Tick every item that is out, send.",
+     "response": "The customer gets one question listing all of them, not one per item.",
+     "screen": "Out of stock",
+     "ends": {
+      "screen": "Out of stock",
+      "screenState": "waiting-customer"
+     },
+     "transitions": [
+      {
+       "object": "menu-item",
+       "from": "available",
+       "to": "out-of-stock"
+      },
+      {
+       "object": "substitution",
+       "from": "none",
+       "to": "requested"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "dearer",
+   "at": "choose",
+   "when": "The substitute costs more and the card won't cover the difference.",
+   "answers": [
+    "external:payments@choose"
+   ],
+   "steps": [
+    {
+     "id": "d1",
+     "action": "Pick the dearer substitute.",
+     "response": "\"We couldn't charge the extra 2.00\"; the cheaper options and Remove remain.",
+     "screen": "Substitution",
+     "uses": [
+      "payments"
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "retry"
+   }
+  },
+  {
+   "id": "back-in-stock",
+   "at": "cook",
+   "when": "Tomorrow the item is back.",
+   "mode": "after",
+   "steps": [
+    {
+     "id": "b1",
+     "action": "Turn the item back on, or let it come back at opening time.",
+     "response": "It is orderable again.",
+     "screen": "Order ticket",
+     "transitions": [
+      {
+       "object": "menu-item",
+       "from": "out-of-stock",
+       "to": "available"
+      }
+     ]
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Menu is right again."
+   },
+   "answers": [
+    "reverse:menu-item:out-of-stock>available@mark"
+   ]
+  }
+ ],
+ "decisions": {
+  "object:order:accepted": {
+   "decision": "not-applicable",
+   "reason": "A transition from a state to itself (an edit); it is not another way out.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:ready": {
+   "decision": "not-applicable",
+   "reason": "An item cannot run out after the order is bagged.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:payment:captured": {
+   "decision": "not-applicable",
+   "reason": "The card is only charged at delivery; an order still cooking is never captured.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "silent:restaurant@cook": {
+   "decision": "not-applicable",
+   "reason": "Nothing waits on this tap: the ticket updates itself and the kitchen cooks from the ticket.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:scheduled": {
+   "decision": "not-applicable",
+   "reason": "This screen state belongs to another stage of the order; this use case cannot be in it.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:rejected": {
+   "decision": "not-applicable",
+   "reason": "This screen state belongs to another stage of the order; this use case cannot be in it.",
+   "by": "claude",
+   "reviewed": false
+  },
+  "object:order:undelivered": {
+   "decision": "not-applicable",
+   "reason": "This screen state belongs to another stage of the order; this use case cannot be in it.",
+   "by": "claude",
+   "reviewed": false
+  }
+ }
+}

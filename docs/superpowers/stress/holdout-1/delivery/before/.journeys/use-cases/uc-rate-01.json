@@ -1,0 +1,176 @@
+{
+ "id": "uc-rate-01",
+ "title": "Rate the delivery and adjust the tip",
+ "goal": "eat",
+ "personas": [
+  "customer"
+ ],
+ "origin": "brief",
+ "trigger": "The food has arrived; the app asks how it went.",
+ "outcome": "Courier and restaurant have a rating; the tip is what Maya wants it to be.",
+ "frequency": {
+  "cadence": "weekly"
+ },
+ "start": {
+  "objects": {
+   "order": "delivered",
+   "payment": "captured"
+  }
+ },
+ "steps": [
+  {
+   "id": "open",
+   "actor": "customer",
+   "action": "Tap the rating prompt on the delivered order.",
+   "response": "Stars for the courier and for the food.",
+   "screen": "Order status",
+   "screenState": "delivered",
+   "objects": [
+    "order"
+   ],
+   "ends": {
+    "screen": "Rate"
+   }
+  },
+  {
+   "id": "stars",
+   "action": "Give stars and a comment.",
+   "response": "Thanks; the tip row is shown.",
+   "screen": "Rate",
+   "inputs": [
+    "comment"
+   ]
+  },
+  {
+   "id": "tip",
+   "action": "Raise the tip.",
+   "response": "The extra is charged to the same card.",
+   "inputs": [
+    "tip"
+   ],
+   "uses": [
+    "payments"
+   ]
+  },
+  {
+   "id": "send",
+   "action": "Done.",
+   "response": "The courier sees the tip, not who gave which stars.",
+   "ends": {
+    "screen": "Order status",
+    "screenState": "delivered"
+   },
+   "views": [
+    {
+     "viewer": "courier",
+     "surface": "courier",
+     "screen": "Delivery done"
+    }
+   ]
+  }
+ ],
+ "extensions": [
+  {
+   "id": "low",
+   "at": "stars",
+   "when": "She gives one or two stars.",
+   "steps": [
+    {
+     "id": "l1",
+     "action": "Give one star.",
+     "response": "\"Sorry. What went wrong?\" with reasons and \"Get help with this order\".",
+     "screen": "Rate"
+    }
+   ],
+   "end": {
+    "continues": "uc-refund-01",
+    "outcome": "success",
+    "text": "Rating saved."
+   }
+  },
+  {
+   "id": "already",
+   "at": "open",
+   "when": "She already rated this order.",
+   "steps": [
+    {
+     "id": "a1",
+     "action": "Open the order.",
+     "response": "Her rating is shown, read-only; the tip can still be raised for 24 hours.",
+     "screen": "Order status",
+     "screenState": "delivered",
+     "ends": {
+      "screen": "Rate",
+      "screenState": "already-rated"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "Nothing to do."
+   }
+  },
+  {
+   "id": "window-closed",
+   "at": "open",
+   "when": "It is more than a week later.",
+   "steps": [
+    {
+     "id": "w1",
+     "action": "Open the order.",
+     "response": "\"Ratings are closed for this order\".",
+     "screen": "Order status",
+     "screenState": "delivered",
+     "ends": {
+      "screen": "Rate",
+      "screenState": "closed"
+     }
+    }
+   ],
+   "end": {
+    "outcome": "failure",
+    "text": "No rating."
+   }
+  },
+  {
+   "id": "tip-fails",
+   "at": "tip",
+   "when": "The extra tip can't be charged.",
+   "answers": [
+    "external:payments@tip"
+   ],
+   "steps": [
+    {
+     "id": "t1",
+     "action": "Raise the tip.",
+     "response": "\"We couldn't add the tip; your rating is saved.\"",
+     "screen": "Rate",
+     "uses": [
+      "payments"
+     ]
+    }
+   ],
+   "end": {
+    "rejoin": "next"
+   }
+  },
+  {
+   "id": "skip",
+   "at": "open",
+   "when": "She ignores the prompt.",
+   "steps": [
+    {
+     "id": "s1",
+     "action": "Dismiss the prompt.",
+     "response": "No rating; the courier's average is unchanged. The prompt is not shown again.",
+     "screen": "Order status",
+     "screenState": "delivered"
+    }
+   ],
+   "end": {
+    "outcome": "success",
+    "text": "No rating."
+   }
+  }
+ ]
+}
