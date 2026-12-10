@@ -104,7 +104,7 @@ as that person. For example: `http://127.0.0.1:4040/lists/groceries?seed=shared&
 
 | Layer | Where in this example |
 |---|---|
-| 0. Sketch | every use case; `uc-lists-03` stops here (plus the Conditions chip, see Known issues) |
+| 0. Sketch | every use case; `uc-lists-03` stops here |
 | 1. Screens | 17 screens with named states; every step has a screen except in the sketch and the first (system) step of *Plan the week* |
 | 2. People and systems | personas Sam, Alex and Jo with roles owner, editor, viewer; actors *Email service* (external), *Push service* (external) and *clock* (timer); `requires`, `inputs`, `checks`, `uses` and `views` on steps |
 | 3. Objects | task, list, invite, member, assignment, comment, change (made offline); `transitions` on steps and `start.objects` |
@@ -150,5 +150,4 @@ screens/app.html                the previews: each screen state, drawn by the ap
 
 ## Known issues
 
-- The layer chips show *Conditions* on every use case, also the sketch, because one condition is asked per use case.
 - Review comments show at the foot of the Definition only, not in the Inbox.

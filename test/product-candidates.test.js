@@ -59,3 +59,13 @@ test("extAnswers reads every transition of the first step, on, start and answers
   for (const k of ["condition:offline", "input:a@s1", "condition:plan=free", "object:loan:active", "object:loan:returned", "reverse:loan:active>returned"])
     assert.ok(keys.has(k), k);
 });
+
+test("layers: a condition asked per use case gives the conditions layer only to a use case that uses a condition", () => {
+  const m = createModel({ personas: { d: {} }, conditions: { offline: { label: "Offline", ask: "per-use-case" } } }, [
+    { id: "uc-c-01", steps: [{ id: "s1", action: "Save." }] },
+    { id: "uc-c-02", start: { conditions: ["offline"] }, steps: [{ id: "s1", action: "Save." }] },
+    { id: "uc-c-03", steps: [{ id: "s1", action: "Save." }], extensions: [{ id: "off", at: "s1", on: "condition:offline", when: "Offline.", steps: [] }] }]);
+  assert.deepEqual(layersOf(m, m.ucs.get("uc-c-01")), ["sketch"]);
+  assert.ok(layersOf(m, m.ucs.get("uc-c-02")).includes("conditions"));
+  assert.ok(layersOf(m, m.ucs.get("uc-c-03")).includes("conditions"));
+});

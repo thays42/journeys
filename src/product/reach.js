@@ -88,7 +88,7 @@ export function layersOf(model, uc) {
     || (st.uses && st.uses.length) || st.requires || (st.inputs && st.inputs.length) || st.optional || (st.checks || []).some((c) => typeof c === "string"))) L.push("people");
   if (steps.some((st) => st.transitions && st.transitions.length) || Object.keys((uc.start || {}).objects || {}).length) L.push("objects");
   const sc = (uc.start || {}).conditions;
-  if ((sc && (Array.isArray(sc) ? sc.length : Object.keys(sc).length)) || (uc.extensions || []).some((e) => isObj(e) && String(e.on || "").startsWith("condition:"))
-    || Object.values(model.conditions).some((cd) => cd.ask === "per-use-case")) L.push("conditions");
+  // Only what the use case itself holds: a condition asked per use case is a question here, not a layer it has.
+  if ((sc && (Array.isArray(sc) ? sc.length : Object.keys(sc).length)) || (uc.extensions || []).some((e) => isObj(e) && String(e.on || "").startsWith("condition:"))) L.push("conditions");
   return L;
 }
