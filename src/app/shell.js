@@ -1,6 +1,6 @@
 // The frame around every lens (spec: "The explorer", "Navigation"): the header with the breadcrumb, Go to anything,
 // the worker status and the theme toggle; the rail split in Work and Model with counts; the disconnect banner; toasts.
-import { html, useEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
+import { html, useEffect, useLayoutEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href, navigate, useRoute } from "./router.js";
 import { Button, Chip, Search, Toasts } from "./ui.js";
@@ -143,7 +143,7 @@ function Palette({ data, onClose }) {
   const all = useMemo(() => paletteItems(data), [data]);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const found = all.filter((i) => { const t = `${i.label} ${i.sub} ${i.kind}`.toLowerCase(); return words.every((w) => t.includes(w)); }).slice(0, 50);
-  useEffect(() => { input.current && input.current.focus(); }, []);
+  useLayoutEffect(() => { input.current && input.current.focus(); }, []);
   useEffect(() => setAt(0), [q]);
   const go = (i) => { if (!i) return; onClose(); navigate(i.to); };
   const keys = (e) => {

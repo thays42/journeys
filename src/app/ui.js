@@ -1,5 +1,5 @@
 // Small shared components: the owner's edit field, chips and status words, buttons, toasts, empty states.
-import { html, useEffect, useRef, useState } from "../vendor/preact-htm.js";
+import { html, useEffect, useLayoutEffect, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 
 // ---- icons
@@ -38,7 +38,8 @@ export function Button({ variant = "plain", keys, children, type = "button", ...
 export function ReasonForm({ label = "Why it does not apply", cap, save = "Save decision", saves, onSave, onCancel, cls = "ja-lane-form", id }) {
   const [text, setText] = useState("");
   const ref = useRef(null);
-  useEffect(() => { if (ref.current) ref.current.focus(); }, []);
+  // Layout effect: focus as the box is drawn, so text typed at once goes into it.
+  useLayoutEffect(() => { if (ref.current) ref.current.focus(); }, []);
   const why = text.trim();
   const go = () => { if (why) onSave(why); };
   return html`<div class=${cls}>
@@ -121,7 +122,7 @@ export function EditField({ value, file, path, label = "value", onSave, multilin
 
   // A change from elsewhere while editing: keep the text, show both values.
   useEffect(() => { if (editing && show(value) !== show(base)) setTheirs(value); }, [value]);
-  useEffect(() => { if (editing && input.current) input.current.focus(); }, [editing]);
+  useLayoutEffect(() => { if (editing && input.current) input.current.focus(); }, [editing]);
 
   const start = () => { setText(show(value)); setBase(value); setTheirs(undefined); setError(null); setEditing(true); };
   const cancel = () => { setEditing(false); setTheirs(undefined); setError(null); };
@@ -203,7 +204,7 @@ export function AskClaude({ kind = "ask", scope, label = "Ask Claude", placehold
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const box = useRef(null);
-  useEffect(() => { if (autofocus && box.current) box.current.focus(); }, []);
+  useLayoutEffect(() => { if (autofocus && box.current) box.current.focus(); }, []);
   if (!store.state.writable) return null;
   async function send() {
     if (!text.trim() || busy) return;
