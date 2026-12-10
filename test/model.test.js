@@ -207,18 +207,6 @@ test("response and fixtures are validated", () => {
   assert.equal(todo().fixtures, undefined);   // the old todo example kept its data in its app (examples/todo/app/data.js)
 });
 
-test("the single-file schema matches the journey and project schemas", async () => {
-  const read = async (f) => JSON.parse(await readFile(new URL(`../schema/${f}`, import.meta.url), "utf8"));
-  const [all, journey, project] = await Promise.all(["journeys.schema.json", "journey.schema.json", "project.schema.json"].map(read));
-  const { $schema, ...jp } = journey.properties;
-  assert.deepEqual(all.$defs.journey.properties, jp);
-  assert.deepEqual(all.$defs.journey.required, journey.required);
-  assert.deepEqual(all.$defs.journey.anyOf, journey.anyOf);
-  for (const k of Object.keys(journey.$defs)) assert.deepEqual(all.$defs[k], journey.$defs[k], k);
-  const { journeys, ...pp } = all.properties;
-  assert.deepEqual(pp, project.properties);
-});
-
 test("start: shape errors, and warnings when the first route's parameters and start.params do not match", () => {
   const d = todo();
   const j = d.journeys.find((x) => x.id === "j-tasks-01");
@@ -301,9 +289,7 @@ test("colorScheme: light or dark, on a surface with a viewport", () => {
   assert.deepEqual(validate(d).errors, ["surfaces.email.colorScheme: needs a viewport"]);
 });
 
-test("colorScheme is in both schemas", async () => {
-  for (const f of ["project", "journeys"]) {
-    const s = JSON.parse(await readFile(new URL(`../schema/${f}.schema.json`, import.meta.url), "utf8"));
-    assert.deepEqual(s.properties.surfaces.additionalProperties.properties.colorScheme.enum, ["light", "dark"], f);
-  }
+test("colorScheme is in the project schema", async () => {
+  const s = JSON.parse(await readFile(new URL("../schema/project.schema.json", import.meta.url), "utf8"));
+  assert.deepEqual(s.properties.surfaces.additionalProperties.properties.colorScheme.enum, ["light", "dark"]);
 });

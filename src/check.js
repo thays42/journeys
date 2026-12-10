@@ -274,7 +274,7 @@ export function checkReport(results) {
   const steps = results.filter((r) => r.kind !== "state"), states = results.filter((r) => r.kind === "state");
   const n = (k, list = steps) => list.filter((r) => r.status === k).length;
   const failures = results.reduce((a, r) => a + r.failures.length, 0);
-  lines.push("", `${plural(new Set(steps.map((r) => r.journey)).size, "journey")}, ${plural(n("ok") + n("failed"), "step")} checked: ${n("ok")} ok, ${n("failed")} failed${failures ? ` (${plural(failures, "failure")})` : ""}${n("skipped") ? `, ${n("skipped")} skipped (no preview)` : ""}.`
+  lines.push("", `${plural(new Set(steps.map((r) => r.journey)).size, "use case")}, ${plural(n("ok") + n("failed"), "step")} checked: ${n("ok")} ok, ${n("failed")} failed${failures ? ` (${plural(failures, "failure")})` : ""}${n("skipped") ? `, ${n("skipped")} skipped (no preview)` : ""}.`
     + (states.length ? ` ${plural(states.length, "screen state")} loaded once each: ${n("ok", states)} ok, ${n("failed", states)} failed.` : ""));
   return lines;
 }

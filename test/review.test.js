@@ -54,23 +54,23 @@ test("review file: one file, review/comments.json; missing file is empty", async
 
 async function project() {
   const dir = await mkdtemp(join(tmpdir(), "je-rvc-"));
-  await mkdir(join(dir, ".journeys", "journeys"), { recursive: true });
-  await writeFile(join(dir, ".journeys", "project.json"), JSON.stringify({ version: 1, project: { name: "X" }, actors: { user: { label: "U" } }, surfaces: {}, screens: {} }));
-  await writeFile(join(dir, ".journeys", "journeys", "j-a-01.json"), JSON.stringify({ id: "j-a-01", title: "A", status: "exists", trigger: "t", outcome: "o", frequency: { cadence: "daily" },
-    steps: [{ actor: "user", action: "Tap add.", beats: [{ hold: 100 }, { tap: "fab" }] }] }));
+  await mkdir(join(dir, ".journeys", "use-cases"), { recursive: true });
+  await writeFile(join(dir, ".journeys", "project.json"), JSON.stringify({ project: { name: "X" }, personas: { user: { label: "U" } } }));
+  await writeFile(join(dir, ".journeys", "use-cases", "uc-a-01.json"), JSON.stringify({ id: "uc-a-01", title: "A", status: "exists", trigger: "t", outcome: "o",
+    steps: [{ id: "tap", actor: "user", action: "Tap add.", beats: [{ hold: 100 }, { tap: "fab" }] }] }));
   return dir;
 }
 
 test("CLI comments: list, import, reply --status, --all and --json", async () => {
   const dir = await project();
   const file = join(dir, "clip.json");
-  const local = add(empty, { beat: 1, element: { anchor: "fab", text: "+" } });
+  const local = applyReview(empty, { op: "add", comment: { useCase: "uc-a-01", step: "tap", text: "Bigger button", beat: 1, element: { anchor: "fab", text: "+" } } });
   await writeFile(file, JSON.stringify({ journeysReview: 1, comments: local.comments }));
   assert.match(cli(dir, "comments", "import", file), /Imported 1 comment and 0 replies/);
   const id = local.comments[0].id;
   const list = cli(dir, "comments");
   assert.match(list, /1 open, 0 addressed, 0 resolved/);
-  assert.match(list, new RegExp(`${id}\\s+open\\s+j-a-01 · step 1 · beat 2 \\(tap\\)`));
+  assert.match(list, new RegExp(`${id}\\s+open\\s+uc-a-01 · step 1 \\(tap\\) · beat 2 \\(tap\\)`));
   assert.match(list, /element: anchor "fab" "\+"/);
   assert.match(list, /step: user: Tap add\./);
   assert.match(cli(dir, "comments", "reply", id, "Made it 56px.", "--status", "addressed"), /marked it addressed/);

@@ -132,7 +132,7 @@ test("init in an empty folder writes a minimal product model that validates", as
   const r = await run(["init", "--name", "Street parking"], dir);
   assert.equal(r.code, 0, r.stderr);
   const project = JSON.parse(await readFile(join(dir, ".journeys", "project.json"), "utf8"));
-  assert.deepEqual(project, { project: { name: "Street parking" } });
+  assert.deepEqual(project, { $schema: "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json", project: { name: "Street parking" } });
   assert.deepEqual(await readdir(join(dir, ".journeys", "use-cases")), []);
   assert.match(await readFile(join(dir, ".journeys", ".gitignore"), "utf8"), /^requests\/$/m);
   const v = await run(["validate"], dir);
@@ -249,12 +249,27 @@ test("check --shots on a product folder checks the main scenarios and shoots eac
 
 // ---- build and serve on the product model only; the old explorer is gone
 
-test("build and serve on an old-format folder exit 1: Not a product folder", async () => {
-  for (const c of ["build", "serve"]) {
-    const r = await run([c, "test/fixtures/legacy-todo", ...(c === "serve" ? ["--port", "0"] : ["-o", join(await mkdtemp(join(tmpdir(), "jp-old-")), "x.html")])]);
-    assert.equal(r.code, 1, c);
+test("old-format folder is refused by every command: Not a product folder, exit 1, no stack trace", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "jp-old-"));
+  await cp(join(ROOT, "test", "fixtures", "legacy-todo"), dir, { recursive: true });
+  const cases = [["validate"], ["status"], ["coverage"], ["history"], ["export", "--playwright"], ["check"], ["comments"], ["results"], ["drift", "--url", "http://localhost:1"],
+    ["serve", "--port", "0"], ["build", "-o", join(dir, "x.html")]];
+  for (const [c, ...rest] of cases) {
+    const r = await run([c, dir, ...rest]);
+    assert.equal(r.code, 1, `${c}: ${r.stdout}${r.stderr}`);
     assert.match(r.stderr, /Not a product folder: run journeys init/, c);
+    assert.doesNotMatch(r.stderr, /^\s+at /m, c);
   }
+  // A folder with no .journeys at all says the same.
+  const empty = await mkdtemp(join(tmpdir(), "jp-none-"));
+  const r = await run(["validate"], empty);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /Not a product folder: run journeys init/);
+});
+
+test("--journey is gone: export, check and drift take only --use-case", async () => {
+  for (const c of ["export", "check", "drift"]) assert.doesNotMatch((await run([c, "--help"])).stdout, /--journey/, c);
+  assert.doesNotMatch((await run(["--help"])).stdout, /(^|[\s(])journeys\/|--journey/m);
 });
 
 test("build writes one self-contained file: an import map of the explorer's modules, the data, the base of the previews", async () => {

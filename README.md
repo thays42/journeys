@@ -368,7 +368,6 @@ Screenshots are taken with CSS animations at their end state, so a sheet that is
 The video is recorded at the size of the surface's viewport, not shrunk to Playwright's 800 px default.
 Specs and `drift` run in the surface's `colorScheme`, so the app's `prefers-color-scheme` styles match the mock; after changing it, export again.
 With Playwright's JSON reporter (`["json", { outputFile: "test-results/journeys.json" }]`), `journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per journey).
-`journeys status` then shows each journey as no test, not run, passing, failing k/n, or stale (its steps changed since the run).
 
 `journeys drift` walks each journey on the running app with Playwright and reports what no longer matches: anchors not found, the wrong screen after a step, failed checks.
 A missing anchor is reported on the screen current at that point of the step, which a `screen` beat may have changed.
@@ -430,7 +429,7 @@ By convention a project keeps its theme at `.journeys/theme.css`.
 cli/journeys.mjs           CLI: init, status, validate, coverage, history, draft, queue, serve, check, build, export, results, drift, comments
 src/product/               the product model: load, validate, derive (scenarios, candidates, coverage), edits, drafts, queue, serve's API
 src/app/                   the explorer (Preact + htm, vendored in src/vendor/): one file per lens
-src/model.js, src/store.js the journey document legacy.js turns each main scenario into, for export, drift, check and results
+src/model.js               the journey document legacy.js turns each main scenario into, for export, drift, check and results
 src/beats.js               beat timeline (no DOM)
 src/e2e.js                 main scenario -> test plan and Playwright spec (no DOM)
 src/drift.js               walk the main scenarios on the running app with Playwright (Node)
@@ -441,7 +440,7 @@ src/review.js              review/comments.json (Node)
 src/tokens.css             theme tokens (override these)
 src/screen-client.js       helper for preview pages
 index.html                 the explorer's page (serve and build)
-schema/                    JSON Schemas
+schema/                    JSON Schemas: project.schema.json (project.json) and use-case.schema.json (use-cases/<id>.json)
 examples/todo/             sample project: .journeys/ (the product model), app/ (a small real app) and screens/ (previews that draw the app's views)
 skills/                    plugin skills
 .claude-plugin/            plugin and marketplace manifests

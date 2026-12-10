@@ -12,7 +12,8 @@
     "./screen-client": "./src/screen-client.js",
     "./tokens.css": "./src/tokens.css",
     "./app.css": "./src/app/app.css",
-    "./schema": "./schema/journeys.schema.json"
+    "./schema/project": "./schema/project.schema.json",
+    "./schema/use-case": "./schema/use-case.schema.json"
   },
   "files": ["cli", "src", "schema", "themes", "index.html"],
   "engines": { "node": ">=18" },

@@ -4,6 +4,12 @@ import { join } from "node:path";
 
 const isDir = async (p) => { try { return (await stat(p)).isDirectory(); } catch { return false; } };
 
+/** Where the JSON schemas of the model's files are published; init and new files point $schema at them. */
+export const SCHEMA_URLS = {
+  project: "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json",
+  useCase: "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+};
+
 /** True when dir (a .journeys folder) holds the product model. */
 export const isProductDir = (dir) => isDir(join(dir, "use-cases"));
 

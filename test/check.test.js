@@ -109,7 +109,7 @@ test("report: one line per journey and frame, each failure with step, beat and s
   assert.equal(lines[1].trim(), 'step 2, beat 3, Detail: anchor "x" not found');
   assert.equal(lines[2].trim(), "step 2, List: page error: boom");
   assert.match(lines[3], /^j-b-01 +desk +ok +1 step, 0 taps +B$/);
-  assert.equal(lines.at(-1), "2 journeys, 3 steps checked: 2 ok, 1 failed (2 failures), 1 skipped (no preview).");
+  assert.equal(lines.at(-1), "2 use cases, 3 steps checked: 2 ok, 1 failed (2 failures), 1 skipped (no preview).");
   assert.equal(shotName({ journey: "j-a-01", step: 3, frame: "phone" }), "j-a-01-s03-phone.png");
 });
 
@@ -146,7 +146,7 @@ test("check: a broken project fails, naming step, beat and screen for each failu
   const r = await run("check", "test/fixtures/check-broken", "--timeout", "200");
   assert.equal(r.code, 1, r.out + r.err);
   const line = (re) => assert.match(r.out, re);
-  line(/^j-broken-01 +phone +FAILED/m);
+  line(/^uc-broken-01 +phone +FAILED/m);
   // A tap after a screen beat is looked up on the new screen, and is not there.
   line(/step 1, beat 5, Detail: anchor "nope" not found/);
   assert.doesNotMatch(r.out, /step 1, beat 2/, "the tap on an anchor that exists passes");
@@ -161,7 +161,7 @@ test("check: a broken project fails, naming step, beat and screen for each failu
   assert.equal(r.out.split("\n").filter((l) => /step 4,/.test(l)).length, 1);
   line(/step 5, List: console warning: deprecated thing used/);
   assert.doesNotMatch(r.out, /step 6,/, "a tap on a point and a tap on a present anchor pass");
-  line(/1 journey, 6 steps checked: 1 ok, 5 failed \(7 failures\)\./);
+  line(/1 use case, 6 steps checked: 1 ok, 5 failed \(7 failures\)\./);
 });
 
 test("plan: each frame's message carries its surface's color scheme as chrome.theme, light by default", () => {

@@ -1,11 +1,34 @@
 {
-  "version": 1,
-  "project": { "name": "Broken previews", "description": "Fixture for the check tests: every step fails in a different way." },
-  "actors": { "user": { "label": "User" } },
-  "surfaces": { "phone": { "label": "Phone", "viewport": { "width": 390, "height": 844 } } },
+  "project": {
+    "name": "Broken previews",
+    "description": "Fixture for the check tests: every step fails in a different way."
+  },
+  "surfaces": {
+    "phone": {
+      "label": "Phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  },
   "screens": {
-    "List": { "status": "built", "surface": "phone", "preview": "../screens/broken.html" },
-    "Detail": { "status": "built", "surface": "phone", "preview": "../screens/broken.html" },
-    "Gone": { "status": "built", "surface": "phone", "preview": "../screens/gone.html" }
+    "List": {
+      "surface": "phone",
+      "preview": "../screens/broken.html"
+    },
+    "Detail": {
+      "surface": "phone",
+      "preview": "../screens/broken.html"
+    },
+    "Gone": {
+      "surface": "phone",
+      "preview": "../screens/gone.html"
+    }
+  },
+  "personas": {
+    "user": {
+      "label": "User"
+    }
   }
 }

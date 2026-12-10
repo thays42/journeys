@@ -235,6 +235,6 @@ export function driftReport(results) {
     for (const [scr, set] of Object.entries(missing)) lines.push(`  ${scr}: ${[...set].join(", ")}`);
   }
   const n = (k) => results.filter((r) => r.result === k).length;
-  lines.push("", `${results.length} journey${results.length === 1 ? "" : "s"}: ${n("ok") + n("gap")} ok, ${n("drift")} drift, ${n("skipped")} skipped.`);
+  lines.push("", `${results.length} use case${results.length === 1 ? "" : "s"}: ${n("ok") + n("gap")} ok, ${n("drift")} drift, ${n("skipped")} skipped.`);
   return lines;
 }

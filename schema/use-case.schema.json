@@ -1,0 +1,972 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/thays42/journeys/main/schema/use-case.schema.json",
+  "title": "Journeys use case (.journeys/use-cases/<id>.json)",
+  "description": "One use case per file; the file name is the id. The smallest valid one is an id, a title and steps with an action.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "description": "uc-<group>-<nn>; the file name."
+    },
+    "title": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string",
+      "description": "A goal id from project.json."
+    },
+    "level": {
+      "enum": [
+        "subfunction"
+      ],
+      "description": "A sub-function: no goal; meant to be included."
+    },
+    "group": {
+      "type": "string"
+    },
+    "personas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "exists",
+        "wanted"
+      ],
+      "description": "Default wanted."
+    },
+    "statusNote": {
+      "type": "string"
+    },
+    "origin": {
+      "type": "string"
+    },
+    "trigger": {
+      "description": "What starts it: a string, or a list of triggers each with its own frequency and evidence.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "frequency": {
+                "$ref": "#/$defs/frequency"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "frequency": {
+      "$ref": "#/$defs/frequency"
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The state the use case (or extension) starts from.",
+      "properties": {
+        "objects": {
+          "type": "object",
+          "description": "Each object's state at the start (\"none\": it does not exist yet).",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "conditions": {
+          "description": "Conditions assumed ([\"signed-in\"]) or condition values ({ \"plan\": \"family\" }).",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "seed": {
+          "type": "string",
+          "description": "A named data set the app's dev mode loads (tests and drift)."
+        },
+        "params": {
+          "type": "object",
+          "description": "Values for the first screen's route parameters.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "storage": {
+          "type": "object",
+          "description": "localStorage entries written before the app loads."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "test": {
+      "type": "string",
+      "description": "Path to the Playwright spec, relative to the .journeys folder."
+    },
+    "variants": {
+      "type": "object",
+      "description": "Data the user picks that changes the path; the first value is the main scenario's.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "repeat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/extension"
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "description": "Decisions on candidate keys.",
+      "additionalProperties": {
+        "$ref": "#/$defs/decision"
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "description": "One step. Needs an action; a step by system, a timer or an outside actor may have only a response.",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "action"
+          ]
+        },
+        {
+          "required": [
+            "response"
+          ]
+        },
+        {
+          "required": [
+            "include"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable within the use case; written on first save (s1, s2, ...). Every reference to a step uses it."
+        },
+        "actor": {
+          "type": "string",
+          "description": "A persona, an actor, system, or \"<persona>#other\". Default: the previous step's actor."
+        },
+        "action": {
+          "type": "string",
+          "description": "What the actor does."
+        },
+        "response": {
+          "type": "string",
+          "description": "What the product answers."
+        },
+        "surface": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Surface id. Default: the screen's surface, the only surface, or the previous step's."
+        },
+        "screen": {
+          "type": "string",
+          "description": "Where the action happens: the screen the actor sees when acting."
+        },
+        "screenState": {
+          "type": "string",
+          "description": "A state of that screen."
+        },
+        "ends": {
+          "type": "object",
+          "description": "Where the step leaves the viewer, when it differs.",
+          "additionalProperties": false,
+          "properties": {
+            "surface": {
+              "type": "string",
+              "description": "Surface id."
+            },
+            "screen": {
+              "type": "string",
+              "description": "Screen name."
+            },
+            "screenState": {
+              "type": "string",
+              "description": "A state of that screen."
+            }
+          }
+        },
+        "viewer": {
+          "type": "string",
+          "description": "Whose screen this is, when the actor is not a persona."
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/view"
+          }
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Objects the step touches."
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transition"
+          }
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "External or agent actors the step depends on."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fields the actor enters."
+        },
+        "requires": {
+          "type": "string",
+          "description": "A role the actor needs."
+        },
+        "optional": {
+          "type": "boolean",
+          "description": "The actor may skip this step."
+        },
+        "include": {
+          "type": "string",
+          "description": "A use case id (usually a sub-function) this step stands for."
+        },
+        "from": {
+          "type": "string",
+          "description": "With include: the first step id of the included main scenario."
+        },
+        "to": {
+          "type": "string",
+          "description": "With include: the last step id of the included main scenario."
+        },
+        "state": {
+          "type": "object",
+          "description": "Passed to the screen preview so it shows this moment."
+        },
+        "beats": {
+          "type": "array",
+          "description": "Animation script for this step (see src/beats.js).",
+          "items": {
+            "$ref": "#/$defs/beat"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "description": "What must be true after this step in the real app (export and drift).",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "highlight": {
+          "type": "object",
+          "description": "A review callout over the preview, in viewport pixels.",
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        },
+        "ext": {
+          "type": "object",
+          "description": "Host-specific data. The explorer passes it to the preview untouched."
+        }
+      }
+    },
+    "extension": {
+      "type": "object",
+      "required": [
+        "id",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable and short (offline, no-answer)."
+        },
+        "at": {
+          "description": "A step id, a range \"a..b\", a list of step ids, or \"*\" (any main step).",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "when": {
+          "type": "string",
+          "description": "What is different."
+        },
+        "mode": {
+          "enum": [
+            "instead",
+            "after",
+            "alter"
+          ],
+          "description": "Default instead."
+        },
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The state the use case (or extension) starts from.",
+          "properties": {
+            "objects": {
+              "type": "object",
+              "description": "Each object's state at the start (\"none\": it does not exist yet).",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "conditions": {
+              "description": "Conditions assumed ([\"signed-in\"]) or condition values ({ \"plan\": \"family\" }).",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "seed": {
+              "type": "string",
+              "description": "A named data set the app's dev mode loads (tests and drift)."
+            },
+            "params": {
+              "type": "object",
+              "description": "Values for the first screen's route parameters.",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "storage": {
+              "type": "object",
+              "description": "localStorage entries written before the app loads."
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "end": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "{ rejoin } (a step id, next, resume or retry), { outcome, text }, or { continues, outcome?, text? }.",
+          "anyOf": [
+            {
+              "required": [
+                "rejoin"
+              ]
+            },
+            {
+              "required": [
+                "outcome"
+              ]
+            },
+            {
+              "required": [
+                "continues"
+              ]
+            }
+          ],
+          "properties": {
+            "rejoin": {
+              "type": "string"
+            },
+            "outcome": {
+              "enum": [
+                "success",
+                "failure"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "continues": {
+              "type": "string",
+              "description": "A use case id."
+            }
+          }
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Candidate keys this extension answers that its first step cannot show."
+        },
+        "on": {
+          "type": "string",
+          "description": "A condition key (condition:offline)."
+        },
+        "frequency": {
+          "$ref": "#/$defs/frequency"
+        },
+        "status": {
+          "enum": [
+            "exists",
+            "wanted"
+          ]
+        },
+        "appliesTo": {
+          "$ref": "#/$defs/appliesTo"
+        },
+        "layer": {
+          "type": "number",
+          "description": "The layer that found it (stress tests)."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "description": "Another screen at the same moment (never makes candidates).",
+      "additionalProperties": false,
+      "properties": {
+        "viewer": {
+          "type": "string",
+          "description": "Whose screen."
+        },
+        "surface": {
+          "type": "string"
+        },
+        "screen": {
+          "type": "string"
+        },
+        "screenState": {
+          "type": "string"
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": [
+        "object"
+      ],
+      "additionalProperties": false,
+      "description": "An object state change the step takes. object may name an instance: \"draft#new\".",
+      "properties": {
+        "object": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string",
+          "description": "A state, or \"none\" (created)."
+        },
+        "to": {
+          "type": "string",
+          "description": "A state, or \"none\" (destroyed)."
+        }
+      }
+    },
+    "frequency": {
+      "type": "object",
+      "description": "How often it happens: a cadence, or a rate ({ \"per\": \"month\", \"times\": 0.5 }). by and reviewed mark a guess Claude made.",
+      "properties": {
+        "cadence": {
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "rarely",
+            "unknown"
+          ]
+        },
+        "rate": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "per",
+                "times"
+              ],
+              "properties": {
+                "per": {
+                  "enum": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ]
+                },
+                "times": {
+                  "type": "number"
+                }
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "estimated": {
+          "type": "boolean"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "by": {
+          "enum": [
+            "owner",
+            "claude"
+          ]
+        },
+        "reviewed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "appliesTo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "useCases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "surfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "beat": {
+      "type": "object",
+      "description": "One action. Exactly one verb: hold, tap, keyboard, type, state, tween, stream, screen. A screen beat may also carry state.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Name shown in the beat list."
+        },
+        "ms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Duration; for type and stream, per character."
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Wait this many ms."
+        },
+        "tap": {
+          "oneOf": [
+            {
+              "type": "string",
+              "description": "Anchor name."
+            },
+            {
+              "type": "object",
+              "required": [
+                "x",
+                "y"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "keyboard": {
+          "type": "boolean",
+          "description": "Slide the on-screen keyboard up (true) or down (false)."
+        },
+        "type": {
+          "type": "string",
+          "description": "Text typed into the state key named by 'into' (default 'draft')."
+        },
+        "into": {
+          "type": "string"
+        },
+        "state": {
+          "type": "object",
+          "description": "Merged into the state. On a screen beat: the state the new screen starts from, replacing the state so far."
+        },
+        "tween": {
+          "type": "string",
+          "description": "State key (dot path) to animate from 'from' to 'to'."
+        },
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "stream": {
+          "type": "string",
+          "description": "State key that receives 'text', revealed over time."
+        },
+        "text": {
+          "type": "string"
+        },
+        "screen": {
+          "type": "string",
+          "description": "Change to this screen (a name from 'screens'), instantly, so one step can span a screen change. Without 'state' the state carries over."
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "hold"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "tap"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "keyboard"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "type"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "state"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "tween"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "stream"
+          ],
+          "not": {
+            "required": [
+              "screen"
+            ]
+          }
+        },
+        {
+          "required": [
+            "screen"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "hold"
+                ]
+              },
+              {
+                "required": [
+                  "tap"
+                ]
+              },
+              {
+                "required": [
+                  "keyboard"
+                ]
+              },
+              {
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "required": [
+                  "tween"
+                ]
+              },
+              {
+                "required": [
+                  "stream"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "description": "One check. Exactly one of: visible, hidden, anchor, url, note.",
+      "additionalProperties": false,
+      "properties": {
+        "visible": {
+          "type": "string",
+          "description": "This text is visible."
+        },
+        "hidden": {
+          "type": "string",
+          "description": "This text is not visible."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "The element with this anchor name is visible."
+        },
+        "url": {
+          "type": "string",
+          "description": "The page path matches this route (':name' matches one segment, '*' anything)."
+        },
+        "note": {
+          "type": "string",
+          "description": "A check to write by hand. Exported as a TODO."
+        },
+        "in": {
+          "type": "string",
+          "description": "For visible and hidden: look only inside this anchor."
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "visible"
+          ]
+        },
+        {
+          "required": [
+            "hidden"
+          ]
+        },
+        {
+          "required": [
+            "anchor"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "note"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "required": [
+        "decision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "not-applicable",
+            "elsewhere",
+            "open"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "useCase": {
+          "type": "string",
+          "description": "With elsewhere: the use case that answers it."
+        },
+        "by": {
+          "enum": [
+            "owner",
+            "claude"
+          ]
+        },
+        "reviewed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

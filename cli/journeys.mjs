@@ -4,14 +4,12 @@ import { createServer } from "node:http";
 import { readFile, writeFile, stat, mkdir } from "node:fs/promises";
 import { resolve, dirname, join, extname, basename, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validate, buildModel, testState } from "../src/model.js";
 import { loadReview, saveReview, applyReview, importComments, reviewFile, STATUSES } from "../src/review.js";
-import { locate, load, withFiles, FOLDER_NAMES } from "../src/store.js";
 import { planJourney, toPlaywrightSpec, DEFAULT_ANCHOR_ATTR } from "../src/e2e.js";
 import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js";
 import { check as runCheck, checkReport, planCheck, planStates } from "../src/check.js";
-import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, RUNS_DIR } from "../src/runs.js";
-import { isProductDir, loadProduct, derive, coverage as coverageOf, createModel } from "../src/product/index.js";
+import { ingestPlaywright, saveRun, pruneRuns, findReport, gitInfo, RUNS_DIR } from "../src/runs.js";
+import { isProductDir, loadProduct, derive, coverage as coverageOf, createModel, SCHEMA_URLS } from "../src/product/index.js";
 import { legacyDoc, reachedStates } from "../src/product/legacy.js";
 import { numbers } from "../src/app/numbers.js";
 import { createAppServer } from "../src/product/app-server.js";
@@ -24,13 +22,12 @@ import { listRequests, claimNext, finish, fail, ask, sweep, startHeartbeat } fro
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
 
-path is a journeys folder (.journeys/, or any folder with project.json), or a
-project folder that contains one. Default: the current folder, looking for
-.journeys/, then journeys/. export, drift, results and check run on each use
-case's main scenario.
+path is the product model's folder (.journeys/, with project.json and
+use-cases/), or a project folder that contains one. Default: the current
+folder. export, drift, results and check run on each use case's main scenario.
 
   init     [dir] [--name NAME]           Create .journeys/project.json and use-cases/ (the product model)
-  status   [path]                        Summary: journeys, gaps, tests, screens to build
+  status   [path]                        Every use case with its layers, extensions and open questions
   validate [path]                        Check everything; errors name the file to fix
   coverage [path] [use case] [--raw] [--json]  Open questions and unpredicted extensions (product model)
   history  [path] [--json] [-n N]        What changed: accepted and rejected drafts, edits, undos, replies
@@ -60,7 +57,7 @@ const HELP = {
     { "--json": "Print the entries as JSON.",
       "-n N": "Show the newest N entries. Default 20." }],
   status: [["status [path]"],
-    "Prints every journey by group with its status, frequency, gaps and test result, then test coverage and the\nscreens to build, ranked by how often the journeys that need them happen.", {}],
+    "Prints every use case by goal with its status, layers, extensions, open questions and unpredicted extensions,\nthen the totals and the open screen and condition questions.", {}],
   coverage: [["coverage [path] [use case] [--raw] [--json]"],
     "Prints open questions and unpredicted extensions for the product model (use-cases/), for one use case or all,\nthen the product-level questions that are open.",
     { "--raw": "Ignore decisions and rules: open means asked and no extension answers it.",
@@ -83,7 +80,7 @@ and refuses a stale or invalid one. A request you no longer hold is refused and 
       "--reply TEXT": "A reply to the request, with or without a draft.",
       "--dir PATH": "The product folder. Default: the current folder." }],
   validate: [["validate [path]"],
-    "Checks the project and every journey. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
+    "Checks project.json and every use case. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
   serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--root DIR]"],
     `Starts the explorer for the product model (a .journeys folder with use-cases/) on a local server and prints its
 URL: the model's API (edits, drafts, requests to Claude, the Inbox) at /__product__, live updates, the explorer's
@@ -104,10 +101,10 @@ It fails when:
 Each failure names the use case, step, beat and screen. Exits 1 on any failure.
 It starts its own server on a free local port, as serve does (previews do not run over file://), and
 stops it when done. Needs the playwright package in the project or globally.`,
-    { "--use-case ID,...": "Only these use cases (--journey also works).",
+    { "--use-case ID,...": "Only these use cases.",
       "--shots DIR": "Load each screen state some scenario reaches once and write its screenshot: <screen>-<state>-<frame>.png.",
       "--timeout MS": "How long to wait for a tap's anchor to appear. Default 1000.",
-      "--root DIR": "Folder served at /data/ to the previews. Default: the current folder, or the journeys folder's parent if it is outside it.",
+      "--root DIR": "Folder served at /data/ to the previews. Default: the current folder, or the .journeys folder's parent if it is outside it.",
       "--json": "Print the results as JSON." }],
   build: [["build [path] [-o journeys.html] [--theme theme.css] [--base-url URL]"],
     `Writes one self-contained HTML file of the explorer for the product model: the model, its drafts, requests,
@@ -122,17 +119,17 @@ in their browser, and copy them for Claude (journeys comments import).`,
 the include step): one test.step per step, beats as clicks and typing, checks as assertions. A use case's
 "test" path is used when set. Every use case is a plain test, so use cases the app does not support yet fail. Specs capture a screenshot per step and action, when and where each tap landed,
 and video. They run at the mock's pace: the times of each tap, typed character and step end are written
-from the journey's beats, so export again (--force) after changing beats. JOURNEYS_PACE=0 in the
+from the steps' beats, so export again (--force) after changing beats. JOURNEYS_PACE=0 in the
 environment runs a spec without the waits. The first screen opens from the use case's "start".`,
     { "--playwright": "The format. Required; the only one so far.",
       "-o DIR, --out DIR": "Folder for specs of use cases with no \"test\" path. Default: e2e/journeys/ in the project.",
-      "--use-case ID,...": "Only these use cases (--journey also works).",
+      "--use-case ID,...": "Only these use cases.",
       "--force": "Overwrite existing specs. Without it they are kept.",
       "--no-link": "Do not set \"test\" in the use case file.",
       "--fixme": "Export wanted use cases and use cases on missing screens as test.fixme (skipped) instead of failing." }],
   results: [["results [path] [--report FILE] [--keep 10]"],
     `Reads Playwright's JSON report (reporter ["json", { outputFile: "test-results/journeys.json" }]) and saves
-results, screenshots and video as a run in the journeys folder's runs/. A test whose title starts with a use
+results, screenshots and video as a run in the .journeys folder's runs/. A test whose title starts with a use
 case id ("uc-lists-01: ...", as export writes it) is that use case's main scenario.`,
     { "--report FILE": "The report. Default: test-results/journeys.json in the project or the current folder.",
       "--keep N": "Keep the newest N runs. Default 10." }],
@@ -141,7 +138,7 @@ case id ("uc-lists-01: ...", as export writes it) is that use case's main scenar
     "comments reply <id> <text> [--status addressed|open|resolved] [--author NAME] [path]",
     "comments resolve <id> [--author NAME] [path]",
     "comments import <file> [path]"],
-    `Review comments live in one file, the journeys folder's review/comments.json; the explorer writes them under
+    `Review comments live in one file, the .journeys folder's review/comments.json; the explorer writes them under
 serve. A comment is on a use case and one of its steps (a main or an extension step, by id), or on the use
 case as a whole. Lists open and addressed comments. Reply to each with --status addressed once acted on; the
 reviewer resolves it. import adds comments copied from a shared page ("-" reads stdin).`,
@@ -157,7 +154,7 @@ and video as a run, recorded at the mock's pace: each tap and each step waits fo
 beats, so the video plays like the walkthrough. Exits 1 on drift.
 Needs the playwright package in the project or globally. To check mock previews instead, use journeys check.`,
     { "--url URL": "The running app. Default: app.url in project.json.",
-      "--use-case ID,...": "Only these use cases (--journey also works).",
+      "--use-case ID,...": "Only these use cases.",
       "--timeout MS": "How long to wait for each anchor, URL and check. Default 3000.",
       "--headed": "Show the browser.",
       "--wanted": "Walk wanted use cases too.",
@@ -166,7 +163,7 @@ Needs the playwright package in the project or globally. To check mock previews 
       "--no-pace": "Walk at full speed and still save the run. JOURNEYS_PACE=0 in the environment does the same.",
       "--keep N": "Keep the newest N runs. Default 10." }],
 };
-const PATH_HELP = "path: a journeys folder (.journeys/), or a project folder that contains one. Default: the current folder.";
+const PATH_HELP = "path: the product model's folder (.journeys/), or a project folder that contains one. Default: the current folder.";
 function helpFor(name) {
   const [usage, what, options] = HELP[name];
   const w = Math.max(0, ...Object.keys(options).map((k) => k.length));
@@ -198,71 +195,52 @@ const exists = (p) => stat(p).then(() => true, () => false);
 const rel = (p) => relative(process.cwd(), p) || ".";
 const die = (m) => { console.error(m); process.exit(1); };
 
-/** The project folder: the parent of .journeys/ (or journeys/), else where the journeys are. */
-const projectRootOf = (loc) => (loc.kind === "folder" && FOLDER_NAMES.includes(basename(loc.dir)) ? dirname(loc.dir) : loc.base);
+const NOT_PRODUCT = "Not a product folder: run journeys init";
 
-async function open(arg) {
-  let loc;
-  try { loc = await locate(arg); } catch (e) { die(e.message); }
-  const { doc, sources, problems } = await load(loc);
-  return { loc, doc, sources, problems };
-}
+/** The project folder: the parent of .journeys/, else the model's folder itself. */
+const projectRootOf = (loc) => (basename(loc.dir) === ".journeys" ? dirname(loc.dir) : loc.dir);
 
-/** Validate and print. Returns true when there are no errors. */
-function report({ loc, doc, sources, problems }, { quiet = false } = {}) {
-  const where = rel(loc.kind === "folder" ? loc.dir : loc.file);
-  for (const p of problems) console.error(`error    ${rel(p.split(": ")[0])}: ${p.split(": ").slice(1).join(": ")}`);
-  if (!doc) return false;
-  const { errors, warnings } = validate(doc);
-  for (const w of withFiles(warnings, doc, sources, process.cwd())) console.warn(`warning  ${w}`);
-  for (const e of withFiles(errors, doc, sources, process.cwd())) console.error(`error    ${e}`);
-  const ok = !errors.length && !problems.length;
-  if (ok && !quiet) {
-    const s = buildModel(doc).stats;
-    console.log(`${where}: ok. ${s.total} journeys, ${s.withGaps} with gaps (${s.gapSteps} gap steps), ${s.walkable} walkable.`);
-  }
-  if (!ok) console.error(`${where}: ${errors.length + problems.length} error(s).`);
-  return ok;
-}
-
-// ---- the product model: a .journeys folder with use-cases/
-
-/** The located folder when it holds the product model, else null. */
+/**
+ * The product model's folder for a path (a folder with project.json, its project.json, or a folder that
+ * contains .journeys/), default the current folder. Exits 1 with NOT_PRODUCT when there is none, or when the
+ * folder is in the old format (journeys/ instead of use-cases/).
+ */
 async function productDir(arg) {
-  let loc;
-  try { loc = await locate(arg); } catch (e) { die(e.message); }
-  return loc.kind === "folder" && (await isProductDir(loc.dir)) ? loc.dir : null;
+  const p = resolve(arg || ".");
+  if (!(await exists(p))) die(`Not found: ${arg}`);
+  let dir = null;
+  if (basename(p) === "project.json") dir = dirname(p);
+  else if (await exists(join(p, "project.json"))) dir = p;
+  else if (await exists(join(p, ".journeys", "project.json"))) dir = join(p, ".journeys");
+  if (dir && (await isProductDir(dir))) return dir;
+  const old = dir && (await exists(join(dir, "journeys")));
+  die(`${rel(dir || p)}: ${NOT_PRODUCT}${old ? " (journeys/ is the old format and is no longer read; the model is project.json and use-cases/)" : ""}`);
 }
 
 /**
- * What export, drift, results, check and comments run on: an old-format journeys folder (validated as before),
- * or the product model as the old document (src/product/legacy.js: each use case's main scenario), with
- * product: { dir, project, useCases }. Exits 1 on validation errors.
+ * What export, drift, results, check and comments run on: the product model as the old document
+ * (src/product/legacy.js: each use case's main scenario), with product: { dir, project, useCases }.
+ * Exits 1 on validation errors.
  */
 async function openRun(arg) {
   const dir = await productDir(arg);
-  if (!dir) {
-    const o = await open(arg);
-    if (!report(o, { quiet: true })) process.exit(1);
-    return o;
-  }
   const { project, useCases, problems } = await loadProduct(dir);
   const { errors } = validateProduct(project, useCases);
   for (const p of problems) console.error(`error    ${p}`);
   for (const e of errors) console.error(`error    ${e}`);
   if (problems.length || errors.length) die(`${rel(dir)}: ${problems.length + errors.length} error(s).`);
-  return { loc: { kind: "folder", dir, base: dir }, doc: legacyDoc(project, useCases), problems: [],
+  return { loc: { dir, base: dir }, doc: legacyDoc(project, useCases),
     sources: Object.fromEntries(useCases.map((u) => [u.id, join(dir, "use-cases", `${u.id}.json`)])),
     product: { dir, project, useCases } };
 }
 
-/** The value of --use-case ID,... (or the old --journey), read before the path. */
-const idsOpt = () => opt("use-case") ?? opt("journey");
-/** Those ids, after checking each names a journey of o (a use case in the product model). */
+/** The value of --use-case ID,..., read before the path. */
+const idsOpt = () => opt("use-case");
+/** The ids of --use-case ID,..., after checking each names a use case of o. */
 function onlyIds(o, raw) {
   const only = ids(raw);
   const unknown = only.filter((id) => !o.doc.journeys.some((j) => j.id === id));
-  if (unknown.length) die(`Unknown ${o.product ? "use case" : "journey"}: ${unknown.join(", ")}`);
+  if (unknown.length) die(`Unknown use case: ${unknown.join(", ")}`);
   return only;
 }
 
@@ -307,7 +285,6 @@ async function productStatus(dir) {
 async function coverageCmd() {
   const raw = flag("raw"), json = flag("json");
   const dir = await productDir(args[0]);
-  if (!dir) die("journeys coverage needs the product model: a .journeys folder with use-cases/.");
   const { project, useCases, problems } = await loadProduct(dir);
   for (const p of problems) console.error(`error    ${p}`);
   const d = derive(project, useCases, { raw });
@@ -375,7 +352,6 @@ async function queueCmd() {
   const pid = pidOpt === undefined ? process.ppid : Number(pidOpt);
   if (!Number.isInteger(pid) || pid <= 0) die(`--pid needs a process id, not ${pidOpt}.`);
   const dir = await productDir(dirOpt);
-  if (!dir) die("journeys queue needs the product model: a .journeys folder with use-cases/.");
   const [sub, id, ...rest] = args;
   const attempt = async (f) => { try { return await f(); } catch (e) { die(e.message); } };
   if (sub === "list") {
@@ -435,7 +411,7 @@ async function init() {
   if (await exists(join(dir, "project.json"))) die(`${rel(dir)}/project.json already exists.`);
   const name = nameOpt || basename(resolve(args[0] || "."));
   await mkdir(join(dir, "use-cases"), { recursive: true });
-  await writeFile(join(dir, "project.json"), toText({ project: { name } }));
+  await writeFile(join(dir, "project.json"), toText({ $schema: SCHEMA_URLS.project, project: { name } }));
   await ensureIgnore(dir);
   console.log(`Created ${rel(join(dir, "project.json"))} and ${rel(join(dir, "use-cases"))}/.
 Next: add personas and goals to project.json, then use cases in use-cases/<id>.json (or ask Claude for a draft).`);
@@ -461,7 +437,6 @@ async function historyCmd() {
   const n = nOpt === undefined ? 20 : Number(nOpt);
   if (!Number.isInteger(n) || n < 1) die(`-n needs a count, not ${nOpt}.`);
   const dir = await productDir(args[0]);
-  if (!dir) die("journeys history needs the product model: a .journeys folder with use-cases/.");
   const entries = (await readHistory(dir)).reverse().slice(0, n);
   if (json) { console.log(JSON.stringify(entries, null, 2)); return; }
   if (!entries.length) { console.log("No history yet."); return; }
@@ -473,44 +448,7 @@ async function historyCmd() {
 }
 
 async function status() {
-  const dir = await productDir(args[0]);
-  if (dir) process.exit((await productStatus(dir)) ? 0 : 1);
-  const o = await open(args[0]);
-  if (!report(o, { quiet: true })) process.exit(1);
-  const m = buildModel(o.doc), s = m.stats;
-  console.log(`${o.doc.project.name}: ${s.total} journeys (${s.exists} exist, ${s.wanted} wanted), ${s.withGaps} with gaps, ${s.walkable} walkable.\n`);
-  const t = await testCoverage(o);
-  const ev = await loadEvidence(o.loc.base);
-  const states = Object.fromEntries(o.doc.journeys.map((j) => [j.id, testState(j, ev.journeys[j.id], { tested: t.with.includes(j.id) })]));
-  const w = Math.max(4, ...m.journeys.map((j) => j.id.length));
-  const tw = Math.max(7, ...Object.values(states).map((x) => x.label.length));
-  const fw = Math.max(8, ...m.journeys.map((j) => j.freq.label.length));
-  for (const g of m.groups) {
-    const js = m.journeys.filter((j) => j.group === g.id);
-    if (!js.length) continue;
-    console.log(g.label);
-    for (const j of js) console.log(`  ${j.id.padEnd(w)}  ${j.status.padEnd(7)} ${j.freq.label.toLowerCase().padEnd(fw)} ${(j.gaps ? j.gaps + " gap" + (j.gaps > 1 ? "s" : "") : j.walkable ? "walkable" : "").padEnd(9)} ${states[j.id].label.padEnd(tw)}  ${j.title}`);
-  }
-  const by = (r) => Object.values(states).filter((x) => x.tested && x.result === r).length;
-  console.log(`\nTests: ${t.with.length} of ${m.journeys.length} journeys have a Playwright spec. ${by("passing")} passing, ${by("failing")} failing, ${by("stale")} stale (journey changed since the run), ${by("not run")} not run.`);
-  if (t.without.length) console.log(`  No test: ${t.without.join(", ")}`);
-  for (const x of t.broken) console.log(`  Test file not found: ${x.id} -> ${x.test}`);
-  if (ev.runs.length) console.log(`  Latest run: ${ev.runs[0].id}${ev.runs[0].commit ? ` (${ev.runs[0].branch || "?"} @ ${ev.runs[0].commit})` : ""}`);
-  if (m.toBuild.length) {
-    console.log("\nScreens to build (by how often the journeys that need them happen):");
-    for (const t of m.toBuild) console.log(`  ${t.name}  (${t.journeys.length} journey${t.journeys.length > 1 ? "s" : ""}: ${t.journeys.join(", ")})`);
-  }
-}
-
-/** Which journeys have a test file. "test" paths resolve against the journeys folder. */
-async function testCoverage(o) {
-  const out = { with: [], without: [], broken: [] };
-  for (const j of o.doc.journeys) {
-    if (!j.test) out.without.push(j.id);
-    else if (await exists(resolve(o.loc.base, j.test))) out.with.push(j.id);
-    else out.broken.push({ id: j.id, test: j.test });
-  }
-  return out;
+  process.exit((await productStatus(await productDir(args[0]))) ? 0 : 1);
 }
 
 async function exportCmd() {
@@ -539,7 +477,7 @@ async function exportCmd() {
       console.log(`wrote    ${rel(file)}`);
       wrote++;
     }
-    if (!j.test && !noLink && loc.kind === "folder") {
+    if (!j.test && !noLink) {
       const jf = sources[j.id];
       const raw = JSON.parse(await readFile(jf, "utf8"));
       const testPath = relative(loc.base, file).split(sep).join("/");
@@ -549,7 +487,7 @@ async function exportCmd() {
       linked++;
     }
   }
-  console.log(`${wrote} written, ${kept} kept, ${linked} linked.${loc.kind === "file" && !noLink ? ' Single-file format: set "test" on each journey by hand.' : ""}`);
+  console.log(`${wrote} written, ${kept} kept, ${linked} linked.`);
 }
 
 async function resultsCmd() {
@@ -564,13 +502,13 @@ async function resultsCmd() {
   const { run, dir, unmatched } = await ingestPlaywright(data, o.doc, { base: o.loc.base, git: await gitInfo(o.loc.base), app: (o.doc.app && o.doc.app.url) || null, reportDir: dirname(file) });
   await pruneRuns(o.loc.base, keep);
   const ids = Object.keys(run.journeys);
-  console.log(`Read ${rel(file)}: ${ids.length} journey test${ids.length === 1 ? "" : "s"}. Saved ${rel(dir)}/`);
+  console.log(`Read ${rel(file)}: ${ids.length} use case test${ids.length === 1 ? "" : "s"}. Saved ${rel(dir)}/`);
   const w = Math.max(4, ...ids.map((x) => x.length));
   for (const id of ids) {
     const r = run.journeys[id], ok = r.steps.filter((x) => x.status === "passed").length;
     console.log(`  ${id.padEnd(w)}  ${r.status.padEnd(7)} ${ok}/${r.steps.length} steps${r.error ? `  ${r.error.slice(0, 100)}` : ""}`);
   }
-  if (unmatched.length) console.log(`  Not ${o.product ? "use cases (title does not start with a use case id)" : "journeys (title does not start with a journey id)"}: ${unmatched.length}`);
+  if (unmatched.length) console.log(`  Not use cases (title does not start with a use case id): ${unmatched.length}`);
 }
 
 async function driftCmd() {
@@ -589,7 +527,7 @@ async function driftCmd() {
   const appUrl = url || (doc.app && doc.app.url);
   if (!appUrl) die("No app URL. Pass --url http://localhost:3000 or set app.url in project.json.");
   const playwright = loadPlaywright([process.cwd(), projectRootOf(o.loc)]);
-  if (!playwright) die("drift needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nOr walk the journey with Playwright MCP (see the test skill).");
+  if (!playwright) die("drift needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nOr walk the use case with Playwright MCP (see the test skill).");
   let results;
   try {
     const capture = noCapture ? null : { base: o.loc.base, at: new Date(), git: await gitInfo(o.loc.base) };
@@ -636,7 +574,7 @@ const W = (n, s) => String(s).padEnd(n);
 function placeOf(c, o) {
   if (!c.useCase) {
     const j = o.doc.journeys.find((x) => x.id === c.journey);
-    return { head: [c.journey, c.step ? `step ${c.step}` : "journey"], st: j && c.step ? j.steps[c.step - 1] : null };
+    return { head: [c.journey, c.step ? `step ${c.step}` : "use case"], st: j && c.step ? j.steps[c.step - 1] : null };
   }
   const p = o.product;
   const u = p && (o.model ||= createModel(p.project, p.useCases)).ucs.get(c.useCase);
@@ -673,7 +611,6 @@ async function commentsCmd() {
   let review = await loadReview(base);
   const save = async (r) => { try { review = r(); } catch (e) { die(e.message); } await saveReview(base, review); };
   if (sub === "add") {
-    if (!o.product) die("journeys comments add needs the product model: a .journeys folder with use-cases/.");
     const u = createModel(o.product.project, o.product.useCases).ucs.get(uc);
     if (!u) die(`No use case ${uc}.`);
     const label = stepOpt ? numbers(u).step.get(stepOpt) : null;
@@ -722,7 +659,7 @@ async function startServer(o, { port = 0, host = "127.0.0.1", rootOpt } = {}) {
   const base = o.loc.base;
   const cwd = process.cwd();
   const root = resolve(rootOpt || ((base + sep).startsWith(cwd + sep) ? cwd : dirname(base)));
-  if (!(base + sep).startsWith(root + sep)) die(`The journeys folder must be inside --root (${rel(root)}).`);
+  if (!(base + sep).startsWith(root + sep)) die(`The .journeys folder must be inside --root (${rel(root)}).`);
   const dataUrl = ("/data/" + relative(root, base).split(sep).map(encodeURIComponent).join("/") + "/__journeys__.json").replace("//", "/");
   const server = createServer(async (req, res) => {
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -750,8 +687,6 @@ async function productServe(dir, { port, host, root }) {
   console.log(`Journeys: ${reachableUrl(host, server.address().port)}  (${every ? "listening on every interface, " : ""}product model: ${rel(dir)})`);
 }
 
-const NOT_PRODUCT = "Not a product folder: run journeys init";
-
 async function serve() {
   const portOpt = opt("port", "p");
   const port = portOpt === undefined ? 4321 : Number(portOpt);
@@ -759,7 +694,6 @@ async function serve() {
   const rootOpt = opt("root");
   if (!Number.isInteger(port) || port < 0 || port > 65535) die("--port must be a number from 0 to 65535.");
   const dir = await productDir(args[0]);
-  if (!dir) die(NOT_PRODUCT);
   return productServe(dir, { port, host, root: rootOpt });
 }
 
@@ -774,7 +708,7 @@ async function checkCmd() {
   const { doc } = o;
   const only = onlyIds(o, idsArg);
   const playwright = loadPlaywright([process.cwd(), projectRootOf(o.loc)]);
-  if (!playwright) die("check needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nWithout it, play the journeys in the explorer (journeys serve) and watch each tap.");
+  if (!playwright) die("check needs Playwright. Install it in the project:\n  npm i -D playwright && npx playwright install chromium\nWithout it, play the use cases in the explorer (journeys serve) and watch each tap.");
   // The product model: each use case's main scenario; --shots loads each reached screen state once, not each step.
   const plan = o.product && shotsOpt
     ? [...planCheck(doc, { ids: only }).map((st) => ({ ...st, shot: false })), ...planStates(doc, reachedStates(o.product.project, o.product.useCases, { ids: only }))]
@@ -798,7 +732,6 @@ async function build() {
   const theme = opt("theme");
   const baseUrl = opt("base-url");
   const dir = await productDir(args[0]);
-  if (!dir) die(NOT_PRODUCT);
   const { project, useCases, problems } = await loadProduct(dir);
   const { errors } = validateProduct(project, useCases);
   for (const p of problems) console.error(`error    ${p}`);
