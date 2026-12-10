@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Objects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px}
+.t th,.t td{border-bottom:1px solid #3A3A3833;padding:10px 14px;text-align:left;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><span>Objects</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:16px">
+<div style="flex:1;min-width:300px">
+<h1 style="margin:0 0 6px;font-size:28px;font-weight:700">Objects</h1>
+<p style="margin:0;font-size:14px;color:#5A5A56;max-width:720px">The things the product keeps track of, with the states they move through. A transition no use case causes is where missing branches hide.</p>
+</div>
+<button type="button" class="btn">+ Object</button>
+<button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Find objects in the use cases</button>
+</div>
+<div style="overflow-x:auto">
+<table class="t" style="min-width:760px">
+<thead><tr><th scope="col" style="width:30%">Object</th><th scope="col" style="width:30%">States</th><th scope="col" style="width:26%">Transitions</th><th scope="col" style="width:14%">Use cases</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><div><a href="Object.dc.html">List</a><br><span style="font-size:13px;color:#5A5A56;font-weight:400">A named set of tasks; can be shared</span></div></th><td>Private, Shared, Archived, Deleted</td><td><div>4 · <span style="color:#A1251B">2 with no use case</span></div></td><td>5</td></tr>
+<tr><th scope="row" style="font-weight:500"><div>Task<br><span style="font-size:13px;color:#5A5A56;font-weight:400">One thing to do</span></div></th><td>New, Due, Overdue, Done, Deleted</td><td><div>7 · <span style="color:#A1251B">1 with no use case</span></div></td><td>6</td></tr>
+<tr><th scope="row" style="font-weight:500"><div>Person<br><span style="font-size:13px;color:#5A5A56;font-weight:400">Someone a list is shared with</span></div></th><td>Invited, Joined, Viewer, Editor</td><td><div>4 · <span style="color:#A1251B">2 with no use case</span></div></td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

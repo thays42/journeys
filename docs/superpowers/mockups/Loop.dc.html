@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>From request to Accept</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+.lane{box-sizing:border-box;background:#FBF9F4;border:1px solid #9C4322;border-radius:8px;font-size:13px;line-height:19px}
+.claude{border:2px dashed #2F6FDE;background:#F1F5FD}
+.open{border:1px dashed #A1251B}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid #C9D8F7;border-top-color:#2F6FDE;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div style="width:1920px;box-sizing:border-box;padding:56px 64px;background:#FBF9F4;color:#1C1C1A;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:24px">
+<div><h1 style="margin:0 0 8px;font-size:36px">From request to Accept</h1>
+<p style="margin:0;font-size:16px;color:#3A3A38;max-width:1100px">The loop you repeat most: ask Claude, keep working, check the draft where it applies, accept with a clear account of what changes. Shown on open branch 1b of Share a list with Alex.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font-size:14px">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:40px;height:22px;border:2px dashed #2F6FDE;background:#F1F5FD;border-radius:5px"></span>Claude: a draft, a request, a value you haven't confirmed</span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:40px;height:22px;border:2px solid #1C1C1A;background:#fff;border-radius:5px"></span>You, editing</span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:40px;height:22px;border:1px dashed #A1251B;border-radius:5px"></span>Open: needs a decision</span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:40px;height:22px;border:1px solid #9C4322;border-radius:5px"></span>Extension in the spec</span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:40px;height:22px;border:2px dashed #B4741F;background:#FBF3E6;border-radius:5px"></span>Stale</span></div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px">
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F6F2EA;border:1px solid #8A867E;border-radius:12px;box-sizing:border-box">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#9C4322">1</span><h2 style="margin:0;font-size:20px">You ask</h2></div>
+<p style="margin:0;font-size:14px;line-height:21px;color:#3A3A38">A button on the open branch fills the one Ask box with its scope. You can add to the request before you send it.</p>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="lane open"><div style="padding:10px 12px"><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">Open branch · step 1</span><br><b>The list is already shared with Alex</b></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px"><button type="button" class="btn ai" style="background:#E8EFFC;outline:2px solid #2F6FDE;outline-offset:1px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button></div></div><div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid #2F6FDE;border-radius:10px;background:#FBF9F4;font-size:13px">
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip" style="background:#E8EFFC;color:#1F4FA8">Share a list with Alex</span><span class="chip" style="background:#E8EFFC;color:#1F4FA8">step 1</span><span class="chip" style="background:#E8EFFC;color:#1F4FA8">Branch: List is shared</span></div>
+<div style="line-height:19px">Draft an extension for: the list is already shared with Alex. <span style="color:#5A5A56">Show who it's shared with and let Sam change it.</span><span style="display:inline-block;width:1px;height:15px;background:#1C1C1A;vertical-align:middle"></span></div>
+<div style="display:flex;justify-content:flex-end"><button type="button" class="btn pri">Send</button></div></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F6F2EA;border:1px solid #8A867E;border-radius:12px;box-sizing:border-box">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#9C4322">2</span><h2 style="margin:0;font-size:20px">Claude works</h2></div>
+<p style="margin:0;font-size:14px;line-height:21px;color:#3A3A38">The branch shows that Claude is drafting, and so does the Inbox. Nothing is written yet. You keep working; Cancel stops it. With no session listening, the request waits in the queue.</p>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="lane claude"><div style="padding:10px 12px;display:flex;align-items:center;gap:10px"><span class="spin" aria-hidden="true"></span><span style="flex:1"><b style="color:#1F4FA8">Claude is drafting 1b…</b><br><span style="color:#5A5A56">The list is already shared with Alex · 0:12</span></span><button type="button" class="btn">Cancel</button></div></div>
+<div style="padding:10px 12px;border:1px solid #8A867E;border-radius:8px;background:#FBF9F4;font-size:13px"><span class="cap">Inbox</span><br><span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600">Drafting</span> 1b on Share a list with Alex · started 0:12 ago</div><div class="lane" style="border:1px dashed #8A867E;background:#F6F2EA"><div style="padding:10px 12px"><span class="chip" style="background:#E9E1D2;color:#3A3A38;font-weight:600">No Claude session listening</span><br>Your request is queued. Start one in a terminal: <code style="font-family:ui-monospace,Menlo,monospace;font-size:12px">/journeys:work</code><div style="margin-top:8px"><button type="button" class="btn">Copy command</button><button type="button" class="btn">Cancel request</button></div></div></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F6F2EA;border:1px solid #8A867E;border-radius:12px;box-sizing:border-box">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#9C4322">3</span><h2 style="margin:0;font-size:20px">The draft arrives</h2></div>
+<p style="margin:0;font-size:14px;line-height:21px;color:#3A3A38">It appears where it applies: on the Map at step 1, and as a row in the Inbox. Nothing in the spec has changed until you accept.</p>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="lane claude"><div style="padding:10px 12px;border-bottom:1px dashed #2F6FDE"><span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600">Claude's draft · new</span><br><b>1b · Already shared with Alex</b><br><span style="color:#5A5A56">At step 1, when the list is shared</span></div>
+<ol style="margin:0;padding:8px 12px 4px 34px;line-height:19px"><li><b>Tap Share.</b> The sheet lists Alex · can edit.</li><li><b>Tap Alex.</b> Options: Can edit, View only, Stop sharing.</li></ol>
+<div style="padding:6px 12px;font-size:12px;color:#1F4FA8;font-weight:600">→ Ends · sharing changed</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px 12px"><button type="button" class="btn ai">▶ Play draft</button><button type="button" class="btn pri">Accept…</button><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Revise</button><button type="button" class="btn">Reject</button></div></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F6F2EA;border:1px solid #8A867E;border-radius:12px;box-sizing:border-box">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#9C4322">4</span><h2 style="margin:0;font-size:20px">You check it</h2></div>
+<p style="margin:0;font-size:14px;line-height:21px;color:#3A3A38">Play draft runs it in the Walkthrough beside the accepted scenarios. Screens it reaches show the draft on their own page.</p>
+<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-wrap:wrap;gap:6px;font-size:13px"><span class="cap" style="align-self:center">Scenario</span><span class="btn" style="height:30px">Main</span><span class="btn" style="height:30px">2a</span><span class="btn" style="height:30px;border:2px dashed #2F6FDE;background:#2F6FDE;color:#fff">1b draft</span><span class="btn" style="height:30px;border:2px dashed #2F6FDE;color:#1F4FA8">3b draft</span></div>
+<div style="display:flex;gap:14px;align-items:flex-start">
+<div style="width:150px;height:280px;box-sizing:border-box;border:6px solid #1C1C1A;border-radius:22px;background:#FBF9F4;overflow:hidden;display:flex;flex-direction:column;flex:none"><div style="padding:16px 10px 6px;font-size:12px;font-weight:700">Groceries</div><div style="flex:1"></div><div style="padding:10px;background:#E9E1D2;border-radius:12px 12px 0 0;font-size:11px;line-height:15px"><b>Shared with</b><br>Alex · can edit<div style="margin-top:6px;height:22px;border-radius:6px;border:1px solid #3A3A38;display:flex;align-items:center;justify-content:center">Add someone</div></div></div>
+<div style="flex:1;padding:10px 12px;border:2px dashed #2F6FDE;border-radius:8px;background:#F1F5FD;font-size:13px;line-height:19px"><span class="cap" style="color:#1F4FA8">Share sheet · states</span><br>Already shared: <b>reached by 1b draft</b><br><span style="color:#5A5A56">Unreached today; Accept would change that.</span></div></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F6F2EA;border:1px solid #8A867E;border-radius:12px;box-sizing:border-box">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#9C4322">5</span><h2 style="margin:0;font-size:20px">You accept</h2></div>
+<p style="margin:0;font-size:14px;line-height:21px;color:#3A3A38">Accept says what it writes, what it closes and what the counts become. Then it saves the files (you commit when you choose), offers Undo and points to the next item.</p>
+<div style="display:flex;flex-direction:column;gap:10px"><div style="padding:14px 16px;border:1px solid #1C1C1A;border-radius:10px;background:#FBF9F4;font-size:13px;line-height:20px;box-shadow:0 8px 24px rgba(28,28,26,.12)">
+<b style="font-size:15px">Accept 1b?</b>
+<div class="cap" style="margin-top:8px">Writes</div>
+<div style="font-family:ui-monospace,Menlo,monospace;font-size:12px">use-cases/uc-lists-01.json · + extension 1b, 2 steps<br>project.json · Share sheet "Already shared" becomes reached</div>
+<div class="cap" style="margin-top:8px">Closes</div>Branch: List is shared × Share a list with Alex
+<div class="cap" style="margin-top:8px">Changes</div>Scenarios 4 → 5 · Decided 14 → 15 · Inbox 18 → 17
+<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn pri">Accept</button><button type="button" class="btn">Back</button></div></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1C1C1A;color:#F6F2EA;font-size:13px"><span style="flex:1">Accepted 1b. Saved; not committed.</span><button type="button" class="btn" style="color:#F6F2EA;border-color:#F6F2EA;height:30px">Undo</button><a href="UseCaseMap.dc.html" style="color:#9DBCF5">Next: 3b draft →</a></div></div>
+</section>
+<section style="display:flex;flex-direction:column;gap:12px;padding:20px;background:#F6F2EA;border:1px solid #8A867E;border-radius:12px;box-sizing:border-box">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#9C4322">6</span><h2 style="margin:0;font-size:20px">When it goes wrong</h2></div>
+<p style="margin:0;font-size:14px;line-height:21px;color:#3A3A38">A draft goes stale when you edit what it was based on. Claude may need an answer before it can draft. A rejection keeps your reason and goes to History.</p>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="lane claude" style="border-color:#B4741F;background:#FBF3E6"><div style="padding:10px 12px"><span class="chip" style="background:#F6E3C4;color:#7A4A0C;font-weight:600">Stale draft</span><br>You changed step 1 after Claude drafted 1b.<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Re-draft</button><button type="button" class="btn">Accept the rest</button><button type="button" class="btn">Review anyway</button></div><div style="margin-top:6px;font-size:12px;color:#7A4A0C">2 of 3 changes still apply; 1 touches step 1.</div></div></div>
+<div class="lane claude"><div style="padding:10px 12px"><span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600">Claude has a question</span><br>"Can Alex stop sharing a list Sam owns, or only Sam?"<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn pri">Answer</button><button type="button" class="btn">Decide: not applicable…</button><button type="button" class="btn">Cancel request</button></div></div></div>
+<div class="lane" style="border:1px solid #8A867E"><div style="padding:10px 12px;color:#5A5A56"><span class="chip" style="background:#E9E1D2;color:#5A5A56;font-weight:600">Rejected</span><br>1b rejected: "Sharing settings live in list settings, not here." The branch stays open with your note. <a href="History.dc.html" style="color:#1F4FA8">In History →</a></div></div></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use case map: Share a list with Alex</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+.step{flex:0 0 300px;box-sizing:border-box;padding:12px 14px;background:#FBF9F4;border:1px solid #8A867E;border-radius:8px;font-size:14px;line-height:20px}
+.lane{flex:1 1 280px;max-width:360px;box-sizing:border-box;background:#FBF9F4;border:1px solid #9C4322;border-radius:8px;font-size:13px;line-height:19px}
+.lane-h{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-bottom:1px solid #3A3A3833}
+.lane ol{margin:0;padding:8px 12px 8px 34px}
+.lane li{margin-bottom:6px}
+.foot{padding:8px 12px;border-top:1px solid #3A3A3833;font-size:12px;font-weight:600}
+.chev{width:28px;height:28px;border:none;background:transparent;border-radius:6px;cursor:pointer;color:#5A5A56;flex:none}
+.scr{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:10px;background:#E9E1D2;color:#5A5A56;font-size:12px}
+.rail-v{flex:0 0 300px;display:flex;justify-content:center}
+.rail-v span{width:2px;height:20px;background:#8A867E}
+.claude{border:2px dashed #2F6FDE;background:#F1F5FD}
+.open{border:1px dashed #A1251B}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><a href="Main.dc.html" style="color:#5A5A56;text-decoration:none">Use cases</a><span aria-hidden="true">›</span><span>Share a list with Alex</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:6px">
+<div style="flex:1;min-width:280px;display:flex;align-items:center;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:700">Share a list with Alex <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:400">uc-lists-01</span></h1><button type="button" class="pen" aria-label="Edit title"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div role="tablist" aria-label="View" style="display:flex;border:1px solid #3A3A38;border-radius:8px;overflow:hidden;font-size:14px">
+<a role="tab" href="#" style="padding:8px 14px;color:#1C1C1A;text-decoration:none">Definition <kbd style="color:#5A5A56;font:inherit">1</kbd></a>
+<a role="tab" href="Walkthrough.dc.html" style="padding:8px 14px;color:#1C1C1A;text-decoration:none">Walkthrough <kbd style="color:#5A5A56;font:inherit">2</kbd></a>
+<a role="tab" aria-selected="true" href="UseCaseMap.dc.html" style="padding:8px 14px;background:#1C1C1A;color:#F6F2EA;text-decoration:none">Map <kbd style="opacity:.7;font:inherit">3</kbd></a>
+</div>
+</div>
+<p style="margin:0 0 16px;font-size:14px;color:#5A5A56">4 extensions · <span style="color:#A1251B">2 open</span> · 0 unpredicted · <span style="color:#1F4FA8">1 Claude draft</span> · 1 product-wide</p>
+<section aria-label="Why this use case" style="display:flex;flex-wrap:wrap;gap:14px 28px;padding:14px 18px;margin-bottom:20px;background:#FBF9F4;border:1px solid #8A867E;border-radius:8px;font-size:14px;line-height:20px">
+<div style="flex:1 1 180px"><div class="cap">Goal</div>Run the household together<button type="button" class="pen" aria-label="Edit goal"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="flex:1 1 160px"><div class="cap">Personas</div>Sam (starts it), Alex<button type="button" class="pen" aria-label="Edit personas"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="flex:1 1 200px"><div class="cap">Trigger</div>"Alex keeps asking what we need from the shop."<button type="button" class="pen" aria-label="Edit trigger"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="flex:2 1 360px"><div class="cap" style="color:#1C1C1A">Outcome · you are editing</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><label style="flex:1 1 200px"><span style="position:absolute;left:-9999px">Outcome</span><input type="text" value="Both see the list; ticks on one phone show on the other within seconds." style="width:100%;box-sizing:border-box;height:34px;padding:0 10px;border:2px solid #1C1C1A;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label><button type="button" class="btn pri" style="height:34px">Save</button><button type="button" class="btn" style="height:34px">Cancel</button></div>
+<div style="font-size:12px;color:#5A5A56;margin-top:4px">Saves to .journeys/use-cases/uc-lists-01.json</div></div>
+</section>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;border:1px solid #9C4322;border-radius:8px;background:#FBF9F4;font-size:13px"><button type="button" class="chev" aria-expanded="true" aria-label="Collapse any-step band"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg></button><span class="cap">At any step</span><span><b>*a · The app crashes</b> <span style="color:#5A5A56">· product-wide extension from project.json · resumes where it left</span></span><div style="flex:1"></div><button type="button" class="btn" style="height:30px">Not here…</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px"><span class="cap" style="flex:0 0 300px">Main scenario</span><span class="cap" style="flex:1">Branches at that step</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"><div class="step" tabindex="0"><div style="display:flex;align-items:flex-start;gap:8px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5A5A56;padding-top:2px">1</span><span style="flex:1"><b>Open the list, tap Share.</b><br><span style="color:#5A5A56">The share sheet opens.</span><br><span class="scr">List → Share sheet</span></span><button type="button" class="pen" aria-label="Edit step 1"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div></div><div style="flex:1 1 300px;display:flex;flex-wrap:wrap;gap:12px"><div class="lane "><div class="lane-h"><button type="button" class="chev" aria-expanded="true" aria-label="Collapse 1a"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg></button><span style="flex:1"><b>1a · Offline</b><br><span style="color:#5A5A56">When there is no connection</span></span></div><ol><li><b>Tap Share.</b> Share is greyed out: needs a connection.</li></ol><div class="foot" style="color:#A1251B">Ends · not shared</div></div><div class="lane "><div class="lane-h"><button type="button" class="chev" aria-expanded="true" aria-label="Collapse 1b"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg></button><span style="flex:1"><b>1b · Already shared</b><br><span style="color:#5A5A56">When the list is already shared with Alex</span></span></div><ol><li><b>Tap Share.</b> The sheet lists Alex as a member, with Stop sharing.</li></ol><div class="foot" style="color:#2E6B3A">Ends · nothing to do</div></div></div></div>
+<div class="rail-v"><span></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"><div class="step" tabindex="0"><div style="display:flex;align-items:flex-start;gap:8px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5A5A56;padding-top:2px">2</span><span style="flex:1"><b>Pick Alex.</b><br><span style="color:#5A5A56">Alex gets an invite.</span><br><span class="scr">Share sheet</span></span><button type="button" class="pen" aria-label="Edit step 2"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div></div><div style="flex:1 1 300px;display:flex;flex-wrap:wrap;gap:12px"><div class="lane "><div class="lane-h"><button type="button" class="chev" aria-expanded="true" aria-label="Collapse 2a"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg></button><span style="flex:1"><b>2a · Alex isn't on the app</b><br><span style="color:#5A5A56">When Alex has no Todo account</span></span></div><ol><li><b>Pick Alex.</b> The app offers an invite link.</li><li><b>Send the link.</b> Messages opens with it filled in.</li></ol><div class="foot" style="color:#9C4322">→ Rejoins step 3</div></div><div class="lane open"><div class="lane-h"><span style="flex:1"><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">Open</span><br><b>Alex has notifications off</b><br><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:11px">condition:notifications-off</span><br><span style="color:#5A5A56;font-size:12px">Alex may never see the invite.</span></span></div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button></div></div></div></div>
+<div class="rail-v"><span></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start"><div class="step" tabindex="0"><div style="display:flex;align-items:flex-start;gap:8px"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5A5A56;padding-top:2px">3</span><span style="flex:1"><b>Alex accepts.</b><br><span style="color:#5A5A56">The list is on both phones.</span><br><span class="scr">List</span></span><button type="button" class="pen" aria-label="Edit step 3"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div></div><div style="flex:1 1 300px;display:flex;flex-wrap:wrap;gap:12px"><div class="lane "><div class="lane-h"><button type="button" class="chev" aria-expanded="true" aria-label="Collapse 3a"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg></button><span style="flex:1"><b>3a · Alex declines or never answers</b><br><span style="color:#5A5A56">When Alex says no, or nothing happens for 3 days</span></span></div><ol><li><b>Alex declines, or the invite waits.</b> Sam sees Declined or "Sent 3 days ago", with Resend.</li></ol><div class="foot" style="color:#A1251B">Ends · not shared</div><div style="margin-top:8px;padding:8px 10px;border:1px dashed #7A4E00;border-radius:6px;background:#FFF1D6;font-size:13px;color:#7A4E00"><b>Suggestion:</b> does 3a answer the open branch <code>silent:3</code> (Alex never answers)? <button type="button" class="btn" style="height:28px">Yes</button> <button type="button" class="btn" style="height:28px">No</button></div></div><div class="lane claude"><div class="lane-h"><button type="button" class="chev" aria-expanded="true" aria-label="Collapse 3b"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"></path></svg></button><span style="flex:1"><span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600">Claude's draft</span><br><b>3b · Alex can only view</b><br><span style="color:#5A5A56">At step 3, when Sam shared the list view-only</span></span></div><ol><li><b>Alex opens the list.</b> Ticks are greyed out, with "Sam shares this list view-only".</li></ol><div class="foot" style="color:#1F4FA8">→ Ends at the outcome, with Alex read-only</div><div style="padding:8px 12px;font-size:12px;color:#1F4FA8;border-top:1px dashed #2F6FDE">Also adds Share sheet state <b>View only</b> · answers <code>object:membership:viewer</code></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px"><a href="Walkthrough.dc.html" class="btn ai" style="text-decoration:none">▶ Play draft</a><a href="Loop.dc.html" class="btn pri" style="text-decoration:none">Accept…</a><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Revise</button><button type="button" class="btn">Reject</button></div></div><div class="lane open"><div class="lane-h"><span style="flex:1"><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">Open</span><br><b>The list is deleted while the invite is pending</b><br><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:11px">object:list:deleted</span><br><span style="color:#5A5A56;font-size:12px">You kept this open: rule r-deleted-shared would close it, but not while an invite is pending.</span></span></div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button></div></div></div></div>
+<div class="rail-v"><span></span></div>
+<div style="display:flex"><div class="step" style="background:#E3EFE2;border-color:#2E6B3A"><b>Outcome · shared</b><br><span style="color:#2E6B3A">Ticks sync both ways.</span></div></div>
+<label style="margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 8px 8px 14px;border:1px solid #2F6FDE;border-radius:10px;background:#FBF9F4;font-size:14px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg><span class="chip" style="background:#E8EFFC;color:#1F4FA8">Share a list with Alex</span><span style="position:absolute;left:-9999px">Ask Claude</span><input type="text" placeholder="Ask Claude to change this use case. The buttons above fill this in." style="flex:1;min-width:240px;border:none;background:transparent;font:inherit;outline:none"><button type="button" class="btn pri">Send</button></label>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use case walkthrough: Share a list with Alex</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+.step{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.sheet{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.tap{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #2F6FDE;opacity:0;animation:tap 1.6s .7s ease-out infinite}
+@keyframes tap{0%{transform:scale(.4);opacity:.9}70%{transform:scale(1.3);opacity:0}100%{opacity:0}}
+.prog{animation:prog 2.4s linear both}
+@keyframes prog{from{width:0}to{width:100%}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><a href="Main.dc.html" style="color:#5A5A56;text-decoration:none">Run the household together</a><span aria-hidden="true">›</span><span>Share a list with Alex</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:16px">
+<h1 style="margin:0;flex:1;min-width:280px;font-size:26px;font-weight:700">Share a list with Alex <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:400">uc-lists-01</span></h1>
+<div role="group" aria-label="View" style="display:flex;border:1px solid #3A3A38;border-radius:8px;overflow:hidden;font-size:14px">
+<a href="#" style="padding:8px 14px;color:#1C1C1A;text-decoration:none">Definition <span style="color:#5A5A56">1</span></a>
+<a href="Walkthrough.dc.html" style="padding:8px 14px;background:#1C1C1A;color:#F6F2EA;text-decoration:none">Walkthrough <span style="opacity:.7">2</span></a>
+<a href="UseCaseMap.dc.html" style="padding:8px 14px;color:#1C1C1A;text-decoration:none">Map <span style="color:#5A5A56">3</span></a>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px;margin-bottom:20px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px">
+<span style="font-size:13px;font-weight:600">Scenario</span>
+<div role="group" aria-label="Scenario" style="display:flex;flex-wrap:wrap;border:1px solid #3A3A38;border-radius:8px;overflow:hidden">
+<sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="4">
+<button type="button" class="btn" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button>
+</sc-for>
+</div>
+<div style="flex:1"></div>
+<div role="group" aria-label="Mock or live" style="display:flex;border:1px solid #3A3A38;border-radius:8px;overflow:hidden"><button type="button" class="btn pri" style="border:none;border-radius:0">Mock</button><button type="button" class="btn" style="border:none;border-radius:0;color:#5A5A56">Live</button></div>
+<button type="button" class="btn" onClick="{{ prev }}">← Previous</button>
+<button type="button" class="btn pri" onClick="{{ toggle }}">{{ playLabel }}</button>
+<button type="button" class="btn" onClick="{{ next }}">Next →</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+<section aria-label="Steps" style="flex:1 1 320px;max-width:440px">
+<p style="margin:0 0 12px;font-size:13px;color:#5A5A56">{{ summary }}</p>
+<sc-if value="{{ isDraft }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px;border:2px dashed #2F6FDE;border-radius:8px;background:#F1F5FD"><span style="flex:1 1 100%;font-size:12px;color:#1F4FA8;font-weight:600">Claude's draft · not in the spec yet</span><a href="Loop.dc.html" class="btn pri" style="text-decoration:none">Accept…</a><button type="button" class="btn ai">Revise</button><button type="button" class="btn">Reject</button></div></sc-if>
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+<sc-if value="{{ st.marker }}" hint-placeholder-val="{{ false }}"><div class="cap" style="margin:10px 0 6px;color:#9C4322">{{ st.marker }}</div></sc-if>
+<button type="button" class="step" onClick="{{ st.pick }}" style="{{ st.style }}"><span style="display:flex;gap:10px;align-items:baseline"><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:{{ st.idColor }};min-width:34px">{{ st.n }}</span><span><span style="display:block;font-size:14px;font-weight:600">{{ st.action }}</span><span style="display:block;font-size:13px;color:#5A5A56;margin-top:2px">{{ st.response }}</span></span></span></button>
+</sc-for>
+<div style="margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;background:{{ endBg }};color:{{ endColor }}"><b>{{ endLabel }}</b></div>
+</section>
+<section aria-label="Stage" style="flex:1 1 360px;display:flex;justify-content:center;padding:24px;background:#EFEAE0;border-radius:12px">
+<sc-if value="{{ flipA }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<div style="position:relative;width:300px;height:600px;box-sizing:border-box;border:10px solid #1C1C1A;border-radius:36px;background:#FBF9F4;overflow:hidden;box-shadow:0 16px 48px rgba(28,28,26,.18);display:flex;flex-direction:column">
+<div style="padding:28px 18px 12px;font-size:18px;font-weight:700;border-bottom:1px solid #3A3A3833">Groceries</div>
+<div style="padding:12px 18px;font-size:14px;line-height:30px;color:#5A5A56;flex:1">○ Oat milk<br>○ Lemons<br>○ Coffee beans<br>○ Dish soap</div>
+<sc-if value="{{ phone.banner }}" hint-placeholder-val="{{ false }}"><div style="margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#FBE6E2;color:#A1251B;font-size:13px">{{ phone.banner }}</div></sc-if>
+<div class="sheet" style="padding:16px 18px 24px;background:#E9E1D2;border-radius:18px 18px 0 0">
+<div style="font-size:14px;font-weight:700;margin-bottom:6px">{{ phone.title }}</div>
+<div style="font-size:13px;color:#5A5A56;line-height:19px;margin-bottom:12px">{{ phone.body }}</div>
+<div style="position:relative;height:40px;border-radius:10px;background:{{ phone.btnBg }};color:{{ phone.btnColor }};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">{{ phone.btn }}<span class="tap" aria-hidden="true"></span></div>
+</div>
+</div>
+<div style="width:300px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#5A5A56;margin-bottom:6px"><span>Beats</span><span>{{ beats }}</span></div>
+<div style="height:4px;border-radius:2px;background:#D9D2C4;overflow:hidden"><div class="prog" style="height:4px;background:#9C4322"></div></div>
+</div>
+</div></sc-if>
+<sc-if value="{{ flipB }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<div style="position:relative;width:300px;height:600px;box-sizing:border-box;border:10px solid #1C1C1A;border-radius:36px;background:#FBF9F4;overflow:hidden;box-shadow:0 16px 48px rgba(28,28,26,.18);display:flex;flex-direction:column">
+<div style="padding:28px 18px 12px;font-size:18px;font-weight:700;border-bottom:1px solid #3A3A3833">Groceries</div>
+<div style="padding:12px 18px;font-size:14px;line-height:30px;color:#5A5A56;flex:1">○ Oat milk<br>○ Lemons<br>○ Coffee beans<br>○ Dish soap</div>
+<sc-if value="{{ phone.banner }}" hint-placeholder-val="{{ false }}"><div style="margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#FBE6E2;color:#A1251B;font-size:13px">{{ phone.banner }}</div></sc-if>
+<div class="sheet" style="padding:16px 18px 24px;background:#E9E1D2;border-radius:18px 18px 0 0">
+<div style="font-size:14px;font-weight:700;margin-bottom:6px">{{ phone.title }}</div>
+<div style="font-size:13px;color:#5A5A56;line-height:19px;margin-bottom:12px">{{ phone.body }}</div>
+<div style="position:relative;height:40px;border-radius:10px;background:{{ phone.btnBg }};color:{{ phone.btnColor }};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">{{ phone.btn }}<span class="tap" aria-hidden="true"></span></div>
+</div>
+</div>
+<div style="width:300px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#5A5A56;margin-bottom:6px"><span>Beats</span><span>{{ beats }}</span></div>
+<div style="height:4px;border-radius:2px;background:#D9D2C4;overflow:hidden"><div class="prog" style="height:4px;background:#9C4322"></div></div>
+</div>
+</div></sc-if>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sc: '2a', step: 1, flip: false, playing: false }; }
+  componentWillUnmount() { clearInterval(this.timer); }
+  go(sc, step) { this.setState({ sc, step, flip: !this.state.flip }); }
+  renderVals() {
+    const S1 = { n: '1', action: 'Open the list, tap Share.', response: 'The share sheet opens.', beats: 'tap Share · sheet slides up', phone: { title: 'Share Groceries', body: 'Pick someone to share with.', btn: 'Alex', btnBg: '#1C1C1A', btnColor: '#F6F2EA' } };
+    const S2 = { n: '2', action: 'Pick Alex.', response: 'Alex gets an invite.', beats: 'tap Alex · invite sent', phone: { title: 'Invite sent', body: 'Alex will see Groceries once they accept.', btn: 'Done', btnBg: '#1C1C1A', btnColor: '#F6F2EA' } };
+    const S3 = { n: '3', action: 'Alex accepts.', response: 'The list is on both phones.', beats: 'state: shared', phone: { title: 'Shared with Alex', body: 'Ticks on either phone show on both.', btn: 'Done', btnBg: '#1C1C1A', btnColor: '#F6F2EA' } };
+    const sets = {
+      main: { label: 'Main', summary: 'The main scenario.', end: 'ok', steps: [S1, S2, S3] },
+      '1a': { label: '1a Offline', summary: 'Main scenario with 1a: leaves at step 1 and ends there.', end: 'fail', steps: [
+        { n: '1a.1', ext: true, marker: 'Leaves main at step 1 · offline', action: 'Open the list, tap Share.', response: 'Share is greyed out: needs a connection.', beats: 'tap Share · shake', phone: { title: 'Share Groceries', body: 'You are offline. Sharing needs a connection.', btn: 'Share', btnBg: '#D9D2C4', btnColor: '#5A5A56', banner: 'Offline' } } ] },
+      '2a': { label: '2a Not on app', summary: 'Main scenario with 2a: leaves at step 2, rejoins at step 3.', end: 'ok', steps: [S1,
+        { n: '2a.1', ext: true, marker: 'Leaves main at step 2 · Alex is not on the app', action: 'Pick Alex.', response: 'Alex is not on Todo yet; the app offers a link.', beats: 'tap Alex · screen: not on Todo', phone: { title: 'Alex is not on Todo yet', body: 'Send a link by text. Alex joins and sees Groceries.', btn: 'Send invite link', btnBg: '#9C4322', btnColor: '#FBF9F4' } },
+        { n: '2a.2', ext: true, action: 'Send the link.', response: 'Messages opens with the link filled in.', beats: 'tap Send invite link · sheet closes', phone: { title: 'Link sent', body: 'Waiting for Alex to join.', btn: 'Done', btnBg: '#1C1C1A', btnColor: '#F6F2EA' } },
+        Object.assign({}, S3, { marker: 'Rejoins main at step 3' })] },
+      '3a': { label: '3a Declines', summary: 'Main scenario with 3a: leaves at step 3 and ends there.', end: 'fail', steps: [S1, S2,
+        { n: '3a.1', ext: true, marker: 'Leaves main at step 3 · Alex declines', action: 'Alex declines.', response: 'Sam sees Declined; the list stays private.', beats: 'state: declined', phone: { title: 'Alex declined', body: 'Groceries is still only yours.', btn: 'OK', btnBg: '#1C1C1A', btnColor: '#F6F2EA' } } ] },
+      '3b': { label: '3b View only · draft', draft: true, summary: "Claude's draft 3b, not yet accepted: leaves at step 3 and ends at the outcome, with Alex read-only.", end: 'ok', steps: [S1, S2,
+        { n: '3b.1', ext: true, marker: "Claude's draft · leaves main at step 3 · Alex can only view", action: 'Alex opens the list.', response: 'Ticks are greyed out: "Sam shares this list view-only".', beats: 'screen: list · state: view only', phone: { title: 'View only', body: 'Sam shares this list with you view-only.', btn: 'OK', btnBg: '#D9D2C4', btnColor: '#5A5A56' } } ] }
+    };
+    const cur = sets[this.state.sc];
+    const idx = Math.min(this.state.step, cur.steps.length - 1);
+    const last = cur.steps.length - 1;
+    const scenarios = Object.keys(sets).map((k) => ({ label: sets[k].label, pick: () => this.go(k, 0),
+      style: sets[k].draft
+        ? 'border:2px dashed #2F6FDE;border-radius:0;' + (k === this.state.sc ? 'background:#2F6FDE;color:#fff' : 'background:#F1F5FD;color:#1F4FA8')
+        : 'border:none;border-radius:0;' + (k === this.state.sc ? 'background:#1C1C1A;color:#F6F2EA' : 'background:transparent') }));
+    const steps = cur.steps.map((s, i) => Object.assign({}, s, { marker: s.marker || '', pick: () => this.go(this.state.sc, i),
+      idColor: cur.draft && s.ext ? '#1F4FA8' : s.ext ? '#9C4322' : '#5A5A56',
+      style: (cur.draft && s.ext) ? (i === idx ? 'background:#E8EFFC;border:2px dashed #2F6FDE' : 'background:#F1F5FD;border:2px dashed #2F6FDE') : i === idx ? 'background:#E9E1D2;border:1px solid #3A3A38' : 'background:#FBF9F4;border:1px solid ' + (s.ext ? '#9C4322' : '#8A867E') }));
+    const ok = cur.end === 'ok';
+    const toggle = () => {
+      if (this.state.playing) { clearInterval(this.timer); this.setState({ playing: false }); return; }
+      this.go(this.state.sc, 0); this.setState({ playing: true });
+      clearInterval(this.timer);
+      this.timer = setInterval(() => {
+        const n = sets[this.state.sc].steps.length - 1;
+        if (this.state.step >= n) { clearInterval(this.timer); this.setState({ playing: false }); }
+        else this.go(this.state.sc, this.state.step + 1);
+      }, 2400);
+    };
+    return {
+      scenarios, steps, summary: cur.summary, isDraft: !!cur.draft, beats: cur.steps[idx].beats,
+      phone: Object.assign({ banner: '' }, cur.steps[idx].phone),
+      flipA: !this.state.flip, flipB: this.state.flip,
+      playLabel: this.state.playing ? 'Pause' : 'Play',
+      toggle,
+      endLabel: ok ? 'Outcome · shared, ticks sync both ways' : 'Ends · not shared (failure outcome)',
+      endBg: ok ? '#E3EFE2' : '#FBE6E2', endColor: ok ? '#2E6B3A' : '#A1251B',
+      prev: () => this.go(this.state.sc, Math.max(0, idx - 1)),
+      next: () => this.go(this.state.sc, Math.min(last, idx + 1))
+    };
+  }
+}
+</script>
+</body>
+</html>

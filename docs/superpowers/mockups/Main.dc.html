@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use cases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px}
+.t th,.t td{border-bottom:1px solid #3A3A3833;padding:10px 14px;text-align:left;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><span>Use cases</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:16px">
+<div style="flex:1;min-width:280px">
+<h1 style="margin:0 0 6px;font-size:28px;font-weight:700">Use cases</h1>
+<p style="margin:0;font-size:14px;color:#5A5A56">2 personas · 4 goals · 7 use cases · 16 extensions · 10 open branches</p>
+<p style="margin:6px 0 0;font-size:13px;color:#5A5A56;max-width:760px">Layers come from what each use case contains. An outlined layer is not modelled yet: it asks nothing and counts as unknown, not as zero. "Get a nudge" is still a sketch.</p>
+</div>
+<button type="button" class="btn">+ Persona</button>
+<button type="button" class="btn">+ Goal</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:8px">
+<label style="flex:1 1 320px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:#FBF9F4;font-size:14px;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input type="text" placeholder="Filter: words or keywords (status:wanted, open:&gt;0)" style="flex:1;border:none;background:transparent;font:inherit;outline:none"></label>
+<span class="cap">Group by</span>
+<div role="group" aria-label="Group by" style="display:flex;border:1px solid #3A3A38;border-radius:8px;overflow:hidden">
+<button type="button" class="btn pri" style="border:none;border-radius:0">Goal</button><button type="button" class="btn" style="border:none;border-radius:0">Product area</button><button type="button" class="btn" style="border:none;border-radius:0">None</button>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:6px;margin:20px 0 0"><h2 style="margin:0;font-size:20px">Sam</h2><span style="font-size:14px;color:#5A5A56">· owner of the lists</span><button type="button" class="pen" aria-label="Edit persona Sam"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 8px"><h3 style="margin:0;font-size:16px;color:#9C4322">Stay on top of what I've promised people</h3><button type="button" class="pen" aria-label="Edit goal promises"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button><span style="font-size:13px;color:#5A5A56">· 3 use cases</span><div style="flex:1"></div><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>New use case</button></div>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Use case</th><th scope="col" style="width:9%">Status</th><th scope="col" style="width:25%">Layers</th><th scope="col" style="width:9%">Extensions</th><th scope="col" style="width:14%">Open branches</th><th scope="col" style="width:13%">Screens</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><div>Capture a task before I forget it <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-tasks-01</span></div></th><td><span class="chip" style="background:#E3EFE2;color:#2E6B3A">Exists</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Screens modelled">Screens</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="People modelled">People</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Objects modelled">Objects</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Conditions modelled">Conditions</span></div></td><td>3</td><td><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">1 open</span></td><td><span class="chip" style="background:#E3EFE2;color:#2E6B3A">Walkable</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><div>Get reminded when a task is due <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-reminders-01</span></div></th><td><span class="chip" style="background:#E3EFE2;color:#2E6B3A">Exists</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Screens modelled">Screens</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="People modelled">People</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Objects modelled">Objects</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Conditions modelled">Conditions</span></div></td><td>2</td><td><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">2 open</span></td><td><span class="chip" style="background:#E3EFE2;color:#2E6B3A">Walkable</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><div>Deal with overdue tasks <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-tasks-05</span></div></th><td><span class="chip" style="background:#E9E1D2;color:#5A5A56">Wanted</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Screens modelled">Screens</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="People modelled">People</span><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="Objects not modelled">Objects?</span><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="Conditions not modelled">Conditions?</span></div></td><td>3</td><td><span style="font-size:13px;color:#2E6B3A">none open</span></td><td><span class="chip" style="background:#FBE6E2;color:#A1251B">1 missing</span></td></tr>
+</tbody>
+</table>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 8px"><h3 style="margin:0;font-size:16px;color:#9C4322">Plan my week without overcommitting</h3><button type="button" class="pen" aria-label="Edit goal week"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button><span style="font-size:13px;color:#5A5A56">· 1 use case</span><div style="flex:1"></div><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>New use case</button></div>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Use case</th><th scope="col" style="width:9%">Status</th><th scope="col" style="width:25%">Layers</th><th scope="col" style="width:9%">Extensions</th><th scope="col" style="width:14%">Open branches</th><th scope="col" style="width:13%">Screens</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:500"><div>Plan the week <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-tasks-04</span></div></th><td><span class="chip" style="background:#E9E1D2;color:#5A5A56">Wanted</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Screens modelled">Screens</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="People modelled">People</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Objects modelled">Objects</span><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="Conditions not modelled">Conditions?</span></div></td><td>2</td><td><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">4 open</span></td><td><span class="chip" style="background:#FBE6E2;color:#A1251B">1 missing</span></td></tr>
+</tbody>
+</table>
+<div style="display:flex;align-items:center;gap:6px;margin:36px 0 0"><h2 style="margin:0;font-size:20px">Sam &amp; Alex</h2><span style="font-size:14px;color:#5A5A56">· a goal both hold</span><button type="button" class="pen" aria-label="Edit persona pair"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 8px"><h3 style="margin:0;font-size:16px;color:#9C4322">Run the household together</h3><button type="button" class="pen" aria-label="Edit goal household"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button><span style="font-size:13px;color:#5A5A56">· 3 use cases</span><div style="flex:1"></div><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>New use case</button></div>
+<table class="t">
+<thead><tr><th scope="col" style="width:30%">Use case</th><th scope="col" style="width:9%">Status</th><th scope="col" style="width:25%">Layers</th><th scope="col" style="width:9%">Extensions</th><th scope="col" style="width:14%">Open branches</th><th scope="col" style="width:13%">Screens</th></tr></thead>
+<tbody>
+<tr style="background:#E9E1D2"><th scope="row" style="font-weight:500"><div><a href="UseCaseMap.dc.html">Share a list with Alex</a> <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-lists-01</span></div></th><td><span class="chip" style="background:#E9E1D2;color:#5A5A56">Wanted</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Screens modelled">Screens</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="People modelled">People</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Objects modelled">Objects</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Conditions modelled">Conditions</span></div></td><td>4</td><td><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">2 open</span></td><td><span class="chip" style="background:#FBE6E2;color:#A1251B">1 missing</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><div>Archive a finished list <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-lists-02</span></div></th><td><span class="chip" style="background:#E3EFE2;color:#2E6B3A">Exists</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Screens modelled">Screens</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="People modelled">People</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Objects modelled">Objects</span><span class="chip" style="background:#E9E1D2;color:#1C1C1A" title="Conditions modelled">Conditions</span></div></td><td>1</td><td><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">1 open</span></td><td><span class="chip" style="background:#E3EFE2;color:#2E6B3A">Walkable</span></td></tr>
+<tr><th scope="row" style="font-weight:500"><div>Get a nudge when I'm near the shop <span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:400">uc-reminders-02</span></div></th><td><span class="chip" style="background:#E9E1D2;color:#5A5A56">Wanted</span></td><td><div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="Screens not modelled">Screens?</span><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="People not modelled">People?</span><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="Objects not modelled">Objects?</span><span class="chip" style="border:1px dashed #8A867E;color:#5A5A56;background:transparent" title="Conditions not modelled">Conditions?</span></div></td><td>1</td><td><span style="font-size:13px;color:#5A5A56">not modelled</span></td><td><span style="font-size:13px;color:#5A5A56">—</span></td></tr>
+</tbody>
+</table>
+<div style="display:flex;align-items:center;gap:6px;margin:36px 0 0"><h2 style="margin:0;font-size:20px">Alex</h2><span style="font-size:14px;color:#5A5A56">· Sam's partner, edits shared lists</span><button type="button" class="pen" aria-label="Edit persona Alex"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 8px"><h3 style="margin:0;font-size:16px;color:#9C4322">Know what's mine to do</h3><button type="button" class="pen" aria-label="Edit goal mine"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button><span style="font-size:13px;color:#A1251B">· no use case yet</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border:1px dashed #A1251B;border-radius:8px;background:#FBF9F4;font-size:14px">
+<span style="flex:1;min-width:260px;color:#5A5A56">Nothing serves this goal yet. Claude can propose use cases from what Alex does in the shared-list scenarios.</span>
+<button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Propose use cases</button>
+<button type="button" class="btn">Plan an interview</button>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

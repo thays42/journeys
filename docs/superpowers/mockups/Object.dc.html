@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Object lens: List</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle}
+.card{position:absolute;box-sizing:border-box;padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:18px;background:#FBF9F4;border:1px solid #3A3A38;border-radius:10px}
+.lbl{position:absolute;font-size:13px;line-height:16px;text-align:center}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;gap:8px;font-size:14px;color:#5A5A56"><a href="Main.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><a href="ObjectList.dc.html" style="color:#5A5A56;text-decoration:none">Objects</a><span aria-hidden="true">›</span><span>List</span></nav>
+<div style="flex:1"></div>
+<button type="button" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid #3A3A3833;border-radius:8px;background:#F6F2EA;font:inherit;font-size:13px;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><a href="ObjectList.dc.html" style="color:#5A5A56;text-decoration:none">Objects</a><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div role="group" aria-label="Object" style="display:inline-flex;border:1px solid #3A3A38;border-radius:8px;overflow:hidden;font-size:14px;margin-bottom:16px">
+<a href="Object.dc.html" style="padding:8px 14px;background:#1C1C1A;color:#F6F2EA;text-decoration:none">List</a>
+<a href="#" style="padding:8px 14px;color:#1C1C1A;text-decoration:none">Task</a>
+<a href="#" style="padding:8px 14px;color:#1C1C1A;text-decoration:none">Person</a>
+</div>
+<h1 style="margin:0 0 6px;font-size:28px;font-weight:700">List</h1>
+<p style="margin:0 0 20px;font-size:14px;color:#5A5A56">4 states · 4 transitions · 2 caused by no use case. Touched by 5 use cases.</p>
+<div style="overflow-x:auto;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;padding:8px">
+<div style="position:relative;width:1000px;height:340px">
+<svg role="img" aria-label="From Private to Shared, by Share a list" width="159" height="8" viewBox="0 0 159 8" preserveAspectRatio="none" style="position:absolute;left:240px;top:60px;width:159px;height:8px;overflow:visible;fill:none;stroke:#5A5A56;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5A5A56" stroke="none" style="stroke:none;fill:#5A5A56;fill:context-stroke"/></marker></defs><path d="M 0 4 L 155 4" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Shared back to Private, by unsharing; no use case" width="159" height="8" viewBox="0 0 159 8" preserveAspectRatio="none" style="position:absolute;left:241px;top:84px;width:159px;height:8px;overflow:visible;fill:none;stroke:#A1251B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 6"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#A1251B" stroke="none" style="stroke:none;fill:#A1251B;fill:context-stroke"/></marker></defs><path d="M 159 4 L 4 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Shared to Archived, by Archive a finished list" width="159" height="8" viewBox="0 0 159 8" preserveAspectRatio="none" style="position:absolute;left:600px;top:72px;width:159px;height:8px;overflow:visible;fill:none;stroke:#5A5A56;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5A5A56" stroke="none" style="stroke:none;fill:#5A5A56;fill:context-stroke"/></marker></defs><path d="M 0 4 L 155 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Shared to Deleted, when the owner deletes it; no use case" width="8" height="127" viewBox="0 0 8 127" preserveAspectRatio="none" style="position:absolute;left:496px;top:112px;width:8px;height:127px;overflow:visible;fill:none;stroke:#A1251B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 6"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#A1251B" stroke="none" style="stroke:none;fill:#A1251B;fill:context-stroke"/></marker></defs><path d="M 4 0 L 4 123" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<div class="card" style="left:40px;top:40px;width:200px;height:72px"><span><b>Private</b><br>Only Sam sees it</span></div>
+<div class="card" style="left:400px;top:40px;width:200px;height:72px"><span><b>Shared</b><br>Sam and Alex edit it</span></div>
+<div class="card" style="left:760px;top:40px;width:200px;height:72px"><span><b>Archived</b><br>Read-only, hidden from Today</span></div>
+<div class="card" style="left:400px;top:240px;width:200px;height:72px;border-style:dashed;border-color:#A1251B"><span><b>Deleted</b><br>Gone for everyone?</span></div>
+<div class="lbl" style="left:252px;top:36px;width:136px;color:#5A5A56">uc-lists-01 Share</div>
+<div class="lbl" style="left:264px;top:100px;width:112px;color:#A1251B">unshare · open</div>
+<div class="lbl" style="left:608px;top:48px;width:144px;color:#5A5A56">uc-lists-02 Archive</div>
+<div class="lbl" style="left:512px;top:167px;width:160px;color:#A1251B;text-align:left">owner deletes · open</div>
+</div>
+</div>
+<section aria-label="Open transitions" style="margin-top:20px">
+<h2 style="margin:0 0 4px;font-size:16px">Transitions no use case causes</h2>
+<p style="margin:0 0 12px;font-size:13px;color:#5A5A56">The app allows them, so somebody will do them. Each needs a use case, an extension, or a rule that forbids it.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 360px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border:1px dashed #A1251B;border-radius:8px;background:#FBF9F4;font-size:14px"><span style="flex:1 1 220px"><b>Shared → Deleted</b><br><span style="font-size:13px;color:#5A5A56">What does Alex see when Sam deletes a list they share? Touches 3 use cases that show a list to Alex.</span></span><button type="button" style="height:36px;padding:0 12px;border:none;border-radius:8px;background:#1C1C1A;color:#F6F2EA;font:inherit;font-size:13px">Propose use case</button><button type="button" style="height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px">Add a rule</button></div>
+<div style="flex:1 1 360px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border:1px dashed #A1251B;border-radius:8px;background:#FBF9F4;font-size:14px"><span style="flex:1 1 220px"><b>Shared → Private</b><br><span style="font-size:13px;color:#5A5A56">Stop sharing. Nobody described it. Proposed under goal Run the household together.</span></span><button type="button" style="height:36px;padding:0 12px;border:none;border-radius:8px;background:#1C1C1A;color:#F6F2EA;font:inherit;font-size:13px">Propose use case</button><button type="button" style="height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px">Add a rule</button></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coverage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><span>Coverage</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin-bottom:14px">
+<div style="flex:1;min-width:300px">
+<h1 style="margin:0 0 6px;font-size:28px;font-weight:700">Coverage</h1>
+<p style="margin:0;font-size:14px;color:#5A5A56;max-width:780px">Questions the model asks of each use case: what if an object is in another state, a person never answers, an outside system fails, a condition holds, someone lacks a role, or an input is wrong. Each stays open until an extension answers it, a rule closes it, or you decide it.</p>
+</div>
+<button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask Claude to draft all 11</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+<div style="flex:1 1 160px;padding:12px 16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px"><div style="font-size:24px;font-weight:700;color:#1C1C1A">15</div><div style="font-size:14px;font-weight:600">Extensions</div><div style="font-size:12px;color:#5A5A56">written in 7 use cases</div></div>
+<div style="flex:1 1 160px;padding:12px 16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px"><div style="font-size:24px;font-weight:700;color:#A1251B">11</div><div style="font-size:14px;font-weight:600">Open</div><div style="font-size:12px;color:#5A5A56">questions still to decide</div></div>
+<div style="flex:1 1 160px;padding:12px 16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px"><div style="font-size:24px;font-weight:700;color:#1C1C1A">42</div><div style="font-size:14px;font-weight:600">Dismissed</div><div style="font-size:12px;color:#5A5A56">31 not applicable · 6 elsewhere · 5 by rule</div></div>
+<div style="flex:1 1 160px;padding:12px 16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px"><div style="font-size:24px;font-weight:700;color:#7A4E00">2</div><div style="font-size:14px;font-weight:600">Unpredicted</div><div style="font-size:12px;color:#5A5A56">extensions no question foresaw</div></div>
+</div>
+<div role="tablist" style="display:flex;gap:4px;border-bottom:1px solid #3A3A3833;margin-bottom:12px">
+<button type="button" role="tab" aria-selected="true" class="btn" style="border:none;border-bottom:3px solid #1C1C1A;border-radius:0;font-weight:600">Questions</button>
+<button type="button" role="tab" aria-selected="false" class="btn" style="border:none;border-radius:0;color:#5A5A56">Unpredicted extensions 2</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:4px">
+<div style="flex:1 1 420px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:38px;padding:3px 10px;border:1px solid #3A3A38;border-radius:8px;background:#FBF9F4;font-size:14px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span class="chip" style="background:#1C1C1A;color:#F6F2EA">decision:open ×</span>
+<label style="flex:1;min-width:160px"><span style="position:absolute;left:-9999px">Filter</span><input type="text" placeholder="uc:, kind:silent, candidate:condition:offline, by:claude…" style="width:100%;border:none;background:transparent;font:inherit;outline:none"></label></div>
+<div role="group" aria-label="Group by" style="display:flex;border:1px solid #3A3A38;border-radius:8px;overflow:hidden"><button type="button" class="btn pri" style="border:none;border-radius:0">By use case</button><button type="button" class="btn" style="border:none;border-radius:0">By question</button></div>
+</div>
+<div role="group" aria-label="Kind" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px">
+<span class="cap" style="align-self:center;margin-right:4px">Kind</span>
+<button type="button" class="btn" style="height:28px">Object 4</button><button type="button" class="btn" style="height:28px">Condition 3</button><button type="button" class="btn" style="height:28px">Wait 1</button><button type="button" class="btn" style="height:28px">Outside system 1</button><button type="button" class="btn" style="height:28px">Screen 1</button><button type="button" class="btn" style="height:28px">Input 1</button>
+</div>
+<div role="region" aria-label="Selection" style="position:sticky;top:61px;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:10px 16px;background:#1C1C1A;color:#F6F2EA;border-radius:8px;font-size:14px">
+<b>2 selected</b><span style="color:#C9C2B4">· both "Offline", in 2 use cases</span><div style="flex:1"></div>
+<button type="button" class="btn" style="color:#F6F2EA;border-color:#F6F2EA">Not applicable…</button>
+<button type="button" class="btn" style="color:#F6F2EA;border-color:#F6F2EA">Make a rule…</button>
+<button type="button" class="btn" style="color:#BFD3F7;border-color:#BFD3F7"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask Claude to draft both</button>
+</div>
+<div style="margin-top:8px;padding:12px 16px;border:2px solid #1C1C1A;border-radius:8px;background:#fff;font-size:14px;line-height:20px">
+<div class="cap" style="margin-bottom:6px">New rule from the selection</div>
+<label style="display:block"><span class="cap" style="text-transform:none;font-size:12px">Rule text</span><input type="text" value="Offline, the planner and reminders are read-only; changes wait for a connection." style="display:block;width:100%;box-sizing:border-box;margin-top:4px;height:34px;padding:0 10px;border:2px solid #1C1C1A;border-radius:6px;font:inherit;font-size:14px"></label>
+<div style="margin-top:8px"><span class="cap" style="text-transform:none;font-size:12px">Decides</span> <code>condition:offline</code> · <span class="cap" style="text-transform:none;font-size:12px">Applies to</span> product areas <b>Planning, Reminders</b> <button type="button" class="pen" aria-label="Edit scope"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<div style="margin-top:8px;padding:8px 10px;background:#F6F2EA;border-radius:6px">Would close <b>3 branches in 3 use cases</b>: the 2 selected and Get a nudge near the shop. It would <b>not</b> close Share a list with Alex, where an extension already answers offline.</div>
+<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn pri">Save rule</button><button type="button" class="btn">Cancel</button></div>
+</div>
+<section style="margin-top:16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 16px"><h2 style="margin:0;font-size:16px">Plan the week</h2><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px">uc-tasks-04</span><span style="font-size:13px;color:#A1251B">· 4 open</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833;background:#F6F2EA">
+<input type="checkbox" aria-label="Select: The desk goes offline while planning." checked style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Condition</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">The desk goes offline while planning.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">condition:offline</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip" style="background:#FFF1D6;color:#7A4E00;font-weight:600">Draft Offline while planning · stale</span><a href="Loop.dc.html" class="btn" style="text-decoration:none">See what changed</a></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: A task is already scheduled for another day when Sam drags it." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Object</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">A task is already scheduled for another day when Sam drags it.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">object:task:scheduled · already there</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: Alex never answers the "can you take this?" request." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Wait</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">Alex never answers the "can you take this?" request.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">silent:alex@hand-off</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: Calendar sync is slow, fails, or disagrees." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Outside system</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">Calendar sync is slow, fails, or disagrees.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">external:calendar@sync</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+</section>
+<section style="margin-top:16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 16px"><h2 style="margin:0;font-size:16px">Get reminded when a task is due</h2><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px">uc-reminders-01</span><span style="font-size:13px;color:#A1251B">· 2 open</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833;background:#F6F2EA">
+<input type="checkbox" aria-label="Select: The phone is offline when the reminder is due." checked style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Condition</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">The phone is offline when the reminder is due.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">condition:offline</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: The task was deleted on the other phone before the reminder fires." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Object</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">The task was deleted on the other phone before the reminder fires.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">object:task:deleted · other way out</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 100%"><label style="flex:1 1 300px"><span class="cap">Why not applicable</span><input type="text" value="Reminders are per person; a shared list doesn't change who is reminded." style="display:block;width:100%;box-sizing:border-box;margin-top:4px;height:34px;padding:0 10px;border:2px solid #1C1C1A;border-radius:6px;font:inherit;font-size:14px;background:#fff"></label><button type="button" class="btn pri" style="align-self:flex-end">Save</button><button type="button" class="btn" style="align-self:flex-end">Cancel</button></div></span>
+</div>
+</section>
+<section style="margin-top:16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 16px"><h2 style="margin:0;font-size:16px"><a href="UseCaseMap.dc.html">Share a list with Alex</a></h2><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px">uc-lists-01</span><span style="font-size:13px;color:#A1251B">· 2 open</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: The list is deleted while Alex's invite is pending." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Object</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">The list is deleted while Alex's invite is pending.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">object:list:deleted</span><br><span style="font-size:12px;color:#5A5A56">You kept this open; rule r-deleted-shared would close it.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: Alex has notifications off and never sees the invite." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Condition</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">Alex has notifications off and never sees the invite.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">condition:notifications-off</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+</section>
+<section style="margin-top:16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 16px"><h2 style="margin:0;font-size:16px">Capture a task before I forget it</h2><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px">uc-tasks-01</span><span style="font-size:13px;color:#A1251B">· 1 open</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: The task text is empty or only spaces." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Input</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">The task text is empty or only spaces.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">input:text@type</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+</section>
+<section style="margin-top:16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 16px"><h2 style="margin:0;font-size:16px">Archive a finished list</h2><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px">uc-lists-02</span><span style="font-size:13px;color:#A1251B">· 1 open</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: Sam archives a list Alex still uses." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Object</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">Sam archives a list Alex still uses.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">object:list:shared · already there</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+</section>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:24px 0 8px"><h2 style="margin:0;font-size:16px">Screens</h2><span style="font-size:13px;color:#5A5A56">asked once per screen, not in every use case that shows it</span></div>
+<section style="margin-top:16px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:12px 16px"><h2 style="margin:0;font-size:16px"><a href="Screen.dc.html">Nudge settings</a></h2><span style="color:#5A5A56;font-family:ui-monospace,Menlo,monospace;font-size:12px">screen</span><span style="font-size:13px;color:#A1251B">· 1 open</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: The map shows no shop near enough." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Screen</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">The map shows no shop near enough.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">screen:Nudge settings:no-shop · shown by 2 use cases</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft an extension</button><button type="button" class="btn">Not applicable…</button><button type="button" class="btn">Elsewhere…</button><button type="button" class="btn">Ask in interview</button></span>
+</div>
+</section>
+<div style="margin-top:20px;padding:12px 16px;border:1px dashed #8A867E;border-radius:8px;background:#FBF9F4;font-size:14px;line-height:21px"><b>Not modelled yet</b> · these ask nothing until the layer is added, and count as unknown, not as zero.<br>
+Get a nudge when I'm near the shop: <span class="chip" style="border:1px dashed #8A867E;color:#5A5A56">Screens?</span> <span class="chip" style="border:1px dashed #8A867E;color:#5A5A56">People?</span> <span class="chip" style="border:1px dashed #8A867E;color:#5A5A56">Objects?</span> <span class="chip" style="border:1px dashed #8A867E;color:#5A5A56">Conditions?</span> · Deal with overdue tasks: <span class="chip" style="border:1px dashed #8A867E;color:#5A5A56">Objects?</span> <span class="chip" style="border:1px dashed #8A867E;color:#5A5A56">Conditions?</span></div>
+<section style="margin-top:24px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden">
+<div style="padding:12px 16px"><h2 style="margin:0;font-size:16px">Recently decided</h2><span style="font-size:13px;color:#5A5A56">Change your mind any time.</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: Alex, who is not the list owner, tries to change sharing." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Persona role</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">Alex, who is not the list owner, tries to change sharing.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">permission:owner@pick · Share a list with Alex</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip" style="background:#E9E1D2;color:#5A5A56">Not applicable · you</span><button type="button" class="btn">Reopen</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-top:1px solid #3A3A3833">
+<input type="checkbox" aria-label="Select: Offline while archiving." style="width:18px;height:18px;accent-color:#1C1C1A">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;min-width:110px;text-align:center">Condition</span>
+<span style="flex:1 1 300px;font-size:14px;line-height:20px">Offline while archiving.<br><span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#5A5A56">condition:offline · Archive a finished list</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip" style="background:#E9E1D2;color:#5A5A56">Rule r-offline-read</span><button type="button" class="btn">Keep open here</button></span>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

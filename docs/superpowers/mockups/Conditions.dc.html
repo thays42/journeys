@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conditions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px}
+.t th,.t td{border-bottom:1px solid #3A3A3833;padding:10px 14px;text-align:left;vertical-align:middle}
+.t thead th{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><span>Conditions</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:16px">
+<div style="flex:1;min-width:300px">
+<h1 style="margin:0 0 6px;font-size:28px;font-weight:700">Conditions</h1>
+<p style="margin:0;font-size:14px;color:#5A5A56;max-width:760px">Named situations that can hold at any step: offline, notifications off, first run. A broad condition (scoped by surface, or everywhere) is asked once for the product. One scoped to the objects it concerns, or set to vary by use case, is asked in each use case in scope. A condition with no scope asks you to set one before it asks anything.</p>
+</div><button type="button" class="btn">+ Condition</button></div>
+<div style="overflow-x:auto"><table class="t" style="min-width:760px">
+<thead><tr><th scope="col">Condition</th><th scope="col">Values</th><th scope="col">Applies to</th><th scope="col">Asked</th><th scope="col">Status</th></tr></thead>
+<tbody><tr><th scope="row" style="font-weight:600"><a href="#">Offline</a></th><td>on / off</td><td>Phone and Watch (surfaces)</td><td>Once for the product</td><td>decided by a rule · 1 exception</td></tr>
+<tr><th scope="row" style="font-weight:600"><a href="#">Notifications off</a></th><td>on / off</td><td>Use cases that change a reminder</td><td>Per use case (concerns)</td><td><span style="color:#A1251B;font-weight:600">open</span> in 1 · handled in 1</td></tr>
+<tr><th scope="row" style="font-weight:600"><a href="#">First run</a></th><td>—</td><td>Everywhere</td><td>Once for the product</td><td><span style="color:#A1251B;font-weight:600">open</span></td></tr></tbody></table></div>
+<section style="margin-top:24px;padding:18px 20px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:10px">
+<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px">Offline</h2><button type="button" class="pen" aria-label="Edit Offline"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></div>
+<p style="margin:6px 0 14px;font-size:14px;color:#5A5A56">The device has no connection when the step runs.</p>
+<div style="display:grid;grid-template-columns:160px 1fr;gap:8px 16px;font-size:14px;line-height:20px">
+<span class="cap">Values</span><span>on, off <button type="button" class="pen" aria-label="Edit values"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></span>
+<span class="cap">Applies to</span><span>Use cases on Phone and Watch (surfaces) <button type="button" class="pen" aria-label="Edit scope"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></span>
+<span class="cap">Asked</span><span>Once for the product: "How does the product behave offline?" <button type="button" class="btn" style="height:30px">It varies by use case</button></span>
+<span class="cap">Answer</span><span>Rule: "Writes queue on the phone and sync later." Applies to every use case in scope unless one says otherwise.</span></div>
+<h3 class="cap" style="margin:18px 0 8px">Use cases in scope</h3>
+<ul style="margin:0;padding:0;list-style:none;font-size:14px;line-height:22px">
+<li><a href="UseCaseMap.dc.html">Capture a task</a> · handled by 2a · Saved on the phone, syncs later</li>
+<li><a href="#">Plan the week</a> · not applicable · "The desk app is online-only."</li>
+<li><a href="UseCaseMap.dc.html">Share a list with Alex</a> · by the rule</li>
+<li><a href="#">Get reminded when a task is due</a> · by the rule</li>
+</ul></section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

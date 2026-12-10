@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen lens: Share sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle}
+.tile{flex:1 1 220px;max-width:280px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:10px;padding:14px;box-sizing:border-box;font-size:13px}
+.mini{height:200px;border-radius:14px;background:#EFEAE0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;margin-bottom:12px}
+.sheet{background:#FBF9F4;border-radius:12px 12px 0 0;padding:12px;font-size:12px;line-height:17px}
+.pill{height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:600;margin-top:8px}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;gap:8px;font-size:14px;color:#5A5A56"><a href="Main.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><a href="ScreenList.dc.html" style="color:#5A5A56;text-decoration:none">Screens</a><span aria-hidden="true">›</span><span>Share sheet</span></nav>
+<div style="flex:1"></div>
+<button type="button" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid #3A3A3833;border-radius:8px;background:#F6F2EA;font:inherit;font-size:13px;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><a href="ScreenList.dc.html" style="color:#5A5A56;text-decoration:none">Screens</a><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:6px">
+<h1 style="margin:0;font-size:28px;font-weight:700">Share sheet</h1>
+<span style="padding:2px 10px;border-radius:10px;background:#FBE6E2;color:#A1251B;font-size:12px;font-weight:600">Missing</span>
+<span style="padding:2px 10px;border-radius:10px;background:#E9E1D2;color:#5A5A56;font-size:12px">Phone</span>
+</div>
+<p style="margin:0 0 22px;font-size:14px;color:#5A5A56">Bottom sheet for choosing who to share a list with. 4 states, plus 1 in a Claude draft · 1 reached by no scenario.</p>
+<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+<section aria-label="States" style="flex:999 1 560px;min-width:0">
+<h2 style="margin:0 0 12px;font-size:16px">States</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div class="tile">
+<div class="mini"><div class="sheet"><b>Share Groceries</b><br>Alex · Jordan · Priya<div class="pill" style="background:#1C1C1A;color:#F6F2EA">Alex</div></div></div>
+<b style="font-size:14px">Contacts</b> <span style="color:#5A5A56">· default</span>
+<p style="margin:6px 0 0;color:#5A5A56">Reached by <a href="Walkthrough.dc.html">uc-lists-01 main</a>, 3a</p>
+</div>
+<div class="tile">
+<div class="mini"><div class="sheet"><b>Alex is not on Todo yet</b><br>Send a link by text.<div class="pill" style="background:#9C4322;color:#FBF9F4">Send invite link</div></div></div>
+<b style="font-size:14px">Person not on Todo</b>
+<p style="margin:6px 0 0;color:#5A5A56">Reached by <a href="Walkthrough.dc.html">uc-lists-01 2a</a></p>
+</div>
+<div class="tile">
+<div class="mini"><div class="sheet"><span style="display:inline-block;padding:1px 6px;border-radius:5px;background:#FBE6E2;color:#A1251B">Offline</span><br>Sharing needs a connection.<div class="pill" style="background:#D9D2C4;color:#5A5A56">Share</div></div></div>
+<b style="font-size:14px">Offline</b>
+<p style="margin:6px 0 0;color:#5A5A56">Reached by <a href="Walkthrough.dc.html">uc-lists-01 1a</a></p>
+</div>
+<div class="tile">
+<div class="mini"><div class="sheet"><b>Shared with</b><br>Alex · can edit<div class="pill" style="background:transparent;border:1px solid #3A3A38;color:#1C1C1A">Add someone</div></div></div>
+<b style="font-size:14px">Already shared</b>
+<p style="margin:6px 0 0;color:#5A5A56">Reached by <a href="UseCaseMap.dc.html">uc-lists-01 1b · Already shared</a></p>
+</div>
+<div class="tile" style="border:1px dashed #A1251B">
+<div class="mini"><div class="sheet"><b>Share with</b><br><span style="color:#5A5A56">No one found for "jor"</span><div class="pill" style="background:transparent;border:1px solid #3A3A38;color:#1C1C1A">Invite by email</div></div></div>
+<b style="font-size:14px">No match</b> <span style="color:#A1251B">· open screen question</span>
+<p style="margin:6px 0 8px;color:#A1251B">No scenario shows it. Asked once for this screen, not in each of its 2 use cases.</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn ai" style="height:30px">Draft an extension in…</button><button type="button" class="btn" style="height:30px">Not applicable…</button><button type="button" class="btn" style="height:30px">Mark as mode</button></div>
+</div>
+<div class="tile" style="border:2px dashed #2F6FDE;background:#F1F5FD">
+<div class="mini"><div class="sheet"><b>Share with Alex</b><br>Alex can: <b>View only</b><div class="pill" style="background:#1C1C1A;color:#F6F2EA">Send invite</div></div></div>
+<b style="font-size:14px">View only</b> <span style="color:#1F4FA8">· Claude's draft</span>
+<p style="margin:6px 0 8px;color:#1F4FA8">Added by draft 3b. Not in the spec until you accept it.</p>
+<a href="UseCaseMap.dc.html" style="font-size:13px">Review 3b on the map →</a>
+</div>
+</div>
+</section>
+<aside style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:20px">
+<section style="padding:16px 18px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px">
+<h2 style="margin:0 0 10px;font-size:14px">Navigation</h2>
+<div style="font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em">Comes from</div>
+<p style="margin:4px 0 12px">List · tap Share</p>
+<div style="font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em">Goes to</div>
+<p style="margin:4px 0 0">Invite sent · Messages (link) · back to List</p>
+</section>
+<section style="padding:16px 18px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px">
+<h2 style="margin:0 0 10px;font-size:14px">Scenarios through it</h2>
+<p style="margin:0">uc-lists-01: main, 1a, 2a, 3a<br><span style="color:#5A5A56">4 scenarios · rarely · rank 3 of 3 to build</span></p>
+</section>
+<section style="padding:16px 18px;background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px">
+<h2 style="margin:0 0 10px;font-size:14px">Objects shown</h2>
+<p style="margin:0"><a href="Object.dc.html">List</a> (Private, Shared) · Person</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

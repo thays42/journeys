@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9C4322}a:hover{color:#6e2f18}
+.nav a{display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;color:#1C1C1A;text-decoration:none;font-size:14px}
+.nav a:hover{background:#E9E1D2}
+.btn{height:36px;padding:0 12px;border:1px solid #3A3A38;border-radius:8px;background:transparent;font:inherit;font-size:13px;color:#1C1C1A;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pri{background:#1C1C1A;color:#F6F2EA;border-color:#1C1C1A}
+.ai{border-color:#2F6FDE;color:#1F4FA8}
+.pen{width:28px;height:28px;padding:0;border:none;background:transparent;color:#5A5A56;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;vertical-align:middle;cursor:pointer}
+.cap{font-size:12px;font-weight:600;color:#5A5A56;text-transform:uppercase;letter-spacing:.04em}
+.chip{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+@media (min-width:900px){.nav{position:sticky;top:61px;align-self:flex-start;max-height:calc(100vh - 61px);overflow-y:auto}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F6F2EA;color:#1C1C1A;font-family:Inter,system-ui,sans-serif">
+<header style="position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid #3A3A3833;background:#FBF9F4">
+<nav aria-label="Breadcrumb" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:#5A5A56"><a href="Inbox.dc.html" style="color:#1C1C1A;font-weight:600;text-decoration:none">Todo</a><span aria-hidden="true">›</span><span>Inbox</span></nav>
+<div style="flex:1"></div>
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600" title="A Claude Code session is running /journeys:work">● Claude listening</span>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Go to anything ⌘K</button>
+</header>
+<div style="display:flex;flex-wrap:wrap">
+<aside class="nav" style="flex:1 0 200px;max-width:240px;padding:20px 12px;border-right:1px solid #3A3A3833;box-sizing:border-box">
+<div class="cap" style="padding:0 12px 8px">Work</div>
+<a href="Inbox.dc.html" style="background:#E9E1D2;font-weight:600" aria-current="page"><span>Inbox</span><span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600">14</span></a>
+<a href="Coverage.dc.html"><span>Coverage</span><span style="color:#5A5A56">11 open</span></a>
+<a href="History.dc.html"><span>History</span></a>
+<div class="cap" style="padding:16px 12px 8px">Model</div>
+<a href="Main.dc.html"><span>Use cases</span><span style="color:#5A5A56">7</span></a>
+<a href="ScreenList.dc.html"><span>Screens</span><span style="color:#5A5A56">3 missing</span></a>
+<a href="ObjectList.dc.html"><span>Objects</span><span style="color:#5A5A56">3</span></a>
+<a href="Conditions.dc.html"><span>Conditions</span><span style="color:#5A5A56">3</span></a>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:28px 40px 48px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin-bottom:8px">
+<div style="flex:1;min-width:300px">
+<h1 style="margin:0 0 6px;font-size:28px;font-weight:700">Inbox</h1>
+<p style="margin:0;font-size:14px;color:#5A5A56;max-width:720px">What needs you. Claude and the checks add items; you clear them, or set them aside with Later. Drafts, questions and replies first, then the most-used use cases.</p>
+</div>
+</div>
+<div role="group" aria-label="Filter by kind" style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px">
+<button type="button" class="btn pri" aria-pressed="true">All 14</button>
+<button type="button" class="btn">Drafts 2</button>
+<button type="button" class="btn">Requests 1</button>
+<button type="button" class="btn">Replies 1</button>
+<button type="button" class="btn">Branches 4</button>
+<button type="button" class="btn">Unreviewed 1</button>
+<button type="button" class="btn">Model checks 1</button>
+<button type="button" class="btn">Comments 1</button>
+<button type="button" class="btn">Drift 1</button>
+<button type="button" class="btn" style="border-color:#3A3A3833;color:#5A5A56">Later 3</button>
+</div>
+<div style="background:#FBF9F4;border:1px solid #3A3A3833;border-radius:8px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600;min-width:120px;text-align:center">Draft</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>View only · draft on Share a list with Alex</b><br><span style="font-size:13px;color:#5A5A56">Adds an extension at step 3 and a Share sheet state, View only. Answers 1 open branch.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><a href="UseCaseMap.dc.html" class="btn pri" style="text-decoration:none">Review on the map</a><button type="button" class="btn">Later</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FFF1D6;color:#7A4E00;font-weight:600;min-width:120px;text-align:center">Draft · stale</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Offline while planning · draft on Plan the week</b><br><span style="font-size:13px;color:#5A5A56">You edited step 2 after Claude drafted this. 1 of 3 changes no longer applies.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><a href="Loop.dc.html" class="btn" style="text-decoration:none">See what changed</a><button type="button" class="btn">Accept the rest</button><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Re-draft</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600;min-width:120px;text-align:center">Question</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Claude asks about Archive a finished list</b><br><span style="font-size:13px;color:#5A5A56">"When an archived list is shared, should Alex still see it?"</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn pri">Answer…</button><button type="button" class="btn">Decide: not applicable…</button><button type="button" class="btn">Cancel</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600;min-width:120px;text-align:center">Reply</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Why is Capture a task "offline" still open?</b><br><span style="font-size:13px;color:#5A5A56">Claude: "The rule r-offline-read covers the Tasks area, but Capture a task is in Quick add. Make the rule apply there, or draft an extension."</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn">Mark read</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600;min-width:120px;text-align:center">New questions</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Location added: 6 new questions in 3 use cases</b><br><span style="font-size:13px;color:#5A5A56">You added the condition "Location off". It asks Get reminded, Get a nudge, and Plan the week. They are not in the counts until you open them.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><a href="Coverage.dc.html" class="btn pri" style="text-decoration:none">Show them</a><button type="button" class="btn">Later</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600;min-width:120px;text-align:center">Next layer · draft</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Claude suggests an object: Reminder</b><br><span style="font-size:13px;color:#5A5A56">"Reminder" is named in 3 use cases with no object. The draft adds Reminder (scheduled, sent, snoozed, dismissed) and marks the steps that change it. Accepting adds about 9 questions, which arrive as one item.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><a href="Loop.dc.html" class="btn pri" style="text-decoration:none">Review the draft</a><button type="button" class="btn">Not now</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600;min-width:120px;text-align:center">Branches</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Plan the week · 4 open branches</b><br><span style="font-size:13px;color:#5A5A56">Offline while planning · a task is already scheduled · Alex never answers · calendar sync fails</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><a href="Coverage.dc.html" class="btn pri" style="text-decoration:none">Decide in Coverage</a><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask Claude to draft them</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600;min-width:120px;text-align:center">Branches</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Share a list with Alex · 2 open branches</b><br><span style="font-size:13px;color:#5A5A56">The list is deleted meanwhile (kept open by you) · Alex has notifications off</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><a href="Coverage.dc.html" class="btn pri" style="text-decoration:none">Decide in Coverage</a><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask Claude to draft them</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600;min-width:120px;text-align:center">Branches · one key</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>"The list is deleted meanwhile" is open in 3 use cases</b><br><span style="font-size:13px;color:#5A5A56">Share a list with Alex, Add a task to a shared list, Archive a finished list. One rule can decide it for all three; each use case can still override.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Draft a rule</button><button type="button" class="btn">Decide for all…</button><a href="Coverage.dc.html" class="btn" style="text-decoration:none">Open each</a></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FFF1D6;color:#7A4E00;font-weight:600;min-width:120px;text-align:center">Branches · suggestion</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Does 3a answer "Alex never answers"?</b><br><span style="font-size:13px;color:#5A5A56">Extension 3a on Share a list with Alex sits at the step where Alex must act, but names no branch. Until you say Yes, the branch stays open and 3a counts as not predicted.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn pri">Yes</button><button type="button" class="btn">No</button><a href="UseCaseMap.dc.html" class="btn" style="text-decoration:none">Show on map</a></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E8EFFC;color:#1F4FA8;font-weight:600;min-width:120px;text-align:center">Unreviewed</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Share a list with Alex · 2 values Claude guessed</b><br><span style="font-size:13px;color:#5A5A56">Frequency "rarely"; "push is a nicety" (not applicable)</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn">Review all</button><button type="button" class="btn">Open the use case</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;font-weight:600;min-width:120px;text-align:center">Model check</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>List: shared → private is never taken</b><br><span style="font-size:13px;color:#5A5A56">No use case stops sharing a list</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Propose a use case</button><button type="button" class="btn">Set its cause…</button><button type="button" class="btn">Remove</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#FBE6E2;color:#A1251B;font-weight:600;min-width:120px;text-align:center">Drift</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Capture a task · step 2 differs on the app</b><br><span style="font-size:13px;color:#5A5A56">The test found the task at the bottom of Today; the spec says the top. Clears on the next passing run.</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn">Run drift</button><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Fix the app</button><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Fix the spec</button></span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border-bottom:1px solid #3A3A3833">
+<span class="chip" style="background:#E9E1D2;color:#5A5A56;font-weight:600;min-width:120px;text-align:center">Comment</span>
+<span style="flex:1 1 320px;font-size:14px;line-height:20px"><b>Jordan on Plan the week · step 2</b><br><span style="font-size:13px;color:#5A5A56">"Can I drag a task to next week from here?" (from the shared page)</span></span>
+<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn">Reply</button><button type="button" class="btn ai"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"></path></svg>Ask Claude to address</button><button type="button" class="btn">Mark addressed</button></span>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
