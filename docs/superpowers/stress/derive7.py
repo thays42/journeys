@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference implementation of the spec, revision 7 (derived data).
 
-Usage: python3 derive3.py <dir>/.journeys [--uc <id>] [--verbose] [--json out.json]
+Usage: python3 derive7.py <dir>/.journeys [--uc <id>] [--verbose] [--json out.json]
 
 Implements: defaults, stable step/extension ids, the scenario walk (instances,
 chained transitions, omitted `from`), candidates per the revision-3 table,
@@ -752,7 +752,14 @@ def main():
         allunpred += [f'{u["id"]} {e["id"]}: {str(e.get("when",""))[:80]}' for e in unpred]
         allstale += [f'{u["id"]} {k}' for k in stale]
         rows.append((u['id'], len(cands), by, ne, len(unpred)))
-        out[u['id']] = {'candidates': list(cands.values()), 'unpredicted': [e['id'] for e in unpred], 'stale': stale}
+        out[u['id']] = {
+            'candidates': sorted(({'key': c['key'], 'kind': c['kind'], 'anchor': c['anchor'], 'status': c['status']} for c in cands.values()), key=lambda c: c['key']),
+            'unpredicted': sorted(e['id'] for e in unpred),
+            'suggestions': {e['id']: e['_linked'] for e in u.get('extensions', []) or [] if e.get('_linked')},
+            'screenOnly': sorted(e['id'] for e in u.get('extensions', []) or [] if e.get('_screen_only')),
+            'stale': sorted(stale),
+            'scenarios': [[sid, [st.get('id') for st in steps]] for sid, steps in scenarios(u)],
+            'layers': layers(m, u)}
         if only == u['id']:
             print(f'== {u["id"]}: {u.get("title")}')
             for c in sorted(cands.values(), key=lambda c: (str(c['anchor']), c['key'])):
@@ -788,7 +795,9 @@ def main():
         for title, lst in (('unpredicted', allunpred), ('unreached', unreached), ('uncaused', uncaused), ('stale decisions', allstale), ('warnings', m.warn)):
             print(f'-- {title}:'); print('\n'.join('   ' + x for x in lst))
     if '--json' in sys.argv:
-        json.dump(out, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)
+        full = {'useCases': out, 'screenQuestions': dict(sorted(sq.items())), 'conditionQuestions': dict(sorted(cq.items())),
+                'unreached': sorted(unreached), 'uncaused': sorted(uncaused), 'refErrors': sorted(errs), 'warnings': sorted(m.warn)}
+        json.dump(full, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1, sort_keys=True)
 
 if __name__ == '__main__':
     main()
