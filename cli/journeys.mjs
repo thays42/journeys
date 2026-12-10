@@ -13,6 +13,7 @@ import { drift as runDrift, driftReport, loadPlaywright } from "../src/drift.js"
 import { check as runCheck, checkReport } from "../src/check.js";
 import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, rebaseEvidence, RUNS_DIR } from "../src/runs.js";
 import { isProductDir, loadProduct, derive, coverage as coverageOf } from "../src/product/index.js";
+import { createProductHandler } from "../src/product/server.js";
 import { validateProduct } from "../src/product/validate.js";
 import { readFiles } from "../src/product/workspace.js";
 import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
@@ -81,7 +82,9 @@ and refuses a stale or invalid one. A request you no longer hold is refused and 
 Serves --root at /data/, so relative preview URLs work, and the explorer's files at /src/
 (previews can import /src/screen-client.js).
 On a git branch, the explorer compares with the branch point from --base: a batch of new, changed and
-removed journeys, each with Before and After versions. On the base branch itself there is no batch.`,
+removed journeys, each with Before and After versions. On the base branch itself there is no batch.
+For a product model (a .journeys folder with use-cases/) it serves the model's API instead: edits, drafts,
+requests to Claude and the Inbox at /__product__, with live updates; --port and --host apply.`,
     { "--port N, -p N": "Port. Default 4321. 0 picks a free one.",
       "--host HOST": "Address to listen on. Default 127.0.0.1: this machine only. 0.0.0.0 listens on every interface, so other machines on the network can open it.",
       "--theme FILE": "A CSS file of --je-* tokens.",
@@ -794,6 +797,22 @@ async function startServer(o, { port = 4321, host = "127.0.0.1", theme, rootOpt,
   return { server, url: reachableUrl(host, server.address().port), dataUrl, root, gitBase };
 }
 
+/** serve for a product folder: the product API and live updates (src/product/server.js). */
+async function productServe(dir, { port, host }) {
+  const handler = createProductHandler(dir);
+  const server = createServer(async (req, res) => {
+    try { if (!(await handler.handle(req, res))) res.writeHead(404).end("Not found"); }
+    catch (e) { if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain" }); res.end(e.message); }
+  });
+  try {
+    await new Promise((ok, no) => { server.once("error", no); server.listen(port, host, ok); });
+  } catch (e) {
+    die(e.code === "EADDRINUSE" ? `Port ${port} on ${host} is in use. Pass --port.` : `Cannot listen on ${host}:${port}: ${e.message}`);
+  }
+  const every = host === "0.0.0.0" || host === "::";
+  console.log(`Journeys: ${reachableUrl(host, server.address().port)}  (${every ? "listening on every interface, " : ""}product model: ${rel(dir)})`);
+}
+
 async function serve() {
   const portOpt = opt("port", "p");
   const port = portOpt === undefined ? 4321 : Number(portOpt);
@@ -803,6 +822,8 @@ async function serve() {
   const baseOpt = opt("base");
   const noCompare = flag("no-compare");
   if (!Number.isInteger(port) || port < 0 || port > 65535) die("--port must be a number from 0 to 65535.");
+  const pdir = await productDir(args[0]);
+  if (pdir) return productServe(pdir, { port, host });
   const o = await open(args[0]);
   report(o);
   const { url, root, gitBase } = await startServer(o, { port, host, theme, rootOpt, baseOpt, noCompare });
