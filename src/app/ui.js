@@ -217,3 +217,26 @@ export function RequestList({ requests }) {
     ${r.error ? html`<span class="ja-error">${r.error}</span>` : null}
   </li>`)}</ul>`;
 }
+
+// ---- running an action
+
+/**
+ * Run a store action f(); toast `done` (with Undo when it wrote a History entry and undo is given) or why it was not
+ * saved. Returns the response when it succeeded, else null.
+ */
+export async function act(f, done, undo) {
+  try {
+    const r = await f();
+    if (r && r.ok) {
+      const h = r.history;
+      showToast({ text: done, undo: undo && h && h.id ? () => undo(h.id) : null });
+      return r;
+    }
+    const why = (r && (r.error || (r.refused || []).join("; ") || (r.errors || []).join("; "))) || "it changed since";
+    showToast({ text: `Not saved: ${why}` });
+  } catch (e) { showToast({ text: `Not saved: ${e.message}` }); }
+  return null;
+}
+
+/** "Low battery!" → "low-battery": an id for something added by its label. */
+export const slugOf = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-");

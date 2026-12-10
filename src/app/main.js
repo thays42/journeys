@@ -11,6 +11,9 @@ import { UseCaseMap } from "./map.js";
 import { Inbox } from "./inbox.js";
 import { Coverage } from "./coverage.js";
 import { History } from "./history.js";
+import { ScreensList, ScreenPage } from "./screens.js";
+import { ObjectsList, ObjectPage } from "./objects.js";
+import { Conditions } from "./conditions.js";
 import { Empty } from "./ui.js";
 
 /** A lens that is not built yet: its name and an empty state. */
@@ -24,6 +27,11 @@ const LENSES = {
   coverage: ({ route }) => html`<${Coverage} key=${JSON.stringify(route.params)} route=${route} />`,
   history: () => html`<${History} />`,
   "use-cases": ({ route }) => html`<${UseCasesList} route=${route} />`,
+  screens: () => html`<${ScreensList} />`,
+  screen: ({ route }) => html`<${ScreenPage} key=${route.id} route=${route} />`,
+  objects: () => html`<${ObjectsList} />`,
+  object: ({ route }) => html`<${ObjectPage} key=${route.id} route=${route} />`,
+  conditions: ({ route }) => html`<${Conditions} route=${route} />`,
   uc: ({ route }) => html`<${UseCasePage} route=${route} tabs=${{ definition: Definition, walkthrough: Walkthrough, map: UseCaseMap }} />`,
 };
 

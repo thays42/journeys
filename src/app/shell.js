@@ -84,6 +84,10 @@ function crumbs(data, route) {
     out.push({ label: (u && u.title) || route.id });
   }
   if (route.lens === "screen" && route.id) out.push({ label: route.id });
+  if (route.lens === "conditions" && route.params.c) {
+    out[0].to = href("conditions");
+    out.push({ label: (isObj(p.conditions) && isObj(p.conditions[route.params.c]) && p.conditions[route.params.c].label) || route.params.c });
+  }
   if (route.lens === "object" && route.id) out.push({ label: (isObj(p.objects) && p.objects[route.id] && p.objects[route.id].label) || route.id });
   return out;
 }
