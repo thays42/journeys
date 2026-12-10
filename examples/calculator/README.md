@@ -63,12 +63,13 @@ The layers are read from what a use case contains; nobody sets them.
 
 **1. Use cases list.** Open *Use cases* in the left rail. Look at the two goals ("See how a function
 behaves", "Keep my graph and show it to someone") and the layer chips on each row.
-This shows a light model: only *Save a graph and come back to it* has all five layers, and the slider
+This shows a light model: only *Save a graph and come back to it* has all five layers (the sketch, which every
+use case has and which has no chip, plus four filled chips: Screens, People, Objects, Conditions), and the slider
 use case is still a sketch marked *wanted*.
 
 **2. Definition.** Open *Plot functions and look around*, tab *Definition*. Look at the four main steps and the
 extensions under them: *1a The expression cannot be read*, *1b undefined points*, *4a lost*, and *4a.2a*
-inside 4a. **Try:** click the title or a step's text and edit it; the change is written to
+inside 4a. **Try:** click the pencil next to the title or a step's text and edit it; the change is written to
 `use-cases/uc-graph-01.json` at once (History can undo it).
 
 **3. Walkthrough.** Same use case, tab *Walkthrough*. Press **Play**. Watch the preview: Maya types
@@ -123,7 +124,8 @@ Accepting *rename* closes `edit:graph` and causes the uncaused transition (stop 
 
 **10. Objects.** Open *Objects*, then *Saved graph*. Look at the state machine: none → saved → changed → saved,
 and deleted. The transition *saved → saved* is **uncaused**: the model has it (renaming), but no step causes
-it yet. This is a real gap in the app, and Claude's draft (stop 8) fills it.
+it yet. This is a real gap in the app, and Claude's draft (stop 8) fills it. If you accepted the *rename* group at
+stop 8, the transition is caused now: there is no Uncaused box, and the rail shows "Objects 1" (the count of objects) in place of "1 uncaused".
 
 **11. Screens and Conditions.** Open *Screens*, then *Calculator*: each named state (blank, plotted,
 expression-error, no-curve-in-view, tracing, point-shown, unsaved) with the steps that reach it. No state is
