@@ -75,16 +75,17 @@ inside 4a. **Try:** click the title or a step's text and edit it; the change is 
 `y = x^2 - 4` letter by letter on a blank Calculator, the parabola draws in red, a blue line is added, the
 graph is dragged and zoomed. Each step names its screen state ("blank → plotted").
 **Try:** pick scenario *1a* and play it: the line gets the warning "The expression ends too early: something is
-missing after +". Pick *4a.2a*: the "no curve in view" state shows an arrow, and following it brings the curves back.
+missing after +". Pick *4a.2a*: the "no curve in view" state shows an arrow, and following it brings the curves back
+at her zoom. The scenario ends there.
 
 **4. Comments.** Step 1 (main) and step 1a.1 (extension) of *Plot functions and look around* each have a comment
 from a reviewer; 1a.1 has Claude's reply. They show under the Map and the Walkthrough, and live in
 `review/comments.json`.
 
 **5. Map.** Tab *Map*. Look at the lanes: 1a and 1b branch off step 1 and rejoin at step 2; 4a branches off
-step 4 (zoom) and tries it again; 4a.2a is nested inside 4a, on its step 4a.2, and tries that step again. The *reload* band at the top is a product-wide extension
-(it applies to every use case in the "graph" group). Then open *Clear out old graphs*, *Map*: *3a* (she says No in the
-delete box) goes back to step 2 (see "Warnings" below).
+step 4 (zoom) and tries it again; 4a.2a is nested inside 4a, on its step 4a.2, and ends with success. The *reload* band at the top is a product-wide extension
+(it applies to every use case in the "graph" group). Then open *Clear out old graphs*, *Map*: *3a* (she is not sure it is
+the right graph, so she presses Cancel and checks the row) goes back to step 2 and then deletes it (see "Warnings" below).
 
 **6. Coverage.** Open *Coverage*. Look at the four counts: 22 extensions, 4 open, 7 dismissed (2 not applicable,
 3 elsewhere, 2 by rule), 11 unpredicted. The list starts filtered to `decision:open`; clear the search box to see
@@ -100,7 +101,8 @@ every question. Each kind of answer is here:
 - **elsewhere:** *Save a graph…* `after:graph:deleted` is handled in *Clear out old graphs*, and the condition
   *first-run* is handled in *Plot functions*.
 - **unpredicted:** extensions no candidate asked for, such as *lost* and *follow-arrow* (screen only).
-  **Try:** on *1b* (undefined points) the position suggests it answers `input:expression@type`: say Yes or No.
+  The *1b* row (undefined points) says it sits beside `input:expression@type`. That is a suggestion from its
+  position, not counted: 1a already handles that question, so there is nothing to say Yes or No to.
 
 **7. Decide a question.** In Coverage, open `input:x@own` in *See a table of values*. **Try:** decide it,
 for example *not applicable* with a reason, or write the extension. The open count drops by one.
@@ -131,8 +133,8 @@ unreached. Open *Conditions*: four conditions, one per kind of answer (not appli
 
 `node cli/journeys.mjs validate examples/calculator` gives 0 errors and 2 warnings. Both are on purpose:
 
-- `uc-keep-03 keep-it: rejoin delete goes back`: when Maya says No in the delete box, she goes back to the
-  delete step, which is before the step the extension leaves. That is what the app does.
+- `uc-keep-03 keep-it: rejoin delete goes back`: when Maya is not sure, she presses Cancel in the delete box,
+  checks the row, and goes back to the delete step, which is before the step the extension leaves.
 - `project: transition graph:saved>saved is uncaused`: renaming a saved graph is in the object model but no
   step does it yet. Claude's draft adds the step (stop 8); accepting that group removes the warning.
 

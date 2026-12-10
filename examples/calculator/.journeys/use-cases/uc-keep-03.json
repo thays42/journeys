@@ -149,7 +149,7 @@
     {
       "id": "keep-it",
       "at": "confirm",
-      "when": "She picked the wrong graph.",
+      "when": "She is not sure it is the right graph.",
       "answers": [
         "backout@confirm"
       ],
@@ -176,6 +176,18 @@
             {
               "screen": "My graphs",
               "state": {}
+            }
+          ]
+        },
+        {
+          "id": "ki2",
+          "action": "Look at the lines on the \"Quiz practice\" row.",
+          "response": "It is the old quiz graph, the one she meant to delete.",
+          "screen": "My graphs",
+          "beats": [
+            {
+              "hold": 1200,
+              "label": "she checks the row"
             }
           ]
         }

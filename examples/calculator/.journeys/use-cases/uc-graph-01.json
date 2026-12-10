@@ -452,7 +452,8 @@
         }
       ],
       "end": {
-        "rejoin": "retry"
+        "outcome": "success",
+        "text": "Both curves are in view again, at her zoom."
       }
     }
   ],
