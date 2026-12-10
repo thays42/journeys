@@ -16,6 +16,7 @@ const WORDS = {
   open: ["Open", "open"], draft: ["Draft", "draft"], stale: ["Stale", "stale"], stalled: ["Stalled", "stale"],
   ready: ["Ready", "draft"], unreviewed: ["Unreviewed", "draft"], queued: ["Queued", "draft"], working: ["Working", "draft"],
   question: ["Question", "draft"], failed: ["Failed", "open"], handled: ["Handled", "ok"], missing: ["Missing", "open"],
+  exists: ["Exists", "ok"], wanted: ["Wanted", "muted"], done: ["Done", "draft"], cancelled: ["Cancelled", "muted"],
   "not-applicable": ["Not applicable", "muted"], elsewhere: ["Elsewhere", "muted"], rule: ["Rule", "muted"], extension: ["Extension", "rust"],
 };
 
@@ -154,4 +155,65 @@ export function EditField({ value, file, path, label = "value", onSave, multilin
       <span class="ja-saves">${writable ? `Saves to .journeys/${file || ""}` : "Read-only until serve is back"}</span>
     </span>
   </span>`;
+}
+
+// ---- saving a field that may not exist yet
+
+/** "/decisions/" + esc(key): a JSON Pointer segment. */
+export const esc = (s) => String(s).replace(/~/g, "~0").replace(/\//g, "~1");
+
+/** onSave for EditField: replace the value at path, or add it when the file has none there yet. */
+export function saveAt(store, file, path) {
+  return (text, base) => (base === undefined
+    ? store.edit({ op: "add", file, path, value: text })
+    : store.edit({ op: "replace", file, path, base, value: text }));
+}
+
+// ---- asking Claude
+
+const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
+
+/**
+ * A box that sends a request to Claude: POST /__request__ { action: "create", kind, scope, text }.
+ * label names the text box; button is the send button's words. Hidden when the page is read-only.
+ */
+export function AskClaude({ kind = "ask", scope, label = "Ask Claude", placeholder = "", button = "Ask Claude", onSent, autofocus = false }) {
+  const store = useStore();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const box = useRef(null);
+  useEffect(() => { if (autofocus && box.current) box.current.focus(); }, []);
+  if (!store.state.writable) return null;
+  async function send() {
+    if (!text.trim() || busy) return;
+    setBusy(true); setError(null);
+    try {
+      const r = await store.request("create", { kind, scope, text: text.trim() });
+      if (r.ok) { setText(""); showToast({ text: "Sent to Claude" }); onSent && onSent(r.request); }
+      else setError(r.error || "Not sent");
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+  const keys = (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } };
+  return html`<div class="ja-ask">
+    <textarea ref=${box} class="ja-ask-box" rows="2" aria-label=${label} placeholder=${placeholder} value=${text}
+      onInput=${(e) => setText(e.currentTarget.value)} onKeyDown=${keys} disabled=${busy}></textarea>
+    <span class="ja-row">
+      <${Button} variant="claude" keys=${`${MOD} ↵`} onClick=${send} disabled=${busy || !text.trim()}>${button}<//>
+      <span class="ja-saves">Claude answers with a draft or a reply in the Inbox.</span>
+    </span>
+    ${error ? html`<span class="ja-error" role="alert">${error}</span>` : null}
+  </div>`;
+}
+
+/** Requests as rows: status word, text, and the reply or error when there is one. */
+export function RequestList({ requests }) {
+  if (!requests.length) return null;
+  return html`<ul class="ja-requests">${requests.map((r) => html`<li key=${r.id} class="ja-request">
+    <${StatusWord} status=${r.status} /><span class="ja-request-text">${r.text}</span>
+    ${r.question ? html`<span class="ja-muted">Claude asks: ${r.question}</span>` : null}
+    ${r.reply ? html`<span class="ja-muted">Reply: ${r.reply}</span>` : null}
+    ${r.error ? html`<span class="ja-error">${r.error}</span>` : null}
+  </li>`)}</ul>`;
 }

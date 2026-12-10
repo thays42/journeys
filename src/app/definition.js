@@ -1,0 +1,251 @@
+// The Definition tab of a use case (spec: "The explorer", "What the owner edits directly"): everything in the use case
+// file. Title, trigger, outcome, step action and response, extension `when` and a decision's reason edit in place;
+// decisions have Review and Reopen; goal titles and persona labels edit where they are shown; Ask Claude sends a request.
+import { html, useState } from "../vendor/preact-htm.js";
+import { useStore } from "./store.js";
+import { href } from "./router.js";
+import { AskClaude, Button, Chip, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
+import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
+import { LayerChips, areaOf, areaLabel, personaLabel, personasOf } from "./use-cases.js";
+
+const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+const SHOWN = new Set(["id", "title", "goal", "personas", "status", "level", "group", "trigger", "outcome", "steps", "extensions", "decisions"]);
+const ACTIVE = new Set(["queued", "working", "question", "failed", "done"]);
+
+let nextId = 0;
+/** A part of the page with a heading that names it (role region). */
+function Part({ title, after, children, cls = "" }) {
+  const [id] = useState(() => `ja-def-${++nextId}`);
+  return html`<section class=${`ja-part ${cls}`} aria-labelledby=${id}>
+    <div class="ja-part-head"><h2 id=${id} class="ja-h2">${title}</h2>${after}</div>
+    ${children}
+  </section>`;
+}
+
+const actorLabel = (p, a) => {
+  if (!a) return null;
+  const base = String(a).split("#")[0];
+  const d = (isObj(p.personas) && p.personas[base]) || (isObj(p.actors) && p.actors[base]);
+  const name = (isObj(d) && d.label) || (base === "system" ? "System" : base);
+  return a.includes("#") ? `${name} (${a.slice(a.indexOf("#") + 1)})` : name;
+};
+const useCaseTitle = (data, id) => ((data.useCases || []).find((u) => u.id === id) || {}).title || id;
+const where = (sc, st) => (sc ? (st ? `${sc} › ${st}` : sc) : null);
+const brief = (v) => (typeof v === "string" ? v : JSON.stringify(v));
+
+/** The small facts under a step: who acts, where, what it changes. */
+function StepMeta({ data, st, prevActor }) {
+  const p = data.project || {};
+  const bits = [];
+  const actor = st.actor && st.actor !== prevActor ? actorLabel(p, st.actor) : null;
+  if (actor) bits.push(html`<span class="ja-meta-actor">${actor}</span>`);
+  const at = where(st.screen, st.screenState);
+  if (at) bits.push(html`<span title="Where the action happens">${at}</span>`);
+  if (st.ends && (st.ends.screen || st.ends.screenState)) bits.push(html`<span title="Where the step leaves the viewer">→ ${where(st.ends.screen || st.screen, st.ends.screenState)}</span>`);
+  for (const t of st.transitions || []) if (isObj(t)) bits.push(html`<span class="ja-meta-tr">${t.object}: ${t.from ?? "…"} → ${t.to}</span>`);
+  if (st.requires) bits.push(html`<span>needs ${st.requires}</span>`);
+  if ((st.uses || []).length) bits.push(html`<span>uses ${st.uses.map((u) => actorLabel(p, u)).join(", ")}</span>`);
+  if ((st.inputs || []).length) bits.push(html`<span>enters ${st.inputs.join(", ")}</span>`);
+  if ((st.checks || []).length) bits.push(html`<span>checks ${st.checks.join(", ")}</span>`);
+  if (st.optional) bits.push(html`<span>optional</span>`);
+  for (const v of st.views || []) if (isObj(v)) bits.push(html`<span>${actorLabel(p, v.viewer)} sees ${where(v.screen, v.screenState)}</span>`);
+  if (!bits.length) return null;
+  return html`<div class="ja-step-meta">${bits.map((b, i) => html`${i ? html`<span aria-hidden="true"> · </span>` : null}${b}`)}</div>`;
+}
+
+/** One step: its number, action and response (each edited in place), and its facts. */
+function Step({ data, file, st, n, path, prevActor }) {
+  const store = useStore();
+  const inc = st.include;
+  return html`<li class="ja-step" id=${`step-${st.id}`}>
+    <span class="ja-step-n" aria-hidden="true">${n}</span>
+    <div class="ja-step-body">
+      <span class="ja-sr">Step ${n}: </span>
+      ${inc ? html`<div class="ja-step-include">Includes <a href=${href("uc", inc, "definition")}>${useCaseTitle(data, inc)}</a>${
+        st.from || st.to ? html` <span class="ja-muted">(${st.from ? `from ${st.from}` : ""}${st.from && st.to ? " " : ""}${st.to ? `to ${st.to}` : ""})</span>` : null}</div>` : null}
+      ${!inc || st.action ? html`<div class="ja-step-action"><${EditField} value=${st.action} file=${file} path=${`${path}/action`} label=${`Step ${n} action`}
+        onSave=${saveAt(store, file, `${path}/action`)} placeholder="No action" /></div>` : null}
+      ${!inc || st.response ? html`<div class="ja-step-response"><${EditField} value=${st.response} file=${file} path=${`${path}/response`} label=${`Step ${n} response`}
+        onSave=${saveAt(store, file, `${path}/response`)} placeholder="No response written" /></div>` : null}
+      <${StepMeta} data=${data} st=${st} prevActor=${prevActor} />
+      ${st.note ? html`<div class="ja-muted ja-step-note">${st.note}</div>` : null}
+    </div>
+  </li>`;
+}
+
+/** How an extension ends, in words, with links for rejoins and continues. */
+function ExtEnd({ data, uc, nums, e }) {
+  const end = isObj(e.end) ? e.end : {};
+  const at = Array.isArray(e.at) ? e.at[0] : String(e.at ?? "");
+  const single = !Array.isArray(e.at) && e.at !== "*" && !String(e.at).includes("..");
+  /** The step after `at` in its own list (main or the parent extension). */
+  const after = () => {
+    const lists = [mainOf(uc).map((st, i) => stepId(st, i)), ...extsOf(uc).map((x) => extStepsOf(x).map((st, i) => stepId(st, i, `${x.id}.`)))];
+    for (const l of lists) { const i = l.indexOf(at); if (i >= 0) return l[i + 1] || null; }
+    return null;
+  };
+  const num = (ref) => nums.step.get(String(ref)) || String(ref);
+  if ("rejoin" in end) {
+    const r = end.rejoin;
+    if (r === "next" || r === "resume") {
+      if (!single) return html`<span>Rejoins after the step it left</span>`;
+      const nx = after();
+      return html`<span>${nx ? `Rejoins at step ${num(nx)}` : "Rejoins: the use case then ends"}</span>`;
+    }
+    if (r === "retry") return html`<span>Back to ${single ? `step ${num(at)}` : "the step it left"}, again</span>`;
+    const back = nums.anchor.get(e.id) >= 0 && mainOf(uc).findIndex((st, i) => stepId(st, i) === String(r)) <= nums.anchor.get(e.id);
+    return html`<span>Rejoins at step ${num(r)}${back ? " (goes back)" : ""}</span>`;
+  }
+  const outcome = end.outcome ? html`<${Chip} tone=${end.outcome === "success" ? "ok" : "alert"}>${end.outcome === "success" ? "Success" : "Failure"}<//>` : null;
+  if (end.continues) return html`<span>Continues in <a href=${href("uc", end.continues, "definition")}>${useCaseTitle(data, end.continues)}</a>${outcome ? html` ${outcome}` : null}${end.text ? html` <span>${end.text}</span>` : null}</span>`;
+  if (end.outcome || end.text) return html`<span>Ends ${outcome}${end.text ? html` <span>${end.text}</span>` : null}</span>`;
+  return html`<span class="ja-muted">No end written</span>`;
+}
+
+function Extension({ data, uc, file, nums, e }) {
+  const store = useStore();
+  const label = nums.ext.get(e.id);
+  const path = `/extensions/@${esc(e.id)}`;
+  const facts = [];
+  if (e.mode && e.mode !== "instead") facts.push(e.mode === "after" ? "after the step" : "alters the step");
+  if (e.on) facts.push(`on ${e.on}`);
+  if (isObj(e.start) && isObj(e.start.objects)) facts.push(`starts with ${Object.entries(e.start.objects).map(([o, s]) => `${o} ${s}`).join(", ")}`);
+  if (isObj(e.start) && e.start.conditions) facts.push(`assumes ${brief(e.start.conditions)}`);
+  if (Array.isArray(e.answers) && e.answers.length) facts.push(`answers ${e.answers.join(", ")}`);
+  if (e.status) facts.push(e.status);
+  let prev = null;
+  return html`<li class="ja-ext" id=${`ext-${e.id}`}>
+    <div class="ja-ext-head">
+      <span class="ja-ext-n">${label}</span>
+      <span class="ja-ext-when"><${EditField} value=${e.when} file=${file} path=${`${path}/when`} label=${`Extension ${label} when`}
+        onSave=${saveAt(store, file, `${path}/when`)} placeholder="No condition written" /></span>
+      <span class="ja-ext-id">${e.id}</span>
+    </div>
+    ${facts.length ? html`<div class="ja-step-meta">${facts.join(" · ")}</div>` : null}
+    <ol class="ja-steps ja-ext-steps">${extStepsOf(e).map((st, i) => {
+      const id = stepId(st, i, `${e.id}.`);
+      const el = html`<${Step} key=${id} data=${data} file=${file} st=${{ ...st, id }} n=${nums.step.get(id)} path=${`${path}/steps/@${esc(id)}`} prevActor=${prev} />`;
+      prev = st.actor || prev;
+      return el;
+    })}</ol>
+    <div class="ja-ext-end"><span class="ja-cap">End</span> <${ExtEnd} data=${data} uc=${uc} nums=${nums} e=${e} /></div>
+  </li>`;
+}
+
+const DECISION_WORD = { "not-applicable": "not-applicable", elsewhere: "elsewhere", open: "open" };
+
+function Decision({ data, uc, file, k, dec, question }) {
+  const store = useStore();
+  const path = `/decisions/${esc(k)}`;
+  const run = async (f, done) => {
+    try {
+      const r = await f();
+      if (r.ok) showToast({ text: done, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null });
+      else showToast({ text: `Not saved: ${r.error || (r.refused || []).join("; ") || "it changed since"}` });
+    } catch (e) { showToast({ text: `Not saved: ${e.message}` }); }
+  };
+  const unreviewed = dec.by === "claude" && dec.reviewed === false;
+  return html`<li class="ja-decision">
+    <div class="ja-decision-head">
+      <${StatusWord} status=${DECISION_WORD[dec.decision] || dec.decision} />
+      ${dec.decision === "open" ? html`<span class="ja-muted">kept open</span>` : null}
+      ${dec.decision === "elsewhere" && dec.useCase ? html`<span>answered in <a href=${href("uc", dec.useCase, "definition")}>${useCaseTitle(data, dec.useCase)}</a></span>` : null}
+      <span class="ja-decision-q">${question || html`<span class="ja-muted">No longer asked here</span>`}</span>
+      <code class="ja-key">${k}</code>
+    </div>
+    <div class="ja-decision-reason"><${EditField} value=${dec.reason} file=${file} path=${`${path}/reason`} label=${`Reason for ${k}`}
+      onSave=${saveAt(store, file, `${path}/reason`)} placeholder="No reason given" /></div>
+    <div class="ja-row ja-decision-foot">
+      <span class="ja-muted">by ${dec.by === "claude" ? "Claude" : "you"}</span>
+      ${unreviewed ? html`<${Chip} tone="draft">Unreviewed<//>` : null}
+      ${store.state.writable && unreviewed ? html`<${Button} onClick=${() => run(() => store.review({ useCase: uc.id, key: k }), "Reviewed")}>Review<//>` : null}
+      ${store.state.writable ? html`<${Button} variant="quiet" onClick=${() => run(() => store.decide({ useCase: uc.id, key: k, decision: null }), "Reopened")}>Reopen<//>` : null}
+    </div>
+  </li>`;
+}
+
+function Trigger({ data, file, uc }) {
+  const store = useStore();
+  const t = uc.trigger;
+  if (!Array.isArray(t)) return html`<${EditField} value=${t} file=${file} path="/trigger" label="Trigger" multiline
+    onSave=${saveAt(store, file, "/trigger")} placeholder="No trigger written" />`;
+  const text = (x) => (isObj(x) ? x.text : x);
+  return html`<ul class="ja-triggers">${t.map((x, i) => html`<li key=${i}><${EditField} value=${text(x)} file=${file} path="/trigger" label=${`Trigger ${i + 1}`} multiline
+    onSave=${(v) => store.edit({ op: "replace", file, path: "/trigger", base: t, value: t.map((y, j) => (j !== i ? y : isObj(y) ? { ...y, text: v } : v)) })} /></li>`)}</ul>`;
+}
+
+/** The facts at the top: goal, personas, status, product area, layers. */
+function Facts({ data, uc }) {
+  const store = useStore();
+  const p = data.project || {};
+  const pf = data.sources.project;
+  const g = uc.goal && isObj(p.goals) ? p.goals[uc.goal] : null;
+  const ps = personasOf(p, uc);
+  const d = ((data.derived || {}).useCases || {})[uc.id] || {};
+  const open = (d.candidates || []).filter((c) => c.status === "open").length;
+  const area = areaOf(uc);
+  return html`<dl class="ja-facts">
+    ${uc.level === "subfunction" ? html`<div><dt>Level</dt><dd>Sub-function, included by other use cases</dd></div>` : html`<div><dt>Goal</dt><dd>${g
+      ? html`<${EditField} value=${g.title} file=${pf} path=${`/goals/${esc(uc.goal)}/title`} label=${`Goal ${uc.goal}`} onSave=${saveAt(store, pf, `/goals/${esc(uc.goal)}/title`)} placeholder=${uc.goal} />`
+      : html`<span class="ja-muted">${uc.goal || "None"}</span>`}</dd></div>`}
+    <div><dt>${ps.length === 1 ? "Persona" : "Personas"}</dt><dd class="ja-row">${ps.length ? ps.map((k) => isObj(p.personas) && isObj(p.personas[k])
+      ? html`<${EditField} key=${k} value=${p.personas[k].label} file=${pf} path=${`/personas/${esc(k)}/label`} label=${`Persona ${k}`} onSave=${saveAt(store, pf, `/personas/${esc(k)}/label`)} placeholder=${k} />`
+      : html`<span key=${k}>${personaLabel(p, k)}</span>`) : html`<span class="ja-muted">None</span>`}</dd></div>
+    <div><dt>Status</dt><dd><${StatusWord} status=${uc.status || "wanted"} />${uc.status ? null : html` <span class="ja-muted">(not written: the default)</span>`}</dd></div>
+    ${area ? html`<div><dt>Product area</dt><dd>${areaLabel(p, area)}</dd></div>` : null}
+    <div><dt>Layers</dt><dd><${LayerChips} layers=${d.layers || ["sketch"]} /></dd></div>
+    <div><dt>Open branches</dt><dd>${open ? html`<a href=${href("coverage", null, null, { uc: uc.id })}>${open} open</a>` : html`<span class="ja-muted">none open</span>`}</dd></div>
+  </dl>`;
+}
+
+export function Definition({ useCase: uc }) {
+  const store = useStore();
+  const data = store.state.data;
+  const file = (data.sources || {})[uc.id];
+  const nums = numbers(uc);
+  const exts = new Map(extsOf(uc).map((e) => [e.id, e]));
+  const d = ((data.derived || {}).useCases || {})[uc.id] || {};
+  const questions = new Map((d.candidates || []).map((c) => [c.key, c.question]));
+  const decisions = Object.entries(isObj(uc.decisions) ? uc.decisions : {}).filter(([, v]) => isObj(v));
+  const requests = (data.requests || []).filter((r) => isObj(r.scope) && r.scope.useCase === uc.id && ACTIVE.has(r.status));
+  const rest = Object.entries(uc).filter(([k]) => !SHOWN.has(k));
+  let prev = null;
+  return html`<div class="ja-def">
+    <${Facts} data=${data} uc=${uc} />
+    <div class="ja-def-pair">
+      <div><h2 class="ja-cap ja-field-cap">Trigger</h2><${Trigger} data=${data} file=${file} uc=${uc} /></div>
+      <div><h2 class="ja-cap ja-field-cap">Outcome</h2><${EditField} value=${uc.outcome} file=${file} path="/outcome" label="Outcome" multiline
+        onSave=${saveAt(store, file, "/outcome")} placeholder="No outcome written" /></div>
+    </div>
+
+    <${Part} title="Main scenario" after=${html`<span class="ja-muted">${mainOf(uc).length} steps</span>`}>
+      <ol class="ja-steps">${mainOf(uc).map((st, i) => {
+        const id = stepId(st, i);
+        const el = html`<${Step} key=${id} data=${data} file=${file} st=${{ ...st, id }} n=${nums.step.get(id)} path=${`/steps/@${esc(id)}`} prevActor=${prev} />`;
+        prev = st.actor || prev;
+        return el;
+      })}</ol>
+      ${(uc.repeat || []).map((r, i) => isObj(r) ? html`<p key=${i} class="ja-muted">Repeats from step ${nums.step.get(r.from) || r.from} to ${nums.step.get(r.to) || r.to}${r.until ? ` until: ${r.until}` : ""}</p>` : null)}
+    <//>
+
+    <${Part} title="Extensions" cls="ja-exts" after=${html`<span class="ja-muted">${exts.size ? `${exts.size}, numbered from the step where each starts` : "none yet"}</span>`}>
+      ${exts.size ? html`<ol class="ja-ext-list">${nums.order.map((id) => html`<${Extension} key=${id} data=${data} uc=${uc} file=${file} nums=${nums} e=${exts.get(id)} />`)}</ol>`
+        : html`<p class="ja-muted">No extension is written. Coverage lists the branches the model asks about.</p>`}
+    <//>
+
+    <${Part} title="Decisions" after=${html`<span class="ja-muted">${decisions.length ? `${decisions.length} answered` : "none"}</span>`}>
+      ${decisions.length ? html`<ul class="ja-decisions">${decisions.map(([k, v]) => html`<${Decision} key=${k} data=${data} uc=${uc} file=${file} k=${k} dec=${v} question=${questions.get(k)} />`)}</ul>`
+        : html`<p class="ja-muted">No decision yet. Decide open branches in Coverage.</p>`}
+    <//>
+
+    ${rest.length ? html`<${Part} title="More in the file">
+      <dl class="ja-rest">${rest.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd><code>${brief(v)}</code></dd></div>`)}</dl>
+    <//>` : null}
+
+    ${store.state.writable || requests.length ? html`<${Part} title="Ask Claude" cls="ja-ask-part">
+      <${AskClaude} kind="ask" scope=${{ useCase: uc.id }} label="Ask Claude about this use case"
+        placeholder="A question, or a change you want drafted (a new extension, steps to reorder)" />
+      <${RequestList} requests=${requests} />
+    <//>` : null}
+  </div>`;
+}

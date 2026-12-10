@@ -4,6 +4,8 @@ import { createStore, StoreContext } from "./store.js";
 import { useRoute } from "./router.js";
 import { Shell, LENS_LABEL } from "./shell.js";
 import { UseCasePage } from "./use-case.js";
+import { UseCasesList } from "./use-cases.js";
+import { Definition } from "./definition.js";
 import { Empty } from "./ui.js";
 
 /** A lens that is not built yet: its name and an empty state. */
@@ -13,7 +15,8 @@ const Placeholder = ({ lens }) => html`<section>
 </section>`;
 
 const LENSES = {
-  uc: ({ route }) => html`<${UseCasePage} route=${route} />`,
+  "use-cases": ({ route }) => html`<${UseCasesList} route=${route} />`,
+  uc: ({ route }) => html`<${UseCasePage} route=${route} tabs=${{ definition: Definition }} />`,
 };
 
 function App() {

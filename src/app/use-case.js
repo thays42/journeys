@@ -3,6 +3,7 @@ import { html, useEffect } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
 import { EditField, Empty } from "./ui.js";
+import { markOpened } from "./use-cases.js";
 
 export const UC_TABS = [["definition", "Definition", "1"], ["walkthrough", "Walkthrough", "2"], ["map", "Map", "3"]];
 
@@ -22,6 +23,7 @@ export function UseCasePage({ route, tabs = {} }) {
     addEventListener("keydown", on);
     return () => removeEventListener("keydown", on);
   }, [route.id]);
+  useEffect(() => { if (u) markOpened(data, u.id); }, [route.id, Boolean(u)]);
   if (!u) return html`<${Empty} title="No such use case">${route.id} is not in this model. <a href=${href("use-cases")}>All use cases</a><//>`;
   const file = (data.sources || {})[u.id];
   const Tab = tabs[route.tab];
