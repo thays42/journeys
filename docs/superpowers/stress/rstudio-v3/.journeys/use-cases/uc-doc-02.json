@@ -1,0 +1,245 @@
+{
+  "id": "uc-doc-02",
+  "title": "Export a plot for a slide",
+  "goal": "report",
+  "personas": [
+    "ana"
+  ],
+  "group": "doc",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "A slide needs the chart at 16:9.",
+  "outcome": "A PNG of the right size is in the project folder.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Run the ggplot code.",
+      "response": "The plot is drawn in the Plots pane.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "ends": {
+        "screen": "Plots",
+        "screenState": "plot"
+      },
+      "id": "draw",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Click Export > Save as Image.",
+      "response": "A dialog with a preview, format, width and height.",
+      "surface": "desktop",
+      "screen": "Plots",
+      "screenState": "plot",
+      "ends": {
+        "screen": "Export plot dialog",
+        "screenState": "form"
+      },
+      "id": "export"
+    },
+    {
+      "actor": "ana",
+      "action": "Set 1600 x 900, PNG, a file name; click Save.",
+      "response": "The file appears in the Files pane.",
+      "surface": "desktop",
+      "screen": "Export plot dialog",
+      "screenState": "form",
+      "ends": {
+        "screen": "Files",
+        "screenState": "list"
+      },
+      "id": "save",
+      "inputs": [
+        "width",
+        "height",
+        "file-name"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "pane-small",
+      "at": "draw",
+      "when": "The Plots pane is too small.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Run the code.",
+          "response": "Error: figure margins too large.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session"
+          ],
+          "ends": {
+            "screen": "Plots",
+            "screenState": "error"
+          },
+          "id": "pane-small-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Enlarge the pane.",
+          "response": "Nothing redraws until she runs the code again.",
+          "surface": "desktop",
+          "screen": "Plots",
+          "screenState": "error",
+          "id": "pane-small-2"
+        }
+      ],
+      "end": {
+        "rejoin": "draw"
+      },
+      "answers": [
+        "screen:Plots:error",
+        "external:r@draw"
+      ]
+    },
+    {
+      "id": "earlier-plot",
+      "at": "export",
+      "when": "Ana wants the plot before this one.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click the back arrow in the Plots pane.",
+          "response": "The earlier plot is shown.",
+          "surface": "desktop",
+          "screen": "Plots",
+          "screenState": "plot",
+          "ends": {
+            "screen": "Plots",
+            "screenState": "history"
+          },
+          "id": "earlier-plot-1"
+        }
+      ],
+      "end": {
+        "rejoin": "export"
+      },
+      "answers": [
+        "screen:Plots:history"
+      ]
+    },
+    {
+      "id": "plots-empty",
+      "at": "export",
+      "when": "R was restarted since the plot was drawn.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Look at the Plots pane.",
+          "response": "It is empty and Export is disabled.",
+          "surface": "desktop",
+          "screen": "Plots",
+          "screenState": "empty",
+          "id": "plots-empty-1"
+        }
+      ],
+      "end": {
+        "rejoin": "draw"
+      },
+      "answers": [
+        "screen:Plots:empty"
+      ]
+    },
+    {
+      "id": "overwrite",
+      "at": "save",
+      "when": "A file with that name exists.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Save.",
+          "response": "A prompt asks to overwrite.",
+          "surface": "desktop",
+          "screen": "Export plot dialog",
+          "screenState": "form",
+          "ends": {
+            "screen": "Export plot dialog",
+            "screenState": "overwrite-confirm"
+          },
+          "id": "overwrite-1"
+        }
+      ],
+      "end": {
+        "rejoin": "save"
+      },
+      "answers": [
+        "screen:Export plot dialog:overwrite-confirm"
+      ]
+    },
+    {
+      "id": "tiny-text",
+      "at": "save",
+      "when": "The exported text is tiny compared with the pane.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Open the PNG.",
+          "response": "Text is small: the plot was redrawn at the new pixel size.",
+          "surface": "desktop",
+          "screen": "Files",
+          "screenState": "list",
+          "id": "tiny-text-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Use ggsave() with width, height and dpi in the console instead.",
+          "response": "A file with readable text.",
+          "surface": "desktop",
+          "screen": "Console",
+          "screenState": "idle",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ],
+          "id": "tiny-text-2"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Exported from code, not from the dialog."
+      }
+    }
+  ],
+  "decisions": {},
+  "start": {
+    "objects": {
+      "session": "idle"
+    }
+  }
+}

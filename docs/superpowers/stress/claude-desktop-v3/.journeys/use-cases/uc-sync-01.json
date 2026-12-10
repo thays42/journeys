@@ -1,0 +1,339 @@
+{
+  "id": "uc-sync-01",
+  "title": "Start on the desktop, pick up on the phone",
+  "goal": "answer",
+  "personas": [
+    "nina"
+  ],
+  "group": "sync",
+  "status": "wanted",
+  "trigger": "She has to leave for a train with an answer still being written.",
+  "outcome": "She reads the answer and follows up on the phone; the desktop is up to date when she returns.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Send a long question at the desk.",
+      "response": "The answer starts streaming.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "new",
+      "objects": [
+        "response",
+        "conversation"
+      ],
+      "transitions": [
+        {
+          "object": "response",
+          "from": "none",
+          "to": "thinking"
+        },
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "streaming"
+        }
+      ],
+      "ends": {
+        "screen": "Chat",
+        "screenState": "streaming"
+      },
+      "id": "s1"
+    },
+    {
+      "actor": "nina",
+      "action": "Walk out; open the phone app and tap the conversation.",
+      "response": "Her prompt and \"Responding on another device…\".",
+      "surface": "mobile",
+      "screen": "M Chat",
+      "screenState": "complete",
+      "views": [
+        {
+          "viewer": "nina",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "streaming"
+        }
+      ],
+      "ends": {
+        "screen": "M Chat",
+        "screenState": "streaming-elsewhere"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "assistant",
+      "action": "The answer finishes at the server.",
+      "response": "The phone shows the whole answer.",
+      "surface": "mobile",
+      "screen": "M Chat",
+      "screenState": "complete",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ],
+      "viewer": "nina",
+      "id": "s3"
+    },
+    {
+      "actor": "nina",
+      "action": "Ask a follow-up on the phone.",
+      "response": "The answer streams on the phone.",
+      "surface": "mobile",
+      "screen": "M Chat",
+      "screenState": "complete",
+      "transitions": [
+        {
+          "object": "response#followup",
+          "from": "none",
+          "to": "thinking"
+        },
+        {
+          "object": "response#followup",
+          "from": "thinking",
+          "to": "streaming"
+        },
+        {
+          "object": "response#followup",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ],
+      "id": "s4",
+      "uses": [
+        "assistant"
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Back at the desk, click on the app.",
+      "response": "The conversation shows the old state for a moment, then the two new turns appear.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "complete",
+      "id": "s5"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "draft-missing",
+      "at": "s2",
+      "when": "She had typed a draft on the desktop and not sent it.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open the conversation on the phone.",
+          "response": "The draft is not there.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "complete",
+          "id": "draft-missing-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      }
+    },
+    {
+      "id": "no-signal",
+      "at": "s2",
+      "when": "The phone has no signal.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open the app.",
+          "response": "The list of conversations from last time; tapping one shows \"Can't load\".",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "complete",
+          "ends": {
+            "screen": "M Chat",
+            "screenState": "offline"
+          },
+          "id": "no-signal-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nothing until signal."
+      },
+      "on": "condition:offline"
+    },
+    {
+      "id": "errored",
+      "at": "s3",
+      "when": "The answer errored after she left.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The phone shows the error.",
+          "response": "\"Something went wrong\" with Retry.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "error",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "errored"
+            }
+          ],
+          "viewer": "nina",
+          "id": "errored-1"
+        },
+        {
+          "actor": "nina",
+          "action": "Tap Retry.",
+          "response": "A new answer streams on the phone.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "error",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "errored",
+              "to": "thinking"
+            },
+            {
+              "object": "response",
+              "from": "thinking",
+              "to": "streaming"
+            },
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "complete"
+            }
+          ],
+          "ends": {
+            "screen": "M Chat",
+            "screenState": "complete"
+          },
+          "id": "errored-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "answers": [
+        "object:response:errored"
+      ]
+    },
+    {
+      "id": "local-tool",
+      "at": "s4",
+      "when": "The conversation was using a tool that runs on her laptop.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Ask the follow-up.",
+          "response": "\"This tool isn't available on this device\"; the assistant answers without it.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "complete",
+          "objects": [
+            "tool-call"
+          ],
+          "ends": {
+            "screen": "M Chat",
+            "screenState": "tool-unavailable"
+          },
+          "id": "local-tool-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s5"
+      },
+      "answers": [
+        "screen:M Chat:tool-unavailable"
+      ]
+    },
+    {
+      "id": "stale-view",
+      "at": "s5",
+      "when": "She types on the desktop before it has caught up.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Send a message from the stale view.",
+          "response": "The message lands after the phone's turns, not where she thought she was.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete",
+          "ends": {
+            "screen": "Chat",
+            "screenState": "streaming"
+          },
+          "id": "stale-view-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "In sync, but the thread reads oddly."
+      }
+    }
+  ],
+  "decisions": {
+    "object:response:awaiting-tool": {
+      "decision": "elsewhere",
+      "useCase": "uc-tool-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:stopped": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:cut-off": {
+      "decision": "elsewhere",
+      "useCase": "uc-limit-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:thinking": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:length-warning": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:tool-running": {
+      "decision": "elsewhere",
+      "useCase": "uc-tool-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:branched": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-02",
+      "by": "owner",
+      "round": 3
+    },
+    "object:conversation:new": {
+      "decision": "not-applicable",
+      "reason": "The premise is a conversation in progress.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "response": "none",
+      "conversation": "active"
+    },
+    "conditions": []
+  }
+}

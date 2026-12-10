@@ -1,0 +1,74 @@
+{
+  "id": "uc-desk-03",
+  "title": "Override a late-cancellation fee",
+  "goal": "desk",
+  "trigger": "A patient phones: they cancelled late for a good reason.",
+  "outcome": "The fee is waived, with who waived it and why on record.",
+  "start": {
+    "objects": {
+      "fee": "owed"
+    }
+  },
+  "steps": [
+    {
+      "id": "find",
+      "actor": "frontdesk",
+      "action": "Open the patient's record, Fees.",
+      "response": "The $40 fee is listed as owed, beside the cancelled visit.",
+      "screen": "Patient fees",
+      "objects": [
+        "fee"
+      ]
+    },
+    {
+      "id": "waive",
+      "action": "Choose Waive and give a reason.",
+      "response": "The fee shows as waived, with who and why; the patient is told by SMS.",
+      "screen": "Patient fees",
+      "inputs": [
+        "reason"
+      ],
+      "uses": [
+        "sms"
+      ],
+      "transitions": [
+        {
+          "object": "fee",
+          "from": "owed",
+          "to": "waived"
+        }
+      ],
+      "ends": {
+        "screen": "Patient fees",
+        "screenState": "waived"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "amount",
+      "at": "waive",
+      "when": "Front desk reduces the fee instead of waiving it.",
+      "steps": [
+        {
+          "id": "m1",
+          "actor": "frontdesk",
+          "action": "Choose Change amount, enter the new amount and a reason.",
+          "response": "The fee shows the new amount, with who and why.",
+          "screen": "Patient fees",
+          "inputs": [
+            "amount",
+            "reason"
+          ],
+          "uses": [
+            "sms"
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Fee reduced, still owed."
+      }
+    }
+  ]
+}

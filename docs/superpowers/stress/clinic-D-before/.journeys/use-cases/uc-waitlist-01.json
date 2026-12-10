@@ -1,0 +1,220 @@
+{
+  "id": "uc-waitlist-01",
+  "title": "Get a full time when someone cancels",
+  "goal": "care",
+  "trigger": "The time the patient wants is full.",
+  "outcome": "The patient holds the freed time as a booked visit.",
+  "start": {
+    "objects": {
+      "slot": "full",
+      "waitlist-entry": "none",
+      "appointment": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "join",
+      "actor": "patient",
+      "action": "On a full time, tap Join waitlist.",
+      "response": "\"You're on the waitlist. If the time frees up we'll text you; you'll have 30 minutes to accept.\"",
+      "screen": "Find a time",
+      "screenState": "full",
+      "objects": [
+        "slot"
+      ],
+      "transitions": [
+        {
+          "object": "waitlist-entry",
+          "from": "none",
+          "to": "waiting"
+        }
+      ],
+      "ends": {
+        "screen": "My appointments"
+      }
+    },
+    {
+      "id": "freed",
+      "actor": "system",
+      "viewer": "patient",
+      "action": "Another patient cancels; hold the time for the first patient waiting.",
+      "response": "SMS: \"A time opened with Dr Lee, Thu 10:00. Accept within 30 minutes.\"",
+      "screen": "SMS",
+      "uses": [
+        "sms"
+      ],
+      "transitions": [
+        {
+          "object": "slot",
+          "from": "full",
+          "to": "held"
+        },
+        {
+          "object": "waitlist-entry",
+          "from": "waiting",
+          "to": "offered"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "actor": "patient",
+      "action": "Tap the link, tap Accept.",
+      "response": "The visit is booked; the offer is closed.",
+      "screen": "Waitlist offer",
+      "transitions": [
+        {
+          "object": "waitlist-entry",
+          "from": "offered",
+          "to": "accepted"
+        },
+        {
+          "object": "slot",
+          "from": "held",
+          "to": "full"
+        },
+        {
+          "object": "appointment",
+          "from": "none",
+          "to": "booked"
+        }
+      ],
+      "ends": {
+        "screen": "Appointment"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "never",
+      "at": "freed",
+      "when": "Nobody cancels before the time passes.",
+      "steps": [
+        {
+          "id": "n1",
+          "actor": "clock",
+          "viewer": "patient",
+          "action": "The time passes.",
+          "response": "The entry disappears from My appointments.",
+          "screen": "My appointments",
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "waiting",
+              "to": "expired"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No visit."
+      }
+    },
+    {
+      "id": "leave",
+      "at": "freed",
+      "when": "The patient no longer wants the time.",
+      "steps": [
+        {
+          "id": "v1",
+          "actor": "patient",
+          "action": "Open the waitlist entry, tap Leave waitlist.",
+          "response": "The entry is removed.",
+          "screen": "My appointments",
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "waiting",
+              "to": "none"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No visit, by choice."
+      }
+    },
+    {
+      "id": "not-first",
+      "at": "freed",
+      "when": "Someone joined the waitlist for this time earlier.",
+      "steps": [
+        {
+          "id": "q1",
+          "actor": "system",
+          "viewer": "patient",
+          "action": "Offer the time to the earlier patient first.",
+          "response": "Nothing is sent to this patient unless that offer is declined or expires.",
+          "screen": "My appointments"
+        }
+      ],
+      "end": {
+        "rejoin": "freed"
+      }
+    },
+    {
+      "id": "expired",
+      "at": "accept",
+      "when": "30 minutes pass without an answer.",
+      "steps": [
+        {
+          "id": "e1",
+          "actor": "clock",
+          "viewer": "patient",
+          "action": "30 minutes pass.",
+          "response": "The offer closes; the link now says it has expired; the time goes to the next patient waiting, or opens to everyone.",
+          "screen": "Waitlist offer",
+          "screenState": "expired",
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "offered",
+              "to": "expired"
+            },
+            {
+              "object": "slot",
+              "from": "held",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No visit; the offer lapsed."
+      }
+    },
+    {
+      "id": "decline",
+      "at": "accept",
+      "when": "The patient no longer wants the time.",
+      "steps": [
+        {
+          "id": "x1",
+          "actor": "patient",
+          "action": "Tap the link, tap No thanks.",
+          "response": "The offer closes; the time goes to the next patient waiting, or opens to everyone.",
+          "screen": "Waitlist offer",
+          "transitions": [
+            {
+              "object": "waitlist-entry",
+              "from": "offered",
+              "to": "declined"
+            },
+            {
+              "object": "slot",
+              "from": "held",
+              "to": "open"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No visit, by choice."
+      }
+    }
+  ]
+}

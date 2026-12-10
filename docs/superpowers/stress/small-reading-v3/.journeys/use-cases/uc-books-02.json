@@ -1,0 +1,19 @@
+{
+  "id": "uc-books-02",
+  "title": "Finish a book and rate it",
+  "outcome": "The book is Finished with today's date and a rating; this year's count is one higher.",
+  "start": { "objects": { "book": "reading" } },
+  "steps": [
+    { "action": "Tap the book in the library.", "response": "The book page opens.",
+      "screen": "Library", "ends": { "screen": "Book" } },
+    { "action": "Tap Finished.", "response": "Marked Finished today; five empty stars ask for a rating.",
+      "transitions": [{ "object": "book", "to": "finished" }] },
+    { "action": "Tap the fourth star.", "response": "Four stars saved." }
+  ],
+  "extensions": [
+    { "id": "no-rating", "at": "s3", "when": "Rae doesn't want to rate it yet.",
+      "steps": [ { "action": "Go back without tapping a star.", "response": "The book stays Finished, unrated; the stars are there next time.",
+                   "ends": { "screen": "Library" } } ],
+      "end": { "outcome": "success", "text": "Finished, unrated." } }
+  ]
+}

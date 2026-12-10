@@ -1,0 +1,12 @@
+{
+  "id": "uc-books-03",
+  "title": "Give up on a book",
+  "outcome": "The book is Abandoned: out of the Reading list, not in the year's count, still findable.",
+  "start": { "objects": { "book": "reading" } },
+  "steps": [
+    { "action": "Tap the book in the library.", "response": "The book page opens.",
+      "screen": "Library", "ends": { "screen": "Book" } },
+    { "action": "Tap Abandon.", "response": "Marked Abandoned; it moves below the others in the library.",
+      "transitions": [{ "object": "book", "to": "abandoned" }] }
+  ]
+}

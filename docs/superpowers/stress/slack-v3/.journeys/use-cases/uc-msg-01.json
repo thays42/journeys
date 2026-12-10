@@ -1,0 +1,640 @@
+{
+  "id": "uc-msg-01",
+  "title": "Ask a channel a question and get the answer in a thread",
+  "goal": "reach",
+  "personas": [
+    "maya",
+    "omar"
+  ],
+  "group": "msg",
+  "status": "wanted",
+  "origin": "public-knowledge",
+  "trigger": "Maya is blocked on something Omar's team knows.",
+  "outcome": "The answer sits in a thread under her question; she has acknowledged it.",
+  "frequency": {
+    "cadence": "daily",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "In #proj-apollo, type the question, type @ and pick Omar.",
+      "response": "The picker lists channel members first; Omar's row carries his company badge.",
+      "surface": "desktop",
+      "screen": "Composer",
+      "screenState": "empty",
+      "objects": [
+        "message",
+        "channel"
+      ],
+      "transitions": [
+        {
+          "object": "message#question",
+          "from": "none",
+          "to": "draft"
+        }
+      ],
+      "ends": {
+        "screen": "Composer",
+        "screenState": "mention-picker"
+      },
+      "id": "s1",
+      "inputs": [
+        "text"
+      ]
+    },
+    {
+      "actor": "maya",
+      "action": "Press Enter.",
+      "response": "The message appears in the channel at once, grey until the server confirms it.",
+      "surface": "desktop",
+      "screen": "Composer",
+      "screenState": "mention-picker",
+      "transitions": [
+        {
+          "object": "message#question",
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "object": "message#question",
+          "from": "sending",
+          "to": "sent"
+        },
+        {
+          "object": "notification#omar",
+          "from": "none",
+          "to": "queued"
+        }
+      ],
+      "ends": {
+        "screen": "Channel",
+        "screenState": "messages"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "push",
+      "action": "Omar's phone gets a push.",
+      "response": "A notification shows Maya's name, the channel and the first line.",
+      "surface": "push",
+      "screen": "Push",
+      "screenState": "mention",
+      "objects": [
+        "notification"
+      ],
+      "transitions": [
+        {
+          "object": "notification#omar",
+          "from": "queued",
+          "to": "delivered"
+        }
+      ],
+      "viewer": "omar",
+      "id": "s3"
+    },
+    {
+      "actor": "omar",
+      "action": "Tap the push, read, reply in the thread.",
+      "response": "The reply is in the thread; the channel shows \"1 reply\".",
+      "surface": "mobile",
+      "screen": "M Thread",
+      "screenState": "replies",
+      "objects": [
+        "message",
+        "notification"
+      ],
+      "transitions": [
+        {
+          "object": "notification#omar",
+          "from": "delivered",
+          "to": "read"
+        },
+        {
+          "object": "message#reply",
+          "from": "none",
+          "to": "draft"
+        },
+        {
+          "object": "message#reply",
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "object": "message#reply",
+          "from": "sending",
+          "to": "sent"
+        }
+      ],
+      "id": "s4"
+    },
+    {
+      "actor": "system",
+      "action": "Maya's desktop updates live.",
+      "response": "\"1 reply\" appears under her question and Threads turns bold in the sidebar.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "new-messages-bar",
+      "viewer": "maya",
+      "id": "s5"
+    },
+    {
+      "actor": "maya",
+      "action": "Open the thread and react with a tick.",
+      "response": "The reaction shows on Omar's reply for everyone.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "new-messages-bar",
+      "ends": {
+        "screen": "Thread",
+        "screenState": "replies"
+      },
+      "id": "s6"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "not-in-channel",
+      "at": "s1",
+      "when": "The person she mentions is not in the channel.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Press Enter.",
+          "response": "The message posts; under it, only to her: \"Omar is not in this channel\" with Invite them / Let them know / Do nothing.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "empty",
+          "note": "The warning is an ephemeral message only Maya sees.",
+          "ends": {
+            "screen": "Composer",
+            "screenState": "not-in-channel-warning"
+          },
+          "id": "not-in-channel-1"
+        },
+        {
+          "actor": "maya",
+          "action": "Choose Invite them.",
+          "response": "Omar is added and sees the message.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "not-in-channel-warning",
+          "transitions": [
+            {
+              "object": "membership",
+              "from": "none",
+              "to": "member"
+            }
+          ],
+          "ends": {
+            "screen": "Channel",
+            "screenState": "messages"
+          },
+          "id": "not-in-channel-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "screen:Composer:not-in-channel-warning"
+      ]
+    },
+    {
+      "id": "not-shared",
+      "at": "not-in-channel-2",
+      "when": "The person is in another company and the channel is not shared with it.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Look for Invite them.",
+          "response": "Only Do nothing is offered; the mention is plain text.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "not-in-channel-warning",
+          "id": "not-shared-1"
+        }
+      ],
+      "end": {
+        "continues": "uc-connect-01",
+        "outcome": "failure",
+        "text": "Omar is not reached from here."
+      }
+    },
+    {
+      "id": "at-channel",
+      "at": "s1",
+      "when": "She types @channel in a channel with 200 members.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Press Enter.",
+          "response": "A dialog: \"Notify 200 people in 6 time zones?\"",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "empty",
+          "ends": {
+            "screen": "Composer",
+            "screenState": "everyone-warning"
+          },
+          "id": "at-channel-1"
+        },
+        {
+          "actor": "maya",
+          "action": "Confirm.",
+          "response": "The message is sent.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "everyone-warning",
+          "transitions": [
+            {
+              "object": "message#question",
+              "from": "draft",
+              "to": "sending"
+            },
+            {
+              "object": "message#question",
+              "from": "sending",
+              "to": "sent"
+            }
+          ],
+          "ends": {
+            "screen": "Channel",
+            "screenState": "messages"
+          },
+          "id": "at-channel-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "screen:Composer:everyone-warning"
+      ]
+    },
+    {
+      "id": "offline",
+      "at": "s2",
+      "when": "There is no connection.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Press Enter.",
+          "response": "The message shows in the channel with \"Not sent. Retry\".",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "mention-picker",
+          "transitions": [
+            {
+              "object": "message#question",
+              "from": "draft",
+              "to": "sending"
+            },
+            {
+              "object": "message#question",
+              "from": "sending",
+              "to": "failed"
+            }
+          ],
+          "ends": {
+            "screen": "Composer",
+            "screenState": "send-failed"
+          },
+          "id": "offline-1"
+        },
+        {
+          "actor": "maya",
+          "action": "Back online, click Retry.",
+          "response": "The message sends.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "send-failed",
+          "transitions": [
+            {
+              "object": "message#question",
+              "from": "failed",
+              "to": "sending"
+            },
+            {
+              "object": "message#question",
+              "from": "sending",
+              "to": "sent"
+            }
+          ],
+          "ends": {
+            "screen": "Channel",
+            "screenState": "messages"
+          },
+          "id": "offline-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "on": "condition:offline"
+    },
+    {
+      "id": "archived",
+      "at": "s2",
+      "when": "Raj archived the channel while she was typing.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Press Enter.",
+          "response": "The composer is gone; a banner says the channel was archived. Her text is kept as a draft.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "mention-picker",
+          "objects": [
+            "channel"
+          ],
+          "ends": {
+            "screen": "Channel",
+            "screenState": "archived"
+          },
+          "id": "archived-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not asked. The draft is in Drafts."
+      },
+      "answers": [
+        "object:channel:archived"
+      ]
+    },
+    {
+      "id": "dnd",
+      "at": "s3",
+      "when": "Omar has Do Not Disturb on.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The notification is held.",
+          "response": "Nothing shows on Omar's phone; Maya sees a moon by his name.",
+          "surface": null,
+          "objects": [
+            "notification"
+          ],
+          "transitions": [
+            {
+              "object": "notification#omar",
+              "from": "queued",
+              "to": "suppressed"
+            }
+          ],
+          "viewer": "omar",
+          "views": [
+            {
+              "viewer": "maya",
+              "surface": "desktop",
+              "screen": "Channel",
+              "screenState": "messages"
+            }
+          ],
+          "id": "dnd-1"
+        },
+        {
+          "actor": "clock",
+          "action": "Omar's DND ends.",
+          "response": "The push arrives with the others he missed.",
+          "surface": "push",
+          "screen": "Push",
+          "screenState": "mention",
+          "transitions": [
+            {
+              "object": "notification#omar",
+              "from": "suppressed",
+              "to": "delivered"
+            }
+          ],
+          "viewer": "omar",
+          "id": "dnd-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "on": "condition:dnd"
+    },
+    {
+      "id": "on-desktop",
+      "at": "s3",
+      "when": "Omar is active on his desktop.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "No push is sent.",
+          "response": "A desktop banner and a red badge show instead.",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "mention-badge",
+          "objects": [
+            "notification"
+          ],
+          "transitions": [
+            {
+              "object": "notification#omar",
+              "from": "queued",
+              "to": "delivered"
+            }
+          ],
+          "viewer": "omar",
+          "id": "on-desktop-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "on": "condition:multi-device"
+    },
+    {
+      "id": "in-channel",
+      "at": "s4",
+      "when": "Omar answers in the channel instead of the thread.",
+      "steps": [
+        {
+          "actor": "omar",
+          "action": "Type the answer in the channel box.",
+          "response": "The answer is a new top-level message.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages",
+          "transitions": [
+            {
+              "object": "message#reply",
+              "from": "draft",
+              "to": "sending"
+            },
+            {
+              "object": "message#reply",
+              "from": "sending",
+              "to": "sent"
+            }
+          ],
+          "id": "in-channel-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Answered, but not attached to the question."
+      }
+    },
+    {
+      "id": "no-answer",
+      "at": "s4",
+      "when": "Nobody answers for a day.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Open her message's thread and reply \"bump\" with also-send-to-channel ticked.",
+          "response": "The reply shows in both places.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "ends": {
+            "screen": "Thread",
+            "screenState": "empty"
+          },
+          "id": "no-answer-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "silent:omar@s4"
+      ]
+    },
+    {
+      "id": "away",
+      "at": "s5",
+      "when": "Maya has left her desk.",
+      "steps": [
+        {
+          "actor": "push",
+          "action": "Maya's phone gets a push for the thread reply.",
+          "response": "A notification with Omar's reply.",
+          "surface": "push",
+          "screen": "Push",
+          "screenState": "thread-reply",
+          "transitions": [
+            {
+              "object": "notification#maya",
+              "from": "none",
+              "to": "queued"
+            },
+            {
+              "object": "notification#maya",
+              "from": "queued",
+              "to": "delivered"
+            }
+          ],
+          "viewer": "maya",
+          "id": "away-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s6"
+      },
+      "answers": [
+        "silent:maya@s6"
+      ]
+    },
+    {
+      "id": "reply-edited",
+      "at": "s6",
+      "when": "Omar edits his reply while she is reading it.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The reply changes in place.",
+          "response": "The text updates and \"(edited)\" appears.",
+          "surface": "desktop",
+          "screen": "Thread",
+          "screenState": "replies",
+          "transitions": [
+            {
+              "object": "message#reply",
+              "from": "sent",
+              "to": "edited"
+            }
+          ],
+          "viewer": "maya",
+          "id": "reply-edited-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s6"
+      },
+      "mode": "after",
+      "answers": [
+        "object:message:edited"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:message:scheduled": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:channel:public": {
+      "decision": "not-applicable",
+      "reason": "The main scenario already passes through this state.",
+      "by": "owner"
+    },
+    "screen:Channel:empty": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Channel:preview-not-member": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Push:dm": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "screen:Push:huddle": {
+      "decision": "not-applicable",
+      "reason": "Cannot arise in this use case; belongs to another one.",
+      "by": "owner"
+    },
+    "object:channel:private": {
+      "decision": "not-applicable",
+      "reason": "Same path as shared for this purpose.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Channel:history-limited": {
+      "decision": "not-applicable",
+      "reason": "A new question is not old history.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Composer:upload-failed": {
+      "decision": "not-applicable",
+      "reason": "No file in this use case.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Composer:uploading": {
+      "decision": "not-applicable",
+      "reason": "No file in this use case.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "message": "none",
+      "channel": "shared",
+      "notification": "none"
+    },
+    "conditions": []
+  }
+}

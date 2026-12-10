@@ -1,0 +1,253 @@
+{
+  "id": "uc-offline-01",
+  "title": "Write up notes on a flight and have them post on landing",
+  "goal": "reach",
+  "personas": [
+    "maya"
+  ],
+  "group": "offline",
+  "status": "wanted",
+  "trigger": "Two hours in the air after a customer visit.",
+  "outcome": "Her three messages are in the channel, in order, soon after landing.",
+  "frequency": {
+    "cadence": "monthly",
+    "unconfirmed": true
+  },
+  "start": {
+    "seed": "airplane-mode",
+    "objects": {
+      "channel": "public",
+      "message": "none"
+    },
+    "conditions": [
+      "offline"
+    ]
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "Open the app in airplane mode.",
+      "response": "Cached channels with an Offline banner.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "offline-banner",
+      "objects": [
+        "channel"
+      ],
+      "id": "s1"
+    },
+    {
+      "actor": "maya",
+      "action": "Write three messages in #proj-apollo.",
+      "response": "Each shows with a clock: \"Will send when you're online\".",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "offline-banner",
+      "objects": [
+        "message"
+      ],
+      "transitions": [
+        {
+          "object": "message",
+          "from": "none",
+          "to": "draft"
+        },
+        {
+          "object": "message",
+          "from": "draft",
+          "to": "sending"
+        }
+      ],
+      "note": "Three messages, one step.",
+      "ends": {
+        "screen": "M Channel",
+        "screenState": "queued-messages"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "system",
+      "action": "The phone gets signal after landing.",
+      "response": "The three messages send in the order written.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "messages",
+      "transitions": [
+        {
+          "object": "message",
+          "from": "sending",
+          "to": "sent"
+        }
+      ],
+      "viewer": "maya",
+      "id": "s3"
+    },
+    {
+      "actor": "system",
+      "action": "The channel catches up.",
+      "response": "Messages others posted during the flight appear above hers.",
+      "surface": "mobile",
+      "screen": "M Channel",
+      "screenState": "messages",
+      "id": "s4"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "not-cached",
+      "at": "s2",
+      "when": "She opens a channel the phone has not cached.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Tap another channel.",
+          "response": "\"Can't load messages while offline.\"",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "offline-banner",
+          "ends": {
+            "screen": "M Channel",
+            "screenState": "not-cached"
+          },
+          "id": "not-cached-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s2"
+      },
+      "answers": [
+        "screen:M Channel:not-cached"
+      ]
+    },
+    {
+      "id": "archived",
+      "at": "s3",
+      "when": "One message is refused: the channel was archived mid-flight.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Sending stops at the first refusal.",
+          "response": "\"Not sent\" on each, with Retry and Delete.",
+          "surface": "mobile",
+          "screen": "M Thread",
+          "screenState": "send-failed",
+          "objects": [
+            "channel"
+          ],
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sending",
+              "to": "failed"
+            }
+          ],
+          "id": "archived-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Notes not posted."
+      },
+      "answers": [
+        "object:channel:archived"
+      ]
+    },
+    {
+      "id": "keep-text",
+      "at": "archived-1",
+      "when": "She wants to keep the text.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Long-press, Copy text, then Delete.",
+          "response": "The text is on the clipboard; the failed messages are gone.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "queued-messages",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "failed",
+              "to": "deleted"
+            }
+          ],
+          "ends": {
+            "screen": "M Channel",
+            "screenState": "messages"
+          },
+          "id": "keep-text-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Text saved to post elsewhere."
+      },
+      "mode": "after"
+    },
+    {
+      "id": "revoked",
+      "at": "s3",
+      "when": "Her session was revoked while she was offline.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "On connect the app signs her out.",
+          "response": "The queue is lost.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages",
+          "id": "revoked-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Notes lost."
+      },
+      "on": "condition:session-expired"
+    },
+    {
+      "id": "duplicate",
+      "at": "s4",
+      "when": "Someone already posted the same news.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Delete her first message.",
+          "response": "It disappears for everyone.",
+          "surface": "mobile",
+          "screen": "M Channel",
+          "screenState": "messages",
+          "transitions": [
+            {
+              "object": "message",
+              "from": "sent",
+              "to": "deleted"
+            }
+          ],
+          "id": "duplicate-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "No duplicate."
+      },
+      "answers": [
+        "object:message:deleted"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:message:scheduled": {
+      "decision": "not-applicable",
+      "reason": "Same path.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:message:sent": {
+      "decision": "not-applicable",
+      "reason": "Offline, nothing sends directly.",
+      "by": "owner",
+      "round": 3
+    }
+  }
+}

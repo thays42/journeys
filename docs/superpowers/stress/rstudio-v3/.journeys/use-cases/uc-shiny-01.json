@@ -1,0 +1,364 @@
+{
+  "id": "uc-shiny-01",
+  "title": "Run a Shiny app and change it until it is right",
+  "goal": "report",
+  "personas": [
+    "ana"
+  ],
+  "group": "shiny",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "The manager wants to filter the chart herself.",
+  "outcome": "The app does what is wanted and is stopped.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open app.R and click Run App.",
+      "response": "The console prints Listening on http://127.0.0.1:4321 and stays busy; the app shows in the Viewer pane.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "app",
+        "session",
+        "script"
+      ],
+      "transitions": [
+        {
+          "object": "app",
+          "from": "stopped",
+          "to": "running"
+        },
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        }
+      ],
+      "ends": {
+        "screen": "Viewer",
+        "screenState": "shiny-running"
+      },
+      "id": "run",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Use the app.",
+      "response": "It responds.",
+      "surface": "desktop",
+      "screen": "Viewer",
+      "screenState": "shiny-running",
+      "objects": [
+        "app"
+      ],
+      "id": "use",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Edit the server code and save.",
+      "response": "Saved. The running app does not change.",
+      "surface": "desktop",
+      "screen": "Source",
+      "screenState": "saved",
+      "objects": [
+        "script"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "from": "saved",
+          "to": "unsaved"
+        },
+        {
+          "object": "script",
+          "from": "unsaved",
+          "to": "saved"
+        }
+      ],
+      "id": "edit"
+    },
+    {
+      "actor": "ana",
+      "action": "Click Reload App.",
+      "response": "The app restarts with the new code.",
+      "surface": "desktop",
+      "screen": "Viewer",
+      "screenState": "shiny-running",
+      "objects": [
+        "app"
+      ],
+      "transitions": [
+        {
+          "object": "app",
+          "to": "stopped"
+        },
+        {
+          "object": "app",
+          "to": "running"
+        }
+      ],
+      "note": "`from` omitted: extension 2a rejoins before this step with the app greyed.",
+      "id": "reload",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Click the Stop sign.",
+      "response": "The console prompt returns.",
+      "surface": "desktop",
+      "screen": "Console",
+      "objects": [
+        "app",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "app",
+          "from": "running",
+          "to": "stopped"
+        },
+        {
+          "object": "session",
+          "to": "idle"
+        }
+      ],
+      "screenState": "busy",
+      "ends": {
+        "screen": "Console"
+      },
+      "id": "stop"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "wont-start",
+      "at": "run",
+      "when": "The app fails to start.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click Run App.",
+          "response": "The console shows the error; the Viewer stays as it was.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "app",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "idle",
+              "to": "busy"
+            },
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "idle"
+            }
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "error"
+          },
+          "id": "wont-start-1"
+        }
+      ],
+      "end": {
+        "rejoin": "edit"
+      },
+      "answers": [
+        "screen:Console:error",
+        "external:r@run"
+      ]
+    },
+    {
+      "id": "bg-job",
+      "at": "run",
+      "when": "Ana wants the console free while the app runs.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Choose Run App > In Background Job.",
+          "response": "The app runs in a second R process and reloads on save.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "app",
+            "session#job"
+          ],
+          "transitions": [
+            {
+              "object": "app",
+              "from": "stopped",
+              "to": "running"
+            }
+          ],
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "shiny-running"
+          },
+          "id": "bg-job-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "App running; console free."
+      },
+      "answers": [
+        "variant:run-in:background-job"
+      ]
+    },
+    {
+      "id": "reactive-error",
+      "at": "use",
+      "when": "A reactive throws an error.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Use the app.",
+          "response": "The app greys out; the console shows the error and a stack trace.",
+          "surface": "desktop",
+          "screen": "Viewer",
+          "objects": [
+            "app",
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "app",
+              "from": "running",
+              "to": "greyed"
+            }
+          ],
+          "screenState": "shiny-running",
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "shiny-greyed"
+          },
+          "id": "reactive-error-1"
+        }
+      ],
+      "end": {
+        "rejoin": "edit"
+      },
+      "answers": [
+        "object:app:greyed"
+      ]
+    },
+    {
+      "id": "line-while-running",
+      "at": "use..reload",
+      "when": "Ana runs a line from the editor while the app is running.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Press Ctrl+Enter on a line.",
+          "response": "Nothing happens. The line runs only after the app is stopped.",
+          "surface": "desktop",
+          "screen": "Source",
+          "objects": [
+            "session"
+          ],
+          "ends": {
+            "screen": "Console",
+            "screenState": "busy"
+          },
+          "id": "line-while-running-1"
+        }
+      ],
+      "end": {
+        "rejoin": "stop"
+      },
+      "answers": [
+        "object:session:busy"
+      ]
+    },
+    {
+      "id": "browser-call",
+      "at": "use",
+      "when": "The server code contains browser().",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Use the app.",
+          "response": "The app freezes; the console is at Browse[1]>.",
+          "surface": "desktop",
+          "screen": "Viewer",
+          "objects": [
+            "session",
+            "app"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "busy",
+              "to": "debugging"
+            }
+          ],
+          "screenState": "shiny-running",
+          "ends": {
+            "screen": "Console",
+            "screenState": "browse"
+          },
+          "id": "browser-call-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Press Continue.",
+          "response": "The app answers again.",
+          "surface": "desktop",
+          "screen": "Console",
+          "objects": [
+            "session"
+          ],
+          "transitions": [
+            {
+              "object": "session",
+              "from": "debugging",
+              "to": "busy"
+            }
+          ],
+          "screenState": "browse",
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "shiny-running"
+          },
+          "id": "browser-call-2"
+        }
+      ],
+      "end": {
+        "rejoin": "use"
+      },
+      "answers": [
+        "object:session:debugging"
+      ]
+    }
+  ],
+  "decisions": {},
+  "start": {
+    "objects": {
+      "app": "stopped",
+      "session": "idle",
+      "script": "saved"
+    }
+  },
+  "variants": {
+    "run-in": [
+      "console",
+      "background-job"
+    ]
+  }
+}

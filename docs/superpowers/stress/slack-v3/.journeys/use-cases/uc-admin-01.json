@@ -1,0 +1,344 @@
+{
+  "id": "uc-admin-01",
+  "title": "Remove someone who has left the company",
+  "goal": "govern",
+  "personas": [
+    "raj"
+  ],
+  "group": "admin",
+  "status": "wanted",
+  "trigger": "HR says Dan's last day was Friday.",
+  "outcome": "Dan cannot sign in; his history stays; nothing he owned is orphaned.",
+  "frequency": {
+    "cadence": "monthly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "raj",
+      "action": "In Admin: Members, find Dan, choose Deactivate.",
+      "response": "A dialog lists what will happen.",
+      "surface": "desktop",
+      "screen": "Admin: Members",
+      "screenState": "list",
+      "objects": [
+        "account"
+      ],
+      "requires": "admin",
+      "ends": {
+        "screen": "Admin: Members",
+        "screenState": "deactivate-confirm"
+      },
+      "id": "s1"
+    },
+    {
+      "actor": "raj",
+      "action": "Confirm.",
+      "response": "Dan's row says Deactivated; he is signed out on every device.",
+      "surface": "desktop",
+      "screen": "Admin: Members",
+      "screenState": "deactivate-confirm",
+      "transitions": [
+        {
+          "object": "account",
+          "from": "active",
+          "to": "deactivated"
+        }
+      ],
+      "ends": {
+        "screen": "Admin: Members",
+        "screenState": "deactivated"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "system",
+      "action": "Everyone's view changes.",
+      "response": "Dan's name shows \"(deactivated)\"; DMs with him become read-only; his messages and files stay.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "objects": [
+        "message",
+        "membership"
+      ],
+      "note": "Several screens of one viewer change at once; written as views with the same viewer. Dan's own screen cannot be shown: he is not a persona.",
+      "viewer": "maya",
+      "views": [
+        {
+          "viewer": "maya",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "mention-picker"
+        },
+        {
+          "viewer": "maya",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "default"
+        }
+      ],
+      "id": "s3"
+    },
+    {
+      "actor": "raj",
+      "action": "Reassign the channels and workflows Dan managed.",
+      "response": "Each has a new manager.",
+      "surface": "desktop",
+      "screen": "Admin: Members",
+      "screenState": "deactivated",
+      "ends": {
+        "screen": "Admin: Members",
+        "screenState": "transfer-ownership"
+      },
+      "id": "s4"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "primary-owner",
+      "at": "s1",
+      "when": "Dan is the workspace's primary owner.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Choose Deactivate.",
+          "response": "Refused: transfer ownership first.",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "list",
+          "ends": {
+            "screen": "Admin: Members",
+            "screenState": "transfer-ownership"
+          },
+          "id": "primary-owner-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Needs the owner to act."
+      },
+      "answers": [
+        "variant:person:primary-owner"
+      ]
+    },
+    {
+      "id": "idp-managed",
+      "at": "s1",
+      "when": "Accounts are managed by the identity provider.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Look for Deactivate.",
+          "response": "Disabled: \"Managed by your identity provider\".",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "list",
+          "ends": {
+            "screen": "Admin: Members",
+            "screenState": "idp-managed"
+          },
+          "id": "idp-managed-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Done in the IdP instead."
+      },
+      "on": "condition:account-source=identity-provider"
+    },
+    {
+      "id": "in-huddle",
+      "at": "s2",
+      "when": "Dan is in a huddle at that moment.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Dan is dropped from the huddle.",
+          "response": "The others see him leave.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "connected",
+          "objects": [
+            "huddle"
+          ],
+          "viewer": "maya",
+          "id": "in-huddle-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "object:huddle:live"
+      ]
+    },
+    {
+      "id": "queued-offline",
+      "at": "s2",
+      "when": "Dan's phone has unsent messages queued offline.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The queue is discarded at next connect.",
+          "response": "The phone shows the signed-out notice.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "signed-out-notice",
+          "transitions": [
+            {
+              "object": "message#queued",
+              "from": "failed",
+              "to": "deleted"
+            }
+          ],
+          "note": "This is Dan's phone. Dan is not a persona, so viewer cannot name him.",
+          "id": "queued-offline-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      }
+    },
+    {
+      "id": "installed-bot",
+      "at": "s3",
+      "when": "Dan installed the deploy bot.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The bot's token is revoked.",
+          "response": "/deploy stops working in #deploys until someone reinstalls it.",
+          "surface": "desktop",
+          "screen": "App message",
+          "screenState": "expired",
+          "objects": [
+            "app"
+          ],
+          "transitions": [
+            {
+              "object": "app",
+              "from": "installed",
+              "to": "removed"
+            }
+          ],
+          "viewer": "maya",
+          "id": "installed-bot-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "answers": [
+        "object:app:removed"
+      ]
+    },
+    {
+      "id": "wrong-person",
+      "at": "s4",
+      "when": "It was the wrong Dan.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Reactivate.",
+          "response": "Dan can sign in again; his channels are back.",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "deactivated",
+          "transitions": [
+            {
+              "object": "account",
+              "from": "deactivated",
+              "to": "active"
+            }
+          ],
+          "ends": {
+            "screen": "Admin: Members",
+            "screenState": "list"
+          },
+          "id": "wrong-person-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Undone."
+      }
+    }
+  ],
+  "decisions": {
+    "object:account:away": {
+      "decision": "not-applicable",
+      "reason": "Presence does not change deactivation.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:account:dnd": {
+      "decision": "not-applicable",
+      "reason": "Presence does not change deactivation.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:membership:invited": {
+      "decision": "not-applicable",
+      "reason": "Asks whether Dan is \"not yet a member\"; not a question here.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:membership:none": {
+      "decision": "not-applicable",
+      "reason": "As above.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:membership:pending-approval": {
+      "decision": "not-applicable",
+      "reason": "As above.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:message:none": {
+      "decision": "not-applicable",
+      "reason": "Asks whether his messages are \"not yet sent\"; not a question.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:message:sending": {
+      "decision": "not-applicable",
+      "reason": "As above.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Channel:empty": {
+      "decision": "not-applicable",
+      "reason": "Other people's channel view; not part of this.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Channel:history-limited": {
+      "decision": "not-applicable",
+      "reason": "As above.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Channel:preview-not-member": {
+      "decision": "not-applicable",
+      "reason": "As above.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "account": "active",
+      "message": "sent",
+      "membership": "member"
+    },
+    "conditions": []
+  },
+  "variants": {
+    "person": [
+      "member",
+      "primary-owner"
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "uc-desk-02",
+  "title": "Mark a no-show",
+  "goal": "desk",
+  "trigger": "A patient has not arrived for a visit.",
+  "outcome": "The visit is recorded as a no-show on the patient's record.",
+  "start": {
+    "objects": {
+      "appointment": "within-24h"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "frontdesk",
+      "action": "Open the day's schedule after the visit time has passed; open the visit.",
+      "response": "The visit's details, with Mark attended and Mark no-show.",
+      "screen": "Day schedule",
+      "objects": [
+        "appointment"
+      ],
+      "ends": {
+        "screen": "Appointment record"
+      }
+    },
+    {
+      "id": "mark",
+      "action": "Choose Mark no-show.",
+      "response": "The visit is recorded as a no-show; the clinician's day shows it.",
+      "screen": "Appointment record",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "within-24h",
+          "to": "no-show"
+        }
+      ],
+      "ends": {
+        "screen": "Appointment record",
+        "screenState": "no-show"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "arrived",
+      "at": "mark",
+      "when": "The patient did arrive.",
+      "steps": [
+        {
+          "id": "a1",
+          "actor": "frontdesk",
+          "action": "Choose Mark attended.",
+          "response": "The visit is recorded as attended.",
+          "screen": "Appointment record",
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "within-24h",
+              "to": "attended"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Recorded as attended."
+      }
+    },
+    {
+      "id": "mistake",
+      "at": "mark",
+      "mode": "after",
+      "when": "The no-show was marked by mistake, or the patient arrives late and is still seen.",
+      "steps": [
+        {
+          "id": "m1",
+          "actor": "frontdesk",
+          "action": "Open the visit, choose Change to attended.",
+          "response": "The visit is recorded as attended; the change is logged with who made it.",
+          "screen": "Appointment record",
+          "screenState": "no-show",
+          "transitions": [
+            {
+              "object": "appointment",
+              "from": "no-show",
+              "to": "attended"
+            }
+          ],
+          "ends": {
+            "screen": "Appointment record"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Corrected."
+      }
+    },
+    {
+      "id": "too-early",
+      "at": "open",
+      "when": "The visit time has not passed yet.",
+      "steps": [
+        {
+          "id": "te1",
+          "actor": "frontdesk",
+          "action": "Open the visit before its time.",
+          "response": "Mark no-show is not offered until the visit time has passed.",
+          "screen": "Day schedule",
+          "ends": {
+            "screen": "Appointment record"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Cannot be marked yet."
+      }
+    }
+  ],
+  "decisions": {
+    "object:appointment:cancelled": {
+      "decision": "not-applicable",
+      "reason": "A cancelled visit is not on the schedule to be marked; a late cancellation is uc-booking-03.",
+      "by": "owner"
+    },
+    "object:appointment:none": {
+      "decision": "not-applicable",
+      "reason": "Nothing to mark without an appointment.",
+      "by": "owner"
+    },
+    "object:appointment:booked": {
+      "decision": "not-applicable",
+      "reason": "A visit moved to a later time is no longer on that day's schedule.",
+      "by": "owner"
+    },
+    "screen:Day schedule:insurance-problem": {
+      "decision": "elsewhere",
+      "useCase": "uc-desk-01",
+      "by": "owner"
+    }
+  }
+}

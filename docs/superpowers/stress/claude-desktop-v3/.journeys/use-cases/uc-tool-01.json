@@ -1,0 +1,657 @@
+{
+  "id": "uc-tool-01",
+  "title": "Connect a drive and have the assistant find a document",
+  "goal": "act",
+  "personas": [
+    "nina"
+  ],
+  "group": "tool",
+  "status": "wanted",
+  "trigger": "She cannot find the Q3 plan.",
+  "outcome": "A summary of the right document with a link to it; the connector is set up for next time.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Open Settings, Connectors, click Connect on the drive.",
+      "response": "The browser opens; the app shows \"Finish connecting in your browser\".",
+      "surface": "desktop",
+      "screen": "Connectors",
+      "screenState": "list",
+      "objects": [
+        "connector"
+      ],
+      "transitions": [
+        {
+          "object": "connector",
+          "from": "available",
+          "to": "connecting"
+        }
+      ],
+      "ends": {
+        "screen": "Connectors",
+        "screenState": "oauth-pending"
+      },
+      "id": "s1"
+    },
+    {
+      "actor": "nina",
+      "action": "In the browser, choose the account and allow.",
+      "response": "The page says to return to the app.",
+      "surface": "browser",
+      "screen": "OAuth consent",
+      "screenState": "consent",
+      "id": "s2",
+      "uses": [
+        "drive"
+      ]
+    },
+    {
+      "actor": "drive",
+      "action": "The app comes to the front.",
+      "response": "The drive shows Connected.",
+      "surface": "desktop",
+      "screen": "Connectors",
+      "screenState": "list",
+      "transitions": [
+        {
+          "object": "connector",
+          "from": "connecting",
+          "to": "connected"
+        }
+      ],
+      "viewer": "nina",
+      "id": "s3"
+    },
+    {
+      "actor": "nina",
+      "action": "In a new chat: \"find the Q3 plan in my drive and summarise it\".",
+      "response": "The assistant asks to use the drive's search: Allow once, Always allow, Deny.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "new",
+      "objects": [
+        "tool-call",
+        "response"
+      ],
+      "transitions": [
+        {
+          "object": "response",
+          "from": "none",
+          "to": "thinking"
+        },
+        {
+          "object": "response",
+          "from": "thinking",
+          "to": "awaiting-tool"
+        },
+        {
+          "object": "tool-call",
+          "from": "none",
+          "to": "proposed"
+        },
+        {
+          "object": "tool-call",
+          "from": "proposed",
+          "to": "awaiting-permission"
+        }
+      ],
+      "ends": {
+        "screen": "Permission prompt",
+        "screenState": "ask"
+      },
+      "id": "s4",
+      "uses": [
+        "assistant"
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Click Always allow.",
+      "response": "A row shows \"Searching the drive…\", then the result count.",
+      "surface": "desktop",
+      "screen": "Permission prompt",
+      "screenState": "ask",
+      "transitions": [
+        {
+          "object": "tool-call",
+          "from": "awaiting-permission",
+          "to": "running"
+        },
+        {
+          "object": "tool-call",
+          "from": "running",
+          "to": "succeeded"
+        }
+      ],
+      "ends": {
+        "screen": "Chat",
+        "screenState": "tool-running"
+      },
+      "id": "s5",
+      "uses": [
+        "drive"
+      ]
+    },
+    {
+      "actor": "assistant",
+      "action": "The assistant reads the document and writes the summary.",
+      "response": "A summary with a link to the file.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "complete",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "awaiting-tool",
+          "to": "streaming"
+        },
+        {
+          "object": "response",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ],
+      "note": "It may make one tool call or six; each may need its own permission.",
+      "viewer": "nina",
+      "id": "s6"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "org-off",
+      "at": "s1",
+      "when": "Tom's organisation has turned this connector off.",
+      "steps": [
+        {
+          "actor": "tom",
+          "action": "Open Connectors.",
+          "response": "The drive is greyed: \"Disabled by your organisation\".",
+          "surface": "desktop",
+          "screen": "Connectors",
+          "screenState": "list",
+          "ends": {
+            "screen": "Connectors",
+            "screenState": "admin-disabled"
+          },
+          "id": "org-off-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Cannot connect."
+      },
+      "answers": [
+        "object:connector:disabled-by-admin"
+      ]
+    },
+    {
+      "id": "denied",
+      "at": "s2",
+      "when": "She closes the browser tab, or clicks Deny.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Go back to the app.",
+          "response": "Still \"Finish connecting in your browser\", with Cancel.",
+          "surface": "desktop",
+          "screen": "Connectors",
+          "screenState": "oauth-pending",
+          "transitions": [
+            {
+              "object": "connector",
+              "from": "connecting",
+              "to": "available"
+            }
+          ],
+          "id": "denied-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not connected."
+      },
+      "answers": [
+        "screen:OAuth consent:denied"
+      ]
+    },
+    {
+      "id": "wrong-account",
+      "at": "s2",
+      "when": "She picks her personal account instead of the work one.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Allow.",
+          "response": "Connected, to the wrong drive; the app shows only \"Connected\".",
+          "surface": "browser",
+          "screen": "OAuth consent",
+          "screenState": "consent",
+          "id": "wrong-account-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "variant:account:personal"
+      ]
+    },
+    {
+      "id": "no-handback",
+      "at": "s3",
+      "when": "The browser cannot hand back to the app.",
+      "steps": [
+        {
+          "actor": "drive",
+          "action": "Nothing happens in the app.",
+          "response": "After a minute: \"Couldn't connect. Try again.\"",
+          "surface": "desktop",
+          "screen": "Connectors",
+          "screenState": "auth-failed",
+          "transitions": [
+            {
+              "object": "connector",
+              "from": "connecting",
+              "to": "available"
+            }
+          ],
+          "viewer": "nina",
+          "id": "no-handback-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s1"
+      },
+      "answers": [
+        "screen:Connectors:auth-failed",
+        "external:drive@s3"
+      ]
+    },
+    {
+      "id": "no-tool",
+      "at": "s4",
+      "when": "The assistant answers from what it knows without using the drive.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Reply \"look in my drive\".",
+          "response": "Now it asks to use the search tool.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete",
+          "transitions": [
+            {
+              "object": "response#untooled",
+              "from": "none",
+              "to": "thinking"
+            },
+            {
+              "object": "response#untooled",
+              "from": "thinking",
+              "to": "streaming"
+            },
+            {
+              "object": "response#untooled",
+              "from": "streaming",
+              "to": "complete"
+            }
+          ],
+          "id": "no-tool-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "answers": [
+        "agent:assistant@s4"
+      ]
+    },
+    {
+      "id": "always-allowed",
+      "at": "s4",
+      "when": "She chose Always allow for this tool last week.",
+      "steps": [
+        {
+          "actor": "assistant",
+          "action": "No prompt.",
+          "response": "The search runs at once.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "tool-running",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "none",
+              "to": "thinking"
+            },
+            {
+              "object": "response",
+              "from": "thinking",
+              "to": "awaiting-tool"
+            },
+            {
+              "object": "tool-call",
+              "from": "none",
+              "to": "proposed"
+            },
+            {
+              "object": "tool-call",
+              "from": "proposed",
+              "to": "running"
+            },
+            {
+              "object": "tool-call",
+              "from": "running",
+              "to": "succeeded"
+            }
+          ],
+          "viewer": "nina",
+          "id": "always-allowed-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s6"
+      }
+    },
+    {
+      "id": "deny",
+      "at": "s5",
+      "when": "She clicks Deny.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click Deny.",
+          "response": "The assistant says it cannot look without access and asks what to do.",
+          "surface": "desktop",
+          "screen": "Permission prompt",
+          "screenState": "ask",
+          "transitions": [
+            {
+              "object": "tool-call",
+              "from": "awaiting-permission",
+              "to": "denied"
+            },
+            {
+              "object": "response",
+              "from": "awaiting-tool",
+              "to": "streaming"
+            },
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "complete"
+            }
+          ],
+          "ends": {
+            "screen": "Chat",
+            "screenState": "complete"
+          },
+          "id": "deny-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No document."
+      },
+      "answers": [
+        "object:tool-call:denied"
+      ]
+    },
+    {
+      "id": "away",
+      "at": "s5",
+      "when": "She has walked away and the prompt sits unanswered.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The response waits.",
+          "response": "A notification: \"Waiting for your permission\".",
+          "surface": "os",
+          "screen": "OS notification",
+          "screenState": "permission-needed",
+          "viewer": "nina",
+          "id": "away-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s5"
+      },
+      "on": "condition:in-background"
+    },
+    {
+      "id": "token-expired",
+      "at": "s5",
+      "when": "The drive's token has expired.",
+      "steps": [
+        {
+          "actor": "drive",
+          "action": "The call fails.",
+          "response": "The row turns red; the assistant says the connection needs renewing.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "tool-running",
+          "transitions": [
+            {
+              "object": "tool-call",
+              "from": "awaiting-permission",
+              "to": "running"
+            },
+            {
+              "object": "tool-call",
+              "from": "running",
+              "to": "failed"
+            },
+            {
+              "object": "connector",
+              "from": "connected",
+              "to": "auth-expired"
+            }
+          ],
+          "viewer": "nina",
+          "id": "token-expired-1"
+        },
+        {
+          "actor": "nina",
+          "action": "Open Connectors and click Reconnect.",
+          "response": "The browser opens again.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "tool-running",
+          "transitions": [
+            {
+              "object": "connector",
+              "from": "auth-expired",
+              "to": "connecting"
+            }
+          ],
+          "ends": {
+            "screen": "Connectors",
+            "screenState": "needs-reauth"
+          },
+          "id": "token-expired-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s2"
+      },
+      "answers": [
+        "object:connector:auth-expired"
+      ]
+    },
+    {
+      "id": "second-tool",
+      "at": "s6",
+      "when": "Reading the file is a different tool, not yet allowed.",
+      "steps": [
+        {
+          "actor": "assistant",
+          "action": "A second prompt appears.",
+          "response": "Allow once, Always allow, Deny, for \"read file\".",
+          "surface": "desktop",
+          "screen": "Permission prompt",
+          "screenState": "ask",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "awaiting-tool",
+              "to": "streaming"
+            },
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "awaiting-tool"
+            },
+            {
+              "object": "tool-call#read",
+              "from": "none",
+              "to": "proposed"
+            },
+            {
+              "object": "tool-call#read",
+              "from": "proposed",
+              "to": "awaiting-permission"
+            }
+          ],
+          "viewer": "nina",
+          "id": "second-tool-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s5"
+      },
+      "answers": [
+        "agent:assistant@s6"
+      ]
+    },
+    {
+      "id": "write",
+      "at": "s6",
+      "when": "The assistant offers to save the summary to the drive.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Say yes.",
+          "response": "A prompt for a write action: it shows the file to be created and has no Always allow.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "tool-running",
+          "transitions": [
+            {
+              "object": "tool-call#save",
+              "from": "none",
+              "to": "proposed"
+            },
+            {
+              "object": "tool-call#save",
+              "from": "proposed",
+              "to": "awaiting-permission"
+            }
+          ],
+          "ends": {
+            "screen": "Permission prompt",
+            "screenState": "write-action"
+          },
+          "id": "write-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s5"
+      },
+      "answers": [
+        "screen:Permission prompt:write-action",
+        "agent:assistant@s6"
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "at": "s6",
+      "when": "The search finds three files called Q3 plan.",
+      "steps": [
+        {
+          "actor": "assistant",
+          "action": "The assistant asks which one.",
+          "response": "A short list with dates and owners.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "awaiting-tool",
+              "to": "streaming"
+            },
+            {
+              "object": "response",
+              "from": "streaming",
+              "to": "complete"
+            }
+          ],
+          "viewer": "nina",
+          "id": "ambiguous-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s6"
+      },
+      "answers": [
+        "agent:assistant@s6"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:response:stopped": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:errored": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:cut-off": {
+      "decision": "elsewhere",
+      "useCase": "uc-limit-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:thinking": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:length-warning": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:branched": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-02",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "connector": "available",
+      "tool-call": "none",
+      "response": "none"
+    },
+    "conditions": []
+  },
+  "variants": {
+    "account": [
+      "work",
+      "personal"
+    ]
+  }
+}

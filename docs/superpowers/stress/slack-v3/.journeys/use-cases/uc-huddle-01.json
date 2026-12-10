@@ -1,0 +1,453 @@
+{
+  "id": "uc-huddle-01",
+  "title": "Talk it through in a huddle and share a screen",
+  "goal": "together",
+  "personas": [
+    "maya",
+    "omar"
+  ],
+  "group": "huddle",
+  "status": "wanted",
+  "trigger": "A thread has gone twelve replies without agreement.",
+  "outcome": "They talked, both saw the screen, the huddle ended, a notes thread is in the channel.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "maya",
+      "action": "In #proj-apollo, click the headphones.",
+      "response": "A huddle starts with only her in it.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "objects": [
+        "huddle",
+        "channel"
+      ],
+      "transitions": [
+        {
+          "object": "huddle",
+          "from": "idle",
+          "to": "live"
+        }
+      ],
+      "ends": {
+        "screen": "Huddle",
+        "screenState": "alone"
+      },
+      "id": "s1"
+    },
+    {
+      "actor": "system",
+      "action": "Channel members see a huddle is on.",
+      "response": "The channel header shows Maya's face and Join.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "viewer": "omar",
+      "id": "s2"
+    },
+    {
+      "actor": "omar",
+      "action": "Click Join.",
+      "response": "Both hear each other.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "views": [
+        {
+          "viewer": "maya",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "connected"
+        }
+      ],
+      "ends": {
+        "screen": "Huddle",
+        "screenState": "connected"
+      },
+      "id": "s3"
+    },
+    {
+      "actor": "maya",
+      "action": "Click Share screen and pick a window.",
+      "response": "Omar sees her window; she sees a border round it.",
+      "surface": "desktop",
+      "screen": "Huddle",
+      "screenState": "connected",
+      "transitions": [
+        {
+          "object": "huddle",
+          "from": "live",
+          "to": "sharing"
+        }
+      ],
+      "views": [
+        {
+          "viewer": "omar",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "viewing-screen"
+        }
+      ],
+      "ends": {
+        "screen": "Huddle",
+        "screenState": "sharing-screen"
+      },
+      "id": "s4"
+    },
+    {
+      "actor": "omar",
+      "action": "Talk, and draw on her screen.",
+      "response": "His strokes show on both sides.",
+      "surface": "desktop",
+      "screen": "Huddle",
+      "screenState": "viewing-screen",
+      "note": "Open-ended: this step lasts minutes and has no single response.",
+      "views": [
+        {
+          "viewer": "maya",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "sharing-screen"
+        }
+      ],
+      "id": "s5"
+    },
+    {
+      "actor": "maya",
+      "action": "Click Leave.",
+      "response": "The huddle ends for both; a thread with the notes is posted in the channel.",
+      "surface": "desktop",
+      "screen": "Huddle",
+      "screenState": "sharing-screen",
+      "transitions": [
+        {
+          "object": "huddle",
+          "from": "sharing",
+          "to": "ended"
+        }
+      ],
+      "views": [
+        {
+          "viewer": "omar",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages"
+        }
+      ],
+      "ends": {
+        "screen": "Channel",
+        "screenState": "messages"
+      },
+      "id": "s6"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "mic-blocked",
+      "at": "s1",
+      "when": "The OS has blocked the microphone for the app.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Click the headphones.",
+          "response": "\"Slack can't hear you\" with a link to system settings.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "ends": {
+            "screen": "Huddle",
+            "screenState": "mic-blocked"
+          },
+          "id": "mic-blocked-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s2"
+      },
+      "answers": [
+        "screen:Huddle:mic-blocked"
+      ]
+    },
+    {
+      "id": "already-running",
+      "at": "s1",
+      "when": "A huddle is already running in the channel.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Click the headphones.",
+          "response": "She joins the running huddle instead of starting one.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "ends": {
+            "screen": "Huddle",
+            "screenState": "connected"
+          },
+          "id": "already-running-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "answers": [
+        "object:huddle:live"
+      ]
+    },
+    {
+      "id": "nobody-joins",
+      "at": "s3",
+      "when": "Nobody joins for two minutes.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Click Invite and pick Omar.",
+          "response": "Omar's devices ring.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "alone",
+          "transitions": [
+            {
+              "object": "notification",
+              "from": "none",
+              "to": "queued"
+            },
+            {
+              "object": "notification",
+              "from": "queued",
+              "to": "delivered"
+            }
+          ],
+          "views": [
+            {
+              "viewer": "omar",
+              "surface": "push",
+              "screen": "Push",
+              "screenState": "huddle"
+            }
+          ],
+          "id": "nobody-joins-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "silent:omar@s3"
+      ]
+    },
+    {
+      "id": "unavailable",
+      "at": "nobody-joins-1",
+      "when": "Omar declines, or has Do Not Disturb on.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The ring stops.",
+          "response": "Maya sees \"Omar isn't available\".",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "alone",
+          "viewer": "maya",
+          "id": "unavailable-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No huddle; back to the thread."
+      },
+      "mode": "after"
+    },
+    {
+      "id": "external-off",
+      "at": "s3",
+      "when": "Omar is in a partner company and Acme has turned off huddles with external people.",
+      "steps": [
+        {
+          "actor": "omar",
+          "action": "Look for Join.",
+          "response": "The header shows a huddle is on but Join is disabled, with a reason.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "id": "external-off-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "They fall back to a calendar invite."
+      },
+      "on": "condition:external-huddles=off"
+    },
+    {
+      "id": "already-sharing",
+      "at": "s4",
+      "when": "Omar is already sharing his screen.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Click Share screen.",
+          "response": "\"This will replace Omar's screen.\" She confirms; hers replaces his.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "connected",
+          "ends": {
+            "screen": "Huddle",
+            "screenState": "sharing-screen"
+          },
+          "id": "already-sharing-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s5"
+      }
+    },
+    {
+      "id": "connection-drops",
+      "at": "s3..s6",
+      "when": "Maya's connection drops.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Audio freezes.",
+          "response": "\"Reconnecting…\" over the huddle; Omar sees her tile greyed.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "reconnecting",
+          "viewer": "maya",
+          "views": [
+            {
+              "viewer": "omar",
+              "surface": "desktop",
+              "screen": "Huddle",
+              "screenState": "viewing-screen"
+            }
+          ],
+          "id": "connection-drops-1"
+        }
+      ],
+      "end": {
+        "rejoin": "resume"
+      },
+      "mode": "after",
+      "on": "condition:offline"
+    },
+    {
+      "id": "no-reconnect",
+      "at": "connection-drops-1",
+      "when": "It does not come back within 30 seconds.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Maya is dropped.",
+          "response": "Omar is alone in the huddle; screen share has stopped.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "alone",
+          "transitions": [
+            {
+              "object": "huddle",
+              "to": "live"
+            }
+          ],
+          "viewer": "omar",
+          "id": "no-reconnect-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Cut off mid-conversation."
+      },
+      "mode": "after"
+    },
+    {
+      "id": "third-joins",
+      "at": "s5",
+      "when": "A third person joins late.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "A new tile appears.",
+          "response": "They see the shared screen straight away.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "viewing-screen",
+          "viewer": "omar",
+          "id": "third-joins-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s5"
+      },
+      "mode": "after"
+    },
+    {
+      "id": "stays-on",
+      "at": "s6",
+      "when": "Omar stays on after Maya leaves.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Click Leave.",
+          "response": "She is out; the huddle carries on without her.",
+          "surface": "desktop",
+          "screen": "Huddle",
+          "screenState": "sharing-screen",
+          "transitions": [
+            {
+              "object": "huddle",
+              "from": "sharing",
+              "to": "live"
+            }
+          ],
+          "ends": {
+            "screen": "Channel",
+            "screenState": "messages"
+          },
+          "id": "stays-on-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The huddle ends when the last person leaves."
+      }
+    }
+  ],
+  "decisions": {
+    "object:channel:private": {
+      "decision": "not-applicable",
+      "reason": "A huddle works the same in any channel type.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:channel:public": {
+      "decision": "not-applicable",
+      "reason": "As above.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Channel:empty": {
+      "decision": "not-applicable",
+      "reason": "No bearing on a huddle.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Channel:history-limited": {
+      "decision": "not-applicable",
+      "reason": "No bearing on a huddle.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "huddle": "idle",
+      "channel": "shared"
+    },
+    "conditions": []
+  }
+}

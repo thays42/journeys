@@ -445,7 +445,7 @@ def ext_answers(m, u, e):
     return keys
 
 def status(m, u, cands):
-    dec = u.get('decisions', {}) or {}
+    dec = {} if RAW else (u.get('decisions', {}) or {})
     surfaces = uc_surfaces(u)
     handled = {}
     unpredicted = []
@@ -465,7 +465,7 @@ def status(m, u, cands):
             continue
         if k in handled:
             c['status'] = 'handled'; c['ext'] = handled[k]; continue
-        hit = [rid for rid, r in m.rules.items() if rule_matches(r, k) and rule_applies(r, u, surfaces)]
+        hit = [] if RAW else [rid for rid, r in m.rules.items() if rule_matches(r, k) and rule_applies(r, u, surfaces)]
         if hit:
             c['status'] = 'rule'; c['rule'] = hit[0]; continue
         c['status'] = 'open'
@@ -503,6 +503,8 @@ def reach(m):
     return unreached, uncaused
 
 # ---------------------------------------------------------------- main
+
+RAW = '--raw' in sys.argv
 
 def main():
     root = sys.argv[1]

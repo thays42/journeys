@@ -1,0 +1,167 @@
+{
+  "id": "uc-review-01",
+  "title": "Show a use case to someone and act on what they say",
+  "goal": "show",
+  "origin": "spec",
+  "trigger": "Jordan will use this product; I want to know if the sharing flow makes sense to them.",
+  "outcome": "Jordan's comment is answered in the model or with a reply, and marked addressed.",
+  "frequency": {
+    "cadence": "monthly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "start": {
+    "objects": {
+      "comment": "none",
+      "branch": "open",
+      "request": "none",
+      "draft": "none",
+      "worker": "listening"
+    }
+  },
+  "steps": [
+    {
+      "id": "build",
+      "actor": "owner",
+      "action": "Run journeys build and send Jordan the file.",
+      "response": "One self-contained HTML file.",
+      "screen": "Terminal",
+      "requires": "owner"
+    },
+    {
+      "id": "play",
+      "actor": "guest",
+      "action": "Open the file and play the Walkthrough.",
+      "response": "The main scenario plays; the page says it is a read-only copy.",
+      "screen": "Built page",
+      "screenState": "walkthrough"
+    },
+    {
+      "id": "comment",
+      "actor": "guest",
+      "action": "Press C, click the element, type a comment. Then Copy comments for Claude, and send the text to the owner.",
+      "response": "The comment is kept in the browser until copied.",
+      "screen": "Built page",
+      "screenState": "comment-form",
+      "ends": {
+        "screen": "Built page",
+        "screenState": "copy-comments"
+      }
+    },
+    {
+      "id": "import",
+      "actor": "owner",
+      "action": "Run journeys comments import <file>.",
+      "response": "review/comments.json has the comment, anchored to the use case and step \"pick\".",
+      "screen": "Terminal",
+      "requires": "owner",
+      "transitions": [
+        {
+          "object": "comment",
+          "from": "none",
+          "to": "open"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "actor": "owner",
+      "action": "In the Inbox, on the comment row, click Ask Claude to address; review and accept the draft.",
+      "response": "The loop of uc-queue-01.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "include": "uc-queue-01"
+    },
+    {
+      "id": "mark",
+      "actor": "owner",
+      "action": "Click Mark addressed.",
+      "response": "The row leaves the Inbox.",
+      "screen": "Inbox",
+      "screenState": "rows",
+      "transitions": [
+        {
+          "object": "comment",
+          "from": "open",
+          "to": "addressed"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "never-opens",
+      "at": "play",
+      "when": "Jordan never opens it.",
+      "answers": [
+        "silent:guest@play"
+      ],
+      "steps": [
+        {
+          "id": "no1",
+          "actor": "system",
+          "action": "Nothing.",
+          "response": "Nothing in Journeys knows a file was sent.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "viewer": "owner"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No feedback."
+      }
+    },
+    {
+      "id": "gone-step",
+      "at": "import",
+      "when": "The step the comment is on was removed between the build and the import.",
+      "answers": [
+        "anchor-gone"
+      ],
+      "steps": [
+        {
+          "id": "gs1",
+          "actor": "owner",
+          "action": "Import.",
+          "response": "The id no longer exists. The spec does not say: refuse, or attach to the use case as a whole.",
+          "screen": "Terminal"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not defined."
+      }
+    },
+    {
+      "id": "reply-only",
+      "at": "address",
+      "when": "The comment needs a reply, not a change.",
+      "answers": [
+        "other-intent"
+      ],
+      "steps": [
+        {
+          "id": "rp1",
+          "actor": "owner",
+          "action": "Click Reply, type, then Mark addressed.",
+          "response": "Saved. Jordan sees it only if the owner sends a new file.",
+          "screen": "Inbox",
+          "screenState": "rows",
+          "transitions": [
+            {
+              "object": "comment",
+              "from": "open",
+              "to": "addressed"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Answered."
+      }
+    }
+  ],
+  "decisions": {}
+}

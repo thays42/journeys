@@ -1,6 +1,6 @@
 # Journeys as a product model: design
 
-Date: 2026-12-09 (revision 3: 2026-12-10)
+Date: 2026-12-09 (revision 4: 2026-12-10)
 Status: draft for approval
 
 Mockups: the canvas "Journeys: product model explorer mockups" (https://claude.ai/artifact/DCpi9P8AkzcD3jpJUxRVUW).
@@ -43,7 +43,7 @@ There are no users other than the owner. No migration is needed: the example is 
 - The server calling Claude itself (Agent SDK). The queue is designed so this can be added behind it later.
 - Migration of old `journeys/` folders or `journeys.json`.
 - The git batch: New / Changed / Removed markers, the Before | After switch, `journeys batch`, `build --compare`, the `batch:` keyword and column, and `/git/<sha>/` serving. Drafts carry the review loop this round.
-- Deferred model features (see "Stress tests folded in"): collections (a cart of lines each in its own state), several independent state sets on one object, a mode × command table for tools such as IDEs, settings as an entity, explicitly concurrent steps.
+- Deferred model features (see "Stress tests folded in"): collections (a cart of lines each in its own state), several independent state sets on one object, a full mode × command table for tools such as IDEs (this round has only the `mode` flag on an object), settings as an entity, explicitly concurrent steps, leaving an extension in the middle of a step.
 
 ## Anti-goals
 
@@ -116,8 +116,9 @@ One word per idea, used everywhere (UI, CLI, schema, skills):
   requests/<id>.json       requests to Claude (git-ignored)
   requests/.worker         heartbeat of the Claude session working the queue (git-ignored)
   drafts/<id>/             one folder per draft (see Drafts)
-  history.jsonl            accepted, rejected and undone drafts and direct edits, one JSON object per line
+  history.jsonl            accepted, rejected and undone drafts, direct edits, replies, one JSON object per line (git-ignored)
   later.json               Inbox items the owner set aside ("not this round")
+  .serve-state.json        hashes of the model files as serve last wrote or saw them (git-ignored)
   notes/                   interview notes and the interview question list
   review/comments.json     review comments
   runs/                    test runs, as today (git-ignored)
@@ -136,6 +137,7 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
 | step `actor` | the previous step's actor; on step 1, the only persona, else the use case's first persona |
 | step `surface` | the screen's `surface`, else the only surface, else the previous step's |
 | step `screen` | the previous step's `ends.screen`, else its `screen` |
+| an extension's first step | "previous step" is the step at `at`: its actor and surface; its `screen` (`mode: instead`) or where it ends (`mode: after`) |
 | use case `personas` | the goal's personas, else the only persona |
 | use case `goal`, `group` | none; with no goals, the Use cases list groups by product area; `group` is read from the id `uc-<group>-<nn>` |
 | `status` | `wanted` |
@@ -147,12 +149,16 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
 
 ```json
 {
+  "surfaces": {
+    "phone": { "label": "Phone" },
+    "desk":  { "label": "Desk app" }
+  },
   "personas": {
     "sam":  { "label": "Sam",  "description": "Owner of the lists", "roles": ["owner"] },
     "alex": { "label": "Alex", "description": "Sam's partner, edits shared lists" }
   },
   "actors": {
-    "push":  { "label": "Push service", "kind": "external" },
+    "push":  { "label": "Push service", "kind": "external", "askOnce": true },
     "clock": { "label": "Clock", "kind": "timer" }
   },
   "goals": {
@@ -217,14 +223,17 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
   - `person`: someone who acts but is not served by the product (a partner company's admin).
 
   The actor `system` (the product's own back end) is built in.
+  `askOnce: true` on an external or agent actor asks "slow, fails or disagrees" once per use case (key `external:<actor>`), not at every step that uses it. Use it for an engine the product calls all the time (an R session, a search index).
+- **Instances of a persona.** A step's actor may be `"patient#other"`: another person with the same persona (the patient who cancels and frees a slot). It counts as a different party for `silent:`.
 - **Screen states** may be bound with `when` to an object state (`object:list:shared`), a condition (`condition:offline`) or a condition value (`condition:plan=free`): the state is that fact seen on this screen. `"ask": false` marks a state that is a mode of the screen, not a question (searching, selection, editing): it is never a candidate. A screen may be `"external": true` (a page the product does not own: a payment page, an identity provider, a terminal): it is never missing or unreached. A screen may `requires` a role: only that role reaches it.
-- **Objects**: a state may be `final`. A transition has:
+- **Objects**: a state may be `final`. `"mode": true` marks an object whose states are modes the product is in rather than results of what the user does (an R session: idle, busy, debugging; a connection). A mode object is asked only what timers, outside systems and derived facts can do to it, never every exit the user could take. A transition has:
   - `from`: a state, `"none"` (the object is created), or `"*"` (any state that is not final); `except` lists states `*` leaves out;
-  - `to`: a state, or `"none"` (the object is destroyed);
+  - `to`: a state, or `"none"` (the object is destroyed); `to` may equal `from` (rescheduling changes the time, not the state); such a transition asks nothing by itself;
   - `cause`: `actor` (default: a step takes it), `timer`, `external`, or `derived` with `on` (another fact: `"on": "object:draft:accepted"`). Timer and external transitions may name `surfaces` where they can happen. A transition may list several causes.
 - **Conditions** are facts about the world, the device or the account, not about one object. `surfaces` limits a condition to use cases on those surfaces. `concerns` (a list of `object:`, `screen:`, `actor:`, `group:` references) limits it to use cases that touch one of them. `values` makes the condition a setting with several values; the first is assumed in main scenarios.
-- **Rules** decide candidates for many use cases at once. `decides` is a candidate key or a pattern (`object:order:*`, `external:carrier@*`). `appliesTo` limits it by `groups`, `goals`, `useCases`, `surfaces` (all given must match). A rule with no `decides` is an **invariant**: a statement drafts must not break; `validate` checks the ones it can.
-- **Product-wide extensions** in `project.json` (`at: "*"`, with `appliesTo`) appear in every use case they apply to, as one collapsed lane. A use case turns one off with a decision on its key (`extension:crash`).
+- **Conditions with no scope.** A condition that truly applies everywhere sets `"everywhere": true` and is asked in every use case; otherwise it needs `surfaces` or `concerns` before it is asked.
+- **Rules** decide candidates for many use cases at once with one sentence. `decides` is a candidate key or a pattern (`object:order:*`, `external:carrier@*`). `appliesTo` limits it by `groups`, `goals`, `useCases`, `surfaces` (all given must match). A rule with no `decides` is an **invariant**: a statement drafts must not break; `validate` checks the ones it can.
+- **Product-wide extensions** in `project.json` (`at: "*"`, with `appliesTo`) are written behaviour that can happen at any step: steps the user sees. They appear in every use case they apply to, as one collapsed lane and one scenario, and they are handled by definition. Their first step answers object, screen and condition keys in every use case they apply to. A use case turns one off with a decision `not-applicable` on `extension:<id>`. Choose a rule when one sentence decides it ("offline, lists are read-only"); choose a product-wide extension when there are steps to show (crash and restore).
 
 ### Use case file
 
@@ -258,7 +267,11 @@ The smallest valid use case is an id, a title and steps, each with an action, a 
       "end": { "outcome": "failure", "text": "Not shared." } },
     { "id": "no-account", "at": "pick", "when": "Alex has no Todo account.",
       "steps": [ "...two steps..." ],
-      "end": { "rejoin": "accept" } },
+      "end": { "rejoin": "next" } },
+    { "id": "archived", "at": "open", "when": "The list was archived.",
+      "start": { "objects": { "list": "archived" } },
+      "steps": [ "...Share is not offered; Sam can restore the list..." ],
+      "end": { "outcome": "failure", "text": "Not shared." } },
     { "id": "no-answer", "at": "accept", "when": "Alex doesn't answer the invite.",
       "steps": [ "...Sam sees \"Invite sent 3 days ago\", can resend or cancel..." ],
       "end": { "outcome": "failure", "text": "Not shared yet." } },
@@ -292,13 +305,15 @@ An extension's steps have the same shape, so beats and previews work on them unc
 **Extensions.**
 
 - `id`: stable, short (`offline`, `no-answer`). Cockburn labels (`1a`, `3b`, `2a.1a`, `*a`) are derived for display.
-- `at`: a step id, a step id inside an extension (nested), a range `"pick..accept"`, a list of step ids, or `"*"` (any main step).
+- `at`: a step id, a step id inside an extension (nested), a range `"pick..accept"`, a list of step ids, or `"*"` (any main step). A list derives one scenario per member.
+- `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in at that step (the appointment is already within 24 hours; there is no repo). The walk takes it from there.
 - `mode`: `instead` (default: the extension replaces step `at`) or `after` (step `at` happens, then the extension).
 - `end`: one of
-  - `{ "rejoin": <step id> }`: any step, earlier ones included (retry, go back); `"resume"` for a range, list or `*` means the step after the one where the extension left;
+  - `{ "rejoin": <step id> }`: any step, earlier ones included (go back); `"next"`: the step after the one where the extension left (for a range, list or `*`, after the step it left at; `"resume"` is the same); `"retry"`: the step where it left, again. Prefer `next` and `retry` to a step id: they survive inserting and reordering steps;
   - `{ "outcome": "success" | "failure", "text": "..." }`;
   - `{ "continues": "<use case id>", "outcome": "...", "text": "..." }`: the path carries on in another use case; the outcome is optional.
-- `answers`: candidate keys this extension answers that the rule cannot see from its first step (most are derived; see Candidates). A key here that the rule does not generate is allowed: the extension then counts as unpredicted, with that key as its label.
+- `answers`: candidate keys this extension answers that the rule cannot see from its first step (most are derived; see Candidates). Use it only for keys the first step cannot show: `variant:`, `input:`, `external:`, `silent:`, `agent:`, `permission:`. A key here that the rule does not generate is allowed: the extension then counts as unpredicted, with that key as its label, and `validate` lists the key.
+- `on`: a condition key, when the extension is "when this condition holds" (`"on": "condition:offline"`).
 - `frequency`, `status` (`exists` or `wanted`), like a use case.
 
 **Use case fields.** `goal` (one), or `level: "subfunction"` (no goal; not listed under personas; meant to be included). `trigger` (a string or a list, each item with its own `frequency` and `evidence`), `frequency` with `cadence` and `rate`, `evidence`, `statusNote`, `origin`, `start`, `test` carry over from today. `touches` is dropped. `repeat` marks loops in the main scenario: `[{ "from": "edit", "to": "look", "until": "The plot answers the question." }]`.
@@ -317,10 +332,19 @@ Two modellers given the same brief made different choices at the same forks. The
 |---|---|
 | Use case or extension | An extension shares the use case's goal and main actor. Another persona doing something for their own goal (front desk overrides a fee) is its own use case; the extension ends with `continues` into it. |
 | Object state, condition, variant or screen state | **Object state**: the object behaves differently and something causes the change (`appointment: booked → within-24h`, cause timer). **Condition**: a fact about the world, device or account, not about one object (offline, plan). **Variant**: data the user picks that changes the path (visit reason). **Screen state**: only how one screen looks; bind it with `when` if it shows one of the above. |
-| A wait | If someone else must act next, make them the actor of the next step (gives `silent:`). If time decides, use a `timer` transition. |
+| A wait | If someone else must act next, make them the actor of the next step (gives `silent:`); another person with the same persona is `persona#name`. If time decides and something changes, use a `timer` transition. If time decides and nothing changes (a reminder), make the timer the actor of a step with the persona as `viewer`; the persona's next step then gives `silent:`. |
+| A shared moment (a chat turn, a payment) used by many use cases | A sub-function, included. Its branches are asked and answered once, there. |
+| Which conditions to consider | Go through this list once per product and decide each in `project.json` (add it with a scope, or don't): offline per surface; signed out or session expired; the OS denies a permission (notifications, location, camera); first run with no data; storage or quota full; another device or tab changes the same thing. |
+| Rescheduling, renaming, editing | A transition with `from` equal to `to` when the object matters to the path; otherwise none. |
+| A value the user enters | `inputs` when it can be empty, out of range or malformed (typed text, amounts, dates). Not a pick from a fixed list. |
+| An extension that begins in another state | `start` on the extension, not a fake transition on its first step. |
+| An object that is a mode (session, connection) | `"mode": true`. |
+| An engine called at many steps | `askOnce: true` on the actor. |
 | An outside system answering inside a step | Name it in `uses`. Make it the actor of its own step only when its answer is a separate moment the person sees. |
 | A shared tail of several use cases | A sub-function, included with `from`/`to`. |
-| Something that can happen at any step | A product-wide extension (`project.json`) with `appliesTo`, not a rule. |
+| Something that can happen at any step | One sentence decides it: a rule with a pattern. Steps to show: a product-wide extension with `appliesTo`. |
+| Marking an extension as the answer | Let its first step show it (the state it ends in, the screen it ends on). Use `on` for a condition. Use `answers` only for keys a step cannot show. |
+| One use case continues another | `continues`, also for the same persona, when the rest is already a full use case; add `outcome` when this path is finished either way. |
 | A screen state that is a mode (searching, selecting) | `"ask": false`. |
 
 ## Derived data
@@ -330,8 +354,9 @@ All derived data is computed in `src/model.js` (shared by CLI, server and explor
 ### Scenarios
 
 One for the main scenario, plus one per extension: the main steps up to the step before `at` (or up to and including `at` when `mode` is `after`), the extension's steps, then the steps from `rejoin` on, the end, or the link to the continued use case.
-For a range, a list or `*`, the scenario leaves at the first step it names; `rejoin: "resume"` returns to that step's successor.
-A rejoin to an earlier step plays the steps from there to the end once more; it does not loop.
+For a range or `*`, the scenario leaves at the first step it names; for a list, there is one scenario per member. `rejoin: "next"` returns to the successor of the step it left at; `"retry"` to that step.
+A rejoin to an earlier step plays the steps from there to the end once more; it does not loop. Instances created again on the replay are fresh.
+An extension with `start` sets those object states and conditions before its first step.
 A nested extension's scenario includes its parent extension's path.
 A product-wide extension makes one scenario per use case it applies to.
 Each scenario is walked: each object instance's state starts from `start.objects` and follows each transition; a transition whose `from` disagrees with the walked state is a `validate` warning, and a transition with `from` omitted takes the walked state.
@@ -340,30 +365,31 @@ Each scenario is walked: each object instance's state starts from `start.objects
 
 Candidates come from the **main scenario only**, so writing extensions never adds open items. Each asks one question.
 
-Walking the main scenario (states as above):
+Walking the main scenario (states as above). Steps inside an `include` raise nothing here: the sub-function asks them once.
 
 | Key | Asked | Anchor |
 |---|---|---|
-| `object:<o>:<s>` | **Other ways out.** At every transition the main path takes out of a state `c` (including middle states inside one step), each other transition `c → s` (also `* → s`). | the step taking the transition |
-| `object:<o>:<s>` | **While held.** For every state `c` the object sits in, each `timer`, `external` or `derived` transition `c → s` (within its `surfaces`). | the step where it entered `c` |
-| `object:<o>:<s>` | **Already there.** For each object in `start.objects` in state `c`: each state `s` with a transition `s → c` (it isn't ready yet), and the `to` of the main path's first transition of that object (it is already done). | the first step that touches it |
-| `screen:<sc>:<st>` | A main step shows screen `sc` (`screen` or `ends`), and `st` is a non-default state that is not `ask: false`, not shown by the main path, and not bound to a key that is a candidate here. | that step |
-| `condition:<c>` | `c` is in scope (`surfaces`, `concerns`) and not assumed in `start.conditions`. A condition with neither `surfaces` nor `concerns` is not asked per use case; it is one Inbox item, "Where does this apply?", until scoped. | first step in scope |
+| `object:<o>:<s>` | **Other ways out.** At every transition the main path takes out of a state `c` (including middle states inside one step), each other transition `c → s` (also `* → s`), within the transition's `surfaces`. For a `mode` object, only timer, external and derived ones. | the step taking the transition |
+| `object:<o>:<s>` | **While held.** For every state `c` the object sits in between steps, each `timer`, `external` or `derived` transition `c → s` (within its `surfaces`), and each `actor` transition that some other party takes in another use case (someone else acts on it meanwhile). | the step where it entered `c` |
+| `object:<o>:<s>` | **Already moved.** For each object in `start.objects` in state `c`: each transition `c → s` the main path does not take (any cause; for a `mode` object, not `actor`). | the first step that touches it |
+| `object:<o>:<s>` | **Not yet.** For each object in `start.objects` in state `c`: each `s` with a timer, external or derived transition `s → c` (it may not have happened yet). And the `to` of the main path's first transition of that object (it is already done). | the first step that touches it |
+| `reverse:<o>:<t>><c>@<step>` | **Takes it back.** The step takes `c → t`, an `actor` transition `t → c` exists, and the main path does not take it later (undo, reopen, unshare). Not for `mode` objects. | that step |
+| `screen:<sc>:<st>` | A main step shows screen `sc` (`screen` or `ends`), and `st` is a non-default state, not `ask: false`, not shown by the main path, and not bound with `when`. A state bound to an object key asks that key instead, when the use case touches the object; otherwise it asks nothing here. | that step |
+| `condition:<c>` | `c` is in scope (`surfaces`, `concerns`, or `everywhere`) and not assumed in `start.conditions`. A condition with no scope is one Inbox item, "Where does this apply?", until scoped. | first step in scope |
 | `condition:<c>=<v>` | Each non-first value of a condition with `values`, when in scope. | as above |
 | `variant:<name>:<v>` | Each non-first value of a use case's `variants`. | the use case |
-| `silent:<persona>@<step>` | A step by a persona after a step by another party that is not `system` (another persona, an agent, an external, a timer): a wait. Not when the persona was the previous step's actor, viewer or in its `views` (they were already there). | that step |
+| `silent:<party>@<step>` | A step by a persona (or persona instance) when the last party to act other than `system` was someone else, and the persona did not act in the previous step: a wait. Notifications and system steps between do not remove it. | that step |
 | `agent:<actor>@<step>` | The first step of each run of steps by an agent, or a step naming it in `uses`: "it refuses, is wrong, answers in part, or doesn't answer". | that step |
-| `external:<actor>@<step>` | Each step whose actor is external or that `uses` one: "it is slow, fails, or disagrees". | that step |
+| `external:<actor>@<step>` | Each step whose actor is external or that `uses` one: "it is slow, fails, or disagrees". `external:<actor>` once per use case for an `askOnce` actor. | that step; the first use |
 | `permission:<role>@<step>` | A step `requires` a role that one of the use case's or goal's personas lacks, and the step's screen does not itself require that role. | that step |
 | `input:<field>@<step>` | Each field in a step's `inputs`: "empty, out of range, or malformed". | that step |
-| `extension:<id>` | Each product-wide extension that applies here. | its band |
 
-A key is made once per use case (its first anchor). A screen state bound to a candidate key folds into that key. Rules and decisions can address a family with patterns (`silent:*`, `external:carrier@*`).
+A key is made once per use case (its first anchor). Rules and decisions can address a family with patterns (`silent:*`, `external:carrier@*`). Product-wide extensions are not candidates; they are handled where they apply.
 
 **Status**, in order:
 
 1. a decision in the use case (`not-applicable`, `elsewhere`, `open`);
-2. **handled**, if an extension answers it: it lists the key in `answers`; or its **first** step enters that object state or shows that screen state (or a state bound to the key); or its `when` is bound to it (an extension may say `"when": "…", "on": "condition:offline"`); or, for `silent:`, `agent:`, `external:`, `permission:` and `input:`, it is at that step and lists the key. Later matches inside the extension are shown as "touches" for the owner to confirm, not counted;
+2. **handled**, if an extension answers it: it lists the key in `answers`; or its **first** step ends in that object state (the last state of each object in the step, not states passed through) or ends on that screen state (`ends`, else `screen`), or a state bound to the key; or its `on` is the key; or its `start` puts the object in that state. A product-wide extension's first step answers in every use case it applies to. Later matches inside the extension are shown as "touches" for the owner to confirm, not counted;
 3. a rule that applies (`rule`);
 4. **open**.
 
@@ -376,7 +402,7 @@ Per use case and per project, shown side by side, never as a ratio:
 - **Extensions** written;
 - **Open** candidates;
 - **Dismissed** (not applicable, elsewhere, rule);
-- **Unpredicted** extensions (answer no derived candidate). This is the measure of what the rule misses; the interview's "what else might this person want to do here?" is expected to find these.
+- **Unpredicted** extensions (answer no derived candidate). This is the measure of what the rule misses; the interview's "what else might this person want to do here?" is expected to find these. Extensions predicted only by a variant or condition value declared for them are counted apart ("declared"), so the number stays honest.
 
 The Use cases list shows Extensions and Open.
 
@@ -384,7 +410,7 @@ The Use cases list shows Extensions and Open.
 
 Computed by walking every accepted scenario:
 
-- A screen state is unreached when no step of any scenario shows it (`screen`, `ends`, `views`). Binding does not make a state reached: something must show it. A default state is reached when its screen is shown with no state. External screens are never unreached.
+- A screen state is unreached when no step of any scenario (product-wide extensions included) shows it (`screen`, `ends`, `views`). Binding does not make a state reached: something must show it. A default state is reached when its screen is shown with no state. External screens and `ask: false` states are never unreached.
 - A transition is uncaused when its cause is `actor` and no scenario takes it. Timer, external and derived transitions are never uncaused; one whose `from` state no use case ever holds is listed as "never asked".
 
 ### Inbox items
@@ -396,17 +422,17 @@ One list, each item with a stable key, a kind, a status and actions that clear i
 | Draft ready or stale | `draft:<id>` | Accept, Accept the rest, Reject, Re-draft |
 | Request waiting, stalled, failed, or asking | `request:<id>` | Answer, Decide (closes the branch it asks about), Cancel, Retry |
 | Reply from Claude | `reply:<request id>` | Mark read |
-| Open branches of a use case | `branches:<use case>` | Decide in Coverage, Ask Claude to draft them |
+| Open branches of a use case | `branches:<use case>` | Decide in Coverage, Ask Claude to draft them. Branches kept open on purpose (a decision `open`) are counted apart and do not keep the row |
 | Unreviewed Claude values of a use case | `unreviewed:<use case>` | Review all, review one, change |
-| Changed outside Journeys | `outside:<file>` | Mark seen, Undo from History |
+| Changed outside Journeys | `outside:<file>`, or `outside:git` for many files at once | Mark seen |
 | Goal with no use case | `goal:<goal>` | Propose use cases, Plan an interview |
-| Condition with no scope | `scope:<condition>` | Set scope |
+| Condition with no scope | `scope:<condition>` | Set scope, Applies everywhere, Make it a product-wide extension |
 | Unreached screen state | `state:<screen>:<state>` | Draft an extension, Mark as mode, Remove the state |
 | Uncaused transition | `transition:<object>:<from>:<to>` | Propose a use case, Set its cause (timer, external, derived), Remove the transition |
 | Review comment | `comment:<id>` | Mark addressed (Reply and Ask Claude keep it open) |
 | Drift | as today, main scenario only | Clears on the next passing run; Run drift, Ask Claude to fix the app, Ask Claude to fix the spec |
 
-An unreached state that is also an open branch is one item. Any item can be set aside with **Later** (stored in `later.json`, shown under a Later filter; it comes back when its content changes).
+An unreached state that is also an open branch is one item. Items other than drafts, questions and replies can be set aside with **Later** (stored in `later.json`, shown under a Later filter with Bring back). A grouped row comes back when a new key joins it; any other item when its key changes. Items set aside do not count in the rail.
 Ordering: drafts, questions and replies first, then by the use case's frequency.
 
 ## Editing and the queue
@@ -422,6 +448,8 @@ The field says where it saves ("Saves to .journeys/use-cases/uc-lists-01.json").
 If the edit's target changed on disk since the page loaded it, the save is refused and the page shows that field's two values.
 If a ready draft is based on that field, the field warns before saving ("The draft 'already' changes this step; saving will make it stale").
 Each direct edit is recorded in `history.jsonl` with its old value, so it can be undone from History.
+
+**Changed outside Journeys.** `serve` keeps the hash of each model file as it last wrote or saw it (`.serve-state.json`). On start and on each change it compares: a file that differs and that serve did not write is an item; when many files change at once (a pull, a branch switch), it is one item, "The model changed in git (N files)". There is nothing to undo; git holds the history.
 
 Removed directly: anything nothing refers to. If something refers to it, the removal is refused with the list of references and a button that asks Claude to remove it and update them. Reordering steps and removing a use case go to Claude.
 
@@ -444,14 +472,14 @@ The explorer writes `.journeys/requests/<id>.json`:
 | Status | Means | Leaves by |
 |---|---|---|
 | `queued` | waiting for a worker | a worker claims it → `working`; Cancel |
-| `working` | claimed (`claimedBy`, `heartbeat`) | `done`; `failed`; `question`; no heartbeat for 2 minutes → back to `queued` (shown "stalled, re-queued"); Cancel |
-| `question` | Claude asks the owner (`question`) | Answer → `queued`; a decision on the asked branch → `cancelled`; Cancel |
-| `done` | with `draft` (a draft id), `reply` (text), or both | — |
-| `failed` | with `error` | Retry → `queued` |
+| `working` | claimed (`claimedBy`, `heartbeat`) | `done`; `failed`; `question`; the worker's process gone → back to `queued` (shown "stalled, re-queued"); after 2 re-queues → `failed`; Cancel |
+| `question` | Claude asks the owner (`question`) | Answer → `queued`; a decision on an asked branch removes it from the scope, and `cancelled` only when none is left; Cancel |
+| `done` | with `draft` (a draft id), `reply` (text), or both | Mark read (the reply moves to History) |
+| `failed` | with `error` | Retry → `queued`; Cancel |
 | `cancelled` | by the owner | a draft that arrives later is discarded to History |
 
-A worker claims a request by renaming its file (`<id>.json` → `<id>.working.json`), which is atomic, so two workers cannot claim one request.
-The worker writes `requests/.worker` every 30 seconds. With no heartbeat for 2 minutes, the page shows "No Claude session is listening" and the command to start one (`/journeys:work`).
+A worker claims a request by renaming its file (`<id>.json` → `<id>.working.json`), which is atomic, so two workers cannot claim one request. The file name is the status while working; the `status` field is written only by the party that holds the file.
+The heartbeat is not Claude's: `journeys queue next --wait --pid <session pid>` starts a small background process that writes `requests/.worker` every 30 seconds while that process is alive. Claude thinking for ten minutes is not a stall; the session closing is. With no heartbeat for 2 minutes, the page shows "No Claude session is listening" and the command to start one (`/journeys:work`). `done` is refused from a worker that no longer holds the claim; its draft goes to History as discarded.
 
 ### Drafts
 
@@ -464,6 +492,11 @@ A draft is a folder `.journeys/drafts/<id>/` with `draft.json`:
   - `{ "op": "remove", "file": …, "path": …, "base": … }`, `{ "op": "create-file", … }`, `{ "op": "delete-file", "base": <hash> }`.
 
 Paths address entities by key or id (`/steps/@open/action`, `/extensions/@offline`), never by array position, except `-` for append. Unrelated edits to the same file therefore do not collide.
+- `{ "op": "insert", "path": "/steps", "after": "pick", "value": { … } }` and `{ "op": "move", "path": "/steps/@pick", "after": "open" }` change order without replacing the whole list.
+- `add` and `insert` expect the id to be absent: a second draft adding the same id is stale.
+- Each op lists `refs`: the ids it relies on (`at`, `rejoin`, a screen, a state). An op whose ref is gone is stale even if its own target is unchanged.
+- Ops are in `groups`, each with a label ("Extension already", "Screen state view-only"). A group applies whole or not at all.
+- A draft lists the candidates it answers; if they are no longer open (decided, closed by a rule, gone), the draft says "nothing left to close" and stays acceptable.
 
 | Draft state | Means |
 |---|---|
@@ -471,17 +504,21 @@ Paths address entities by key or id (`/steps/@open/action`, `/extensions/@offlin
 | `stale` | some op's target changed (its `base` no longer matches, or its parent is gone) |
 | `accepted`, `rejected`, `replaced`, `discarded` | final; recorded in History |
 
-- **Accept**: re-checks every op at the click; applies them in order; writes the files; records the ops and their inverses in History; deletes the draft folder. The confirmation shows what it writes, the items it closes and the count changes, computed by deriving the model with and without the draft. Accept writes only the model, never derived data, and never commits.
-- **Stale**: shown amber, with the ops that no longer apply. Actions: Re-draft (a new request with the same scope; the stale draft is `replaced` when the new one lands), Accept the rest (apply only the ops that still apply), Reject. A draft becomes `ready` again if its targets are put back.
+- **Accept**: re-checks every op at the click; applies them in order; validates the result (no unknown references, the walk still runs) and refuses with the errors if it fails; writes the files; records the ops and their inverses in History; deletes the draft folder. The confirmation shows what it writes, the items it closes and the count changes, computed by deriving the model with and without the draft. Groups can be accepted one by one at any time; what is left stays a draft. A draft that creates several use cases (the first model after an interview) is accepted per use case. Accept writes only the model, never derived data, and never commits.
+- **Stale**: shown amber, with the groups that no longer apply. Actions: Re-draft (a new request with the same scope; the stale draft is `replaced` when the new one lands), Accept the rest (apply only the groups that still apply), Reject. A draft becomes `ready` again if its targets are put back.
+- Drafts are not edited. To change one: Revise, or accept it and edit in place.
 - **Reject**: optional reason; recorded in History with the whole draft; the item it answered stays open, carrying the reason.
 - **Revise**: a new request scoped to the draft; its answer replaces it.
-- **Undo**, from the toast after Accept or any time from History: applies the inverse ops if their targets are unchanged; otherwise it is refused, naming what changed since. Undoing an accept brings the draft back as `ready`, so the owner can edit it and accept again.
+- **Undo**, from the toast after Accept or any time from History: applies the inverse ops if their targets are unchanged and nothing accepted later refers to what they remove; otherwise it is refused, naming what changed since, with "Ask Claude to undo it". Undoing an accept brings the draft back as `ready`.
+- A draft with no request (from an interview, or typed into Claude Code) carries its own scope: the use cases and candidates it touches.
+
+**Accepted, not opened.** A use case accepted from a draft is marked "new from Claude" in the Use cases list until the owner opens it.
 
 The explorer shows a draft applied wherever it changes something: on the Map (blue dashed lane), in the Walkthrough (a draft scenario per extension it adds, with Accept, Revise and Reject), on the Screen and Object pages, and in the Inbox. A draft that changes main steps shows the changed main scenario as a draft scenario.
 
 ### Claude's side
 
-- CLI: `journeys queue` with `list`, `next --wait` (blocks until a request is queued, claims it, prints it), `done <id> [--draft <dir>] [--reply <text>]`, `fail <id> <message>`, `ask <id> <question>`, and `heartbeat` (run by the work loop).
+- CLI: `journeys queue` with `list`, `next --wait --pid <pid>` (blocks until a request is queued, claims it, prints it, and keeps the heartbeat for that process), `done <id> [--draft <dir>] [--reply <text>]`, `fail <id> <message>`, `ask <id> <question>`.
 - Skill and command: `/journeys:work` runs a loop: wait for the next request, do it with the existing skills' rules (author, interview, screens, beats), write the draft folder or a reply, mark the request done, repeat.
 - Claude writes the model only through drafts, inside and outside the queue: an interview ends with a draft of the model; "add an extension" typed into Claude Code produces a draft. Direct edits by Claude are possible but show as "Changed outside Journeys".
 
@@ -532,7 +569,7 @@ The mockups are the reference for layout and copy. Fixed rules:
 
 ## CLI and skills
 
-- `validate` and `status` learn the new model: errors for unknown references (goal, persona, actor, role, screen, state, object, transition, step id, use case in `include`, `continues` or `elsewhere`), bad `at`, `rejoin` or `when`; warnings for decisions on keys that are no longer candidates, transitions whose `from` disagrees with the walked state, rejoins that land on a step whose screen is not where the viewer was left, unreached states, uncaused transitions, goals with no use case, conditions with no scope. The old warnings about merging consecutive steps are dropped.
+- `validate` and `status` learn the new model: errors for unknown references (goal, persona, actor, role, screen, state, object, transition, step id, use case in `include`, `continues` or `elsewhere`), bad `at`, `rejoin` or `when`; warnings for decisions on keys that are no longer candidates, `answers` and `on` keys that are not derived, rules that match no candidate, a range or `repeat` whose ends are in the wrong order, a rejoin that goes backward, a scenario whose steps changed since the extension was last accepted, transitions whose `from` disagrees with the walked state, rejoins that land on a step whose screen is not where the viewer was left, unreached states, uncaused transitions, goals with no use case, conditions with no scope. The old warnings about merging consecutive steps are dropped.
 - `export --playwright`, `drift`, `results`, `check`: on each use case's main scenario. `check --shots` loads each reached state once.
 - `init` writes a minimal `project.json` and `use-cases/`.
 - `split` and `join` are removed, and so are `batch` and `build --compare`.
@@ -548,10 +585,11 @@ The mockups are the reference for layout and copy. Fixed rules:
 ## Testing
 
 - `node --test`, as today.
-- Model: scenario derivation (rejoin forward, back and resume, end, continues, nested, `after`, range, list and `*`, product-wide, include with `from`/`to`), the walk (instances, chained transitions, `from` omitted and disagreeing), candidates per kind and per question, status order, unreached and uncaused, Inbox keys and grouping, coverage numbers on the example.
+- Model: scenario derivation (rejoin forward, back, next and retry, end, continues, nested, `after`, range, list per member and `*`, product-wide, include with `from`/`to`, extension `start`), the walk (instances, chained transitions, self-transitions, `from` omitted and disagreeing), candidates per kind and per question, status order, unreached and uncaused, Inbox keys and grouping, coverage numbers on the example.
 - The stress-test models are kept as fixtures (`test/fixtures/stress/`); tests pin their candidate and unpredicted counts, so a change to the rule shows its effect.
 - Drafts: ops apply, stale per op, accept the rest, undo and redo, reject.
-- Queue: claim by rename, heartbeat and re-queue, cancel with a late draft.
+- Queue: claim by rename, heartbeat tied to a process, re-queue cap, `done` without the claim, cancel with a late draft.
+- Edit test: insert and reorder steps in a fixture; every decision, `answers` key and scenario either still holds or is reported by `validate`.
 - Server: edit endpoint (write, conflict, Origin check), SSE on change.
 - Explorer: the existing explorer tests ported to the new screens.
 - The rewritten example validates with no errors.
@@ -601,7 +639,43 @@ Candidates fell by 55–75% and the real share of open candidates rose (messenge
 | Whole-file drafts were stale by design | the mockup's own "Accepted 1b, next: 3b" was stale; any direct add to `project.json` staled every draft | Drafts as operations with per-op bases; Accept the rest |
 | Requests could hang; no reply without a draft; decisions not reversible; Inbox items with no exit | Journeys modelled in itself | Request table with heartbeat and claim-by-rename; replies; Reopen and "keep open"; Later; grouped Inbox; History |
 
-Still deferred: collections, several state sets on one object, the mode × command table, settings as an entity, concurrent steps. The use-case model fits transaction-shaped work well and the core edit-run loop of an IDE poorly; Journeys targets the former.
+**Round 3** (revision 3; the same products upgraded, Journeys itself, the small products, and the clinic brief modelled again by two new people).
+Prediction improved: unpredicted extensions fell to 7 of 78 (IDE, from 21), 11 of 73 (AI chat, from 31), 21 of 86 (messenger, from 30). The small products lost 40–60% of their words. The two new clinic modellers chose the same 9 use cases and the same appointment states. But candidates rose again (IDE 241 → 388; Journeys itself 158 → 249, real share of open 24% → 12%), from new sources.
+
+| Finding (revision 3) | Evidence | Change (revision 4) |
+|---|---|---|
+| Product-wide extensions sat open in every use case and answered nothing | `extension:crash` open in 10 use cases (IDE), 25 open (Journeys) | Handled where they apply; their first step answers in each use case; one scenario each |
+| Bound screen states came back where their object is absent | IDE Source states 29 → 56 candidates | A bound state asks its key only where the object is touched |
+| "Already there" asked every neighbour of a reversible object | 36 open, mostly noise (Journeys); 33 "not yet" (messenger) | "Not yet" only through timer, external or derived transitions; "already moved" for objects held from the start; never `none` |
+| Other people's actions on an object at rest were lost | 4 messenger extensions predicted in round 2, lost in round 3 (channel archived) | "While held" includes actor transitions another party takes elsewhere |
+| `silent:` missed the waits it was meant to catch | Claude → owner (Journeys); the other patient (both clinic models); waits behind notifications (AI chat) | After the last non-system party, whoever sat between; persona instances |
+| Session states multiplied across use cases | 98 session candidates, a quarter of all (IDE) | `mode` objects |
+| Included steps were asked again in the includer | 18 open (Journeys); 55 `elsewhere` decisions for a shared chat turn (AI chat) | Included steps raise nothing in the includer |
+| Undo, reopen and unshare were never asked | 4 unpredicted (Journeys) | "Takes it back" candidates |
+| Extensions could not start in another state | 14 of 15 remaining walk warnings (AI chat); both clinic models faked it | Extension `start` |
+| Edits moved meaning silently | 3 of 6 extension scenarios changed with no warning after an insert and a swap (IDE) | `rejoin: next / retry`; list `at` per member; `validate` reports moved paths, inverted ranges, dead `answers` keys, rules matching nothing |
+| "Predicted" was flattered by coincidence | 12 of 71 (IDE) | First-step match on end states only; declared variants counted apart |
+| An engine asked at every step | 35 `external:r@…` keys (IDE) | `askOnce` |
+| Modellers split on conditions | 52 vs 73 candidates on the same brief; offline closed by a rule against the guide | A condition checklist in the guide; rule vs product-wide extension clarified |
+| Heartbeat could not be written by a thinking model; re-queue without limit; `done` from a lost claim | Journeys modelled in itself | Heartbeat tied to the session process; 2 re-queues then failed; `done` needs the claim |
+| Drafts: no insert or move; `add` with no base; partial accepts broke dependencies; stale only by path | Journeys modelled in itself | `insert`, `move`, `refs`, `groups`; Accept validates |
+| "Changed outside" had no baseline; kept-open branches pinned rows; Later undefined; History in git conflicted | Journeys modelled in itself | `.serve-state.json`; kept open counted apart; Later per kind; History git-ignored |
+
+Revision 4's rule on the round-3 models, before decisions and rules (reference script `derive4.py`):
+
+| Model | Open, rev 3 rule | Open, rev 4 rule | Unpredicted, rev 3 → rev 4 |
+|---|---|---|---|
+| Messenger | 139 | 132 | 21 → 16 of 86 |
+| AI chat | 152 | 146 | 11 → 16 of 73 |
+| Clothing store | 217 | 193 | 13 → 13 of 91 |
+| Trip planner | 123 | 115 | 14 → 17 of 79 |
+| IDE (session marked `mode`) | 272 | 198 | 7 → 7 of 78 |
+| Journeys itself | 198 | 123 | 21 → 21 of 72 |
+| Clinic C / D | 24 / 30 | 23 / 38 | 7 / 8 → 9 / 8 |
+
+Unpredicted rises in three products because matching is now strict (end states only), not because questions were lost. The models were written to revision 3; they do not yet use `start`, `askOnce`, `mode`, `next` or persona instances, which revision 4 adds for them.
+
+Still deferred: collections, several state sets on one object, the full mode × command table, settings as an entity, concurrent steps, leaving an extension mid-step. The use-case model fits transaction-shaped work well and the core edit-run loop of an IDE less well; Journeys targets the former.
 
 ## Calls made in writing this (to confirm)
 
@@ -611,7 +685,7 @@ Still deferred: collections, several state sets on one object, the mode × comma
 - `screenState` is sent to previews; screen states share the screen's preview; previews declare which states they draw.
 - Personas and actors are separate.
 - Stable ids for steps and extensions; display numbers derived.
-- Requests are git-ignored; drafts, History and Later are not.
+- Requests, History and `.serve-state.json` are git-ignored (History is a local undo log; git is the durable record); drafts and Later are not.
 - Accept never commits.
 - `split` and `join` are dropped with the old formats.
 - (Decided by the owner) The git batch is dropped this round; comments stay.

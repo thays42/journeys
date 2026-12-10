@@ -1,0 +1,241 @@
+{
+  "id": "uc-reminders-01",
+  "title": "Be reminded before the visit",
+  "goal": "care",
+  "trigger": [
+    "Two days before a booked visit.",
+    "Two hours before a booked visit."
+  ],
+  "outcome": "The patient has been told twice and turns up, or changes the visit in time.",
+  "variants": {
+    "reason": [
+      "check-up",
+      "follow-up",
+      "telehealth"
+    ]
+  },
+  "start": {
+    "objects": {
+      "appointment": "booked"
+    }
+  },
+  "steps": [
+    {
+      "id": "two-days",
+      "actor": "clock",
+      "viewer": "patient",
+      "action": "Two days before the visit.",
+      "response": "SMS: \"Visit with Dr Lee, Thu 10:00. Tap to move or cancel; cancelling is free until Wed 10:00.\"",
+      "screen": "SMS",
+      "uses": [
+        "sms"
+      ],
+      "objects": [
+        "appointment"
+      ]
+    },
+    {
+      "id": "two-hours",
+      "action": "Two hours before the visit.",
+      "response": "SMS: \"Your visit with Dr Lee is at 10:00 today.\"",
+      "screen": "SMS",
+      "uses": [
+        "sms"
+      ],
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "booked",
+          "to": "within-24h"
+        }
+      ],
+      "note": "The appointment passed the 24-hour mark between the two reminders (timer)."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "telehealth",
+      "at": "two-hours",
+      "mode": "after",
+      "when": "The visit is a telehealth visit.",
+      "answers": [
+        "variant:reason:telehealth"
+      ],
+      "steps": [
+        {
+          "id": "v1",
+          "actor": "clock",
+          "viewer": "patient",
+          "action": "15 minutes before the visit.",
+          "response": "SMS and the app show a video link.",
+          "screen": "SMS",
+          "uses": [
+            "sms",
+            "video"
+          ]
+        },
+        {
+          "id": "v2",
+          "actor": "patient",
+          "action": "Tap the link.",
+          "response": "The video visit opens; the clinician joins.",
+          "screen": "Video visit",
+          "uses": [
+            "video"
+          ],
+          "views": [
+            {
+              "viewer": "clinician",
+              "surface": "web",
+              "screen": "Video visit"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "The visit starts by video."
+      }
+    },
+    {
+      "id": "booked-late",
+      "at": "two-days",
+      "when": "The visit was booked less than two days before.",
+      "steps": [
+        {
+          "id": "b1",
+          "actor": "system",
+          "viewer": "patient",
+          "action": "Skip the two-day reminder.",
+          "response": "Only the booking confirmation was sent.",
+          "screen": "SMS"
+        }
+      ],
+      "end": {
+        "rejoin": "two-hours"
+      },
+      "answers": [
+        "object:appointment:within-24h"
+      ]
+    },
+    {
+      "id": "changed",
+      "at": "two-days..two-hours",
+      "when": "The visit was cancelled or moved before a reminder is due.",
+      "steps": [
+        {
+          "id": "c1",
+          "actor": "system",
+          "viewer": "patient",
+          "action": "Drop the reminders for the old time.",
+          "response": "No reminder for a cancelled visit; a moved visit gets reminders for its new time.",
+          "screen": "SMS"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "No wrong reminder is sent."
+      },
+      "answers": [
+        "object:appointment:cancelled"
+      ]
+    },
+    {
+      "id": "link-fails",
+      "at": "v1",
+      "when": "The video provider cannot make a link.",
+      "steps": [
+        {
+          "id": "lf1",
+          "actor": "clock",
+          "viewer": "patient",
+          "action": "15 minutes before the visit.",
+          "response": "SMS: \"We could not set up the video. The clinic will call you.\" Front desk sees the visit flagged.",
+          "screen": "SMS",
+          "uses": [
+            "sms"
+          ],
+          "views": [
+            {
+              "viewer": "frontdesk",
+              "surface": "web",
+              "screen": "Day schedule"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No video visit; the clinic phones the patient."
+      }
+    },
+    {
+      "id": "no-text",
+      "at": "two-days..two-hours",
+      "when": "The patient has no mobile number, or has opted out of SMS.",
+      "on": "condition:no-mobile",
+      "steps": [
+        {
+          "id": "nt1",
+          "actor": "clock",
+          "viewer": "patient",
+          "action": "A reminder is due.",
+          "response": "The reminder is shown in the app (and emailed if an address is on file); no SMS.",
+          "screen": "My appointments"
+        }
+      ],
+      "end": {
+        "rejoin": "resume"
+      }
+    },
+    {
+      "id": "undelivered",
+      "at": "two-days..two-hours",
+      "when": "The SMS gateway reports the message as not delivered.",
+      "answers": [
+        "external:sms@two-days",
+        "external:sms@two-hours"
+      ],
+      "steps": [
+        {
+          "id": "u1",
+          "actor": "system",
+          "viewer": "patient",
+          "action": "Retry once after 10 minutes.",
+          "response": "If it fails again, the visit is flagged \"reminder not delivered\" for front desk.",
+          "screen": "SMS",
+          "uses": [
+            "sms"
+          ],
+          "views": [
+            {
+              "viewer": "frontdesk",
+              "surface": "web",
+              "screen": "Day schedule"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "resume"
+      }
+    }
+  ],
+  "decisions": {
+    "condition:offline": {
+      "decision": "not-applicable",
+      "reason": "Reminders arrive by SMS and do not need the app online.",
+      "by": "owner"
+    },
+    "variant:reason:follow-up": {
+      "decision": "not-applicable",
+      "reason": "A follow-up gets the same reminders as a check-up.",
+      "by": "owner"
+    },
+    "object:appointment:none": {
+      "decision": "not-applicable",
+      "reason": "No appointment, no reminders.",
+      "by": "owner"
+    }
+  }
+}

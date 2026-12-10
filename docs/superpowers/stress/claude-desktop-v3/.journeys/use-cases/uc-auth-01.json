@@ -1,0 +1,216 @@
+{
+  "id": "uc-auth-01",
+  "title": "Sign in on a new laptop",
+  "goal": "answer",
+  "personas": [
+    "nina",
+    "tom"
+  ],
+  "group": "auth",
+  "status": "wanted",
+  "trigger": "New laptop, app just installed.",
+  "outcome": "Signed in, with her conversations in the sidebar.",
+  "frequency": {
+    "cadence": "rarely",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Open the app and type her email.",
+      "response": "\"Check your email.\"",
+      "surface": "desktop",
+      "screen": "Sign in",
+      "screenState": "start",
+      "ends": {
+        "screen": "Sign in",
+        "screenState": "code-sent"
+      },
+      "id": "s1",
+      "inputs": [
+        "email"
+      ]
+    },
+    {
+      "actor": "nina",
+      "action": "Click the link in the email.",
+      "response": "The browser asks to open the app.",
+      "surface": "desktop",
+      "screen": "Sign in",
+      "screenState": "code-sent",
+      "note": "The email and the browser page are not screens of ours.",
+      "ends": {
+        "screen": "Sign in",
+        "screenState": "browser-handoff"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "system",
+      "action": "The app is signed in.",
+      "response": "Recent conversations load.",
+      "surface": "desktop",
+      "screen": "Sidebar",
+      "screenState": "recents",
+      "viewer": "nina",
+      "id": "s3"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "sso",
+      "at": "s1",
+      "when": "Tom's organisation requires single sign-on.",
+      "steps": [
+        {
+          "actor": "tom",
+          "action": "Type his email.",
+          "response": "The browser opens his company's sign-in page.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "start",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "sso"
+          },
+          "id": "sso-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s2"
+      }
+    },
+    {
+      "id": "on-phone",
+      "at": "s2",
+      "when": "She opens the email on her phone.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Tap the link on the phone.",
+          "response": "The phone's browser signs in; the laptop still waits. She types the 6-digit code from the email instead.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "code-sent",
+          "id": "on-phone-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      }
+    },
+    {
+      "id": "expired",
+      "at": "s2",
+      "when": "The code has expired.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click the link.",
+          "response": "\"This link has expired.\" Send a new one.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "code-sent",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "error"
+          },
+          "id": "expired-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s1"
+      },
+      "answers": [
+        "screen:Sign in:error"
+      ]
+    },
+    {
+      "id": "wrong-account",
+      "at": "s2",
+      "when": "The browser is signed in to a different account.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click the link.",
+          "response": "\"You're signed in as leo@…. Continue or switch?\"",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "code-sent",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "wrong-account"
+          },
+          "id": "wrong-account-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s2"
+      },
+      "answers": [
+        "screen:Sign in:wrong-account"
+      ]
+    },
+    {
+      "id": "choose-org",
+      "at": "s3",
+      "when": "Her email belongs to a personal account and an organisation.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Choose which to use.",
+          "response": "The sidebar shows that account's conversations only.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "browser-handoff",
+          "ends": {
+            "screen": "Sign in",
+            "screenState": "choose-org"
+          },
+          "id": "choose-org-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "screen:Sign in:choose-org"
+      ]
+    },
+    {
+      "id": "first-time",
+      "at": "s3",
+      "when": "First ever sign-in: no conversations.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The app opens.",
+          "response": "An empty sidebar and a new chat.",
+          "surface": "desktop",
+          "screen": "Sidebar",
+          "screenState": "empty",
+          "id": "first-time-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Signed in, nothing to show."
+      },
+      "answers": [
+        "screen:Sidebar:empty"
+      ]
+    }
+  ],
+  "decisions": {
+    "screen:Sidebar:running-elsewhere": {
+      "decision": "not-applicable",
+      "reason": "Nothing runs at first sign-in.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {},
+    "conditions": []
+  }
+}

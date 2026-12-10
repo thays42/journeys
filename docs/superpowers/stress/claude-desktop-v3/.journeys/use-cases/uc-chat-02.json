@@ -1,0 +1,323 @@
+{
+  "id": "uc-chat-02",
+  "title": "Rewrite an earlier prompt and compare the two answers",
+  "goal": "answer",
+  "personas": [
+    "nina"
+  ],
+  "group": "chat",
+  "status": "wanted",
+  "trigger": "Three turns in, she sees her second prompt sent the assistant the wrong way.",
+  "outcome": "Two branches exist; she carries on in the better one.",
+  "frequency": {
+    "cadence": "weekly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "nina",
+      "action": "Hover the second prompt and click Edit.",
+      "response": "The prompt becomes an editor in place.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "complete",
+      "objects": [
+        "conversation",
+        "response"
+      ],
+      "ends": {
+        "screen": "Composer",
+        "screenState": "editing-earlier"
+      },
+      "id": "s1"
+    },
+    {
+      "actor": "nina",
+      "action": "Change the text and save.",
+      "response": "Everything below that prompt is replaced; a new answer streams; \"2 / 2\" with arrows appears by the prompt.",
+      "surface": "desktop",
+      "screen": "Composer",
+      "screenState": "editing-earlier",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "complete",
+          "to": "superseded"
+        },
+        {
+          "object": "response#new",
+          "from": "none",
+          "to": "thinking"
+        },
+        {
+          "object": "response#new",
+          "from": "thinking",
+          "to": "streaming"
+        }
+      ],
+      "note": "Two later responses are superseded at once and one new one starts: three instances of one object in one step. Revision 2 has no instance names.",
+      "ends": {
+        "screen": "Chat",
+        "screenState": "streaming"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "assistant",
+      "action": "The new answer finishes.",
+      "response": "The branch marker stays.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "branched",
+      "transitions": [
+        {
+          "object": "response#new",
+          "from": "streaming",
+          "to": "complete"
+        }
+      ],
+      "viewer": "nina",
+      "id": "s3"
+    },
+    {
+      "actor": "nina",
+      "action": "Click the left arrow.",
+      "response": "The old prompt and all the turns that followed it are back.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "branched",
+      "transitions": [
+        {
+          "object": "response",
+          "from": "superseded",
+          "to": "complete"
+        }
+      ],
+      "id": "s4"
+    },
+    {
+      "actor": "nina",
+      "action": "Flip to the branch she prefers and carry on.",
+      "response": "The next prompt is added to that branch only.",
+      "surface": "desktop",
+      "screen": "Chat",
+      "screenState": "branched",
+      "ends": {
+        "screen": "Chat",
+        "screenState": "streaming"
+      },
+      "id": "s5",
+      "uses": [
+        "assistant"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "retry-instead",
+      "at": "s1",
+      "when": "She wants a different answer to the same prompt.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Click Retry under the answer instead.",
+          "response": "A sibling answer streams; the marker is on the answer, not the prompt.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "complete",
+          "transitions": [
+            {
+              "object": "response",
+              "from": "complete",
+              "to": "superseded"
+            },
+            {
+              "object": "response#new",
+              "from": "none",
+              "to": "thinking"
+            },
+            {
+              "object": "response#new",
+              "from": "thinking",
+              "to": "streaming"
+            }
+          ],
+          "ends": {
+            "screen": "Chat",
+            "screenState": "streaming"
+          },
+          "id": "retry-instead-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      }
+    },
+    {
+      "id": "side-effect",
+      "at": "s2",
+      "when": "The old branch had created a calendar event through a connector.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The new branch starts clean.",
+          "response": "The event still exists in the calendar; nothing in the new branch says so.",
+          "surface": "desktop",
+          "screen": "Chat",
+          "screenState": "streaming",
+          "objects": [
+            "tool-call"
+          ],
+          "viewer": "nina",
+          "id": "side-effect-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "mode": "after"
+    },
+    {
+      "id": "artifact",
+      "at": "s2",
+      "when": "The turns below had built an artifact up to version 4.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The artifact panel follows the branch.",
+          "response": "It shows version 1 again; versions 2 to 4 are only reachable from the old branch.",
+          "surface": "desktop",
+          "screen": "Artifact panel",
+          "screenState": "versions",
+          "objects": [
+            "artifact"
+          ],
+          "viewer": "nina",
+          "id": "artifact-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "object:artifact:rendered"
+      ],
+      "mode": "after"
+    },
+    {
+      "id": "no-allowance",
+      "at": "s2",
+      "when": "Her allowance runs out as she saves.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Save.",
+          "response": "The edit is kept as a new branch with no answer; Send is disabled.",
+          "surface": "desktop",
+          "screen": "Composer",
+          "screenState": "editing-earlier",
+          "ends": {
+            "screen": "Composer",
+            "screenState": "disabled-limit"
+          },
+          "id": "no-allowance-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "A branch with a prompt and no answer."
+      },
+      "on": "condition:allowance=exhausted"
+    },
+    {
+      "id": "on-phone",
+      "at": "s4",
+      "when": "She opens the conversation on her phone.",
+      "steps": [
+        {
+          "actor": "nina",
+          "action": "Open the chat on the phone.",
+          "response": "The phone shows the latest branch, whichever one she left selected on the desktop.",
+          "surface": "mobile",
+          "screen": "M Chat",
+          "screenState": "complete",
+          "id": "on-phone-1"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Branch selection is per device."
+      },
+      "mode": "after"
+    }
+  ],
+  "decisions": {
+    "object:response:awaiting-tool": {
+      "decision": "elsewhere",
+      "useCase": "uc-tool-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:stopped": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:errored": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:response:cut-off": {
+      "decision": "elsewhere",
+      "useCase": "uc-limit-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:thinking": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:length-warning": {
+      "decision": "elsewhere",
+      "useCase": "uc-chat-01",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Chat:tool-running": {
+      "decision": "elsewhere",
+      "useCase": "uc-tool-01",
+      "by": "owner",
+      "round": 3
+    },
+    "object:conversation:new": {
+      "decision": "not-applicable",
+      "reason": "A conversation with a second prompt is not new.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Composer:attachment-rejected": {
+      "decision": "not-applicable",
+      "reason": "No new file when editing.",
+      "by": "owner",
+      "round": 3
+    },
+    "screen:Composer:uploading": {
+      "decision": "not-applicable",
+      "reason": "No new file when editing.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "conversation": "active",
+      "response": "complete"
+    },
+    "conditions": []
+  }
+}

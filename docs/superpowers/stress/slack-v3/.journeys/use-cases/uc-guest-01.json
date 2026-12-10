@@ -1,0 +1,400 @@
+{
+  "id": "uc-guest-01",
+  "title": "Give a contractor access to one channel",
+  "goal": "partner",
+  "personas": [
+    "raj",
+    "gwen"
+  ],
+  "group": "guest",
+  "status": "wanted",
+  "trigger": "Gwen starts a four-week design contract.",
+  "outcome": "Gwen works in #design-review and nowhere else; her access ends by itself.",
+  "frequency": {
+    "cadence": "monthly",
+    "unconfirmed": true
+  },
+  "steps": [
+    {
+      "actor": "raj",
+      "action": "Invite people, choose Guest, one channel, #design-review, expires in 30 days.",
+      "response": "The form shows what a single-channel guest can and cannot do.",
+      "surface": "desktop",
+      "screen": "Invite people",
+      "screenState": "form",
+      "objects": [
+        "account",
+        "membership"
+      ],
+      "requires": "admin",
+      "ends": {
+        "screen": "Invite people",
+        "screenState": "guest-options"
+      },
+      "id": "s1",
+      "inputs": [
+        "email",
+        "expiry"
+      ]
+    },
+    {
+      "actor": "raj",
+      "action": "Send.",
+      "response": "\"Invite sent to gwen@studio.com.\"",
+      "surface": "desktop",
+      "screen": "Invite people",
+      "screenState": "guest-options",
+      "transitions": [
+        {
+          "object": "account",
+          "from": "none",
+          "to": "invited"
+        },
+        {
+          "object": "membership",
+          "from": "none",
+          "to": "invited"
+        }
+      ],
+      "ends": {
+        "screen": "Invite people",
+        "screenState": "sent"
+      },
+      "id": "s2"
+    },
+    {
+      "actor": "gwen",
+      "action": "Open the email, click Join, set a name and password.",
+      "response": "She lands in #design-review.",
+      "surface": "desktop",
+      "screen": "Sign in",
+      "screenState": "default",
+      "transitions": [
+        {
+          "object": "account",
+          "from": "invited",
+          "to": "active"
+        },
+        {
+          "object": "membership",
+          "from": "invited",
+          "to": "member"
+        }
+      ],
+      "ends": {
+        "screen": "Sign in",
+        "screenState": "create-account"
+      },
+      "id": "s3"
+    },
+    {
+      "actor": "gwen",
+      "action": "Look around and post a hello.",
+      "response": "One channel in the sidebar; no channel browser; her name carries a guest mark.",
+      "surface": "desktop",
+      "screen": "Channel",
+      "screenState": "messages",
+      "objects": [
+        "message",
+        "channel"
+      ],
+      "transitions": [
+        {
+          "object": "message",
+          "from": "none",
+          "to": "draft"
+        },
+        {
+          "object": "message",
+          "from": "draft",
+          "to": "sending"
+        },
+        {
+          "object": "message",
+          "from": "sending",
+          "to": "sent"
+        }
+      ],
+      "ends": {
+        "screen": "Sidebar",
+        "screenState": "guest-limited"
+      },
+      "id": "s4"
+    },
+    {
+      "actor": "clock",
+      "action": "Thirty days later the account is deactivated.",
+      "response": "Gwen is signed out everywhere; her messages stay.",
+      "surface": null,
+      "objects": [
+        "account"
+      ],
+      "transitions": [
+        {
+          "object": "account",
+          "from": "active",
+          "to": "deactivated"
+        }
+      ],
+      "viewer": "gwen",
+      "id": "s5"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "free-plan",
+      "at": "s1",
+      "when": "The workspace is on the free plan.",
+      "steps": [
+        {
+          "actor": "raj",
+          "action": "Choose Guest.",
+          "response": "Guests need a paid plan.",
+          "surface": "desktop",
+          "screen": "Invite people",
+          "screenState": "form",
+          "ends": {
+            "screen": "Invite people",
+            "screenState": "plan-upsell"
+          },
+          "id": "free-plan-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No guest account."
+      },
+      "on": "condition:plan=free"
+    },
+    {
+      "id": "member-invites",
+      "at": "s1",
+      "when": "Maya, not an admin, starts the invite.",
+      "steps": [
+        {
+          "actor": "maya",
+          "action": "Fill the same form.",
+          "response": "\"Your request goes to an admin.\"",
+          "surface": "desktop",
+          "screen": "Invite people",
+          "screenState": "form",
+          "ends": {
+            "screen": "Invite people",
+            "screenState": "needs-approval"
+          },
+          "id": "member-invites-1"
+        },
+        {
+          "actor": "raj",
+          "action": "Approve it.",
+          "response": "The invite is sent.",
+          "surface": "desktop",
+          "screen": "Admin: Approvals",
+          "screenState": "pending",
+          "transitions": [
+            {
+              "object": "account",
+              "from": "none",
+              "to": "invited"
+            },
+            {
+              "object": "membership",
+              "from": "none",
+              "to": "invited"
+            }
+          ],
+          "requires": "admin",
+          "ends": {
+            "screen": "Admin: Approvals",
+            "screenState": "approved"
+          },
+          "id": "member-invites-2"
+        }
+      ],
+      "end": {
+        "rejoin": "s3"
+      },
+      "answers": [
+        "permission:admin@s1"
+      ]
+    },
+    {
+      "id": "has-account",
+      "at": "s3",
+      "when": "Gwen's email already has an account in another workspace.",
+      "steps": [
+        {
+          "actor": "gwen",
+          "action": "Click Join.",
+          "response": "She signs in with the existing account and is added as a guest.",
+          "surface": "desktop",
+          "screen": "Sign in",
+          "screenState": "default",
+          "transitions": [
+            {
+              "object": "account",
+              "from": "invited",
+              "to": "active"
+            },
+            {
+              "object": "membership",
+              "from": "invited",
+              "to": "member"
+            }
+          ],
+          "id": "has-account-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      }
+    },
+    {
+      "id": "mentions-outsider",
+      "at": "s4",
+      "when": "Gwen mentions Maya, who is not in the channel.",
+      "steps": [
+        {
+          "actor": "gwen",
+          "action": "Type @Maya and send.",
+          "response": "\"Maya is not in this channel.\" No Invite option: guests cannot invite.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "ends": {
+            "screen": "Composer",
+            "screenState": "not-in-channel-warning"
+          },
+          "id": "mentions-outsider-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      },
+      "answers": [
+        "screen:Composer:not-in-channel-warning"
+      ]
+    },
+    {
+      "id": "searches",
+      "at": "s4",
+      "when": "Gwen searches for the brief.",
+      "steps": [
+        {
+          "actor": "gwen",
+          "action": "Search \"brief\".",
+          "response": "Results come from #design-review only; nothing says other results exist.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "messages",
+          "ends": {
+            "screen": "Search",
+            "screenState": "results"
+          },
+          "id": "searches-1"
+        }
+      ],
+      "end": {
+        "rejoin": "s4"
+      }
+    },
+    {
+      "id": "extended",
+      "at": "s5",
+      "when": "Three days before expiry Raj extends.",
+      "steps": [
+        {
+          "actor": "clock",
+          "action": "Raj gets a warning email.",
+          "response": "\"Gwen's access ends in 3 days.\"",
+          "surface": "email",
+          "screen": "Email",
+          "screenState": "expiry-warning",
+          "viewer": "raj",
+          "id": "extended-1"
+        },
+        {
+          "actor": "raj",
+          "action": "Open Admin: Members, set a new date.",
+          "response": "Gwen's access carries on.",
+          "surface": "desktop",
+          "screen": "Admin: Members",
+          "screenState": "list",
+          "id": "extended-2"
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Extended."
+      }
+    },
+    {
+      "id": "channel-archived",
+      "at": "s5",
+      "when": "The channel is archived before the 30 days are up.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "Gwen has no channel left.",
+          "response": "Her sidebar is empty; she can read the archived channel.",
+          "surface": "desktop",
+          "screen": "Channel",
+          "screenState": "archived",
+          "objects": [
+            "channel"
+          ],
+          "viewer": "gwen",
+          "id": "channel-archived-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Guest with nowhere to post."
+      },
+      "answers": [
+        "object:channel:archived"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:account:away": {
+      "decision": "not-applicable",
+      "reason": "Presence does not matter here.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:account:dnd": {
+      "decision": "not-applicable",
+      "reason": "Presence does not matter here.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:membership:pending-approval": {
+      "decision": "not-applicable",
+      "reason": "Guests are not approved by a second admin.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:message:scheduled": {
+      "decision": "not-applicable",
+      "reason": "Same path.",
+      "by": "owner",
+      "round": 3
+    },
+    "object:message:sent": {
+      "decision": "not-applicable",
+      "reason": "No direct-send here.",
+      "by": "owner",
+      "round": 3
+    }
+  },
+  "start": {
+    "objects": {
+      "account": "none",
+      "membership": "none",
+      "message": "none",
+      "channel": "public"
+    },
+    "conditions": []
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "id": "uc-booking-02",
+  "title": "Reschedule an appointment",
+  "goal": "get-seen",
+  "trigger": "Something came up at the booked time.",
+  "outcome": "The same appointment at a new time; the old time is open for others.",
+  "start": {
+    "objects": {
+      "appointment": "booked",
+      "slot#old": "full",
+      "slot#new": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "action": "Open the appointment from My appointments.",
+      "response": "The appointment shows clinician, time and reason.",
+      "screen": "My appointments",
+      "objects": [
+        "appointment"
+      ],
+      "ends": {
+        "screen": "Appointment"
+      }
+    },
+    {
+      "id": "start",
+      "action": "Tap Reschedule.",
+      "response": "Open times with the same clinician are listed.",
+      "ends": {
+        "screen": "Find a time"
+      }
+    },
+    {
+      "id": "pick",
+      "action": "Pick a new time.",
+      "response": "A summary shows the old time and the new one.",
+      "objects": [
+        "slot#new"
+      ],
+      "ends": {
+        "screen": "Confirm booking"
+      }
+    },
+    {
+      "id": "confirm",
+      "action": "Confirm.",
+      "response": "The appointment moves to the new time, the old time opens for others, and reminders follow the new time.",
+      "transitions": [
+        {
+          "object": "appointment",
+          "from": "booked",
+          "to": "booked"
+        },
+        {
+          "object": "slot#new",
+          "from": "open",
+          "to": "full"
+        },
+        {
+          "object": "slot#old",
+          "from": "full",
+          "to": "open"
+        }
+      ],
+      "ends": {
+        "screen": "My appointments"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-times",
+      "at": "start",
+      "when": "The clinician has no other open times.",
+      "steps": [
+        {
+          "id": "n1",
+          "action": "Tap Reschedule.",
+          "response": "No open times are listed; the appointment stays as it is.",
+          "screen": "Appointment",
+          "ends": {
+            "screen": "Find a time",
+            "screenState": "none"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not moved; the appointment is unchanged."
+      }
+    },
+    {
+      "id": "full",
+      "at": "pick",
+      "when": "The time Pat wants is full.",
+      "steps": [
+        {
+          "id": "w1",
+          "action": "Tap the time marked Full.",
+          "response": "Pat can join its waitlist and keep the current appointment meanwhile.",
+          "screen": "Find a time",
+          "screenState": "full"
+        }
+      ],
+      "end": {
+        "continues": "uc-waitlist-01",
+        "text": "Pat keeps the appointment and waits for the fuller time."
+      }
+    },
+    {
+      "id": "taken",
+      "at": "confirm",
+      "when": "Someone else books the new time while Pat is on the summary.",
+      "steps": [
+        {
+          "id": "k1",
+          "action": "Confirm.",
+          "response": "Pat is told the time was just taken; the appointment is unchanged.",
+          "screen": "Confirm booking",
+          "screenState": "taken",
+          "ends": {
+            "screen": "Find a time"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "pick"
+      }
+    }
+  ],
+  "decisions": {
+    "object:appointment:cancelled": {
+      "decision": "elsewhere",
+      "useCase": "uc-booking-03",
+      "by": "owner"
+    },
+    "object:slot:open": {
+      "decision": "not-applicable",
+      "reason": "The old time is full because this appointment holds it; it cannot be open before the move.",
+      "by": "owner"
+    }
+  }
+}

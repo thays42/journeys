@@ -1,0 +1,204 @@
+{
+  "id": "uc-booking-01",
+  "title": "Book an appointment",
+  "goal": "care",
+  "trigger": "The patient needs to see a clinician.",
+  "outcome": "The visit is booked with the chosen clinician; the time is no longer offered to others.",
+  "variants": {
+    "reason": [
+      "check-up",
+      "follow-up",
+      "telehealth"
+    ]
+  },
+  "start": {
+    "objects": {
+      "appointment": "none",
+      "slot": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "start",
+      "actor": "patient",
+      "action": "Open the app, tap Book.",
+      "response": "Clinicians and visit reasons are listed.",
+      "screen": "My appointments",
+      "ends": {
+        "screen": "New booking"
+      }
+    },
+    {
+      "id": "choose",
+      "action": "Pick a clinician and the reason: check-up.",
+      "response": "The clinician's open times for the next two weeks are shown.",
+      "screen": "New booking",
+      "ends": {
+        "screen": "Find a time"
+      }
+    },
+    {
+      "id": "pick",
+      "action": "Pick a time.",
+      "response": "A summary: clinician, reason, time, and the rule that cancelling within 24 hours costs $40.",
+      "screen": "Find a time",
+      "objects": [
+        "slot"
+      ],
+      "ends": {
+        "screen": "Confirm booking"
+      }
+    },
+    {
+      "id": "confirm",
+      "action": "Tap Confirm.",
+      "response": "The appointment is booked and shown; a confirmation SMS is sent; the clinic will check the insurance.",
+      "screen": "Confirm booking",
+      "uses": [
+        "sms"
+      ],
+      "transitions": [
+        {
+          "object": "slot",
+          "from": "open",
+          "to": "full"
+        },
+        {
+          "object": "appointment",
+          "from": "none",
+          "to": "booked"
+        }
+      ],
+      "ends": {
+        "screen": "Appointment"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "telehealth",
+      "at": "choose",
+      "when": "The reason is telehealth.",
+      "answers": [
+        "variant:reason:telehealth"
+      ],
+      "steps": [
+        {
+          "id": "t1",
+          "actor": "patient",
+          "action": "Pick a clinician and the reason: telehealth.",
+          "response": "Only times the clinician offers by video are shown, with a note that the video link arrives 15 minutes before.",
+          "screen": "New booking",
+          "ends": {
+            "screen": "Find a time"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "pick"
+      }
+    },
+    {
+      "id": "none-free",
+      "at": "choose",
+      "when": "The clinician has no open times in the next two weeks.",
+      "steps": [
+        {
+          "id": "n1",
+          "actor": "patient",
+          "action": "Pick a clinician and a reason.",
+          "response": "\"No open times\"; other clinicians with open times are suggested.",
+          "screen": "New booking",
+          "ends": {
+            "screen": "Find a time",
+            "screenState": "none-free"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "choose"
+      }
+    },
+    {
+      "id": "full",
+      "at": "pick",
+      "when": "The time the patient wants is full.",
+      "on": "object:slot:full",
+      "steps": [
+        {
+          "id": "f1",
+          "actor": "patient",
+          "action": "Tap a full time.",
+          "response": "\"This time is full. Join the waitlist?\"",
+          "screen": "Find a time",
+          "screenState": "full",
+          "objects": [
+            "slot"
+          ]
+        }
+      ],
+      "end": {
+        "continues": "uc-waitlist-01",
+        "text": "Carries on as a waitlist request."
+      }
+    },
+    {
+      "id": "taken",
+      "at": "confirm",
+      "when": "Someone else books the time while the patient reads the summary.",
+      "steps": [
+        {
+          "id": "k1",
+          "actor": "patient",
+          "action": "Tap Confirm.",
+          "response": "\"That time was just taken\"; nothing is booked.",
+          "screen": "Confirm booking",
+          "ends": {
+            "screen": "Confirm booking",
+            "screenState": "slot-taken"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "pick"
+      }
+    },
+    {
+      "id": "same-day",
+      "at": "confirm",
+      "when": "The time is less than 24 hours away.",
+      "steps": [
+        {
+          "id": "d1",
+          "actor": "patient",
+          "action": "Tap Confirm.",
+          "response": "Booked, with a warning that cancelling this visit will cost $40 from now.",
+          "screen": "Confirm booking",
+          "uses": [
+            "sms"
+          ],
+          "transitions": [
+            {
+              "object": "slot",
+              "from": "open",
+              "to": "full"
+            },
+            {
+              "object": "appointment",
+              "from": "none",
+              "to": "within-24h"
+            }
+          ],
+          "ends": {
+            "screen": "Appointment",
+            "screenState": "within-24h"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Booked inside the fee window."
+      }
+    }
+  ]
+}

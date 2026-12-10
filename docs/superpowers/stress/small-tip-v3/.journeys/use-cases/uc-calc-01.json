@@ -1,0 +1,20 @@
+{
+  "id": "uc-calc-01",
+  "title": "Split a bill with a tip",
+  "steps": [
+    { "action": "Type the bill total: 86.40.", "response": "Tip and total appear at the remembered 18%.",
+      "screen": "Calculator", "inputs": ["bill"] },
+    { "action": "Pick 20%.", "response": "Tip 17.28, total 103.68. 20% is remembered for next time." },
+    { "action": "Set people to 4.", "response": "Each pays 25.92.", "inputs": ["people"] },
+    { "action": "Turn on Round up.", "response": "Each pays 26.00; total 104.00; the tip is now 20.4%." }
+  ],
+  "extensions": [
+    { "id": "bad-bill", "at": "s1", "when": "The bill is empty, zero, or not a number (\"86,40\", \"abc\").",
+      "answers": ["input:bill@s1"],
+      "steps": [ { "action": "Type 86,40.", "response": "The comma is read as a decimal point: 86.40. Letters are refused as typed." } ],
+      "end": { "rejoin": "s2" } },
+    { "id": "first-visit", "at": "s1", "when": "First visit: no tip % is remembered.",
+      "steps": [ { "action": "Type the bill total.", "response": "Tip and total appear at 15%." } ],
+      "end": { "rejoin": "s2" } }
+  ]
+}

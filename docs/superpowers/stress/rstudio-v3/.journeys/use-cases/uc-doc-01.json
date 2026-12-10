@@ -1,0 +1,535 @@
+{
+  "id": "uc-doc-01",
+  "title": "Render a Quarto report to HTML and PDF",
+  "goal": "report",
+  "personas": [
+    "ana"
+  ],
+  "group": "doc",
+  "status": "exists",
+  "origin": "public knowledge",
+  "trigger": "The analysis is done and the manager wants a PDF.",
+  "outcome": "report.html and report.pdf exist and show the current results.",
+  "frequency": {
+    "cadence": "weekly",
+    "by": "claude",
+    "reviewed": false
+  },
+  "steps": [
+    {
+      "actor": "ana",
+      "action": "Open report.qmd and run one chunk with its green arrow.",
+      "response": "The chunk's output appears under it, inside the editor.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script",
+        "session"
+      ],
+      "transitions": [
+        {
+          "object": "session",
+          "from": "idle",
+          "to": "busy"
+        },
+        {
+          "object": "session",
+          "from": "busy",
+          "to": "idle"
+        }
+      ],
+      "ends": {
+        "screen": "Source",
+        "screenState": "chunk-output"
+      },
+      "id": "chunk",
+      "uses": [
+        "r"
+      ]
+    },
+    {
+      "actor": "ana",
+      "action": "Click Render.",
+      "response": "The file is saved and a render starts in a new R process; the Render tab streams its progress.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "script",
+        "render"
+      ],
+      "transitions": [
+        {
+          "object": "script",
+          "to": "saved"
+        },
+        {
+          "object": "render",
+          "to": "running"
+        }
+      ],
+      "note": "The render is created here (start.objects says render: null). `from` is omitted because extensions 3a and 3b rejoin this step with the render in state failed.",
+      "ends": {
+        "screen": "Render",
+        "screenState": "running"
+      },
+      "id": "render"
+    },
+    {
+      "actor": "quarto",
+      "action": "The render finishes.",
+      "response": "The Viewer pane shows the HTML.",
+      "surface": "desktop",
+      "screen": "Viewer",
+      "screenState": "html",
+      "objects": [
+        "render"
+      ],
+      "transitions": [
+        {
+          "object": "render",
+          "from": "running",
+          "to": "succeeded"
+        }
+      ],
+      "id": "html"
+    },
+    {
+      "actor": "ana",
+      "action": "Pick Render PDF from the Render menu.",
+      "response": "A second render starts.",
+      "surface": "desktop",
+      "screen": "Source",
+      "objects": [
+        "render"
+      ],
+      "transitions": [
+        {
+          "object": "render",
+          "to": "running"
+        }
+      ],
+      "ends": {
+        "screen": "Render",
+        "screenState": "running"
+      },
+      "id": "render-pdf"
+    },
+    {
+      "actor": "quarto",
+      "action": "The render finishes.",
+      "response": "The PDF opens.",
+      "surface": "desktop",
+      "screen": "Viewer",
+      "screenState": "pdf",
+      "objects": [
+        "render"
+      ],
+      "transitions": [
+        {
+          "object": "render",
+          "from": "running",
+          "to": "succeeded"
+        }
+      ],
+      "id": "pdf"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "chunk-error",
+      "at": [
+        "html",
+        "pdf"
+      ],
+      "when": "A chunk throws an error during the render.",
+      "steps": [
+        {
+          "actor": "quarto",
+          "action": "The Render tab shows the error and the chunk's line range in red.",
+          "surface": "desktop",
+          "screen": "Render",
+          "screenState": "failed",
+          "objects": [
+            "render"
+          ],
+          "transitions": [
+            {
+              "object": "render",
+              "from": "running",
+              "to": "failed"
+            }
+          ],
+          "id": "chunk-error-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Click the line link, fix the chunk.",
+          "response": "The editor is at the chunk.",
+          "surface": "desktop",
+          "screen": "Render",
+          "objects": [
+            "script"
+          ],
+          "transitions": [
+            {
+              "object": "script",
+              "from": "saved",
+              "to": "unsaved"
+            }
+          ],
+          "screenState": "failed",
+          "ends": {
+            "screen": "Source",
+            "screenState": "unsaved"
+          },
+          "id": "chunk-error-2"
+        }
+      ],
+      "end": {
+        "rejoin": "render"
+      },
+      "answers": [
+        "object:render:failed",
+        "external:quarto@html",
+        "external:quarto@pdf"
+      ]
+    },
+    {
+      "id": "session-only",
+      "at": "html",
+      "when": "A chunk that worked when run by hand fails in the render: it used an object that exists only in Ana's interactive session.",
+      "steps": [
+        {
+          "actor": "quarto",
+          "action": "The Render tab shows: object 'clean' not found.",
+          "surface": "desktop",
+          "screen": "Render",
+          "screenState": "failed",
+          "objects": [
+            "render",
+            "session#render"
+          ],
+          "transitions": [
+            {
+              "object": "render",
+              "from": "running",
+              "to": "failed"
+            }
+          ],
+          "note": "Two R processes: Ana's interactive `session`, which has the object, and session#render, which does not.",
+          "id": "session-only-1"
+        }
+      ],
+      "end": {
+        "rejoin": "render"
+      },
+      "answers": [
+        "external:quarto@html"
+      ]
+    },
+    {
+      "id": "stopped",
+      "at": [
+        "html",
+        "pdf"
+      ],
+      "when": "Ana clicks Stop.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Click the Stop button on the Render tab.",
+          "response": "The render process is killed.",
+          "surface": "desktop",
+          "screen": "Render",
+          "objects": [
+            "render"
+          ],
+          "transitions": [
+            {
+              "object": "render",
+              "from": "running",
+              "to": "stopped"
+            }
+          ],
+          "screenState": "running",
+          "ends": {
+            "screen": "Render",
+            "screenState": "stopped"
+          },
+          "id": "stopped-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "No output; the old HTML, if any, is still on disk and looks current."
+      },
+      "answers": [
+        "object:render:stopped"
+      ]
+    },
+    {
+      "id": "popup-blocked",
+      "at": "html",
+      "when": "On a server: the browser blocks the preview window.",
+      "steps": [
+        {
+          "actor": "system",
+          "action": "The render finishes; a bar says a pop-up was blocked, with a Try Again button.",
+          "surface": "browser",
+          "screen": "Render",
+          "screenState": "done",
+          "objects": [
+            "render"
+          ],
+          "transitions": [
+            {
+              "object": "render",
+              "from": "running",
+              "to": "succeeded"
+            }
+          ],
+          "id": "popup-blocked-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Click Try Again.",
+          "response": "The preview opens in a new browser tab.",
+          "surface": "browser",
+          "screen": "Render",
+          "screenState": "done",
+          "ends": {
+            "screen": "Viewer",
+            "screenState": "html"
+          },
+          "id": "popup-blocked-2"
+        }
+      ],
+      "end": {
+        "rejoin": "render-pdf"
+      },
+      "note": "One browser step. It puts both browser-only conditions in scope for the whole use case.",
+      "on": "condition:client=browser"
+    },
+    {
+      "id": "no-latex",
+      "at": "pdf",
+      "when": "No LaTeX is installed.",
+      "steps": [
+        {
+          "actor": "quarto",
+          "action": "The render fails: No TeX installation was detected. Please run 'quarto install tinytex'.",
+          "surface": "desktop",
+          "screen": "Render",
+          "screenState": "failed",
+          "objects": [
+            "render"
+          ],
+          "transitions": [
+            {
+              "object": "render",
+              "from": "running",
+              "to": "failed"
+            }
+          ],
+          "id": "no-latex-1"
+        },
+        {
+          "actor": "ana",
+          "action": "Run the install command in the Terminal pane.",
+          "response": "TinyTeX downloads and installs.",
+          "surface": "desktop",
+          "screen": "Terminal",
+          "screenState": "prompt",
+          "id": "no-latex-2"
+        }
+      ],
+      "end": {
+        "rejoin": "render-pdf"
+      },
+      "answers": [
+        "external:quarto@pdf"
+      ]
+    },
+    {
+      "id": "offline",
+      "at": "no-latex-2",
+      "when": "There is no internet.",
+      "steps": [
+        {
+          "actor": "ana",
+          "action": "Run the install command.",
+          "response": "The download fails.",
+          "surface": "desktop",
+          "screen": "Terminal",
+          "screenState": "prompt",
+          "id": "offline-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "HTML only."
+      },
+      "on": "condition:offline"
+    },
+    {
+      "id": "latex-fails",
+      "at": "pdf",
+      "when": "LaTeX fails on the document (a missing .sty, a Unicode character).",
+      "steps": [
+        {
+          "actor": "quarto",
+          "action": "The Render tab shows a LaTeX error and the path of a .log file.",
+          "surface": "desktop",
+          "screen": "Render",
+          "screenState": "failed",
+          "objects": [
+            "render"
+          ],
+          "transitions": [
+            {
+              "object": "render",
+              "from": "running",
+              "to": "failed"
+            }
+          ],
+          "id": "latex-fails-1"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "HTML only."
+      },
+      "answers": [
+        "external:quarto@pdf"
+      ]
+    }
+  ],
+  "decisions": {
+    "object:session:starting": {
+      "decision": "not-applicable",
+      "reason": "Precondition: a session is idle.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:suspended": {
+      "decision": "not-applicable",
+      "reason": "The model says 'session' and means the interactive one; the render's own R process cannot be suspended.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:disconnected": {
+      "decision": "not-applicable",
+      "reason": "Covered by rule r-conn for the browser; but the render is a child process and what happens to it on disconnect is a real open question the key does not let me ask.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:ended": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:script:changed-on-disk": {
+      "decision": "not-applicable",
+      "reason": "Rare.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:script:recovered": {
+      "decision": "not-applicable",
+      "reason": "As unsaved.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "screen:Source:diagnostics": {
+      "decision": "not-applicable",
+      "reason": "Belongs to uc-build-01; no question here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "screen:Source:read-only-code": {
+      "decision": "not-applicable",
+      "reason": "Belongs to uc-debug-01; no question here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "condition:low-memory": {
+      "decision": "not-applicable",
+      "reason": "The render fails like 3a.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "condition:workspace-restored": {
+      "decision": "not-applicable",
+      "reason": "Makes 3b more likely: objects from .RData hide the missing code.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:script:untitled": {
+      "decision": "not-applicable",
+      "reason": "Render asks for a file name first. Real but small.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:script:unsaved": {
+      "decision": "not-applicable",
+      "reason": "Main scenario: Render saves.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:debugging": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
+    },
+    "screen:Source:breakpoint-deferred": {
+      "decision": "not-applicable",
+      "reason": "Other use case.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "screen:Source:conflict-markers": {
+      "decision": "not-applicable",
+      "reason": "Other use case.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "screen:Source:missing-package-banner": {
+      "decision": "elsewhere",
+      "useCase": "uc-pkg-01",
+      "by": "claude",
+      "reviewed": false
+    },
+    "screen:Viewer:shiny-running": {
+      "decision": "not-applicable",
+      "reason": "Viewer is shared with Shiny; a running app is replaced by the preview. Real, minor.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "screen:Viewer:shiny-greyed": {
+      "decision": "not-applicable",
+      "reason": "As shiny-running.",
+      "by": "claude",
+      "reviewed": false
+    }
+  },
+  "start": {
+    "objects": {
+      "script": "saved",
+      "session": "idle",
+      "render": "none"
+    }
+  }
+}
