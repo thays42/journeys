@@ -56,18 +56,28 @@ export function createModel(project, useCases) {
   return m;
 }
 
+/** Write default step ids in place: `s<n>` for main steps, `<ext id>.<n>` for extension steps (1-based position). */
+export function fillIds(u) {
+  const fill = (steps, prefix) => steps.forEach((st, i) => {
+    if (isObj(st) && st.id === undefined) st.id = `${prefix}${i + 1}`;
+  });
+  fill(u.steps || [], "s");
+  for (const e of u.extensions || []) if (isObj(e)) fill(e.steps || [], `${e.id}.`);
+  return u;
+}
+
 function applyDefaults(m, u) {
+  fillIds(u);
   const names = Object.keys(m.personas);
   const only = names.length === 1 ? names[0] : null;
   const personas = (u.personas && u.personas.length ? u.personas : null)
     || ((m.goals[u.goal] || {}).personas && (m.goals[u.goal] || {}).personas.length ? m.goals[u.goal].personas : null)
     || (only ? [only] : []);
   u.personas = personas;
-  const fill = (steps, prefix, prev) => {
+  const fill = (steps, prev) => {
     let [pa, ps, psc] = prev;
     steps.forEach((st, i) => {
       if (!isObj(st)) return;
-      if (st.id === undefined) st.id = `${prefix}${i + 1}`;
       if (!st.actor) st.actor = pa || (personas[0] !== undefined ? personas[0] : only);
       if (!st.screen && !st.include) st.screen = psc;
       if (!st.surface) st.surface = (m.screens[st.screen] || {}).surface || (m.surfaces.length === 1 ? m.surfaces[0] : ps);
@@ -75,7 +85,7 @@ function applyDefaults(m, u) {
       psc = (st.ends || {}).screen || st.screen;
     });
   };
-  fill(u.steps || [], "s", [null, null, null]);
+  fill(u.steps || [], [null, null, null]);
   for (const e of u.extensions || []) {
     if (!isObj(e)) continue;
     const loc = resolveAt(u, e.at);
@@ -85,6 +95,6 @@ function applyDefaults(m, u) {
       const a = arr[loc.index];
       if (a) prev = [a.actor, a.surface, e.mode !== "after" ? a.screen : ((a.ends || {}).screen || a.screen)];
     }
-    fill(e.steps || [], `${e.id}.`, prev);
+    fill(e.steps || [], prev);
   }
 }
