@@ -1,0 +1,47 @@
+{
+  "id": "uc-lists-03",
+  "title": "Copy a list for the next trip",
+  "goal": "household",
+  "personas": [
+    "sam"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Packing for the next camping trip; last time's list is archived.",
+  "outcome": "A fresh copy of the list, every task open, shared with the same people.",
+  "steps": [
+    {
+      "id": "copy",
+      "actor": "sam",
+      "action": "Open the archived Camping list and tap Copy.",
+      "response": "A new list, Camping 2, with every task open."
+    },
+    {
+      "id": "tidy",
+      "action": "Remove the tasks that were one-offs.",
+      "response": "The copy keeps the rest."
+    },
+    {
+      "id": "share",
+      "action": "Tap Share on the copy.",
+      "response": "The share sheet offers the people the old list had."
+    }
+  ],
+  "extensions": [
+    {
+      "id": "jo-too",
+      "at": "share",
+      "when": "Jo was on the old list but isn't coming this time.",
+      "steps": [
+        {
+          "id": "jt1",
+          "action": "Untick Jo before sending.",
+          "response": "Only Alex gets an invite."
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ]
+}

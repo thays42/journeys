@@ -1,7 +1,7 @@
 {
   "project": {
     "name": "Todo",
-    "description": "Sample project: a todo list app with a phone app and a desk planner. The app is in ../app/; the previews in ../screens/ draw its own views."
+    "description": "Sample project: a todo app for two people who share lists. Sam keeps the lists; Alex, Sam's partner, edits the shared ones; Jo, next door, may only look. The app is in ../app/; the previews in ../screens/ draw its own views. Start with README.md one folder up."
   },
   "app": {
     "url": "http://localhost:4040"
@@ -32,17 +32,32 @@
       "label": "Sam",
       "description": "Keeps the lists; owner of the shared ones",
       "roles": [
-        "owner"
+        "owner",
+        "editor"
       ]
     },
     "alex": {
       "label": "Alex",
-      "description": "Sam's partner, edits the lists Sam shares"
+      "description": "Sam's partner, edits the lists Sam shares",
+      "roles": [
+        "editor"
+      ]
+    },
+    "jo": {
+      "label": "Jo",
+      "description": "Next door; sees the shopping list to help out, does not change it",
+      "roles": [
+        "viewer"
+      ]
     }
   },
   "actors": {
     "push": {
       "label": "Push service",
+      "kind": "external"
+    },
+    "mail": {
+      "label": "Email service",
       "kind": "external"
     },
     "clock": {
@@ -63,6 +78,26 @@
         "sam",
         "alex"
       ]
+    },
+    "circle": {
+      "title": "Decide who is on each list, and what they can do",
+      "personas": [
+        "sam"
+      ]
+    },
+    "loop": {
+      "title": "Know what the other one did, without asking",
+      "personas": [
+        "sam",
+        "alex"
+      ]
+    },
+    "meals": {
+      "title": "Plan the week's meals together",
+      "personas": [
+        "sam",
+        "alex"
+      ]
     }
   },
   "groups": [
@@ -77,6 +112,14 @@
     {
       "id": "lists",
       "label": "Lists"
+    },
+    {
+      "id": "sharing",
+      "label": "Sharing"
+    },
+    {
+      "id": "together",
+      "label": "Working together"
     }
   ],
   "screens": {
@@ -118,7 +161,7 @@
       "surface": "phone",
       "preview": "../screens/app.html",
       "route": "/tasks/:id",
-      "description": "One task: its list, due time and reminder.",
+      "description": "One task: its list, due time and reminder; on a shared list also who does it and the comments.",
       "states": {
         "detail": {
           "label": "Task",
@@ -126,6 +169,25 @@
         },
         "snoozed": {
           "label": "Reminder snoozed"
+        },
+        "assigned": {
+          "label": "Given to someone",
+          "when": "object:assignment:assigned"
+        },
+        "comments": {
+          "label": "Comments"
+        },
+        "conflict": {
+          "label": "Changed by two people at once",
+          "when": "condition:same-time"
+        },
+        "view-only": {
+          "label": "View only",
+          "when": "object:member:viewer"
+        },
+        "deleted": {
+          "label": "Deleted by someone else",
+          "when": "object:task:deleted"
         }
       }
     },
@@ -137,31 +199,71 @@
     "Date picker": {
       "surface": "phone"
     },
-    "Notification": {
-      "surface": "watch",
-      "external": true,
-      "description": "System notification. Built by the OS, no preview."
+    "Lists": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "route": "/lists",
+      "description": "Every list, with the faces of the people it is shared with.",
+      "states": {
+        "all": {
+          "label": "All lists",
+          "default": true
+        }
+      }
     },
     "List": {
       "surface": "phone",
-      "description": "One list and its tasks.",
+      "preview": "../screens/app.html",
+      "route": "/lists/:id",
+      "description": "One list and its tasks, with the people on it.",
       "states": {
         "list": {
           "label": "Tasks on the list",
           "default": true
         },
+        "shared": {
+          "label": "Shared: faces on top",
+          "when": "object:list:shared"
+        },
         "archived": {
           "label": "Archived, read-only",
           "when": "object:list:archived"
+        },
+        "offline": {
+          "label": "Offline: changes waiting",
+          "when": "condition:offline"
+        },
+        "synced": {
+          "label": "Back online: changes sent"
+        },
+        "lost": {
+          "label": "A change that could not be sent",
+          "when": "object:change:refused"
+        },
+        "live": {
+          "label": "The other person's change, lit"
+        },
+        "read-only": {
+          "label": "View only",
+          "when": "object:member:viewer"
+        },
+        "removed": {
+          "label": "Removed from the list"
         }
       }
     },
     "Share sheet": {
       "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Invite someone by email or by a link, as an editor or a viewer.",
       "states": {
         "contacts": {
-          "label": "Contacts",
+          "label": "Empty, ready to invite",
           "default": true
+        },
+        "searching": {
+          "label": "Typing an address",
+          "ask": false
         },
         "not-on-todo": {
           "label": "Person not on Todo"
@@ -174,15 +276,124 @@
           "label": "Already shared",
           "when": "object:list:shared"
         },
-        "searching": {
-          "label": "Searching",
-          "ask": false
+        "pending": {
+          "label": "Invite waiting",
+          "when": "object:invite:pending"
+        },
+        "bad-email": {
+          "label": "Not an email address"
+        },
+        "bounced": {
+          "label": "The email bounced",
+          "when": "object:invite:bounced"
+        },
+        "link-copied": {
+          "label": "Link copied"
+        }
+      }
+    },
+    "Invite email": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "The invite, in the other person's mail app. Todo writes it; the mail app shows it.",
+      "states": {
+        "email": {
+          "label": "Invite email",
+          "default": true
         }
       }
     },
     "Invite": {
       "surface": "phone",
-      "description": "Alex's invite to a shared list."
+      "kind": "prompt",
+      "preview": "../screens/app.html",
+      "route": "/invite/:id",
+      "description": "The invite on the invited person's phone: join or say no.",
+      "states": {
+        "invite": {
+          "label": "Join or say no",
+          "default": true
+        },
+        "expired": {
+          "label": "Expired",
+          "when": "object:invite:expired"
+        },
+        "cancelled": {
+          "label": "Cancelled by the owner",
+          "when": "object:invite:cancelled"
+        },
+        "declined": {
+          "label": "Said no"
+        }
+      }
+    },
+    "Sign up": {
+      "surface": "phone",
+      "description": "Make a Todo account; the invite waits."
+    },
+    "Members": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "route": "/lists/:id/people",
+      "description": "The people on a list. The owner changes roles and removes people; the others can leave.",
+      "states": {
+        "members": {
+          "label": "As the owner",
+          "default": true
+        },
+        "member-view": {
+          "label": "As a member: Leave"
+        }
+      }
+    },
+    "Confirm": {
+      "surface": "phone",
+      "kind": "confirm",
+      "preview": "../screens/app.html",
+      "description": "Are you sure? Over the people on the list.",
+      "states": {
+        "remove": {
+          "label": "Remove someone",
+          "default": true
+        },
+        "leave": {
+          "label": "Leave the list"
+        }
+      }
+    },
+    "Assign": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "description": "Who should do this task: the people on its list who can edit.",
+      "states": {
+        "people": {
+          "label": "People who can edit",
+          "default": true
+        }
+      }
+    },
+    "Activity": {
+      "surface": "phone",
+      "preview": "../screens/app.html",
+      "route": "/activity",
+      "description": "What the others changed on shared lists, newest first.",
+      "states": {
+        "feed": {
+          "label": "Changes, newest first",
+          "default": true
+        },
+        "bundled": {
+          "label": "Many changes as one row"
+        },
+        "empty": {
+          "label": "Nothing new"
+        }
+      }
+    },
+    "Notification": {
+      "surface": "watch",
+      "external": true,
+      "description": "System notification. Built by the OS, no preview."
     },
     "Week planner": {
       "surface": "desk",
@@ -264,7 +475,9 @@
         },
         {
           "from": "shared",
-          "to": "private"
+          "to": "private",
+          "cause": "derived",
+          "on": "object:member:none"
         },
         {
           "from": "private",
@@ -285,30 +498,188 @@
         }
       ]
     },
-    "person": {
-      "label": "Person",
-      "description": "Someone Sam shares a list with",
+    "invite": {
+      "label": "Invite",
+      "description": "An invite to a list, by email or by link",
       "states": {
-        "invited": {
-          "label": "Invited"
+        "pending": {
+          "label": "Waiting for an answer"
         },
-        "member": {
-          "label": "Member"
+        "accepted": {
+          "label": "Accepted",
+          "final": true
+        },
+        "declined": {
+          "label": "Said no",
+          "final": true
+        },
+        "expired": {
+          "label": "Expired"
+        },
+        "cancelled": {
+          "label": "Cancelled",
+          "final": true
+        },
+        "bounced": {
+          "label": "Email bounced"
         }
       },
       "transitions": [
         {
           "from": "none",
-          "to": "invited"
+          "to": "pending"
         },
         {
-          "from": "invited",
-          "to": "member"
+          "from": "pending",
+          "to": "accepted"
         },
         {
-          "from": "invited",
-          "to": "none",
+          "from": "pending",
+          "to": "declined"
+        },
+        {
+          "from": "pending",
+          "to": "cancelled"
+        },
+        {
+          "from": "pending",
+          "to": "expired",
           "cause": "timer"
+        },
+        {
+          "from": "pending",
+          "to": "bounced",
+          "cause": "external"
+        },
+        {
+          "from": "expired",
+          "to": "pending"
+        },
+        {
+          "from": "bounced",
+          "to": "pending"
+        }
+      ]
+    },
+    "member": {
+      "label": "Member",
+      "description": "A person on a list, other than its owner, and what they may do",
+      "states": {
+        "editor": {
+          "label": "Can edit"
+        },
+        "viewer": {
+          "label": "Can view"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "editor"
+        },
+        {
+          "from": "none",
+          "to": "viewer"
+        },
+        {
+          "from": "editor",
+          "to": "viewer"
+        },
+        {
+          "from": "viewer",
+          "to": "editor"
+        },
+        {
+          "from": "editor",
+          "to": "none"
+        },
+        {
+          "from": "viewer",
+          "to": "none"
+        }
+      ]
+    },
+    "assignment": {
+      "label": "Assignment",
+      "description": "Who is asked to do a task on a shared list",
+      "states": {
+        "assigned": {
+          "label": "Given to someone"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "assigned"
+        },
+        {
+          "from": "assigned",
+          "to": "assigned"
+        },
+        {
+          "from": "assigned",
+          "to": "none",
+          "cause": [
+            "actor",
+            "derived"
+          ],
+          "on": "object:member:none"
+        }
+      ]
+    },
+    "comment": {
+      "label": "Comment",
+      "description": "A comment on a task, seen by everyone on its list",
+      "states": {
+        "posted": {
+          "label": "Posted"
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "posted"
+        },
+        {
+          "from": "posted",
+          "to": "posted"
+        },
+        {
+          "from": "posted",
+          "to": "none"
+        }
+      ]
+    },
+    "change": {
+      "label": "Change made offline",
+      "description": "A tick or an edit kept on the phone until there is a connection",
+      "states": {
+        "waiting": {
+          "label": "Waiting to be sent"
+        },
+        "sent": {
+          "label": "Sent",
+          "final": true
+        },
+        "refused": {
+          "label": "Could not be sent",
+          "final": true
+        }
+      },
+      "transitions": [
+        {
+          "from": "none",
+          "to": "waiting"
+        },
+        {
+          "from": "waiting",
+          "to": "sent",
+          "cause": "external"
+        },
+        {
+          "from": "waiting",
+          "to": "refused",
+          "cause": "external"
         }
       ]
     }
@@ -336,6 +707,14 @@
         "actor:push"
       ],
       "ask": "per-use-case"
+    },
+    "same-time": {
+      "label": "Someone else changes it at the same moment",
+      "description": "Two people on a shared list change the same task within seconds of each other.",
+      "concerns": [
+        "object:task"
+      ],
+      "ask": "per-use-case"
     }
   },
   "rules": {
@@ -350,6 +729,57 @@
     "r-push": {
       "text": "Push is best effort: whatever push says also shows in the app the next time it opens.",
       "decides": "external:push@*"
+    },
+    "r-owner": {
+      "text": "Only the owner changes who is on a list and what they can do. The others see the people on it, and Leave.",
+      "decides": "permission:owner@*",
+      "appliesTo": {
+        "groups": [
+          "lists",
+          "sharing"
+        ]
+      }
+    },
+    "r-viewer": {
+      "text": "A viewer sees the list, its tasks and comments, and changes nothing: the controls that change it are hidden and the list says View only.",
+      "decides": "permission:editor@*"
+    },
+    "r-ticks": {
+      "text": "Two ticks of one task agree: the first counts, the second changes nothing, and nobody is asked.",
+      "decides": "condition:same-time",
+      "appliesTo": {
+        "useCases": [
+          "uc-tasks-03",
+          "uc-together-02",
+          "uc-together-05"
+        ]
+      }
+    },
+    "r-ticked": {
+      "text": "Ticking a task someone already ticked changes nothing: it stays ticked, with the first person's face.",
+      "decides": "object:task:done",
+      "appliesTo": {
+        "useCases": [
+          "uc-tasks-03",
+          "uc-together-05"
+        ]
+      }
+    },
+    "r-untick": {
+      "text": "Anyone who can edit can untick a task on a shared list; the others see it open again, lit, with who did it.",
+      "decides": "reverse:task:done>open",
+      "appliesTo": {
+        "groups": [
+          "together"
+        ]
+      }
+    },
+    "r-reassign": {
+      "text": "Giving a task to someone else is the same as giving it the first time; the one who had it sees it go.",
+      "decides": "edit:assignment"
+    },
+    "r-assignee": {
+      "text": "A task is only ever given to someone who can edit its list. When they leave or become a viewer, it goes back to anyone."
     }
   },
   "extensions": [
@@ -372,8 +802,26 @@
         }
       ],
       "end": {
-        "rejoin": "resume"
+        "rejoin": "retry"
       }
     }
-  ]
+  ],
+  "limits": {
+    "list-people": {
+      "label": "At most 10 people on a list",
+      "about": "object:list"
+    }
+  },
+  "decisions": {
+    "condition:first-run": {
+      "decision": "open",
+      "reason": "Onboarding gets its own interview with Sam; until then the empty Today is a guess.",
+      "by": "owner"
+    },
+    "screen:Activity:empty": {
+      "decision": "not-applicable",
+      "reason": "Nothing new is how Activity looks before anyone shares; no use case needs to show it.",
+      "by": "owner"
+    }
+  }
 }

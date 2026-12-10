@@ -1,0 +1,241 @@
+{
+  "id": "uc-sharing-02",
+  "title": "Take someone off a list",
+  "goal": "circle",
+  "personas": [
+    "sam"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Alex's sister used the holiday list; the holiday is over.",
+  "outcome": "The person no longer sees the list; their tasks go back to anyone.",
+  "frequency": {
+    "cadence": "rarely"
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "member": "editor",
+      "assignment": "assigned"
+    }
+  },
+  "steps": [
+    {
+      "id": "people",
+      "actor": "sam",
+      "action": "Open Groceries and tap the faces at the top.",
+      "response": "People on Groceries, each with Remove.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "shared",
+      "ends": {
+        "screen": "Members",
+        "screenState": "members"
+      },
+      "state": {
+        "assigned": {
+          "task": "g2",
+          "who": "alex"
+        }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "members",
+          "label": "tap the faces"
+        },
+        {
+          "screen": "Members"
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "action": "Tap Remove next to Alex.",
+      "response": "Todo asks: Remove Alex from Groceries? Alex's 1 task goes back to anyone.",
+      "screen": "Members",
+      "screenState": "members",
+      "requires": "owner",
+      "state": {
+        "assigned": {
+          "task": "g2",
+          "who": "alex"
+        }
+      },
+      "ends": {
+        "screen": "Confirm",
+        "screenState": "remove"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "remove:alex",
+          "label": "tap Remove"
+        },
+        {
+          "screen": "Confirm",
+          "state": {
+            "assigned": {
+              "task": "g2",
+              "who": "alex"
+            },
+            "ask": "remove",
+            "who": "alex"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "action": "Tap Remove.",
+      "response": "Alex is off the list; Eggs, which was Alex's, is anyone's again.",
+      "screen": "Confirm",
+      "screenState": "remove",
+      "state": {
+        "assigned": {
+          "task": "g2",
+          "who": "alex"
+        },
+        "ask": "remove",
+        "who": "alex"
+      },
+      "ends": {
+        "screen": "Members",
+        "screenState": "members"
+      },
+      "transitions": [
+        {
+          "object": "member",
+          "from": "editor",
+          "to": "none"
+        },
+        {
+          "object": "assignment",
+          "from": "assigned",
+          "to": "none"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "confirm",
+          "label": "tap Remove"
+        },
+        {
+          "screen": "Members",
+          "state": {
+            "assigned": {
+              "task": "g2",
+              "who": "alex"
+            },
+            "removed": "alex"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alex-sees",
+      "actor": "alex",
+      "action": "Open Groceries.",
+      "response": "Sam removed you from this list. Its tasks are gone from Alex's phone.",
+      "screen": "List",
+      "screenState": "removed",
+      "state": {
+        "removed": "alex"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "keep",
+      "at": "confirm",
+      "when": "Sam changes their mind.",
+      "answers": [
+        "backout@confirm"
+      ],
+      "steps": [
+        {
+          "id": "kp1",
+          "action": "Tap Cancel.",
+          "response": "Nothing changes; Alex stays on the list.",
+          "screen": "Confirm",
+          "screenState": "remove",
+          "state": {
+            "ask": "remove",
+            "who": "alex"
+          },
+          "ends": {
+            "screen": "Members",
+            "screenState": "members"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Alex stays."
+      }
+    },
+    {
+      "id": "offline-alex",
+      "at": "alex-sees",
+      "when": "Alex's phone was offline with unsent ticks on the list.",
+      "start": {
+        "objects": {
+          "change": "waiting"
+        }
+      },
+      "steps": [
+        {
+          "id": "oa1",
+          "actor": "system",
+          "viewer": "alex",
+          "response": "When the phone is back online, the ticks are refused: Alex is no longer on Groceries. Alex sees which ones.",
+          "screen": "List",
+          "screenState": "removed",
+          "state": {
+            "removed": "alex"
+          },
+          "transitions": [
+            {
+              "object": "change",
+              "from": "waiting",
+              "to": "refused"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Alex is off the list; the unsent ticks are dropped."
+      }
+    }
+  ],
+  "decisions": {
+    "silent:alex@alex-sees": {
+      "decision": "not-applicable",
+      "reason": "Nothing waits on Alex: Alex is already off the list whether Alex looks or not.",
+      "by": "owner"
+    },
+    "object:assignment:none": {
+      "decision": "not-applicable",
+      "reason": "With no tasks given to Alex, the question just doesn't mention tasks.",
+      "by": "owner"
+    },
+    "object:member:none": {
+      "decision": "elsewhere",
+      "useCase": "uc-lists-01",
+      "by": "owner"
+    },
+    "object:member:viewer": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-01",
+      "by": "owner"
+    }
+  }
+}

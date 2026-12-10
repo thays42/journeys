@@ -1,0 +1,247 @@
+{
+  "id": "uc-together-02",
+  "title": "Ask Alex to do a task",
+  "goal": "household",
+  "personas": [
+    "sam",
+    "alex"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Sam can't get to the shop before it closes.",
+  "evidence": "\"Half our arguments are about who said they'd buy the milk.\"",
+  "outcome": "Alex knows the task is theirs; Sam sees when it is done.",
+  "frequency": {
+    "rate": {
+      "per": "week",
+      "times": 3
+    }
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "assignment": "none",
+      "task": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "sam",
+      "action": "Open Buy oat milk and tap Who does it.",
+      "response": "A sheet lists the people on Groceries; Jo is greyed: can only view.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "shared",
+      "ends": {
+        "screen": "Assign",
+        "screenState": "people"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "row:3",
+          "label": "tap Buy oat milk"
+        },
+        {
+          "screen": "Task detail",
+          "state": {
+            "task": 3
+          }
+        },
+        {
+          "hold": 400
+        },
+        {
+          "tap": "assign",
+          "label": "tap Who does it"
+        },
+        {
+          "screen": "Assign"
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "action": "Tap Alex.",
+      "response": "Alex's face is on the task.",
+      "screen": "Assign",
+      "screenState": "people",
+      "state": {
+        "task": 3
+      },
+      "ends": {
+        "screen": "Task detail",
+        "screenState": "assigned"
+      },
+      "transitions": [
+        {
+          "object": "assignment",
+          "from": "none",
+          "to": "assigned"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "pick:alex",
+          "label": "tap Alex"
+        },
+        {
+          "screen": "Task detail",
+          "state": {
+            "task": 3,
+            "assigned": {
+              "task": 3,
+              "who": "alex"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "include": "uc-together-06"
+    },
+    {
+      "id": "done",
+      "actor": "alex",
+      "action": "Buy the milk and tick it.",
+      "response": "Sam sees it ticked, with Alex's face.",
+      "screen": "List",
+      "screenState": "shared",
+      "state": {
+        "me": "alex",
+        "assigned": {
+          "task": 3,
+          "who": "alex"
+        }
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "done"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "check:3",
+          "label": "tick it"
+        },
+        {
+          "state": {
+            "done": [
+              3
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "not-done",
+      "at": "done",
+      "when": "Alex doesn't get to it.",
+      "answers": [
+        "silent:alex@done"
+      ],
+      "steps": [
+        {
+          "id": "nd1",
+          "actor": "sam",
+          "action": "On Saturday, see it still open; tap Who does it, then Anyone.",
+          "response": "The task is anyone's again; Alex sees Sam took it back.",
+          "screen": "Task detail",
+          "screenState": "assigned",
+          "state": {
+            "task": 3
+          },
+          "ends": {
+            "screen": "Task detail",
+            "screenState": "detail"
+          },
+          "transitions": [
+            {
+              "object": "assignment",
+              "from": "assigned",
+              "to": "none"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Sam does it after all."
+      }
+    },
+    {
+      "id": "alex-left",
+      "at": "done",
+      "when": "Alex left Groceries before doing it.",
+      "start": {
+        "objects": {
+          "assignment": "none"
+        }
+      },
+      "steps": [
+        {
+          "id": "al1",
+          "actor": "sam",
+          "action": "Open Groceries.",
+          "response": "Buy oat milk has no face; Activity says Alex left Groceries and the task went back to anyone.",
+          "screen": "List",
+          "screenState": "list",
+          "state": {
+            "left": "alex"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Nobody has the task; Sam asks someone else."
+      }
+    },
+    {
+      "id": "to-jo",
+      "at": "pick",
+      "when": "Sam wants Jo to do it.",
+      "steps": [
+        {
+          "id": "tj1",
+          "action": "Tap Jo.",
+          "response": "Nothing happens: Jo can only view. Make Jo an editor first.",
+          "screen": "Assign",
+          "screenState": "people",
+          "state": {
+            "task": 3
+          }
+        }
+      ],
+      "end": {
+        "continues": "uc-sharing-01"
+      }
+    }
+  ],
+  "decisions": {
+    "edit:assignment": {
+      "decision": "not-applicable",
+      "reason": "Giving it to someone else is the same two taps as giving it the first time.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:task:done": {
+      "decision": "not-applicable",
+      "reason": "Who does it is only offered on open tasks.",
+      "by": "owner"
+    }
+  }
+}

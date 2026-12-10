@@ -1,0 +1,165 @@
+{
+  "id": "uc-sharing-01",
+  "title": "Let Jo help with the party shopping",
+  "goal": "circle",
+  "personas": [
+    "sam",
+    "jo"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Jo offers to pick up half the party shopping this week.",
+  "outcome": "Jo can tick and add tasks on Groceries until Sam changes it back.",
+  "frequency": {
+    "cadence": "rarely"
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "member": "viewer"
+    }
+  },
+  "steps": [
+    {
+      "id": "people",
+      "actor": "sam",
+      "action": "Open Groceries and tap the faces at the top.",
+      "response": "People on Groceries: Alex can edit, Jo can view.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "shared",
+      "ends": {
+        "screen": "Members",
+        "screenState": "members"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "members",
+          "label": "tap the faces"
+        },
+        {
+          "screen": "Members"
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "action": "Tap Jo's Can view and choose Can edit.",
+      "response": "Jo's row says Can edit; Jo's list now has tick boxes and Add.",
+      "screen": "Members",
+      "screenState": "members",
+      "requires": "owner",
+      "transitions": [
+        {
+          "object": "member",
+          "from": "viewer",
+          "to": "editor"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "role:jo",
+          "label": "tap Can view"
+        },
+        {
+          "state": {
+            "role": {
+              "who": "jo",
+              "role": "editor"
+            }
+          },
+          "label": "Jo can edit"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "back",
+      "at": "change",
+      "mode": "after",
+      "when": "The party is over.",
+      "steps": [
+        {
+          "id": "bk1",
+          "action": "Tap Jo's Can edit and choose Can view.",
+          "response": "Jo can only look again; tasks Jo was given go back to anyone.",
+          "screen": "Members",
+          "screenState": "members",
+          "state": {
+            "role": {
+              "who": "jo",
+              "role": "editor"
+            }
+          },
+          "transitions": [
+            {
+              "object": "member",
+              "from": "editor",
+              "to": "viewer"
+            }
+          ],
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "role:jo",
+              "label": "tap Can edit"
+            },
+            {
+              "state": {
+                "role": {
+                  "who": "jo",
+                  "role": "viewer"
+                }
+              },
+              "label": "Jo can view"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Jo is a viewer again."
+      }
+    },
+    {
+      "id": "mid-edit",
+      "at": "change",
+      "when": "Jo is typing a new task when Sam makes Jo a viewer again.",
+      "start": {
+        "objects": {
+          "member": "editor"
+        }
+      },
+      "steps": [
+        {
+          "id": "me1",
+          "actor": "jo",
+          "action": "Tap Add task.",
+          "response": "Todo says Jo can now only view this list, and keeps the text so Jo can send it to Sam.",
+          "screen": "List",
+          "screenState": "read-only"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Jo's task is not added; Jo still has the text."
+      }
+    }
+  ],
+  "decisions": {
+    "object:member:none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-02",
+      "by": "owner"
+    }
+  }
+}

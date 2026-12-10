@@ -1,0 +1,16 @@
+{
+  "id": "rq-20261210-0002",
+  "created": "2026-12-10T09:40:00Z",
+  "scope": {
+    "useCase": "uc-together-05",
+    "step": "tick",
+    "candidates": [
+      "object:task:open"
+    ]
+  },
+  "kind": "draft-extension",
+  "text": "Draft an extension for: Sam unticks a task at home while Alex, offline, has it ticked.",
+  "status": "question",
+  "question": "Sam unticks Eggs at home while Alex's phone, offline, still has Eggs ticked. When Alex is back online, which wins: Sam's untick (it came later) or Alex's tick (Alex has the eggs in the basket)?",
+  "requeues": 0
+}

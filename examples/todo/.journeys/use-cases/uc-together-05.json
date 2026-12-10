@@ -1,0 +1,179 @@
+{
+  "id": "uc-together-05",
+  "title": "Shop with no signal",
+  "goal": "household",
+  "personas": [
+    "alex"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "The supermarket basement has no signal.",
+  "evidence": "\"The app spins and I give up and use my memory.\"",
+  "outcome": "Alex's ticks reach Sam's phone once the signal is back.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "seed": "shared",
+    "conditions": [
+      "offline"
+    ],
+    "objects": {
+      "task": "open",
+      "change": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "tick",
+      "actor": "alex",
+      "action": "With no signal, tick Buy oat milk and Eggs.",
+      "response": "They tick at once; the list says 2 changes waiting to be sent.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "offline",
+      "requires": "editor",
+      "state": {
+        "me": "alex",
+        "offline": true,
+        "done": []
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "done"
+        },
+        {
+          "object": "change",
+          "from": "none",
+          "to": "waiting"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "check:3",
+          "label": "tick Buy oat milk"
+        },
+        {
+          "state": {
+            "done": [
+              3
+            ]
+          }
+        },
+        {
+          "hold": 300
+        },
+        {
+          "tap": "check:g2",
+          "label": "tick Eggs"
+        },
+        {
+          "state": {
+            "done": [
+              3,
+              "g2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "actor": "system",
+      "viewer": "alex",
+      "response": "At the till the signal is back: the 2 changes are sent. Sam's list shows both ticked.",
+      "screen": "List",
+      "screenState": "synced",
+      "state": {
+        "offline": true,
+        "offlineWho": "alex",
+        "done": [
+          3,
+          "g2"
+        ],
+        "doneBy": "alex",
+        "synced": true
+      },
+      "transitions": [
+        {
+          "object": "change",
+          "from": "waiting",
+          "to": "sent"
+        }
+      ],
+      "views": [
+        {
+          "viewer": "sam",
+          "surface": "phone",
+          "screen": "List",
+          "screenState": "shared"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "deleted",
+      "at": "back",
+      "when": "Sam deleted Bin bags while Alex was offline, and Alex had ticked it.",
+      "start": {
+        "objects": {
+          "task": "deleted"
+        }
+      },
+      "steps": [
+        {
+          "id": "dl1",
+          "actor": "system",
+          "viewer": "alex",
+          "response": "The other changes are sent. The list says Bin bags was deleted by Sam before the tick was sent; nothing to do.",
+          "screen": "List",
+          "screenState": "lost",
+          "transitions": [
+            {
+              "object": "change",
+              "from": "waiting",
+              "to": "refused"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Everything else is sent."
+      }
+    },
+    {
+      "id": "closed",
+      "at": "back",
+      "when": "Alex closes Todo before the signal is back.",
+      "steps": [
+        {
+          "id": "cd1",
+          "actor": "system",
+          "viewer": "alex",
+          "response": "The changes stay on the phone. They are sent the next time Todo opens with a connection.",
+          "screen": "List",
+          "screenState": "offline",
+          "state": {
+            "me": "alex",
+            "offline": true,
+            "done": [
+              3,
+              "g2"
+            ]
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    }
+  ],
+  "decisions": {}
+}

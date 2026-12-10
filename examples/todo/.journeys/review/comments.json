@@ -1,0 +1,62 @@
+{
+  "comments": [
+    {
+      "id": "c-fqlghz",
+      "useCase": "uc-together-01",
+      "step": "rename",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Should the lit row on Alex's phone also buzz? In the shop Alex is not looking at the screen.",
+      "author": "Dana (design)",
+      "created": "2026-12-10T08:12:00.000Z",
+      "status": "open",
+      "replies": []
+    },
+    {
+      "id": "c-fiquph",
+      "useCase": "uc-together-01",
+      "step": "cl1",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Showing both titles is right, but on a small phone the two boxes push the fields off screen. Could Keep mine and Keep Alex's be one row?",
+      "author": "Lee (engineering)",
+      "created": "2026-12-10T08:20:00.000Z",
+      "status": "open",
+      "replies": []
+    },
+    {
+      "id": "c-4j81dv",
+      "useCase": "uc-lists-01",
+      "step": "send",
+      "source": "mock",
+      "frame": null,
+      "beat": null,
+      "t": null,
+      "ref": null,
+      "element": null,
+      "point": null,
+      "text": "Seven days for the link: is that from the interview or a guess?",
+      "author": "Dana (design)",
+      "created": "2026-12-10T08:31:00.000Z",
+      "status": "open",
+      "replies": [
+        {
+          "author": "Lee (engineering)",
+          "text": "A guess. In the interview Sam said \"a few days\"; 7 days matches our password links.",
+          "at": "2026-12-10T08:45:00.000Z",
+          "status": null
+        }
+      ]
+    }
+  ]
+}

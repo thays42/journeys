@@ -325,7 +325,7 @@ const TODO = join("examples", "todo");
 test("the todo example validates with no errors", async () => {
   const r = await run(["validate", TODO]);
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /^7 use cases, 0 errors, \d+ warnings$/m);
+  assert.match(r.stdout, /^17 use cases, 0 errors, \d+ warnings$/m);
   assert.doesNotMatch(r.stderr, /^error/m);
 });
 
@@ -351,12 +351,12 @@ test("the todo example has something for every lens: decisions of each kind, a d
   const dir = join(ROOT, TODO, ".journeys");
   const { project, useCases, problems } = await loadProduct(dir);
   assert.deepEqual(problems, []);
-  assert.deepEqual(Object.keys(project.personas), ["sam", "alex"]);
-  assert.deepEqual(project.personas.sam.roles, ["owner"]);
-  assert.deepEqual(Object.keys(project.goals).sort(), ["household", "promises"]);
-  assert.deepEqual(Object.keys(project.objects).sort(), ["list", "person", "task"]);
-  assert.deepEqual(Object.keys(project.conditions).sort(), ["first-run", "notifications-off", "offline"]);
-  assert.equal(useCases.length, 7);
+  assert.deepEqual(Object.keys(project.personas), ["sam", "alex", "jo"]);
+  assert.deepEqual(project.personas.sam.roles, ["owner", "editor"]);
+  assert.deepEqual(Object.keys(project.goals).sort(), ["circle", "household", "loop", "meals", "promises"]);
+  assert.deepEqual(Object.keys(project.objects).sort(), ["assignment", "change", "comment", "invite", "list", "member", "task"]);
+  assert.deepEqual(Object.keys(project.conditions).sort(), ["first-run", "notifications-off", "offline", "same-time"]);
+  assert.equal(useCases.length, 17);
   const titles = useCases.map((u) => u.title);
   for (const t of ["Capture a task", "Get reminded when a task is due", "Share a list with Alex", "Archive a finished list"])
     assert.ok(titles.includes(t), t);
@@ -372,8 +372,8 @@ test("the todo example has something for every lens: decisions of each kind, a d
   // Every step has an id; steps on a screen with states name the state the preview should show.
   for (const u of useCases) for (const st of u.steps) assert.ok(st.id, `${u.id}: a step without an id`);
   const data = await productData(dir);
-  assert.deepEqual(data.drafts.map((x) => x.state), ["ready"]);
-  assert.deepEqual(data.requests.map((x) => x.status), ["queued"]);
+  assert.deepEqual(data.drafts.map((x) => x.state).sort(), ["ready", "ready", "stale"]);
+  assert.deepEqual(data.requests.map((x) => x.status).sort(), ["done", "question", "queued"]);
   const kinds = new Set(data.inbox.items.map((i) => i.key.split(":")[0]));
   for (const k of ["draft", "request", "branches", "state", "transition", "unreviewed"]) assert.ok(kinds.has(k), `Inbox ${k}: ${[...kinds]}`);
 });

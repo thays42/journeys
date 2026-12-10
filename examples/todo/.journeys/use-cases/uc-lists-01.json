@@ -8,80 +8,255 @@
   ],
   "status": "wanted",
   "origin": "interview",
-  "trigger": "Alex keeps asking what we need from the shop.",
+  "trigger": [
+    {
+      "text": "Alex keeps asking what we need from the shop.",
+      "frequency": {
+        "cadence": "rarely"
+      },
+      "evidence": "\"I text Alex the list every Saturday. Every single Saturday.\""
+    },
+    {
+      "text": "Jo next door offers to pick things up.",
+      "frequency": {
+        "cadence": "rarely",
+        "by": "claude",
+        "reviewed": false
+      }
+    }
+  ],
   "outcome": "Both see the list; ticks on one phone show on the other.",
   "frequency": {
     "cadence": "rarely"
+  },
+  "variants": {
+    "how": [
+      "email",
+      "link"
+    ],
+    "role": [
+      "editor",
+      "viewer"
+    ]
   },
   "start": {
     "seed": "today",
     "objects": {
       "list": "private",
-      "person": "none"
+      "invite": "none",
+      "member": "none"
     }
   },
   "steps": [
     {
       "id": "open",
       "actor": "sam",
-      "action": "Open the list, tap Share.",
-      "response": "The share sheet opens.",
+      "action": "In Lists, open Groceries and tap Share.",
+      "response": "The share sheet slides up: an address field, Can edit or Can view, and the people on the list.",
       "surface": "phone",
-      "screen": "List",
-      "screenState": "list",
+      "screen": "Lists",
+      "screenState": "all",
       "objects": [
         "list"
       ],
       "ends": {
         "screen": "Share sheet",
         "screenState": "contacts"
-      }
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "list:groceries",
+          "label": "tap Groceries"
+        },
+        {
+          "screen": "List"
+        },
+        {
+          "hold": 500
+        },
+        {
+          "tap": "share",
+          "label": "tap Share"
+        },
+        {
+          "screen": "Share sheet",
+          "state": {
+            "sheet": 0
+          }
+        },
+        {
+          "tween": "sheet",
+          "from": 0,
+          "to": 1,
+          "ms": 300,
+          "label": "sheet slides up"
+        }
+      ]
     },
     {
-      "id": "pick",
-      "action": "Pick Alex.",
-      "response": "Alex gets an invite.",
+      "id": "send",
+      "action": "Type Alex's email, keep Can edit, and tap Send invite.",
+      "response": "Alex shows under People as invited; the email goes out.",
       "screen": "Share sheet",
       "screenState": "contacts",
-      "requires": "owner",
-      "uses": [
-        "push"
+      "inputs": [
+        "email"
       ],
+      "requires": "owner",
+      "checks": [
+        "list-people"
+      ],
+      "uses": [
+        "mail"
+      ],
+      "state": {
+        "sheet": 1
+      },
+      "ends": {
+        "screen": "Share sheet",
+        "screenState": "pending"
+      },
       "transitions": [
         {
-          "object": "person",
+          "object": "invite",
           "from": "none",
-          "to": "invited"
+          "to": "pending"
         }
       ],
-      "views": [
+      "beats": [
         {
-          "viewer": "alex",
-          "surface": "phone",
+          "hold": 400
+        },
+        {
+          "tap": "email",
+          "label": "tap the address field"
+        },
+        {
+          "state": {
+            "typingEmail": true
+          }
+        },
+        {
+          "keyboard": true
+        },
+        {
+          "hold": 200
+        },
+        {
+          "type": "alex@example.com",
+          "into": "draft"
+        },
+        {
+          "hold": 300
+        },
+        {
+          "keyboard": false
+        },
+        {
+          "tap": "send",
+          "label": "tap Send invite"
+        },
+        {
+          "state": {
+            "typingEmail": false,
+            "draft": "",
+            "invited": {
+              "to": "alex"
+            }
+          },
+          "label": "Alex is invited"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "actor": "alex",
+      "action": "Open the invite email and tap Open the invite.",
+      "response": "Todo opens on the invite: Sam invited you to Groceries.",
+      "screen": "Invite email",
+      "screenState": "email",
+      "state": {
+        "me": "alex",
+        "invited": {
+          "to": "alex"
+        }
+      },
+      "ends": {
+        "screen": "Invite",
+        "screenState": "invite"
+      },
+      "beats": [
+        {
+          "hold": 600
+        },
+        {
+          "tap": "join",
+          "label": "tap Open the invite"
+        },
+        {
           "screen": "Invite"
         }
       ]
     },
     {
       "id": "accept",
-      "actor": "alex",
-      "action": "Accept the invite.",
-      "response": "The list is on both phones.",
+      "action": "Tap Join the list.",
+      "response": "Groceries is on Alex's phone. Sam sees Alex's face on the list.",
       "screen": "Invite",
+      "screenState": "invite",
+      "state": {
+        "invited": {
+          "to": "alex"
+        }
+      },
       "ends": {
         "screen": "List",
-        "screenState": "list"
+        "screenState": "shared"
       },
       "transitions": [
         {
-          "object": "person",
-          "from": "invited",
-          "to": "member"
+          "object": "invite",
+          "from": "pending",
+          "to": "accepted"
+        },
+        {
+          "object": "member",
+          "from": "none",
+          "to": "editor"
         },
         {
           "object": "list",
           "from": "private",
           "to": "shared"
+        }
+      ],
+      "views": [
+        {
+          "viewer": "sam",
+          "surface": "phone",
+          "screen": "List",
+          "screenState": "shared"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "accept",
+          "label": "tap Join the list"
+        },
+        {
+          "screen": "List",
+          "state": {
+            "me": "alex",
+            "joined": [
+              "alex"
+            ]
+          }
         }
       ]
     }
@@ -96,49 +271,37 @@
         {
           "id": "o1",
           "action": "Tap Share.",
-          "response": "Share is greyed out: needs a connection.",
+          "response": "The sheet says sharing needs a connection; Send invite is off.",
           "screen": "List",
           "screenState": "list",
           "ends": {
             "screen": "Share sheet",
             "screenState": "offline"
-          }
-        }
-      ],
-      "end": {
-        "outcome": "failure",
-        "text": "Not shared."
-      }
-    },
-    {
-      "id": "no-account",
-      "at": "pick",
-      "when": "Alex has no Todo account.",
-      "steps": [
-        {
-          "id": "na1",
-          "action": "Pick Alex.",
-          "response": "The sheet says Alex is not on Todo and offers to send a link.",
-          "screen": "Share sheet",
-          "screenState": "not-on-todo"
-        },
-        {
-          "id": "na2",
-          "action": "Send the link.",
-          "response": "Alex gets a text with a link to join.",
-          "screen": "Share sheet",
-          "screenState": "not-on-todo",
-          "transitions": [
+          },
+          "state": {
+            "offline": true
+          },
+          "beats": [
             {
-              "object": "person",
-              "from": "none",
-              "to": "invited"
+              "hold": 400
+            },
+            {
+              "tap": "share",
+              "label": "tap Share"
+            },
+            {
+              "screen": "Share sheet",
+              "state": {
+                "offline": true,
+                "sheet": 1
+              }
             }
           ]
         }
       ],
       "end": {
-        "rejoin": "next"
+        "outcome": "failure",
+        "text": "Not shared until the connection is back."
       }
     },
     {
@@ -148,73 +311,540 @@
       "start": {
         "objects": {
           "list": "shared",
-          "person": "member"
+          "member": "editor"
         }
       },
       "steps": [
         {
           "id": "al1",
           "action": "Tap Share.",
-          "response": "The sheet shows Alex as a member, with Stop sharing.",
+          "response": "The sheet shows Alex under People, Can edit, with Remove.",
           "screen": "List",
-          "screenState": "list",
+          "screenState": "shared",
           "ends": {
             "screen": "Share sheet",
             "screenState": "already-shared"
-          }
-        },
-        {
-          "id": "al2",
-          "action": "Tap Stop sharing.",
-          "response": "The list is Sam's alone again; Alex sees \"Sam stopped sharing this list\".",
-          "screen": "Share sheet",
-          "screenState": "already-shared",
-          "optional": true,
-          "transitions": [
-            {
-              "object": "list",
-              "from": "shared",
-              "to": "private"
-            }
-          ],
-          "ends": {
-            "screen": "List",
-            "screenState": "list"
+          },
+          "state": {
+            "joined": [
+              "alex"
+            ]
           }
         }
       ],
       "end": {
         "outcome": "success",
-        "text": "Shared already; Sam may stop sharing."
+        "text": "Shared already; to take Alex off, see Take someone off a list."
+      }
+    },
+    {
+      "id": "by-link",
+      "at": "send",
+      "when": "Sam would rather send a link in their chat.",
+      "answers": [
+        "variant:how:link"
+      ],
+      "steps": [
+        {
+          "id": "bl1",
+          "action": "Tap Copy invite link and paste it into the chat with Alex.",
+          "response": "Link copied. It works for 7 days.",
+          "screen": "Share sheet",
+          "screenState": "link-copied",
+          "state": {
+            "copied": true
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "none",
+              "to": "pending"
+            }
+          ]
+        },
+        {
+          "id": "bl2",
+          "actor": "alex",
+          "action": "Tap the link in the chat.",
+          "response": "Todo opens on the invite.",
+          "screen": "Invite",
+          "screenState": "invite",
+          "state": {
+            "me": "alex",
+            "invited": {
+              "to": "alex",
+              "via": "link"
+            }
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "accept"
+      }
+    },
+    {
+      "id": "as-viewer",
+      "at": "send",
+      "when": "It is for Jo next door, who should only see the list.",
+      "answers": [
+        "variant:role:viewer"
+      ],
+      "steps": [
+        {
+          "id": "v1",
+          "action": "Tap Can view, type Jo's email and tap Send invite.",
+          "response": "Jo shows as invited, Can view.",
+          "screen": "Share sheet",
+          "screenState": "contacts",
+          "state": {
+            "role": "editor",
+            "draft": "jo@example.com"
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "none",
+              "to": "pending"
+            }
+          ],
+          "beats": [
+            {
+              "hold": 300
+            },
+            {
+              "tap": "role:viewer",
+              "label": "tap Can view"
+            },
+            {
+              "state": {
+                "role": "viewer"
+              }
+            },
+            {
+              "tap": "send",
+              "label": "tap Send invite"
+            },
+            {
+              "state": {
+                "draft": "",
+                "invited": {
+                  "to": "jo",
+                  "role": "viewer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "v2",
+          "actor": "jo",
+          "action": "Open the invite and tap Join the list.",
+          "response": "Groceries is on Jo's phone, View only.",
+          "screen": "Invite",
+          "screenState": "invite",
+          "state": {
+            "to": "jo",
+            "invited": {
+              "to": "jo",
+              "role": "viewer"
+            }
+          },
+          "ends": {
+            "screen": "List",
+            "screenState": "read-only"
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "pending",
+              "to": "accepted"
+            },
+            {
+              "object": "member",
+              "from": "none",
+              "to": "viewer"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Jo joins as for Alex, and can only look."
+      }
+    },
+    {
+      "id": "bad-email",
+      "at": "send",
+      "when": "The address is mistyped.",
+      "answers": [
+        "input:email@send"
+      ],
+      "steps": [
+        {
+          "id": "be1",
+          "action": "Tap Send invite with \"alex@\".",
+          "response": "The field turns red: That doesn't look like an email address.",
+          "screen": "Share sheet",
+          "screenState": "bad-email",
+          "state": {
+            "draft": "alex@",
+            "error": "bad-email"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "retry"
+      }
+    },
+    {
+      "id": "not-on-todo",
+      "at": "send",
+      "when": "Alex is not on Todo yet.",
+      "steps": [
+        {
+          "id": "nt1",
+          "action": "Type Alex's other address and tap Send invite.",
+          "response": "The sheet says the address isn't on Todo yet; the email has a link to join.",
+          "screen": "Share sheet",
+          "screenState": "not-on-todo",
+          "state": {
+            "draft": "dana@example.com"
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "none",
+              "to": "pending"
+            }
+          ]
+        },
+        {
+          "id": "nt2",
+          "actor": "alex",
+          "action": "Open the email and make an account.",
+          "response": "Todo keeps the invite while Alex signs up, then shows it.",
+          "screen": "Invite email",
+          "screenState": "email",
+          "state": {
+            "me": "alex",
+            "invited": {
+              "to": "alex"
+            }
+          },
+          "ends": {
+            "screen": "Sign up"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "accept"
+      }
+    },
+    {
+      "id": "has-account",
+      "at": "nt2",
+      "when": "Alex already has an account under another address.",
+      "steps": [
+        {
+          "id": "ha1",
+          "actor": "alex",
+          "action": "Tap I have an account and sign in.",
+          "response": "Todo asks whether to add this address to Alex's account, then shows the invite.",
+          "screen": "Sign up",
+          "ends": {
+            "screen": "Invite",
+            "screenState": "invite"
+          }
+        }
+      ],
+      "end": {
+        "rejoin": "accept"
+      }
+    },
+    {
+      "id": "bounced",
+      "at": "send",
+      "mode": "after",
+      "when": "The email bounces.",
+      "answers": [
+        "external:mail@send"
+      ],
+      "steps": [
+        {
+          "id": "bo1",
+          "actor": "system",
+          "viewer": "sam",
+          "response": "A minute later the sheet says: Couldn't reach alex@example.com. Check the address.",
+          "screen": "Share sheet",
+          "screenState": "bounced",
+          "state": {
+            "invited": {
+              "to": "alex",
+              "status": "bounced"
+            }
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "pending",
+              "to": "bounced"
+            }
+          ]
+        },
+        {
+          "id": "bo2",
+          "actor": "sam",
+          "action": "Fix the address and tap Send invite again.",
+          "response": "The invite goes out again.",
+          "screen": "Share sheet",
+          "screenState": "bounced",
+          "state": {
+            "invited": {
+              "to": "alex",
+              "status": "bounced"
+            }
+          },
+          "ends": {
+            "screen": "Share sheet",
+            "screenState": "pending"
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "bounced",
+              "to": "pending"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
       }
     },
     {
       "id": "no-answer",
-      "at": "accept",
-      "when": "Alex doesn't answer the invite.",
+      "at": "read",
+      "when": "Alex doesn't open the invite.",
       "answers": [
-        "silent:alex@accept"
+        "silent:alex@read"
       ],
       "steps": [
         {
           "id": "nw1",
           "actor": "sam",
-          "action": "Open the share sheet again.",
-          "response": "It says \"Invite sent 3 days ago\", with Resend and Cancel.",
+          "action": "Open the share sheet three days later.",
+          "response": "It says Invite sent 3 days ago, with Resend and Cancel.",
           "screen": "Share sheet",
-          "screenState": "contacts"
+          "screenState": "pending",
+          "state": {
+            "invited": {
+              "to": "alex",
+              "sent": "3 days ago"
+            }
+          }
         }
       ],
       "end": {
         "outcome": "failure",
-        "text": "Not shared yet."
+        "text": "Not shared yet; Sam can resend."
+      }
+    },
+    {
+      "id": "give-up",
+      "at": "nw1",
+      "when": "Sam decides not to share after all.",
+      "steps": [
+        {
+          "id": "gu1",
+          "actor": "sam",
+          "action": "Tap Cancel next to Alex.",
+          "response": "The invite is gone; if Alex opens it, it says Sam cancelled it.",
+          "screen": "Share sheet",
+          "screenState": "pending",
+          "state": {
+            "invited": {
+              "to": "alex",
+              "sent": "3 days ago"
+            }
+          },
+          "ends": {
+            "screen": "Share sheet",
+            "screenState": "contacts"
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "pending",
+              "to": "cancelled"
+            }
+          ],
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "cancelInvite",
+              "label": "tap Cancel"
+            },
+            {
+              "state": {
+                "invited": {
+                  "to": "alex",
+                  "status": "cancelled"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared."
+      }
+    },
+    {
+      "id": "expired",
+      "at": "read",
+      "when": "Alex opens the invite after a week.",
+      "start": {
+        "objects": {
+          "invite": "expired"
+        }
+      },
+      "steps": [
+        {
+          "id": "ex1",
+          "action": "Open the invite email and tap Open the invite.",
+          "response": "The invite says it has expired: ask Sam to send a new one.",
+          "screen": "Invite email",
+          "screenState": "email",
+          "state": {
+            "me": "alex",
+            "invited": {
+              "to": "alex"
+            }
+          },
+          "ends": {
+            "screen": "Invite",
+            "screenState": "expired"
+          }
+        },
+        {
+          "id": "ex2",
+          "actor": "sam",
+          "action": "Tap Resend on the share sheet.",
+          "response": "A new invite goes out, good for 7 days.",
+          "screen": "Share sheet",
+          "screenState": "pending",
+          "state": {
+            "invited": {
+              "to": "alex",
+              "sent": "8 days ago"
+            }
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "expired",
+              "to": "pending"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "read"
+      }
+    },
+    {
+      "id": "cancelled",
+      "at": "accept",
+      "when": "Sam cancelled the invite before Alex answered.",
+      "start": {
+        "objects": {
+          "invite": "cancelled"
+        }
+      },
+      "steps": [
+        {
+          "id": "ca1",
+          "action": "Tap Join the list.",
+          "response": "The invite says Sam cancelled it.",
+          "screen": "Invite",
+          "screenState": "cancelled",
+          "state": {
+            "me": "alex",
+            "invited": {
+              "to": "alex",
+              "status": "cancelled"
+            }
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared."
+      }
+    },
+    {
+      "id": "decline",
+      "at": "accept",
+      "when": "Alex doesn't want the list.",
+      "answers": [
+        "backout@accept"
+      ],
+      "steps": [
+        {
+          "id": "de1",
+          "action": "Tap No thanks.",
+          "response": "The invite says Sam will see the answer; Sam's sheet shows Said no to the invite.",
+          "screen": "Invite",
+          "screenState": "invite",
+          "state": {
+            "me": "alex",
+            "invited": {
+              "to": "alex"
+            }
+          },
+          "ends": {
+            "screen": "Invite",
+            "screenState": "declined"
+          },
+          "transitions": [
+            {
+              "object": "invite",
+              "from": "pending",
+              "to": "declined"
+            }
+          ],
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "decline",
+              "label": "tap No thanks"
+            },
+            {
+              "state": {
+                "invited": {
+                  "to": "alex",
+                  "status": "declined"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Not shared: Alex said no."
       }
     }
   ],
   "decisions": {
-    "permission:owner@pick": {
-      "decision": "not-applicable",
-      "reason": "Sam picks; Alex only accepts.",
+    "limit:list-people@send": {
+      "decision": "open",
+      "reason": "Ten is a guess. Ask Sam whether anyone shares a list with more than three people before we design the full list.",
       "by": "owner"
     },
     "object:list:archived": {
@@ -222,11 +852,25 @@
       "useCase": "uc-lists-02",
       "by": "owner"
     },
-    "external:push@pick": {
+    "object:member:viewer": {
       "decision": "not-applicable",
-      "reason": "The invite also shows in the app; push is a nicety.",
-      "by": "claude",
-      "reviewed": false
+      "reason": "Alex joins with the role the invite names and cannot pick another; inviting as a viewer is extension as-viewer.",
+      "by": "owner"
+    },
+    "reverse:member:editor>none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-02",
+      "by": "owner"
+    },
+    "after:member:none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-03",
+      "by": "owner"
+    },
+    "object:list:private": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-03",
+      "by": "owner"
     }
   }
 }

@@ -1,0 +1,350 @@
+{
+  "id": "uc-together-01",
+  "title": "Change the shopping list while Alex is in it",
+  "goal": "household",
+  "personas": [
+    "sam",
+    "alex",
+    "jo"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Saturday morning: Sam fixes the list from the sofa while Alex walks to the shop.",
+  "evidence": "\"Last week I changed 'milk' to 'oat milk' and Alex had already bought the normal one.\"",
+  "outcome": "Both see the same list, with each other's changes, within seconds.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "task": "open"
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "actor": "sam",
+      "action": "Open Buy oat milk and tap its title.",
+      "response": "The title becomes a text field.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "shared",
+      "ends": {
+        "screen": "Task detail",
+        "screenState": "detail"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "row:3",
+          "label": "tap Buy oat milk"
+        },
+        {
+          "screen": "Task detail",
+          "state": {
+            "task": 3
+          }
+        },
+        {
+          "hold": 300
+        },
+        {
+          "tap": "title",
+          "label": "tap the title"
+        },
+        {
+          "state": {
+            "editing": true,
+            "draft": "Buy oat milk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rename",
+      "action": "Change it to Oat milk (2 litres) and save.",
+      "response": "Saved. On Alex's phone the task changes at once, lit, with Sam changed.",
+      "screen": "Task detail",
+      "screenState": "detail",
+      "inputs": [
+        "title"
+      ],
+      "requires": "editor",
+      "state": {
+        "task": 3,
+        "editing": true,
+        "draft": "Buy oat milk"
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "open"
+        }
+      ],
+      "views": [
+        {
+          "viewer": "alex",
+          "surface": "phone",
+          "screen": "List",
+          "screenState": "live"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 300
+        },
+        {
+          "state": {
+            "draft": ""
+          },
+          "label": "clear the title"
+        },
+        {
+          "keyboard": true
+        },
+        {
+          "hold": 200
+        },
+        {
+          "type": "Oat milk (2 litres)",
+          "into": "draft"
+        },
+        {
+          "hold": 300
+        },
+        {
+          "keyboard": false
+        },
+        {
+          "state": {
+            "editing": false,
+            "renamed": {
+              "task": 3,
+              "title": "Oat milk (2 litres)",
+              "by": "sam"
+            }
+          },
+          "label": "saved"
+        }
+      ]
+    },
+    {
+      "id": "tick",
+      "actor": "alex",
+      "action": "In the shop, tick Oat milk (2 litres) and Eggs.",
+      "response": "Both tick on Sam's list too, with Alex's face.",
+      "screen": "List",
+      "screenState": "shared",
+      "requires": "editor",
+      "state": {
+        "me": "alex",
+        "renamed": {
+          "task": 3,
+          "title": "Oat milk (2 litres)",
+          "by": "sam"
+        }
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "open",
+          "to": "done"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "check:3",
+          "label": "tick Oat milk"
+        },
+        {
+          "state": {
+            "done": [
+              3
+            ]
+          }
+        },
+        {
+          "hold": 300
+        },
+        {
+          "tap": "check:g2",
+          "label": "tick Eggs"
+        },
+        {
+          "state": {
+            "done": [
+              3,
+              "g2"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "clash",
+      "at": "rename",
+      "when": "Alex changes the same title at the same moment.",
+      "on": "condition:same-time",
+      "steps": [
+        {
+          "id": "cl1",
+          "action": "Save Oat milk (2 litres).",
+          "response": "Todo shows both: Alex changed this too. Yours, or Alex's: Oat milk, barista.",
+          "screen": "Task detail",
+          "screenState": "conflict",
+          "state": {
+            "task": 3
+          }
+        },
+        {
+          "id": "cl2",
+          "action": "Tap Alex's version.",
+          "response": "The title is Oat milk, barista on both phones.",
+          "screen": "Task detail",
+          "screenState": "conflict",
+          "state": {
+            "task": 3
+          },
+          "transitions": [
+            {
+              "object": "task",
+              "from": "open",
+              "to": "open"
+            }
+          ],
+          "beats": [
+            {
+              "hold": 400
+            },
+            {
+              "tap": "keepTheirs",
+              "label": "tap Alex's"
+            },
+            {
+              "state": {
+                "clash": null,
+                "renamedMine": null,
+                "settled": null,
+                "renamed": {
+                  "task": 3,
+                  "title": "Oat milk, barista",
+                  "by": "alex"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    },
+    {
+      "id": "jo-looks",
+      "at": "rename",
+      "when": "Jo, a viewer, opens the same task.",
+      "answers": [
+        "permission:editor@rename"
+      ],
+      "steps": [
+        {
+          "id": "jl1",
+          "actor": "jo",
+          "action": "Tap the title.",
+          "response": "Nothing to edit: View only. Sam and the editors change this list.",
+          "screen": "Task detail",
+          "screenState": "view-only"
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Jo can look, not change."
+      }
+    },
+    {
+      "id": "bought",
+      "at": "open",
+      "when": "Alex already bought the milk and ticked it.",
+      "start": {
+        "objects": {
+          "task": "done"
+        }
+      },
+      "steps": [
+        {
+          "id": "bt1",
+          "action": "Open Buy oat milk.",
+          "response": "It is ticked, with Alex's face: Alex ticked this 5 minutes ago. Changing the title now would not reach the shop.",
+          "screen": "List",
+          "screenState": "shared",
+          "state": {
+            "done": [
+              3
+            ],
+            "doneBy": "alex"
+          },
+          "ends": {
+            "screen": "Task detail",
+            "screenState": "detail"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Too late for this week; Sam adds Oat milk (2 litres) for next time."
+      }
+    },
+    {
+      "id": "gone",
+      "at": "rename",
+      "when": "Alex deleted the task while Sam was typing.",
+      "start": {
+        "objects": {
+          "task": "deleted"
+        }
+      },
+      "steps": [
+        {
+          "id": "gn1",
+          "action": "Save the new title.",
+          "response": "Todo says the task was deleted, and offers to add it again with the new title.",
+          "screen": "Task detail",
+          "screenState": "deleted",
+          "state": {
+            "me": "sam",
+            "task": 3,
+            "deleted": {
+              "task": 3,
+              "by": "alex"
+            }
+          }
+        }
+      ],
+      "end": {
+        "outcome": "failure",
+        "text": "Sam adds it again, or lets it go."
+      }
+    }
+  ],
+  "decisions": {
+    "edit:task": {
+      "decision": "not-applicable",
+      "reason": "This use case is the edit; changing it again is the same path.",
+      "by": "owner"
+    },
+    "input:title@rename": {
+      "decision": "elsewhere",
+      "useCase": "uc-tasks-01",
+      "by": "owner"
+    }
+  }
+}

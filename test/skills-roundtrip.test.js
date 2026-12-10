@@ -50,6 +50,18 @@ async function start() {
   return { root, dir, base, stop };
 }
 
+/** The author skill's worked draft was written when only Sam ticked tasks. Since the example added the
+ * collaboration use cases, Alex ticks tasks too, so the rule asks object:task:done ("while held") in Capture a task
+ * and after:task:done no longer comes up there. Put the copy back to the case the skill describes: Alex is not
+ * another person in Capture a task. */
+async function asInTheAuthorSkill(dir) {
+  const file = join(dir, "use-cases", "uc-tasks-01.json");
+  const uc = JSON.parse(await readFile(file, "utf8"));
+  uc.personas = ["sam", "alex"];
+  delete uc.decisions["object:task:done"];
+  await writeFile(file, JSON.stringify(uc, null, 2) + "\n");
+}
+
 const get = async (base, path) => (await fetch(base + path)).json();
 const post = async (base, path, body) => {
   const r = await fetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -71,6 +83,7 @@ test("the author skill's worked draft passes draft check and accepts through the
   const draft = await workedExample();
   assert.equal(draft.id, "done-at-once");
   const s = await start();
+  await asInTheAuthorSkill(s.dir);
   try {
     const before = coverage(s.root);
     assert.equal(before.candidates.find((c) => c.key === "after:task:done").status, "open");

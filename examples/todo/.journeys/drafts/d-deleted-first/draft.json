@@ -1,0 +1,112 @@
+{
+  "id": "d-deleted-first",
+  "created": "2026-12-10T10:05:00Z",
+  "summary": "Sam deletes a task Alex was asked to do: Alex's phone says so. And two questions decided as the same as elsewhere.",
+  "answers": [
+    "uc-together-02:object:task:deleted",
+    "uc-together-02:edit:task",
+    "uc-together-04:after:task:deleted"
+  ],
+  "groups": [
+    {
+      "label": "Extension deleted-first",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-together-02.json",
+          "path": "/extensions/-",
+          "refs": [
+            "#/steps/@done",
+            "project.json#/screens/Task detail/states/assigned",
+            "project.json#/screens/Task detail/states/deleted"
+          ],
+          "value": {
+            "id": "deleted-first",
+            "at": "done",
+            "when": "Sam deleted the task before Alex got to it.",
+            "steps": [
+              {
+                "id": "df1",
+                "actor": "sam",
+                "action": "Delete Buy oat milk: they have some after all.",
+                "response": "It goes from the list; Alex's face goes with it.",
+                "screen": "Task detail",
+                "screenState": "assigned",
+                "state": {
+                  "task": 3,
+                  "assigned": {
+                    "task": 3,
+                    "who": "alex"
+                  }
+                },
+                "ends": {
+                  "screen": "List",
+                  "screenState": "shared"
+                },
+                "transitions": [
+                  {
+                    "object": "task",
+                    "from": "open",
+                    "to": "deleted"
+                  }
+                ]
+              },
+              {
+                "id": "df2",
+                "actor": "alex",
+                "action": "Open the task from the notification.",
+                "response": "It says Sam deleted this task; nothing to do.",
+                "screen": "Task detail",
+                "screenState": "deleted",
+                "state": {
+                  "me": "alex",
+                  "task": 3,
+                  "deleted": {
+                    "task": 3,
+                    "by": "sam"
+                  }
+                }
+              }
+            ],
+            "end": {
+              "outcome": "success",
+              "text": "Nothing left for Alex to do."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Decision edit:task in Ask Alex to do a task",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-together-02.json",
+          "path": "/decisions/edit:task",
+          "value": {
+            "decision": "not-applicable",
+            "reason": "Changing a task Alex was given is the same as any change: Alex sees it lit, with who changed it.",
+            "by": "claude",
+            "reviewed": false
+          }
+        }
+      ]
+    },
+    {
+      "label": "Decision after:task:deleted in See what Alex changed",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-together-04.json",
+          "path": "/decisions/after:task:deleted",
+          "value": {
+            "decision": "not-applicable",
+            "reason": "Deleting what Alex added is the same as deleting any task; Activity says who did it.",
+            "by": "claude",
+            "reviewed": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "uc-together-04",
+  "title": "See what Alex changed",
+  "goal": "loop",
+  "personas": [
+    "sam"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Sam's watch buzzes while Sam is at work.",
+  "outcome": "Sam knows what Alex changed and can open it in one tap.",
+  "frequency": {
+    "cadence": "daily"
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "task": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "change",
+      "actor": "alex",
+      "action": "Add Bread to Groceries.",
+      "response": "Bread is on the list.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "shared",
+      "state": {
+        "me": "alex"
+      },
+      "transitions": [
+        {
+          "object": "task",
+          "from": "none",
+          "to": "open"
+        }
+      ]
+    },
+    {
+      "id": "notify",
+      "actor": "push",
+      "viewer": "sam",
+      "response": "Sam's watch shows: Alex added Bread to Groceries.",
+      "surface": "watch",
+      "screen": "Notification"
+    },
+    {
+      "id": "look",
+      "actor": "sam",
+      "action": "Later, open Activity.",
+      "response": "Alex's changes, newest first; the badge clears.",
+      "surface": "phone",
+      "screen": "Activity",
+      "screenState": "feed"
+    },
+    {
+      "id": "jump",
+      "action": "Tap Alex added Bread.",
+      "response": "Groceries opens with Bread lit.",
+      "screen": "Activity",
+      "screenState": "feed",
+      "ends": {
+        "screen": "List",
+        "screenState": "shared"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "item:0",
+          "label": "tap Alex added Bread"
+        },
+        {
+          "screen": "List",
+          "state": {
+            "added": "Bread",
+            "addedList": "Groceries",
+            "addedBy": "alex"
+          }
+        },
+        {
+          "tween": "flash",
+          "from": 1,
+          "to": 0,
+          "ms": 1200,
+          "label": "the change fades"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "notif-off",
+      "at": "notify",
+      "when": "Sam turned off notifications for Todo.",
+      "on": "condition:notifications-off",
+      "steps": [
+        {
+          "id": "no1",
+          "actor": "system",
+          "viewer": "sam",
+          "response": "No buzz. The Activity tab has a badge the next time Sam opens Todo.",
+          "surface": "phone",
+          "screen": "Activity",
+          "screenState": "feed"
+        }
+      ],
+      "end": {
+        "rejoin": "look"
+      }
+    },
+    {
+      "id": "burst",
+      "at": "notify",
+      "when": "Alex makes six changes in a few minutes.",
+      "steps": [
+        {
+          "id": "bu1",
+          "actor": "push",
+          "viewer": "sam",
+          "response": "One buzz: Alex made 6 changes to Groceries. Activity shows them as one row.",
+          "surface": "phone",
+          "screen": "Activity",
+          "screenState": "bundled"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ],
+  "decisions": {
+    "silent:sam@look": {
+      "decision": "not-applicable",
+      "reason": "Nothing waits on Sam: the change is already on the list whether Sam looks or not.",
+      "by": "owner"
+    },
+    "condition:same-time": {
+      "decision": "open",
+      "reason": "Both add Bread within a minute: do we merge the two? Not decided; ask Alex, who does most of the adding.",
+      "by": "owner"
+    },
+    "object:task:done": {
+      "decision": "not-applicable",
+      "reason": "If Alex ticks Bread before Sam looks, Activity lists the tick too; nothing else changes.",
+      "by": "owner"
+    }
+  }
+}

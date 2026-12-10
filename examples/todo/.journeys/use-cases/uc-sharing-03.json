@@ -1,0 +1,173 @@
+{
+  "id": "uc-sharing-03",
+  "title": "Leave a list I no longer need",
+  "goal": "household",
+  "personas": [
+    "alex"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Alex doesn't do the work shopping any more.",
+  "outcome": "The list is gone from Alex's phone; Sam sees that Alex left.",
+  "frequency": {
+    "cadence": "rarely"
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "member": "editor",
+      "assignment": "assigned"
+    }
+  },
+  "steps": [
+    {
+      "id": "people",
+      "actor": "alex",
+      "action": "Open Groceries and tap the faces at the top.",
+      "response": "People on Groceries, with Leave Groceries at the bottom.",
+      "surface": "phone",
+      "screen": "List",
+      "screenState": "shared",
+      "state": {
+        "me": "alex"
+      },
+      "ends": {
+        "screen": "Members",
+        "screenState": "member-view"
+      },
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "members",
+          "label": "tap the faces"
+        },
+        {
+          "screen": "Members"
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "action": "Tap Leave Groceries.",
+      "response": "Todo asks: Leave Groceries? Sam sees that you left.",
+      "screen": "Members",
+      "screenState": "member-view",
+      "state": {
+        "me": "alex"
+      },
+      "ends": {
+        "screen": "Confirm",
+        "screenState": "leave"
+      },
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "leave",
+          "label": "tap Leave Groceries"
+        },
+        {
+          "screen": "Confirm",
+          "state": {
+            "me": "alex",
+            "ask": "leave"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "action": "Tap Leave.",
+      "response": "Groceries goes from Alex's phone; Sam's Activity says Alex left Groceries.",
+      "screen": "Confirm",
+      "screenState": "leave",
+      "state": {
+        "me": "alex",
+        "ask": "leave"
+      },
+      "ends": {
+        "screen": "List",
+        "screenState": "removed"
+      },
+      "transitions": [
+        {
+          "object": "member",
+          "from": "editor",
+          "to": "none"
+        },
+        {
+          "object": "assignment",
+          "from": "assigned",
+          "to": "none"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 400
+        },
+        {
+          "tap": "confirm",
+          "label": "tap Leave"
+        },
+        {
+          "screen": "List",
+          "state": {
+            "me": "alex",
+            "left": "alex"
+          }
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "stay",
+      "at": "confirm",
+      "when": "Alex changes their mind.",
+      "answers": [
+        "backout@confirm"
+      ],
+      "steps": [
+        {
+          "id": "st1",
+          "action": "Tap Cancel.",
+          "response": "Nothing changes.",
+          "screen": "Confirm",
+          "screenState": "leave",
+          "state": {
+            "me": "alex",
+            "ask": "leave"
+          },
+          "ends": {
+            "screen": "Members",
+            "screenState": "member-view"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Alex stays on the list."
+      }
+    }
+  ],
+  "decisions": {
+    "object:assignment:none": {
+      "decision": "not-applicable",
+      "reason": "With no tasks of Alex's on the list, Leave Groceries? just doesn't mention tasks.",
+      "by": "owner"
+    },
+    "object:member:none": {
+      "decision": "not-applicable",
+      "reason": "Leave is only on a list Alex is on.",
+      "by": "owner"
+    },
+    "object:member:viewer": {
+      "decision": "not-applicable",
+      "reason": "A viewer leaves the same way: the same two taps.",
+      "by": "owner"
+    }
+  }
+}

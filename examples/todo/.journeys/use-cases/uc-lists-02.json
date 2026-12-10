@@ -24,7 +24,7 @@
       "response": "The list moves to Archived for both of them; Alex sees \"Sam archived this list\".",
       "surface": "phone",
       "screen": "List",
-      "screenState": "list",
+      "screenState": "shared",
       "ends": {
         "screen": "List",
         "screenState": "archived"
@@ -35,7 +35,12 @@
           "from": "shared",
           "to": "archived"
         }
-      ]
+      ],
+      "state": {
+        "joined": [
+          "alex"
+        ]
+      }
     }
   ],
   "extensions": [
@@ -49,7 +54,12 @@
           "action": "Tap Archive.",
           "response": "Todo asks: archive with 2 open tasks, or move them to Inbox first?",
           "screen": "List",
-          "screenState": "list"
+          "screenState": "shared",
+          "state": {
+            "joined": [
+              "alex"
+            ]
+          }
         }
       ],
       "end": {

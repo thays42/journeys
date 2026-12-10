@@ -1,0 +1,88 @@
+{
+  "id": "uc-together-06",
+  "title": "Tell the others about a change",
+  "level": "subfunction",
+  "personas": [
+    "alex"
+  ],
+  "status": "wanted",
+  "origin": "added",
+  "outcome": "The other person knows what changed and can open it.",
+  "start": {
+    "seed": "shared"
+  },
+  "steps": [
+    {
+      "id": "push",
+      "actor": "system",
+      "viewer": "alex",
+      "response": "A notification goes to the other people on the list: what changed, and who did it.",
+      "surface": "watch",
+      "screen": "Notification",
+      "uses": [
+        "push"
+      ]
+    },
+    {
+      "id": "open",
+      "actor": "alex",
+      "action": "Tap the notification.",
+      "response": "Todo opens the task it is about.",
+      "screen": "Notification",
+      "ends": {
+        "surface": "phone",
+        "screen": "Task detail",
+        "screenState": "assigned"
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "notif-off",
+      "at": "push",
+      "when": "Notifications for Todo are off on the phone.",
+      "on": "condition:notifications-off",
+      "steps": [
+        {
+          "id": "nf1",
+          "actor": "system",
+          "viewer": "alex",
+          "response": "Nothing shows on the watch. The Activity tab gets a badge, and the change is there next time Todo opens.",
+          "surface": "phone",
+          "screen": "Activity",
+          "screenState": "feed",
+          "state": {
+            "me": "alex"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Told, later."
+      }
+    },
+    {
+      "id": "many",
+      "at": "push",
+      "when": "Many changes come in a few minutes.",
+      "steps": [
+        {
+          "id": "mn1",
+          "actor": "system",
+          "viewer": "alex",
+          "response": "One notification: Sam made 6 changes to Groceries. Activity shows them as one row until opened.",
+          "surface": "phone",
+          "screen": "Activity",
+          "screenState": "bundled",
+          "state": {
+            "me": "alex"
+          }
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Told once, not six times."
+      }
+    }
+  ]
+}

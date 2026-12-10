@@ -1,8 +1,8 @@
 /* The app's one stylesheet. The journey previews link it too, so a preview and the app cannot differ in style. */
 /* Dark follows the system (prefers-color-scheme). In a journey preview it follows the surface's colorScheme. */
-:root { color-scheme: light dark; --bg: #FFFFFF; --text: #16181D; --muted: #6A707C; --line: #ECEEF2; --soft: #F1F3F6; --accent: #3B6CF6; --ok: #1F8A4C; --ok-bg: #E8F7EE; --panel: #FFFFFF; --desk: #F7F8FA; --lift: #E4EBFF; --warn: #C2410C; }
+:root { color-scheme: light dark; --bad: #B42318; --sam: #3B6CF6; --alex: #C2410C; --jo: #7A5AF8; --bg: #FFFFFF; --text: #16181D; --muted: #6A707C; --line: #ECEEF2; --soft: #F1F3F6; --accent: #3B6CF6; --ok: #1F8A4C; --ok-bg: #E8F7EE; --panel: #FFFFFF; --desk: #F7F8FA; --lift: #E4EBFF; --warn: #C2410C; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #15171B; --text: #E9EBEF; --muted: #9AA0AB; --line: #2A2E35; --soft: #2A2E35; --ok: #6FD39A; --ok-bg: #1C3326; --panel: #1B1E23; --desk: #111317; --lift: #2F4A8A; --warn: #FB923C; }
+  :root { --bg: #15171B; --text: #E9EBEF; --muted: #9AA0AB; --line: #2A2E35; --soft: #2A2E35; --ok: #6FD39A; --ok-bg: #1C3326; --panel: #1B1E23; --desk: #111317; --lift: #2F4A8A; --warn: #FB923C; --bad: #F97066; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -31,7 +31,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
 .phone .sheet .caret { color: var(--accent); }
 .phone .sheet .row { display: flex; gap: 8px; margin-top: 12px; }
 .phone .sheet .pill { padding: 6px 12px; border-radius: 16px; background: var(--soft); font-size: 13px; }
-.phone .sheet .save { margin-top: 16px; height: 44px; border-radius: 10px; background: var(--accent); color: #FFF; display: flex; align-items: center; justify-content: center; font-weight: 600; cursor: pointer; }
+.phone .save { margin-top: 16px; height: 44px; border-radius: 10px; background: var(--accent); color: #FFF; display: flex; align-items: center; justify-content: center; font-weight: 600; cursor: pointer; }
 .phone .detail { padding: 8px 20px; }
 .phone .detail .back { color: var(--accent); cursor: pointer; }
 .phone .detail h2 { font-size: 24px; margin: 8px 0 20px; }
@@ -41,6 +41,81 @@ body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
 .phone .empty .tick { width: 88px; height: 88px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 44px; display: flex; align-items: center; justify-content: center; }
 .phone .empty h2 { margin: 8px 0 0; font-size: 24px; }
 .phone .empty p { margin: 0; color: var(--muted); }
+
+/* Phone: lists and the people on them */
+.phone nav span, .phone nav b { position: relative; cursor: pointer; }
+.phone nav .badge { position: absolute; top: -6px; right: -16px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--bad); color: #FFF; font-style: normal; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.phone .av { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; color: #FFF; font-size: 13px; font-weight: 700; flex: none; background: var(--muted); border: 2px solid var(--bg); }
+.phone .av.sm { width: 24px; height: 24px; font-size: 11px; border-width: 1px; }
+.phone .av-sam { background: var(--sam); } .phone .av-alex { background: var(--alex); } .phone .av-jo { background: var(--jo); }
+.phone .avs { display: inline-flex; } .phone .avs .av + .av { margin-left: -8px; }
+.phone .avs .more { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 4px; align-self: center; }
+.phone .top { display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 36px; }
+.phone .top .back { color: var(--accent); cursor: pointer; margin-right: auto; }
+.phone .top .share { color: var(--accent); font-weight: 600; cursor: pointer; }
+.phone li .lname { font-weight: 500; }
+.phone li .avs { margin-left: 8px; }
+.phone li.theirs { background: rgba(194, 65, 12, var(--flash, 0)); border-radius: 10px; padding: 0 8px; }
+.phone li.theirs em { color: var(--alex); }
+.phone li.lost span { text-decoration: line-through; color: var(--bad); }
+.phone li .box.off { border-style: dashed; opacity: .5; }
+.phone li > .av { margin-left: 8px; }
+.phone .addrow { margin: 12px 20px; color: var(--accent); cursor: pointer; }
+.phone .banner { margin: 4px 16px 8px; padding: 10px 12px; border-radius: 10px; background: var(--soft); font-size: 14px; }
+.phone .banner.warn { background: #FFF4E5; color: #8A4B00; }
+.phone .banner.ok { background: var(--ok-bg); color: var(--ok); }
+.phone .banner b { color: var(--accent); margin-left: 8px; cursor: pointer; }
+.phone .sheet.tall { max-height: 90%; overflow: hidden; }
+.phone .sheet h2 { font-size: 19px; margin: 0 0 12px; }
+.phone .sheet h3, .phone .detail h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 20px 0 6px; }
+.phone .input .ph, .phone .reply .ph { color: var(--muted); }
+.phone .input.err { border-color: var(--bad); }
+.phone .hint { font-size: 13px; color: var(--muted); margin: 6px 2px 0; }
+.phone .hint.bad, .phone small.bad { color: var(--bad); }
+.phone .save.off { background: var(--soft); color: var(--muted); }
+.phone .seg { display: flex; margin-top: 12px; background: var(--soft); border-radius: 10px; padding: 3px; }
+.phone .seg span { flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.phone .seg span.on { background: var(--panel); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.phone .link { margin-top: 12px; text-align: center; color: var(--accent); font-weight: 600; cursor: pointer; padding: 6px; }
+.phone .link.danger { color: var(--bad); margin-top: 32px; }
+.phone .person { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.phone .person > span:nth-child(2) { display: flex; flex-direction: column; }
+.phone .person small { color: var(--muted); font-size: 12px; }
+.phone .person .r { margin-left: auto; }
+.phone .person .act { display: flex; gap: 12px; font-size: 13px; }
+.phone .person .act b, .phone .person .stop { color: var(--accent); font-size: 13px; cursor: pointer; }
+.phone .person .stop { margin-left: 12px; color: var(--bad); }
+.phone .person .pill { margin-left: auto; padding: 4px 10px; border-radius: 12px; background: var(--soft); font-size: 13px; cursor: pointer; }
+.phone .person.off { opacity: .5; }
+.phone .detail h2 .by { font-style: normal; font-size: 12px; color: var(--alex); vertical-align: middle; }
+.phone .detail h2.gone { text-decoration: line-through; color: var(--muted); }
+.phone .detail .input.title { height: auto; border: 2px solid var(--accent); border-radius: 10px; padding: 10px; font-size: 22px; font-weight: 700; margin: 8px 0 16px; }
+.phone .clash { border: 2px solid var(--alex); border-radius: 12px; padding: 12px; margin: 8px 0; }
+.phone .clash .pick { margin-top: 8px; padding: 10px; border-radius: 8px; background: var(--soft); cursor: pointer; display: flex; flex-direction: column; }
+.phone .clash .pick small { color: var(--muted); font-size: 12px; }
+.phone .say { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.phone .say p { margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--soft); font-size: 15px; }
+.phone .say.me { flex-direction: row-reverse; }
+.phone .say.me p { background: var(--accent); color: #FFF; }
+.phone .reply { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.phone .reply .input { flex: 1; min-height: 40px; border: 1px solid var(--line); border-radius: 20px; padding: 9px 14px; font-size: 15px; }
+.phone .reply .send { color: var(--accent); font-weight: 600; cursor: pointer; }
+.phone .mail { padding: 8px 20px; }
+.phone .mail .from { font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.phone .mail h2 { font-size: 22px; }
+.phone .muted, .phone .gone-card .muted { color: var(--muted); font-size: 14px; }
+.phone .invite { padding: 80px 28px 0; text-align: center; }
+.phone .invite .av { width: 64px; height: 64px; font-size: 26px; }
+.phone .invite h2 { font-size: 24px; }
+.phone .gone-card { margin-top: 80px; text-align: center; }
+.phone .dialog { position: absolute; left: 32px; right: 32px; top: 300px; background: var(--panel); border-radius: 16px; padding: 20px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+.phone .dialog h2 { font-size: 19px; margin: 0 0 8px; }
+.phone .dialog p { margin: 0; color: var(--muted); font-size: 15px; }
+.phone .dialog .btns { display: flex; justify-content: flex-end; gap: 24px; margin-top: 20px; font-size: 16px; }
+.phone .dialog .btns span { color: var(--accent); cursor: pointer; }
+.phone .dialog .btns b { color: var(--bad); cursor: pointer; }
+.phone .feed li { cursor: default; gap: 10px; }
+.phone .feed li em { color: var(--accent); }
 
 /* Desk: the week planner */
 .desk { min-height: 100vh; background: var(--desk); }

@@ -1,0 +1,211 @@
+{
+  "id": "uc-together-03",
+  "title": "Ask about a task where it is",
+  "goal": "household",
+  "personas": [
+    "sam",
+    "alex"
+  ],
+  "status": "wanted",
+  "origin": "interview",
+  "trigger": "Alex is at the shelf and the task says only \"Coffee beans\".",
+  "evidence": "\"I phone Sam from the aisle and Sam's in a meeting.\"",
+  "outcome": "The question and the answer are on the task, for both of them.",
+  "frequency": {
+    "cadence": "weekly"
+  },
+  "start": {
+    "seed": "shared",
+    "objects": {
+      "comment": "none"
+    }
+  },
+  "steps": [
+    {
+      "id": "ask",
+      "actor": "alex",
+      "action": "Open Coffee beans and ask: Which ones? The beans or ground?",
+      "response": "The comment shows under the task.",
+      "surface": "phone",
+      "screen": "Task detail",
+      "screenState": "detail",
+      "inputs": [
+        "comment"
+      ],
+      "state": {
+        "me": "alex",
+        "task": "g3"
+      },
+      "transitions": [
+        {
+          "object": "comment",
+          "from": "none",
+          "to": "posted"
+        }
+      ],
+      "beats": [
+        {
+          "hold": 500
+        },
+        {
+          "tap": "commentInput",
+          "label": "tap Add a comment"
+        },
+        {
+          "state": {
+            "typing": ""
+          }
+        },
+        {
+          "keyboard": true
+        },
+        {
+          "hold": 200
+        },
+        {
+          "type": "Which ones? The beans or ground?",
+          "into": "typing"
+        },
+        {
+          "hold": 300
+        },
+        {
+          "keyboard": false
+        },
+        {
+          "tap": "sendComment",
+          "label": "tap Send"
+        },
+        {
+          "state": {
+            "typing": null,
+            "comments": [
+              {
+                "task": "g3",
+                "by": "alex",
+                "text": "Which ones? The beans or ground?"
+              }
+            ]
+          },
+          "label": "posted"
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "include": "uc-together-06"
+    },
+    {
+      "id": "reply",
+      "actor": "sam",
+      "action": "Reply: Beans, the dark roast.",
+      "response": "Alex's phone shows the answer under the question.",
+      "screen": "Task detail",
+      "screenState": "comments",
+      "state": {
+        "task": "g3",
+        "comments": [
+          {
+            "task": "g3",
+            "by": "alex",
+            "text": "Which ones? The beans or ground?"
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "object": "comment#reply",
+          "from": "none",
+          "to": "posted"
+        }
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "id": "no-reply",
+      "at": "reply",
+      "when": "Sam doesn't answer before Alex has to choose.",
+      "answers": [
+        "silent:sam@reply"
+      ],
+      "steps": [
+        {
+          "id": "nr1",
+          "actor": "alex",
+          "action": "Pick the beans and tick the task.",
+          "response": "The task is done; the question stays under it, unanswered.",
+          "screen": "List",
+          "screenState": "shared",
+          "state": {
+            "me": "alex",
+            "done": [
+              "g3"
+            ]
+          },
+          "transitions": [
+            {
+              "object": "task",
+              "from": "open",
+              "to": "done"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "Bought; maybe the wrong ones."
+      }
+    },
+    {
+      "id": "take-back",
+      "at": "ask",
+      "mode": "after",
+      "when": "Alex finds the answer on the shelf and deletes the question.",
+      "steps": [
+        {
+          "id": "tb1",
+          "action": "Press the comment and tap Delete.",
+          "response": "It goes for both of them.",
+          "screen": "Task detail",
+          "screenState": "comments",
+          "state": {
+            "me": "alex",
+            "task": "g3",
+            "comments": [
+              {
+                "task": "g3",
+                "by": "alex",
+                "text": "Which ones? The beans or ground?"
+              }
+            ]
+          },
+          "transitions": [
+            {
+              "object": "comment",
+              "from": "posted",
+              "to": "none"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "outcome": "success",
+        "text": "No question left."
+      }
+    }
+  ],
+  "decisions": {
+    "input:comment@ask": {
+      "decision": "not-applicable",
+      "reason": "Send stays off until there is text, as Add task does; there is nothing else to check.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "edit:comment": {
+      "decision": "open",
+      "reason": "Do we allow editing a comment once the other person has read it? Sam and Alex disagree.",
+      "by": "owner"
+    }
+  }
+}

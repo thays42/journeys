@@ -86,8 +86,9 @@ test("draft check and previewAccept (the Accept dialog) count a product question
   const root = await todo();
   const key = "screen:Quick add:empty-title";
   const d = { id: "pq", summary: "s", answers: [`project:${key}`], groups: [{ label: "Decision", ops: [{
-    op: "add", file: "project.json", path: "/decisions",
-    value: { [key]: { decision: "not-applicable", reason: "Save is disabled while the title is empty.", by: "claude", reviewed: false } } }] }] };
+    // The example's project.json has product decisions already, so the draft adds one member to them.
+    op: "add", file: "project.json", path: `/decisions/${key}`,
+    value: { decision: "not-applicable", reason: "Save is disabled while the title is empty.", by: "claude", reviewed: false } }] }] };
   await writeDraft(root, d);
   const dir = join(root, ".journeys");
   const { files } = await readFiles(dir);

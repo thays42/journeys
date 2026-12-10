@@ -1,0 +1,38 @@
+{
+  "id": "d-tick-wording",
+  "created": "2026-12-09T18:20:00Z",
+  "summary": "Say where Alex is when ticking, and close the wait at the tick: nothing waits on Alex.",
+  "answers": [
+    "uc-together-01:silent:alex@tick"
+  ],
+  "groups": [
+    {
+      "label": "Step tick: say where Alex is",
+      "ops": [
+        {
+          "op": "replace",
+          "file": "use-cases/uc-together-01.json",
+          "path": "/steps/@tick/action",
+          "base": "In the shop, tick Oat milk and Eggs.",
+          "value": "At the shelf, tick Oat milk and Eggs as they go in the basket."
+        }
+      ]
+    },
+    {
+      "label": "Decision silent:alex@tick",
+      "ops": [
+        {
+          "op": "add",
+          "file": "use-cases/uc-together-01.json",
+          "path": "/decisions/silent:alex@tick",
+          "value": {
+            "decision": "not-applicable",
+            "reason": "Nothing waits on Alex: Sam's change is saved whether Alex ticks or not.",
+            "by": "claude",
+            "reviewed": false
+          }
+        }
+      ]
+    }
+  ]
+}

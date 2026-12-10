@@ -209,5 +209,16 @@
       }
     }
   ],
-  "decisions": {}
+  "decisions": {
+    "condition:same-time": {
+      "decision": "not-applicable",
+      "reason": "A new task is only on Sam's phone until it is saved; nobody else can change it yet.",
+      "by": "owner"
+    },
+    "object:task:done": {
+      "decision": "not-applicable",
+      "reason": "A captured task goes to Inbox, which is Sam's alone; nobody else can tick it.",
+      "by": "owner"
+    }
+  }
 }

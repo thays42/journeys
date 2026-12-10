@@ -14,33 +14,123 @@
 // One page draws every phone screen; the message's "screen" says which (and "screenState" which state of it), so the explorer keeps this document
 // alive across screen changes instead of reloading it.
 import { onJourneyStep } from "../../../src/screen-client.js";
-import { seed, addTask, tick, snooze } from "../app/data.js";
+import * as app from "../app/data.js";
 import * as views from "../app/views.js";
 
-// A step's state is facts about the data, applied with the app's own functions:
-//   added: a task just added (addedList: its list)   done: ids of ticked tasks   snoozed: the open task's reminder is put off until then
-// The data starts from the use case's start.seed, as the app does with ?seed=.
-// The screen state (screenState, a state key of the screen in project.json) adds the facts that make that state:
-//   Today "empty": the first-run data, with no tasks   Task detail "snoozed": the task's reminder put off to 7 pm
-// "Today offline" and "Quick add empty-title" are not drawn yet; the explorer marks them "Not drawn".
-const STATES = ["list", "empty", "typing", "detail", "snoozed"];
-function dataFor(st, start, screenState) {
-  let d = seed(screenState === "empty" ? "empty" : start && start.seed);
-  if (screenState === "snoozed" && !st.snoozed) d = snooze(d, st.task ?? 0, "7 pm");
-  if (st.added) d = addTask(d, st.added, st.addedList);
-  if (st.done) d = tick(d, st.done);
-  if (st.snoozed) d = snooze(d, st.task ?? 0, st.snoozed);
+// A step's state is facts about the data, applied in this order with the app's own functions:
+//   me            who holds the phone: "sam" (default), "alex" or "jo"
+//   list          the list on screen (default "groceries")       task: the task on screen (default 0, or "3" on a list)
+//   added, addedList, addedBy     a task just added               done, doneBy: ids of ticked tasks
+//   snoozed       the open task's reminder is put off until then
+//   offline       no connection: ticks wait to be sent (offlineWho: on whose phone)   synced: the connection is back and they are sent
+//   invited       { to, role, status, sent }: an invite and what became of it ("pending", "accepted", "declined", "expired", "cancelled", "bounced")
+//   joined        people who are on the list                      role: { who, role }: a member's role changed
+//   removed, left a person who was removed or who left           assigned: { task, who }     comments: [{ task, by, text }]
+//   renamed       { task, title, by }                              clash: { task, theirs, by }: someone changed the same title at once; settled: "mine" or "theirs"
+//   deleted       { task, by }                                     archived: the list is archived       news: [{ by, what }] (activity)
+// The data starts from the use case's start.seed, as the app does with ?seed=. Without one, a screen about sharing starts from "shared".
+// The screen state (screenState, a state key of the screen in project.json) adds the facts that make that state (FACTS below),
+// so the Screen page can draw each state with no step.
+const FACTS = {
+  "Today:empty": { seed: "empty" },
+  "Today:offline": { offline: true },
+  "Quick add:empty-title": { hint: "Type a task first" },
+  "Task detail:snoozed": { snoozed: "7 pm" },
+  "Task detail:assigned": { seed: "shared", task: 3, assigned: { task: 3, who: "alex" } },
+  "Task detail:comments": { seed: "shared", task: "g3", comments: [{ task: "g3", by: "alex", text: "Which ones? The beans or ground?" }, { task: "g3", by: "sam", text: "Beans, the dark roast." }] },
+  "Task detail:conflict": { seed: "shared", task: 3, clash: { task: 3, theirs: "Oat milk, barista", by: "alex" }, renamedMine: "Oat milk (2 litres)" },
+  "Task detail:view-only": { seed: "shared", me: "jo", task: "g2" },
+  "Task detail:deleted": { seed: "shared", task: "g4", deleted: { task: "g4", by: "alex" } },
+  "List:shared": { joined: ["alex"] },
+  "List:archived": { archived: true },
+  "List:offline": { seed: "shared", me: "alex", offline: true, done: [3, "g2"] },
+  "List:synced": { seed: "shared", me: "alex", offline: true, done: [3, "g2"], synced: true },
+  "List:lost": { seed: "shared", me: "alex", offline: true, done: [3, "g4"], deleted: { task: "g4", by: "sam" }, synced: true },
+  "List:live": { seed: "shared", me: "alex", renamed: { task: 3, title: "Oat milk (2 litres)", by: "sam" } },
+  "List:read-only": { seed: "shared", me: "jo" },
+  "List:removed": { seed: "shared", me: "alex", removed: "alex" },
+  "Share sheet:searching": { typingEmail: true, draft: "al" },
+  "Share sheet:not-on-todo": { draft: "dana@example.com" },
+  "Share sheet:offline": { offline: true },
+  "Share sheet:already-shared": { joined: ["alex"] },
+  "Share sheet:pending": { invited: { to: "alex", status: "pending", sent: "3 days ago" } },
+  "Share sheet:bad-email": { draft: "alex@", error: "bad-email" },
+  "Share sheet:bounced": { invited: { to: "alex", status: "bounced" } },
+  "Share sheet:link-copied": { copied: true },
+  "Invite email:email": { invited: { to: "alex" } },
+  "Invite:invite": { me: "alex", invited: { to: "alex" } },
+  "Invite:expired": { me: "alex", invited: { to: "alex", status: "expired" } },
+  "Invite:cancelled": { me: "alex", invited: { to: "alex", status: "cancelled" } },
+  "Invite:declined": { me: "alex", invited: { to: "alex", status: "declined" } },
+  "Members:member-view": { me: "alex" },
+  "Confirm:leave": { me: "alex", ask: "leave" },
+  "Activity:feed": { seed: "shared", news: [{ by: "other", what: "added Bread" }, { by: "other", what: "ticked Eggs" }] },
+  "Activity:bundled": { seed: "shared", bundle: true, news: Array.from({ length: 6 }, (_, k) => ({ by: "other", what: ["added Bread", "ticked Eggs", "added Rice", "added Lemons", "ticked Bin bags", "renamed Coffee beans"][k] })) },
+};
+const SHARED_SCREENS = ["Members", "Confirm", "Assign", "Activity"];
+const STATES = ["list", "empty", "offline", "typing", "empty-title", "detail", ...Object.keys(FACTS).map((k) => k.split(":")[1]),
+  "all", "contacts", "members", "remove", "people", "email"].filter((s, i, a) => a.indexOf(s) === i);
+const email = (who) => (app.PEOPLE[who] ? app.PEOPLE[who].email : who);
+
+function dataFor(st, start, screen) {
+  let d = app.seed(st.seed || (start && start.seed) || (SHARED_SCREENS.includes(screen) ? "shared" : "today"));
+  const l = st.list || "groceries";
+  d.me = st.me || "sam";
+  // Offline is one phone: offlineWho names whose, so a view of the other person's phone stays online.
+  const offline = st.offline && (!st.offlineWho || st.offlineWho === d.me);
+  if (offline) d = app.goOffline(d);
+  if (st.snoozed) d = app.snooze(d, st.task ?? 0, st.snoozed);
+  if (st.joined) for (const who of st.joined) d = app.answerInvite(app.invite(d, l, { to: email(who), role: who === "jo" ? "viewer" : "editor" }), l, email(who), "accepted", who);
+  if (st.invited) {
+    const i = st.invited;
+    d = app.invite(d, l, { to: email(i.to), role: i.role || "editor", via: i.via || "email" });
+    if (i.sent) d = app.age(d, l, email(i.to), i.sent);
+    if (i.status && i.status !== "pending") d = app.answerInvite(d, l, email(i.to), i.status, i.to);
+  }
+  if (st.role) d = app.setRole(d, l, st.role.who, st.role.role);
+  if (st.added) d = app.addTask(d, st.added, st.addedList, st.addedBy || d.me);
+  if (st.renamedMine) d = { ...d, tasks: d.tasks.map((t) => (String(t.id) === String(st.task) ? { ...t, t: st.renamedMine } : t)) };
+  if (st.renamed) d = app.rename(d, st.renamed.task, st.renamed.title, st.renamed.by);
+  if (st.clash) d = app.clash(d, st.clash.task, st.clash.theirs, st.clash.by);
+  if (st.settled) d = app.settle(d, st.settled);
+  if (st.assigned) d = app.assign(d, st.assigned.task, st.assigned.who, st.assigned.by || "sam");
+  for (const c of st.comments || []) d = app.comment(d, c.task, c.text, c.by);
+  if (st.done) d = app.tick(d, st.done, st.doneBy || d.me);
+  if (st.deleted) d = app.removeTask(d, st.deleted.task, st.deleted.by);
+  if (st.synced && offline) d = app.sync(d);
+  if (st.removed) d = app.removeMember(d, l, st.removed, "removed");
+  if (st.left) d = app.removeMember(d, l, st.left, "left");
+  if (st.archived) d = app.archive(d, l);
+  // A change "by": "other" is by the other one of Sam and Alex, whoever holds the phone.
+  if (st.news) d = { ...d, activity: st.news.map((n) => (n.by === "other" ? { ...n, by: d.me === "alex" ? "sam" : "alex" } : n)) };
   return d;
 }
-// What is left of the state only moves things: sheet, flash, reveal (0 to 1), draft (text being typed), and the keyboard.
+// What is left of the state only moves things: sheet, flash, reveal (0 to 1), draft (text being typed), typing (a comment
+// being typed), editing (the title being changed), role (the role picked), error, copied, ask, who, bundle, and the keyboard.
 const VIEWS = {
   "Today": (d, st) => views.today(d, { flash: st.flash ?? (st.added ? 1 : 0) }),
-  "Quick add": (d, st, chrome) => views.quickAdd(d, { sheet: st.sheet, draft: st.draft, list: st.list, keyboard: chrome.keyboard }),
-  "Task detail": (d, st) => views.taskDetail(d, st.task ?? 0),
+  "Quick add": (d, st, chrome) => views.quickAdd(d, { sheet: st.sheet, draft: st.draft, list: st.list, hint: st.hint, keyboard: chrome.keyboard }),
+  "Task detail": (d, st) => views.taskDetail(d, st.task ?? 0, { typing: st.typing, editing: st.editing, draft: st.draft }),
   "All done": (d, st) => views.allDone(d, { reveal: st.reveal }),
+  "Lists": (d) => views.lists(d),
+  "List": (d, st) => views.listView(d, st.list || "groceries", { flash: st.flash }),
+  "Share sheet": (d, st, chrome) => views.shareSheet(d, st.list || "groceries", { sheet: st.sheet, draft: st.draft, role: st.role, error: st.error, copied: st.copied, typingEmail: st.typingEmail, keyboard: chrome.keyboard }),
+  "Invite email": (d, st) => views.inviteEmail(d, st.list || "groceries", { to: st.to || "alex" }),
+  "Invite": (d, st) => views.invite(d, st.list || "groceries", { to: st.to || "alex" }),
+  "Members": (d, st) => views.members(d, st.list || "groceries"),
+  "Confirm": (d, st) => views.confirm(d, st.list || "groceries", { ask: st.ask, who: st.who }),
+  "Assign": (d, st) => views.assignSheet(d, st.task ?? 3),
+  "Activity": (d, st) => views.activity(d, { bundle: st.bundle }),
 };
 const root = document.getElementById("root");
-const draw = (m) => { const st = m.state || {}; root.innerHTML = (VIEWS[m.screen] || VIEWS["Today"])(dataFor(st, m.start, m.screenState), st, m.chrome || {}); };
+const draw = (m) => {
+  const screen = VIEWS[m.screen] ? m.screen : "Today";
+  // The step's state wins, except "me": a screen state that names whose phone it is (Invite: Alex's) wins, so a step's
+  // views show the other person's screen as theirs.
+  const facts = FACTS[`${screen}:${m.screenState}`] || {};
+  const st = { ...facts, ...(m.state || {}), ...(facts.me ? { me: facts.me } : {}) };
+  root.innerHTML = VIEWS[screen](dataFor(st, m.start, screen), st, m.chrome || {});
+};
 onJourneyStep(draw, { states: STATES });
 // Opened on its own, outside the explorer: show Today. Inside it, draw nothing until the first message.
 if (window.parent === window && !root.innerHTML) draw({ screen: "Today" });

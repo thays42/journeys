@@ -152,6 +152,11 @@
       "reason": "Snoozing again is the same step; nothing new happens.",
       "by": "claude",
       "reviewed": false
+    },
+    "condition:same-time": {
+      "decision": "not-applicable",
+      "reason": "Snoozing changes only Sam's own reminder; nobody else sees it.",
+      "by": "owner"
     }
   }
 }

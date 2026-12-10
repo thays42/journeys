@@ -77,5 +77,11 @@
       }
     }
   ],
-  "decisions": {}
+  "decisions": {
+    "condition:same-time": {
+      "decision": "open",
+      "reason": "Two due dates set at once on a shared task: does it ever happen? Ask Sam and Alex in the next interview.",
+      "by": "owner"
+    }
+  }
 }
