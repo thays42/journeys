@@ -16,6 +16,7 @@ import { isProductDir, loadProduct, derive, coverage as coverageOf } from "../sr
 import { validateProduct } from "../src/product/validate.js";
 import { readFiles } from "../src/product/workspace.js";
 import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
+import { listRequests, claimNext, finish, fail, ask, sweep, startHeartbeat } from "../src/product/queue.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
@@ -29,6 +30,7 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   validate [path]                        Check everything; errors name the file to fix
   coverage [path] [use case] [--raw] [--json]  Open questions and unpredicted extensions (product model)
   draft check <folder>                   Check a draft folder (.journeys/drafts/<id>/) before marking a request done
+  queue    list|next|done|fail|ask ...   Requests to Claude: list them, claim the next, answer one (journeys queue --help)
   serve    [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
   check    [path] [--journey ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none] [--compare [REF]]
@@ -59,6 +61,19 @@ const HELP = {
     `Checks a draft folder (.journeys/drafts/<id>/) against the product model it sits in: prints each group as
 ready or stale (with the reasons), the items it closes and the count changes, and any validation errors the
 draft would add. Exits 1 when the draft is invalid, stale or adds errors. Run it before journeys queue done.`, {}],
+  queue: [["queue list", "queue next [--wait] [--timeout S] [--pid PID]", "queue done <id> [--draft DIR] [--reply TEXT] [--pid PID]",
+    "queue fail <id> <message> [--pid PID]", "queue ask <id> <question> [--pid PID]"],
+    `The request queue in .journeys/requests/ (product model), found from the current folder or --dir. list prints
+each request with its status, kind, scope and age. next re-queues stalled requests, keeps a heartbeat for PID,
+claims the oldest queued request and prints it as JSON ({} when there is none, or none before the timeout).
+done, fail and ask answer a request you hold; done with --draft checks the draft as journeys draft check does
+and refuses a stale or invalid one. A request you no longer hold is refused and its draft is discarded.`,
+    { "--wait": "Wait until a request is queued (polls every second).",
+      "--timeout S": "With --wait, stop waiting after S seconds and print {}.",
+      "--pid PID": "The Claude session's process: it holds the claim and the heartbeat runs while it runs. Default: the parent process.",
+      "--draft DIR": "The draft folder (or its id under .journeys/drafts/) that answers the request.",
+      "--reply TEXT": "A reply to the request, with or without a draft.",
+      "--dir PATH": "The product folder. Default: the current folder." }],
   validate: [["validate [path]"],
     "Checks the project and every journey. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
   serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]"],
@@ -287,17 +302,10 @@ async function coverageCmd() {
   }
 }
 
-async function draftCmd() {
-  if (args[0] !== "check" || !args[1]) { console.error("Usage: journeys draft check <folder>"); process.exit(2); }
-  let folder = resolve(args[1]);
-  if (basename(folder) === "draft.json") folder = dirname(folder);
-  let dir = dirname(folder);
-  while (!(await isProductDir(dir))) {
-    if (dirname(dir) === dir) die(`${rel(folder)} is not inside a product model (a .journeys folder with use-cases/).`);
-    dir = dirname(dir);
-  }
+/** Print a draft folder's check (as journeys draft check does). Returns true when it is ready and adds no errors. */
+async function checkDraft(folder, dir) {
   const d = await readDraft(folder);
-  if (d.state === "invalid") { console.error(`invalid  ${d.error}`); process.exit(1); }
+  if (d.state === "invalid") { console.error(`invalid  ${d.error}`); return false; }
   const { files, problems } = await readFiles(dir);
   for (const p of problems) console.error(`error    ${p}`);
   const s = draftState(files, d);
@@ -315,7 +323,80 @@ async function draftCmd() {
     }
   }
   for (const e of errors) console.error(`error    ${e}`);
-  process.exit(s.state === "ready" && !errors.length ? 0 : 1);
+  return s.state === "ready" && !errors.length;
+}
+
+async function draftCmd() {
+  if (args[0] !== "check" || !args[1]) { console.error("Usage: journeys draft check <folder>"); process.exit(2); }
+  let folder = resolve(args[1]);
+  if (basename(folder) === "draft.json") folder = dirname(folder);
+  let dir = dirname(folder);
+  while (!(await isProductDir(dir))) {
+    if (dirname(dir) === dir) die(`${rel(folder)} is not inside a product model (a .journeys folder with use-cases/).`);
+    dir = dirname(dir);
+  }
+  process.exit((await checkDraft(folder, dir)) ? 0 : 1);
+}
+
+async function queueCmd() {
+  const usage = () => { console.error(`Usage:\n${HELP.queue[0].map((u) => `  journeys ${u}`).join("\n")}`); process.exit(2); };
+  const dirOpt = opt("dir");
+  const pidOpt = opt("pid");
+  const pid = pidOpt === undefined ? process.ppid : Number(pidOpt);
+  if (!Number.isInteger(pid) || pid <= 0) die(`--pid needs a process id, not ${pidOpt}.`);
+  const dir = await productDir(dirOpt);
+  if (!dir) die("journeys queue needs the product model: a .journeys folder with use-cases/.");
+  const [sub, id, ...rest] = args;
+  const attempt = async (f) => { try { return await f(); } catch (e) { die(e.message); } };
+  if (sub === "list") {
+    const age = (t) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 1000));
+      return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : s < 86400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86400)}d`; };
+    const scope = (sc) => (!sc ? "-" : [sc.useCase, sc.step, sc.candidates?.length ? `${sc.candidates.length} candidates` : ""].filter(Boolean).join(" ") || "-");
+    const rows = (await listRequests(dir)).map((r) => [r.id, r.status + (r.note ? ` (${r.note})` : ""), r.kind || "-", scope(r.scope), r.created ? age(r.created) : "-"]);
+    if (!rows.length) { console.log("No requests."); return; }
+    const w = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
+    for (const r of rows) console.log(r.map((c, i) => (i === r.length - 1 ? c : c.padEnd(w[i]))).join("  "));
+    return;
+  }
+  if (sub === "next") {
+    const wait = flag("wait");
+    const timeoutOpt = opt("timeout");
+    const timeout = timeoutOpt === undefined ? Infinity : Number(timeoutOpt);
+    if (Number.isNaN(timeout) || timeout < 0) die(`--timeout needs seconds, not ${timeoutOpt}.`);
+    const end = Date.now() + timeout * 1000;
+    await startHeartbeat(dir, pid);
+    for (;;) {
+      await sweep(dir);
+      const r = await claimNext(dir, { pid });
+      if (r) { console.log(JSON.stringify(r, null, 2)); return; }
+      if (!wait || Date.now() + 1000 > end) { console.log("{}"); return; }
+      await new Promise((ok) => setTimeout(ok, 1000));
+    }
+  }
+  if (!id) usage();
+  if (sub === "done") {
+    const draftOpt = opt("draft"), reply = opt("reply");
+    if (draftOpt === undefined && reply === undefined) die("journeys queue done needs --draft, --reply or both.");
+    let draft;
+    if (draftOpt !== undefined) {
+      let folder = (await exists(resolve(draftOpt))) ? resolve(draftOpt) : join(dir, "drafts", draftOpt);
+      if (basename(folder) === "draft.json") folder = dirname(folder);
+      if (resolve(dirname(folder)) !== resolve(dir, "drafts")) die(`${draftOpt} is not a draft folder in ${rel(join(dir, "drafts"))}/.`);
+      if (!(await checkDraft(folder, dir))) die(`Not marked done: the draft is not ready. Fix it and run this again, or journeys queue fail ${id} <message>.`);
+      draft = basename(folder);
+    }
+    const r = await attempt(() => finish(dir, id, { pid, draft, reply }));
+    console.log(r.discarded ? `Request ${id} was cancelled; ${draft ? "the draft was" : "it was"} discarded to History.` : `done ${id}`);
+    return;
+  }
+  if (sub === "fail" || sub === "ask") {
+    const text = rest.join(" ").trim();
+    if (!text) usage();
+    await attempt(() => (sub === "fail" ? fail(dir, id, { pid, error: text }) : ask(dir, id, { pid, question: text })));
+    console.log(`${sub === "fail" ? "failed" : "question"} ${id}`);
+    return;
+  }
+  usage();
 }
 
 async function init() {
@@ -870,6 +951,7 @@ switch (cmd) {
   }
   case "coverage": await coverageCmd(); break;
   case "draft": await draftCmd(); break;
+  case "queue": await queueCmd(); break;
   case "serve": await serve(); break;
   case "check": await checkCmd(); break;
   case "build": await build(); break;
