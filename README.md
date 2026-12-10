@@ -40,7 +40,7 @@ The plugin gives you:
 
 | Skill | Use |
 |---|---|
-| `setup` | Create `.journeys/`, define actors, surfaces, groups and screens, add a theme, convert an old `journeys.json`. |
+| `setup` | Create `.journeys/` with `init`; fill `project.json` (personas, actors, goals, surfaces, screens, objects, conditions, rules); start at layer 0. |
 | `interview` | Map journeys by interviewing a person, then write the journey files. |
 | `author` | Write or edit journeys from docs, code or a description; rename screens; mark gaps. |
 | `screens` | Build or wire preview pages: the step message, `screen-client.js`, tap anchors, keyboard, dark mode. |
@@ -48,9 +48,10 @@ The plugin gives you:
 | `test` | Add step checks, export Playwright specs, check the running app for drift. |
 | `implement` | Build the app test-first from journeys: red specs, green, record runs as evidence. |
 | `review` | Act on comments left in the explorer: change journeys or the app, reply, mark addressed. |
-| `/journeys:validate [path]` | Check the journeys and report gaps and screens to build. |
-| `/journeys:view [path]` | Start the explorer on a local server. |
-| `/journeys:build [path] [-o out.html]` | Write one self-contained HTML file to share. |
+| `work` | Work the request queue: claim the owner's next request from the explorer, answer it with a draft or a reply. Run it as `/journeys:work`. |
+| `/journeys:validate [path]` | Check the model; report errors, open questions and missing screens (`validate`, `status`, `coverage`, `check`). |
+| `/journeys:view [path]` | Start the explorer on a local server; edits save in place, requests go to `/journeys:work`. |
+| `/journeys:build [path] [-o out.html]` | Write one read-only HTML file to share; readers' comments stay in their browser. |
 
 Claude picks the first six on its own when the task fits. Each one points at the schema, the CLI and the sample, so a fresh session in another project can do the job.
 

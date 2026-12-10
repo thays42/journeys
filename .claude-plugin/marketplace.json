@@ -1,12 +1,15 @@
 {
   "name": "journeys",
-  "description": "Journeys plugin: journey interviews, a journeys.json schema, and an explorer with animated walkthroughs.",
-  "owner": { "name": "thays42", "url": "https://github.com/thays42" },
+  "description": "Journeys plugin: use case interviews, a product model with JSON schemas, and an explorer with walkthroughs.",
+  "owner": {
+    "name": "thays42",
+    "url": "https://github.com/thays42"
+  },
   "plugins": [
     {
       "name": "journeys",
       "source": "./",
-      "description": "Map user journeys by interview, then explore them with gap tracking and animated walkthroughs.",
+      "description": "Model a product as use cases by interview, then explore them with open questions, drafts and walkthroughs.",
       "category": "design"
     }
   ]

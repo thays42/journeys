@@ -1,12 +1,12 @@
 ---
 name: setup
-description: Set up Journeys in a project - create the .journeys/ folder, define actors, surfaces, groups and screens in project.json, add a theme, and convert an old single journeys.json. Use when a project has no journeys yet, or when changing project-level settings.
+description: Set up Journeys in a project - create the .journeys/ product model and fill project.json with personas, actors, goals, surfaces, screens, objects, conditions and rules. Use when a project has no .journeys/ folder yet, or when changing project-wide settings.
 argument-hint: "[project name]"
 ---
 
 # Set up Journeys in a project
 
-Journeys documents a product as user journeys: ordered steps, each on a surface and screen. The explorer shows them as a definition list and as a clickable walkthrough with live screen previews.
+Journeys models a product as use cases. A use case has a goal, a main scenario (ordered steps) and extensions (branches at a step). The explorer shows each use case as a definition, a map and a walkthrough on real screens, and lists the open questions.
 
 CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below, `journeys` means that command.
 
@@ -14,58 +14,66 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below
 
 ```
 .journeys/
-  project.json            project, actors, surfaces, groups, fixtures, screens
-  journeys/
-    j-tasks-01.json       one journey per file; file name = id + ".json"
-  theme.css               optional, maps your design system to --je-* variables
+  project.json          surfaces, personas, actors, goals, groups, screens, objects, conditions, rules
+  use-cases/
+    uc-lists-01.json    one use case per file; file name = id + ".json"
+  drafts/               Claude's proposed changes, waiting for the owner
+  theme.css             optional, maps your design system to --je-* variables
 ```
 
-- `.journeys/` is hidden. Many tools (ripgrep, some globs) skip dot folders. Always use explicit paths such as `.journeys/journeys/*.json`, or `rg --hidden`.
-- A visible `journeys/` folder with the same layout also works. One `journeys.json` file with everything also works (older format).
-- Schemas: `${CLAUDE_PLUGIN_ROOT}/schema/project.schema.json`, `journey.schema.json`, and `journeys.schema.json` (single file).
-- Full example: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/`, with the app in `examples/todo/app/` and the previews that draw its views in `examples/todo/screens/`.
+- `.journeys/` is hidden. Many tools (ripgrep, some globs) skip dot folders. Use explicit paths such as `.journeys/use-cases/*.json`, or `rg --hidden`.
+- Schemas: `${CLAUDE_PLUGIN_ROOT}/schema/project.schema.json` and `${CLAUDE_PLUGIN_ROOT}/schema/use-case.schema.json`.
+- Full example: `${CLAUDE_PLUGIN_ROOT}/examples/todo/.journeys/`, with the app in `examples/todo/app/` and its previews in `examples/todo/screens/`.
 
 ## Commands
 
 | Command | Does |
 |---|---|
-| `journeys init [dir] --name NAME` | Create a minimal `.journeys/project.json` and an empty `use-cases/` (the product model) |
-| `journeys status` | Journeys, gaps, screens to build |
+| `journeys init [dir] --name NAME` | Create `.journeys/project.json` and an empty `use-cases/` |
 | `journeys validate` | Check all files. Errors name the file to fix |
-| `journeys serve [--port n]` | Local explorer at http://127.0.0.1:4321/ |
-| `journeys build -o out.html` | One self-contained HTML file |
-| `journeys split journeys.json` | Old single file to `.journeys/` folder |
-| `journeys join -o journeys.json` | Folder to one file |
+| `journeys status` | Every use case with its layers, extensions and open questions |
+| `journeys serve` | The explorer at http://127.0.0.1:4321/ |
 
-With no path, commands look in the current folder for `.journeys/`, then `journeys/`, then `journeys.json`.
+With no path, commands look in the current folder for `.journeys/`. A folder in the old format is refused with "Not a product folder: run journeys init".
+
+## Layers
+
+A model starts light and gets heavier as the product settles. Each layer is optional. A use case's layers are read from what it has.
+
+| Layer | Write | Turns on |
+|---|---|---|
+| L0 Sketch | use case `title`, `trigger`, `outcome`; steps with `action` and `response`; extensions with `at`, `when`, steps and `end` | scenarios, the Map, a text walkthrough |
+| L1 Screens | `screen` on steps; screen `states` | previews, missing screens, unreached states |
+| L2 People and systems | more personas, `actors`, `uses`, `requires`, `inputs`, `optional`, `checks` | questions about silent parties, agents, outside systems, roles, inputs |
+| L3 Objects | `objects` with states and transitions; `transitions` on steps | object questions, uncaused transitions |
+| L4 Conditions and rules | `conditions`, `rules` | condition questions; one rule that decides many |
+
+**Start at L0.** Missing means unknown, not none: a use case with no objects is not asked object questions. For a small product, stop at L2 plus the one or two objects that matter.
 
 ## Steps
 
-1. If `.journeys/` or `journeys.json` already exists, run `journeys status` and stop here unless the user wants changes. If only `journeys.json` exists, offer `journeys split journeys.json` (it rewrites relative preview paths), then delete the old file after the user agrees.
-2. Run `journeys init --name "<project>"`. It writes a minimal `project.json` (`{ "project": { "name": … } }`) and an empty `use-cases/`; add surfaces, personas and the rest yourself.
-3. Edit `.journeys/project.json` to fit the product:
-   - `project`: `name`, `subject` (the person the journeys are about), `description`.
-   - `actors`: who acts in steps. Keys are ids, each `{ "label": "..." }`.
-   - `surfaces`: where steps happen. A surface with `viewport {width, height}` is a frame and gets its own walkthrough view. A surface without a screen of its own (voice, watch, notification) sets `"frame": "<other surface id>"` to render inside it.
-     A frame can set `"colorScheme": "dark"` when the product is shown and tested in dark; the default is light. Mocks and tests both use it.
-   - `groups`: ordered list `{ "id", "label" }`. Journey ids follow `j-<group>-<nn>`.
-   - `fixtures` (optional): sample data every screen shows, such as the tasks or books the journeys are walked on.
-     Any object.
-     It is sent to preview pages with every step; see the `screens` skill.
-     When the mock is built from the app's code (the default, see `screens`), the sample data lives in the app as its dev seed instead, and `fixtures` can stay empty.
-   - `screens`: keys are screen names used by steps. Each has `status` `built` or `missing`, `surface`, optional `preview` URL and `description`. Start empty or with known screens. See the `screens` skill.
-4. Theme (optional). The explorer reads only `--je-*` CSS variables. Write `.journeys/theme.css` that maps the host design system onto them:
-   ```css
-   :root {
-     --je-font: var(--font-sans);
-     --je-bg: var(--color-bg);  --je-surface: var(--color-card);  --je-stage: var(--color-bg-subtle);
-     --je-text: var(--color-fg); --je-muted: var(--color-fg-muted);
-     --je-border: var(--color-border); --je-accent: var(--color-brand);
-     --je-primary: var(--color-fg); --je-on-primary: var(--color-bg);
-     --je-gap: #A1251B; --je-ok: #2E6B3A; --je-highlight: #2F6FDE;
-   }
-   :root[data-je-theme="dark"] { /* same keys, dark values */ }
-   ```
-   The full list with defaults is in `${CLAUDE_PLUGIN_ROOT}/src/tokens.css`. Plain values work if the design system has no CSS variables. Pass it with `--theme .journeys/theme.css`.
-5. Decide how the screens will be mocked before the first one is made: from the app's own code (the default; it means choosing the app's stack and its sample data now) or as a throwaway HTML page for early exploration. The `screens` skill has both.
-6. Run `journeys validate`. Then write journeys with the `interview` skill (from a person) or the `author` skill (from docs, code or a description).
+1. If `.journeys/project.json` exists, run `journeys status` and stop unless the user wants changes.
+2. Run `journeys init --name "<project>"`. It writes `{ "project": { "name": … } }`, an empty `use-cases/` and a `.gitignore`. Add the rest yourself.
+3. Fill `.journeys/project.json`. Keys are ids. Add only what you know; every part is optional.
+   Edit the file directly only while setting up a new model, before the owner has opened it in `journeys serve` (no `.journeys/.serve-state.json` yet). After that, Claude changes the model only through a draft in `.journeys/drafts/<id>/` (see the `work` skill), checked with `journeys draft check .journeys/drafts/<id>`; the owner accepts it in the explorer.
+   - `project`: `name`, `description`.
+   - `surfaces`: where steps happen, `{ "label" }`. A surface with `viewport {width, height}` is a frame in the walkthrough. A surface with no screen of its own (watch, voice) sets `"frame": "<surface id>"`. `"colorScheme": "dark"` when the product is shown dark.
+   - `personas`: the people the product serves, `{ "label", "description", "roles": [...] }`. A role is what they may do; a step or screen `requires` it.
+   - `actors`: everything else that acts, `{ "label", "kind" }`, kind `agent` (AI or bot), `external` (a system you do not own), `timer` or `person`. `system` (your own back end) is built in. `"askOnce": true` on an engine called at many steps.
+   - `goals`: what personas want, `{ "title", "personas": [...] }`. Each use case has one goal.
+   - `groups` (optional): product areas, `[{ "id", "label" }]`. A use case id `uc-<group>-<nn>` puts it in that group.
+   - `screens`: keyed by name, `{ "surface", "preview", "description", "states" }`. `states`: `{ "<id>": { "label", "default": true } }`. Bind a state to a fact with `"when": "object:list:shared"` or `"condition:offline"`. `"ask": false` for a mode (searching, editing). See the `screens` skill for previews.
+   - `objects` (L3): `{ "label", "states": { "<id>": {} }, "transitions": [{ "from", "to", "cause" }] }`. `from` may be `none` (created) or `*`; `to` may be `none` (destroyed). `cause`: `actor` (default), `timer`, `external`, or `derived` with `on`. A final state has `"final": true`.
+   - `conditions` (L4): facts about the world, device or account, `{ "label" }`. Give each a scope: `surfaces`, `concerns` (`object:…`, `screen:…`, `actor:…`, `group:…`), or `"everywhere": true`. A condition with no scope is not asked. `values` makes it a setting; the first value is assumed.
+   - `rules` (L4): one sentence that decides a question for many use cases, `{ "text", "decides": "<key or pattern>", "appliesTo": { "groups": [...] } }`. A rule with no `decides` is an invariant.
+   - Limits (a quota, a maximum size) go on use case steps, not here: a name in a step's `checks` (`"checks": ["list-size"]`) asks what happens when that limit is reached.
+4. Go through the condition checklist once and decide each one: add it with a scope, or leave it out.
+   - offline, per surface;
+   - signed out, or the session expired;
+   - the OS denies a permission (notifications, location, camera);
+   - first run, with no data;
+   - storage or quota full;
+   - another device or tab changes the same thing.
+5. Theme (optional). The explorer reads only `--je-*` CSS variables. Write `.journeys/theme.css` that maps the host design system onto them. The list with defaults is in `${CLAUDE_PLUGIN_ROOT}/src/tokens.css`; see `${CLAUDE_PLUGIN_ROOT}/themes/dark.css`. `journeys build --theme .journeys/theme.css` uses it.
+6. Decide how screens will be mocked before the first one: from the app's own code (default) or as a throwaway HTML page. The `screens` skill has both.
+7. Run `journeys validate` and fix every error. Then write use cases with the `interview` skill (from a person) or the `author` skill (from docs, code or a description). Claude writes use cases as a draft the owner accepts; the owner may edit `project.json` directly.
