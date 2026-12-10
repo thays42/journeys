@@ -113,6 +113,31 @@ test("choosing another scenario while playing stops the player, and Play then pl
   } finally { await t.close(); }
 });
 
+test("a preview that focuses its own field does not take the walkthrough keys", { skip }, async () => {
+  const FOCUSING = `<!doctype html><meta charset="utf-8"><body><input id="f" aria-label="Field">
+<script type="module">
+import { onJourneyStep } from "/src/screen-client.js";
+onJourneyStep(() => { document.getElementById("f").focus(); });
+</script>`;
+  const t = await startApp(browser, { page: { reducedMotion: "reduce" }, setup: async (root, dir) => {
+    await withPreview(root, dir, []);
+    await writeFile(join(root, "screens", "zone.html"), FOCUSING);
+  } });
+  try {
+    await t.page.goto(t.url + "#/uc/uc-park-01/walkthrough");
+    await current(t.page).waitFor();
+    await t.page.locator(".ja-device iframe").first().waitFor();
+    await t.page.waitForTimeout(500);
+    for (const n of [2, 3]) {
+      await t.page.keyboard.press("ArrowRight");
+      await t.page.waitForFunction((k) => new RegExp(`^${k}\\b`).test(document.querySelector('[aria-current="step"]').innerText), n, { timeout: 3000 });
+      await t.page.waitForTimeout(400);
+    }
+    assert.notEqual(await t.page.evaluate(() => document.activeElement && document.activeElement.tagName), "IFRAME");
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
 test("the preview receives screenState with each step, and a state it does not draw is marked", { skip }, async () => {
   const t = await startApp(browser, { setup: (root, dir) => withPreview(root, dir, ["nearby"]) });
   try {

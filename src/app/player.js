@@ -350,6 +350,21 @@ export function createPlayer(el, opts = {}) {
   };
   addEventListener("message", onMessage);
 
+  // A preview may focus one of its own fields (an open form, a search box). Focus then sits in the iframe and the
+  // walkthrough keys (Space, arrows) go to the preview. Take focus back unless the person clicked into the preview.
+  let over = false, mine = null;
+  const onOver = (e) => { over = Boolean(e.target.closest && e.target.closest(".ja-device")); };
+  const onFocusIn = (e) => { if (e.target !== stage.iframe) mine = e.target; };
+  const onBlur = () => setTimeout(() => {
+    if (over || !stage.iframe || document.activeElement !== stage.iframe) return;
+    stage.iframe.blur();
+    if (mine && mine.isConnected && typeof mine.focus === "function") mine.focus({ preventScroll: true });
+    else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  });
+  addEventListener("pointerover", onOver);
+  addEventListener("focusin", onFocusIn);
+  addEventListener("blur", onBlur);
+
   const seekAt = (e) => {
     const x = e.target.closest(".ja-beat[data-seg]");
     if (!x || !P.tl) return;
@@ -394,6 +409,9 @@ export function createPlayer(el, opts = {}) {
       cancelAnimationFrame(P.raf); P.raf = 0; P.tl = null;
       clearTimeout(stage.swapTimer);
       removeEventListener("message", onMessage);
+      removeEventListener("pointerover", onOver);
+      removeEventListener("focusin", onFocusIn);
+      removeEventListener("blur", onBlur);
       if (ro) ro.disconnect();
       el.innerHTML = "";
     },
