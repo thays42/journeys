@@ -164,3 +164,14 @@ test("applyOps is all or nothing, inverses last op first", () => {
   ];
   assert.equal(applyOps(fs, chain).files[F].extensions[1].at, "open");
 });
+
+test("steps an op adds get their default ids, and the inverse's base matches the file as saved", () => {
+  const F = "use-cases/uc-z.json";
+  const files = { [F]: { id: "uc-z", steps: [{ id: "a", action: "A." }], extensions: [] } };
+  const ext = { id: "x", at: "a", steps: [{ action: "X." }] };
+  const r = applyOp(files, { op: "add", file: F, path: "/extensions/-", value: ext });
+  assert.deepEqual(r.files[F].extensions[0].steps, [{ id: "x.1", action: "X." }]);
+  assert.deepEqual(r.inverse, { op: "remove", file: F, path: "/extensions/@x", base: { id: "x", at: "a", steps: [{ id: "x.1", action: "X." }] } });
+  assert.equal(ext.steps[0].id, undefined, "the op's value is not mutated");
+  assert.equal(checkOp(r.files, r.inverse), null);
+});

@@ -14,6 +14,8 @@ import { check as runCheck, checkReport } from "../src/check.js";
 import { ingestPlaywright, saveRun, loadEvidence, pruneRuns, findReport, gitInfo, rebaseEvidence, RUNS_DIR } from "../src/runs.js";
 import { isProductDir, loadProduct, derive, coverage as coverageOf } from "../src/product/index.js";
 import { validateProduct } from "../src/product/validate.js";
+import { readFiles } from "../src/product/workspace.js";
+import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE = `Usage: journeys <command> [path] [options]
@@ -26,6 +28,7 @@ folder, looking for .journeys/, then journeys/, then journeys.json.
   status   [path]                        Summary: journeys, gaps, tests, screens to build
   validate [path]                        Check everything; errors name the file to fix
   coverage [path] [use case] [--raw] [--json]  Open questions and unpredicted extensions (product model)
+  draft check <folder>                   Check a draft folder (.journeys/drafts/<id>/) before marking a request done
   serve    [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]
   check    [path] [--journey ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL] [--evidence link|embed|none] [--compare [REF]]
@@ -52,6 +55,10 @@ const HELP = {
     "Prints open questions and unpredicted extensions for the product model (use-cases/), for one use case or all,\nthen the product-level questions that are open.",
     { "--raw": "Ignore decisions and rules: open means asked and no extension answers it.",
       "--json": "Print everything derived from the model as JSON." }],
+  draft: [["draft check <folder>"],
+    `Checks a draft folder (.journeys/drafts/<id>/) against the product model it sits in: prints each group as
+ready or stale (with the reasons), the items it closes and the count changes, and any validation errors the
+draft would add. Exits 1 when the draft is invalid, stale or adds errors. Run it before journeys queue done.`, {}],
   validate: [["validate [path]"],
     "Checks the project and every journey. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
   serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--theme theme.css] [--root DIR] [--base REF] [--no-compare]"],
@@ -278,6 +285,37 @@ async function coverageCmd() {
     const open = [...Object.entries(d.screenQuestions), ...Object.entries(d.conditionQuestions)].filter(([, s]) => s === "open").map(([k]) => k);
     if (open.length) { console.log("Product questions open:"); for (const k of open) console.log(`  ${k}`); }
   }
+}
+
+async function draftCmd() {
+  if (args[0] !== "check" || !args[1]) { console.error("Usage: journeys draft check <folder>"); process.exit(2); }
+  let folder = resolve(args[1]);
+  if (basename(folder) === "draft.json") folder = dirname(folder);
+  let dir = dirname(folder);
+  while (!(await isProductDir(dir))) {
+    if (dirname(dir) === dir) die(`${rel(folder)} is not inside a product model (a .journeys folder with use-cases/).`);
+    dir = dirname(dir);
+  }
+  const d = await readDraft(folder);
+  if (d.state === "invalid") { console.error(`invalid  ${d.error}`); process.exit(1); }
+  const { files, problems } = await readFiles(dir);
+  for (const p of problems) console.error(`error    ${p}`);
+  const s = draftState(files, d);
+  s.groups.forEach((g) => console.log(`${(g.ok ? "ready" : "stale").padEnd(6)} ${g.label}${g.ok ? "" : `: ${g.reasons.join("; ")}`}`));
+  const ready = s.groups.map((g, i) => (g.ok ? i : -1)).filter((i) => i >= 0);
+  let errors = [];
+  if (ready.length) {
+    const p = previewAccept(files, d, ready);
+    errors = p.errors;
+    if (p.counts) {
+      for (const k of p.closes) console.log(`closes ${k}`);
+      if (!p.closes.length && (d.answers || []).length) console.log("nothing left to close");
+      const { before: b, after: a } = p.counts;
+      console.log(`open ${b.open} → ${a.open}, extensions ${b.extensions} → ${a.extensions}, scenarios ${b.scenarios} → ${a.scenarios}${s.state === "stale" ? " (ready groups only)" : ""}`);
+    }
+  }
+  for (const e of errors) console.error(`error    ${e}`);
+  process.exit(s.state === "ready" && !errors.length ? 0 : 1);
 }
 
 async function init() {
@@ -831,6 +869,7 @@ switch (cmd) {
     const o = await open(args[0]); process.exit(report(o) ? 0 : 1);
   }
   case "coverage": await coverageCmd(); break;
+  case "draft": await draftCmd(); break;
   case "serve": await serve(); break;
   case "check": await checkCmd(); break;
   case "build": await build(); break;

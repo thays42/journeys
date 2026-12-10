@@ -25,7 +25,7 @@ export const toText = (doc) => JSON.stringify(doc, null, 2) + "\n";
 export const hashOf = (text) => createHash("sha256").update(text).digest("hex");
 
 /** Write a file atomically (<file>.tmp-<pid>, then rename), creating its folder. */
-async function writeAtomic(full, text) {
+export async function writeAtomic(full, text) {
   await mkdir(dirname(full), { recursive: true });
   const tmp = `${full}.tmp-${process.pid}`;
   await writeFile(tmp, text);

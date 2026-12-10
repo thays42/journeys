@@ -155,9 +155,10 @@ export function applyOp(files, op) {
   if (op.op === "replace") {
     const t = getAt(doc, segs);
     const old = t.value;
-    if (!segs.length) out[file] = structuredClone(op.value);
-    else t.parent[t.key] = structuredClone(op.value);
-    inverse = { op: "replace", file, path, base: structuredClone(op.value), value: old };
+    const value = structuredClone(op.value);
+    if (!segs.length) out[file] = value;
+    else t.parent[t.key] = value;
+    inverse = { op: "replace", file, path, base: value, value: old };
   } else if (op.op === "remove") {
     const t = getAt(doc, segs);
     if (Array.isArray(t.parent)) {
@@ -174,11 +175,11 @@ export function applyOp(files, op) {
       p.push(value);
       const pp = parentOf(path);
       inverse = idOf(value) !== undefined
-        ? { op: "remove", file, path: elementPath(pp, value), base: structuredClone(value) }
-        : { op: "remove-last", file, path: pp, base: structuredClone(value) };
+        ? { op: "remove", file, path: elementPath(pp, value), base: value }
+        : { op: "remove-last", file, path: pp, base: value };
     } else {
       p[lastSeg(path)] = value;
-      inverse = { op: "remove", file, path, base: structuredClone(value) };
+      inverse = { op: "remove", file, path, base: value };
     }
   } else if (op.op === "remove-last") {
     const arr = getAt(doc, segs).value;
@@ -189,7 +190,7 @@ export function applyOp(files, op) {
     const value = structuredClone(op.value);
     const at = op.after === null || op.after === undefined ? 0 : indexById(arr, op.after) + 1;
     arr.splice(at, 0, value);
-    inverse = { op: "remove", file, path: elementPath(path, value), base: structuredClone(value) };
+    inverse = { op: "remove", file, path: elementPath(path, value), base: value };
   } else {
     // move
     const arr = getAt(doc, segs.slice(0, -1)).value;
@@ -200,6 +201,9 @@ export function applyOp(files, op) {
     arr.splice(at, 0, el);
     inverse = { op: "move", file, path, after: before };
   }
+  // Steps the op added get their default ids too, so the inverse's base matches the file as it is saved.
+  if (isUseCaseFile(file) && isObj(out[file])) fillIds(out[file]);
+  if (has(inverse, "base")) inverse.base = structuredClone(inverse.base);
   return { files: out, inverse };
 }
 

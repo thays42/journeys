@@ -10,7 +10,7 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const esc = (s) => String(s).replace(/~/g, "~0").replace(/\//g, "~1");
 
 /** Validation errors in after that are not in before. */
-function addedErrors(before, after) {
+export function addedErrors(before, after) {
   const { project: p0, useCases: u0 } = toModel(before);
   const { project: p1, useCases: u1 } = toModel(after);
   const old = new Set(validateProduct(p0, u0).errors);
