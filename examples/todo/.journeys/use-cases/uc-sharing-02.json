@@ -7,7 +7,7 @@
   ],
   "status": "wanted",
   "origin": "interview",
-  "trigger": "Alex's sister used the holiday list; the holiday is over.",
+  "trigger": "Alex's term starts in another city; Sam does the Saturday shop with Jo and takes Alex off Groceries.",
   "outcome": "The person no longer sees the list; their tasks go back to anyone.",
   "frequency": {
     "cadence": "rarely"

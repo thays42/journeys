@@ -7,7 +7,7 @@
   ],
   "status": "wanted",
   "origin": "interview",
-  "trigger": "Alex doesn't do the work shopping any more.",
+  "trigger": "Alex no longer does the Saturday shop and is tired of the buzzes from Groceries.",
   "outcome": "The list is gone from Alex's phone; Sam sees that Alex left.",
   "frequency": {
     "cadence": "rarely"
