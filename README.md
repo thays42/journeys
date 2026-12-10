@@ -7,17 +7,17 @@ The owner edits in place and decides; Claude drafts, and nothing Claude writes l
 
 Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 
-![Animated phone walkthrough: tap +, type a task, save](docs/walkthrough.gif)
+![Walkthrough: "Capture a task" plays on the phone, then the next step](docs/walkthrough.gif)
 
-*Play journey on the phone: each step's beats play on the real screen.*
+*Walkthrough: each step's beats play on the app's own screen. The scenario switch above the steps holds the main scenario, each extension and Claude's drafts.*
 
-![Desk walkthrough: drag tasks between days, then confirm](docs/desk.gif)
+![Review: Claude's draft on the map of its use case, then accepted from the Inbox](docs/review.gif)
 
-*The same player on the desk surface, with a review callout. The desk surface sets `"colorScheme": "dark"`, so its screens are dark in either theme.*
+*Review: a draft from Claude shows in blue dashes on the Map. Accept it from the Inbox; the toast has Undo.*
 
-![Tour: journey list, a filter button, a filter keyword from the menu, ⌘K, definition, walkthrough, surface switch, theme toggle](docs/tour.gif)
+![Tour: Inbox, Use cases, a use case's Definition, Walkthrough and Map, then Coverage](docs/tour.gif)
 
-*The list, the Gaps button, a keyword picked from the filter menu, ⌘K, a definition, then Walkthrough with the surface switch and the theme toggle.*
+*The Inbox, the use cases by goal, one use case's three tabs, then Coverage.*
 
 ## Install as a Claude Code plugin
 
@@ -121,6 +121,8 @@ With no path, commands look in the current folder for `.journeys/`.
 
 `serve` listens on `127.0.0.1` only, so the explorer is reachable from this machine and nowhere else, and prints the URL it answers on.
 To open the explorer from a phone on the same network, pass `--host 0.0.0.0`.
+The explorer has no sign-in: with `--host 0.0.0.0`, anyone on that network can read and change the model, so use it only on a network you trust.
+`serve` answers only requests addressed to `localhost`, an IP address or a `.local` name.
 `--host` takes any address of the machine.
 
 Or embed it:
@@ -189,7 +191,7 @@ The `states` option tells the explorer which states the page draws; the Screen p
 The todo example's `screens/app.html` draws Today's `empty` state from the first-run data and leaves `offline` undrawn.
 
 `screen` is the screen on show at this moment: the step's own, or the one a `screen` beat has changed to.
-`start` is the journey's `start` (its `params`, `seed` and `storage`), left out when the journey has none, so a mock can begin from the same named data as the test.
+`start` is the use case's `start` (its `params`, `seed` and `storage`), left out when the use case has none, so a mock can begin from the same named data as the test.
 
 **One page, many screens.**
 A page that draws several screens should be registered under the same `preview` URL for every one of them, and pick the screen to draw from `screen`:
@@ -200,7 +202,7 @@ A page that draws several screens should be registered under the same `preview` 
 ```
 
 The explorer keeps a preview's document alive for as long as the URL before the `#` stays the same, and only posts the new message.
-So with one URL the page loads once for the whole journey, and a screen change, at a step boundary or from a `screen` beat inside a step, is a re-render with no reload and no flash.
+So with one URL the page loads once for the whole use case, and a screen change, at a step boundary or from a `screen` beat inside a step, is a re-render with no reload and no flash.
 A URL per screen (`app.html?screen=today`, `app.html?screen=add`) still works, but the query is part of the URL, so the page reloads on every screen change.
 
 When the next screen is a different page, the explorer loads it behind the one on show and swaps when the new page reports its first anchors (or shortly after it loads, for a page that reports none).
@@ -213,7 +215,7 @@ A broken preview looks broken instead of showing a plausible stale screen.
 A `#je=` hash that does not parse is logged as a bad hash, separately.
 A page that does not use `screen-client.js` can post the same message itself; it must then also post `{ type: "journeys:anchors", anchors: {} }` (with its anchors, if any) after each render that succeeds, because that is what clears the error.
 
-`fixtures` is the project's sample data: an optional `fixtures` object in `project.json` (the tasks, books or accounts the journeys are walked on), sent unchanged with every step.
+`fixtures` is the project's sample data: an optional `fixtures` object in `project.json` (the tasks, books or accounts the use cases are walked on), sent unchanged with every step.
 Screens render from it, and a step's `state` stays a small patch for its moment: which task is ticked, what was just added.
 A project whose previews import the app's own sample data, as the todo example does, needs no `fixtures`.
 
@@ -273,8 +275,8 @@ The preview changes to it, and taps after it are looked up on it.
 With a `state` object beside it (`{ "screen": "Today", "state": { "added": "Book the dentist" } }`) the new screen starts from that state, as a new step would; without one, the state so far carries over.
 To keep the state and change part of it, leave `state` off the `screen` beat and put a `state` beat straight after it: both are instant, so they land in the same frame, and facts about the data (which book is picked) do not have to be repeated.
 
-Start a step with a short hold and do not end with one: **Play journey** adds the pause between steps.
-That pause is 300 ms after a step with beats, once per boundary; a step that does end on a hold (older journeys) gets no extra pause.
+Start a step with a short hold and do not end with one: **Play** adds the pause between steps.
+That pause is 300 ms after a step with beats, once per boundary; a step that does end on a hold gets no extra pause.
 A step without beats has nothing to play, so it stays up long enough to read: 1.5 s, or 2 s for a missing-screen card.
 All of them shorten or lengthen with the playback speed.
 
@@ -283,7 +285,7 @@ All of them shorten or lengthen with the playback speed.
 render. Screens without a preview can list `anchors` in `project.json`.
 
 **Player.** Each step autoplays. Play or pause, seek by clicking or dragging the beat
-bar, jump to a beat in the list, change speed (0.5×, 1×, 2×), or **Play journey** to run
+bar, jump to a beat in the list, change speed (0.5×, 1×, 2×), or **Play** to run
 every step in order.
 The message to the preview also has `chrome.keyboard` (keyboard height in px) so a
 screen can move its content above the keyboard.
@@ -292,7 +294,7 @@ screen can move its content above the keyboard.
 
 `journeys validate` reads files.
 It cannot see whether a preview page renders, or whether an anchor that a page reports at runtime is really there.
-`journeys check` can: it opens every step's preview in a headless browser, the way the explorer does, and fails on what a reviewer would otherwise find by playing every journey.
+`journeys check` can: it opens every step's preview in a headless browser, the way the explorer does, and fails on what a reviewer would otherwise find by playing every use case.
 
 ```bash
 journeys check                          # every use case's main scenario, and each reached screen state
@@ -310,14 +312,14 @@ It fails when:
   An anchor on two elements fails, and so does one on a hidden element.
   A tap on a point (`{x, y}`) needs no anchor.
 
-Each failure names the journey, the step, the beat and the screen, and the last line is a summary:
+Each failure names the use case, the step, the beat and the screen, and the last line is a summary:
 
 ```
 uc-tasks-01  phone  ok       2 steps, 2 taps                    Capture a task
 uc-tasks-03  phone  FAILED   1 step, 4 taps                     Clear today's list
               step 1, beat 4, Today: anchor "check:2" not found
 
-2 journeys, 3 steps checked: 2 ok, 1 failed (1 failure).
+2 use cases, 3 steps checked: 2 ok, 1 failed (1 failure).
 ```
 
 It exits 1 on any failure, so it can gate a commit.
@@ -333,7 +335,7 @@ It needs the `playwright` package, in the project or installed globally (`npm i 
 
 ## Tests and drift
 
-A journey is most of an end-to-end test. Three additions make it one:
+A use case's main scenario is most of an end-to-end test. Three additions make it one:
 
 - `checks` on a step: what must be true after it.
 - `route` on a screen: its path in the real app (`/today`, `/tasks/:id`).
@@ -350,29 +352,29 @@ A journey is most of an end-to-end test. Three additions make it one:
 ]
 ```
 
-`journeys export --playwright [-o DIR]` writes one spec per journey (default `e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as `page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, `screen` beats as URL checks (when the screen has a `route`), checks as assertions, notes as TODOs.
-The first `page.goto` uses the journey's `start`: its `params` fill the route, its `seed` is added to the query, and its `storage` is written before the app loads.
+`journeys export --playwright [-o DIR]` writes one spec per use case (default `e2e/journeys/<id>.spec.ts`): one `test.step` per step, the first screen's route as `page.goto`, `tap` beats as clicks on anchors, `type` beats as typing, `screen` beats as URL checks (when the screen has a `route`), checks as assertions, notes as TODOs.
+The first `page.goto` uses the use case's `start`: its `params` fill the route, its `seed` is added to the query, and its `storage` is written before the app loads.
 Each step's `response` is a comment above its code.
-Steps on missing screens throw, so a journey is red until its screens exist; `--fixme` exports wanted journeys and journeys with gaps as `test.fixme` instead.
-Export sets each journey's `test` field to its spec and never overwrites a spec without `--force`.
+Steps on missing screens throw, so a use case is red until its screens exist; `--fixme` exports wanted use cases and use cases with gaps as `test.fixme` instead.
+Export sets each use case's `test` field to its spec and never overwrites a spec without `--force`.
 
 Specs run at the mock's pace.
 Export works out from each step's beats when each tap and each typed character happens and how long the step lasts, and the spec waits for those times, so the recording of a step lasts as long as the step does in the walkthrough.
-The times are written into the spec: after changing a journey's beats, export it again.
+The times are written into the spec: after changing a use case's beats, export it again.
 Set `JOURNEYS_PACE=0` to run without the waits (`JOURNEYS_PACE=0 npx playwright test`), for quick runs while building; record the runs meant for review at the mock's pace.
 
 Specs record evidence as they run: a screenshot at each step start, after each action and at each step end, where and when each tap landed, and a video.
 Screenshots are taken with CSS animations at their end state, so a sheet that is still sliding in is captured fully open, and the end of one step matches the start of the next.
 The video is recorded at the size of the surface's viewport, not shrunk to Playwright's 800 px default.
 Specs and `drift` run in the surface's `colorScheme`, so the app's `prefers-color-scheme` styles match the mock; after changing it, export again.
-With Playwright's JSON reporter (`["json", { outputFile: "test-results/journeys.json" }]`), `journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per journey).
+With Playwright's JSON reporter (`["json", { outputFile: "test-results/journeys.json" }]`), `journeys results` saves the run to `.journeys/runs/` (git-ignored; `--keep` runs per use case).
 
-`journeys drift` walks each journey on the running app with Playwright and reports what no longer matches: anchors not found, the wrong screen after a step, failed checks.
+`journeys drift` walks each use case on the running app with Playwright and reports what no longer matches: anchors not found, the wrong screen after a step, failed checks.
 A missing anchor is reported on the screen current at that point of the step, which a `screen` beat may have changed.
-A failed action stops that journey; a failed check does not.
+A failed action stops that use case; a failed check does not.
 It exits 1 on drift.
-It needs the `playwright` package in the project or installed globally; the `test` skill also covers walking a journey with Playwright MCP.
-Drift starts each journey from its `start`, as a spec does.
+It needs the `playwright` package in the project or installed globally; the `test` skill also covers walking a use case with Playwright MCP.
+Drift starts each use case from its `start`, as a spec does.
 Drift runs are saved as evidence too, recorded at the mock's pace like a spec's; `--no-pace` (or `JOURNEYS_PACE=0`) walks at full speed, and `--no-capture` saves nothing and is never paced.
 
 On a screen with twice the pixel density, Live video is softer than Frames: Playwright records video at one device pixel per CSS pixel.
@@ -415,6 +417,7 @@ The mode is the explorer's own: the device on the stage keeps its surface's `col
 The explorer uses only the `--je-*` CSS custom properties in `src/tokens.css`. A host
 project maps its design system onto them in one CSS file. See `themes/dark.css` and
 `themes/README.md`. The explorer has no visual language of its own beyond these tokens.
+`journeys build --theme FILE` puts a theme into the built file; `serve` does not load one yet.
 By convention a project keeps its theme at `.journeys/theme.css`.
 
 ## Keys
@@ -427,7 +430,7 @@ By convention a project keeps its theme at `.journeys/theme.css`.
 cli/journeys.mjs           CLI: init, status, validate, coverage, history, draft, queue, serve, check, build, export, results, drift, comments
 src/product/               the product model: load, validate, derive (scenarios, candidates, coverage), edits, drafts, queue, serve's API
 src/app/                   the explorer (Preact + htm, vendored in src/vendor/): one file per lens
-src/model.js               the journey document legacy.js turns each main scenario into, for export, drift, check and results
+src/model.js               the flat document legacy.js turns each main scenario into, for export, drift, check and results
 src/beats.js               beat timeline (no DOM)
 src/e2e.js                 main scenario -> test plan and Playwright spec (no DOM)
 src/drift.js               walk the main scenarios on the running app with Playwright (Node)

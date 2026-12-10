@@ -1,5 +1,7 @@
 # Issues from building reading-list
 
+> These issues were written against the old journey format, before the product model. Most are fixed; each carries its status. The file is kept as history.
+
 Feedback on journeys from taking the reading-list app from journeys to a built, tested app, and from Tyler's review of its live evidence in the explorer (December 2026).
 The app is in `~/src/reading-list`, on the branch `worktree-journey-step-rules`.
 

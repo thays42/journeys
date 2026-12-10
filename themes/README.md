@@ -12,5 +12,5 @@ system's tokens, for example:
 }
 ```
 
-Load it after `tokens.css`: `journeys serve --theme my-theme.css`,
-or `?theme=my-theme.css` when serving `index.html` yourself.
+Put it into a built file with `journeys build --theme my-theme.css`.
+`journeys serve` does not load a theme yet.

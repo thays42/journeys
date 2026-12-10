@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+### The product model (breaking)
+
+The model is no longer a flat list of journeys. It is a product model: `.journeys/project.json` and one file per use case in `.journeys/use-cases/`.
+There is no migration from the old format; a folder in the old format is told to run `journeys init`.
+The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
+
+- **Use cases and extensions.** A use case has a main scenario and extensions: what else can happen at a step, and how it ends (`rejoin`, an `outcome`, or `continues` in another use case).
+- **Goals, personas and actors.** Use cases group under goals; actors cover outside systems, timers and agents.
+- **Screens with states, objects with lifecycles, conditions, rules and limits** in `project.json`.
+- **Open questions.** From the main scenario the model derives the questions it asks. An extension, a decision or a rule answers one; the rest are open. `journeys status` and `journeys coverage` list them.
+- **Layers.** A model starts as a sketch (actions only). Screens, people and systems, objects, then conditions and rules each turn on more questions.
+- **New explorer** (Preact, vendored): Inbox, Coverage, History, Use cases, Screens, Objects and Conditions; a use case has Definition, Walkthrough and Map tabs. Fields save in place, with Undo.
+- **Drafts and the request queue.** Claude changes the model only through drafts in `.journeys/drafts/`, which the owner accepts by group or rejects with a reason. Requests from the explorer go to a Claude Code session running `/journeys:work`.
+- **New commands:** `status`, `coverage`, `history`, `draft check`, `queue`.
+- **Removed:** the git batch (New, Changed and Removed markers, Before | After, `build --compare`). Review comments stay.
+- `export`, `drift`, `check` and `results` run on each use case's main scenario.
+- **Skills** rewritten for the product model; new `work` skill.
+- **Examples:** a graphing calculator (`examples/calculator`), a todo app with shared lists (`examples/todo`) and Journeys itself (`.journeys/` at the repo root).
+
+### Safety
+
+- `serve` refuses a draft or request id that is not a plain name. Before, rejecting a draft with the id `../..` removed the project folder.
+- `serve` answers only requests addressed to `localhost`, an IP address or a `.local` name, so a web page on another site cannot reach it by pointing its own name at this machine.
+- `validate`, `status` and `coverage` report a wrongly-typed model file (for example `"steps": "no"`) as an error that names the file, where before they stopped with a stack trace.
+
+## Before the product model
+
+The entries below describe the old journey format. They are kept as history.
+
 ### Schema and validation
 
 - A journey's `trigger` can be a list of `{ "text", "frequency", "evidence" }` items, so one path through the product with several reasons to start it is one journey; a plain string still works.
