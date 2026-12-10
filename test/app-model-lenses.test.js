@@ -50,6 +50,27 @@ test("Screens: missing first with reached counts; an unreached state shows Unrea
   } finally { await t.close(); }
 });
 
+test("Screens: the header and the Unreached states filter count the same states; modes are named, not dropped", { skip }, async () => {
+  const t = await startApp(browser, { setup: withProject((p) => {
+    p.screens.Session.states.paused = { label: "Paused by the city" };
+    p.screens.Session.states.frozen = { label: "Frozen" };
+    p.screens.Session.states.dimmed = { label: "Dimmed", ask: false };
+  }) });
+  try {
+    await t.page.goto(t.url + "#/screens");
+    await t.page.getByRole("heading", { name: "Screens", level: 1 }).waitFor();
+    assert.match(await t.page.locator(".ja-lede").innerText(), /2 states no scenario reaches/);
+    assert.equal(await t.page.getByRole("button", { name: "Unreached states 2" }).count(), 1);
+    assert.match(await t.page.locator('tr[data-screen="Session"]').innerText(), /5 of 7 reached · 2 unreached · 1 mode/);
+    assert.doesNotMatch(await t.page.locator("tbody").innerText(), /never unreached/);
+    await t.page.goto(t.url + "#/screen/Session");
+    await t.page.getByRole("heading", { name: "Session", level: 1 }).waitFor();
+    assert.match(await t.page.locator(".ja-lede").innerText(), /8 states, 1 of them a mode · 2 reached by no scenario/);
+    assert.doesNotMatch(await t.page.locator('[data-state="dimmed"]').innerText(), /never unreached/);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
 test("Screen: state labels edit in place and a state is added directly", { skip }, async () => {
   const t = await startApp(browser);
   try {

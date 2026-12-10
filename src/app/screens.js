@@ -147,7 +147,8 @@ export function ScreensList() {
   const withUnreached = sorted.filter((f) => f.unreached.length);
   const unreachedN = sorted.reduce((n, f) => n + f.unreached.length, 0);
   const bySurface = [...new Set(sorted.map((f) => f.surface).filter(Boolean))];
-  const filters = [["all", "All", sorted], ["missing", "Missing", missing], ["unreached", "Unreached states", withUnreached],
+  // The Unreached states filter shows the screens that have one, but counts the states, as the header does.
+  const filters = [["all", "All", sorted], ["missing", "Missing", missing], ["unreached", "Unreached states", withUnreached, unreachedN],
     ...bySurface.map((s) => [`surface:${s}`, surfaceLabel(p, s), sorted.filter((f) => f.surface === s)])];
   const shown = (filters.find(([k]) => k === filter) || filters[0])[2];
   const ucTitle = (id) => ((data.useCases || []).find((u) => u.id === id) || {}).title || id;
@@ -162,21 +163,23 @@ export function ScreensList() {
     </div>
     ${adding ? html`<${AddScreen} data=${data} onDone=${() => setAdding(false)} />` : null}
     <div class="ja-row ja-wrap ja-filters" role="group" aria-label="Filter screens">
-      ${filters.map(([k, label, rows]) => html`<button key=${k} type="button" class=${`ja-btn ${filter === k ? "ja-btn-primary" : "ja-btn-plain"}`}
-        aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} ${rows.length}</button>`)}
+      ${filters.map(([k, label, rows, n = rows.length]) => html`<button key=${k} type="button" class=${`ja-btn ${filter === k ? "ja-btn-primary" : "ja-btn-plain"}`}
+        aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} ${n}</button>`)}
     </div>
     ${shown.length ? html`<div class="ja-table-wrap"><table class="ja-table">
       <thead><tr><th scope="col">Screen</th><th scope="col">Surface</th><th scope="col">Status</th><th scope="col">States</th><th scope="col">Used by</th><th scope="col">Build rank</th></tr></thead>
       <tbody>${shown.map((f) => {
-        const states = declaredStates(f.def).filter(([, v]) => v.ask !== false);
+        const all = declaredStates(f.def);
+        const states = all.filter(([, v]) => v.ask !== false);
+        const modes = all.length - states.length;
         const reached = states.filter(([k]) => f.states.has(k)).length;
         const users = [...f.useCases];
         return html`<tr key=${f.name} data-screen=${f.name} onClick=${(e) => { if (!e.target.closest("a,button")) location.hash = href("screen", f.name); }}>
           <th scope="row"><a class="ja-uc-link" href=${href("screen", f.name)}>${f.name}</a></th>
           <td>${surfaceLabel(p, f.surface)}</td>
           <td><${ScreenStatus} status=${f.status} /></td>
-          <td>${f.status === "external" ? html`<span class="ja-muted">never unreached</span>`
-            : html`${reached} of ${states.length} reached${f.unreached.length ? html` <span class="ja-open-text">· ${f.unreached.length} unreached</span>` : null}`}</td>
+          <td>${f.status === "external" ? html`<span class="ja-muted">not counted</span>`
+            : html`${reached} of ${states.length} reached${f.unreached.length ? html` <span class="ja-open-text">· ${f.unreached.length} unreached</span>` : null}${modes ? html` <span class="ja-muted">· ${plural(modes, "mode")}</span>` : null}`}</td>
           <td>${users.length === 0 ? html`<span class="ja-muted">no use case</span>` : users.length === 1 ? ucTitle(users[0]) : plural(users.length, "use case")}</td>
           <td>${f.rank ? `${f.rank} · ${cadenceWord(f.score / Math.max(1, f.useCases.size))}` : "—"}</td>
         </tr>`;
@@ -298,7 +301,7 @@ function StateTile({ data, screen, def, k, v, fact, drawn, url, onStates, users 
       ${sq && sq !== "open" ? html`<${StatusWord} status=${sq} />` : null}
     </div>
     ${reached.length ? html`<p class="ja-tile-reach">Reached by ${[...byUc].map(([uc, rs], i) => html`${i ? "; " : ""}<span key=${uc}>${uc} ${rs.map((r, j) => html`${j ? ", " : ""}<a href=${scenarioLink(r)}>${r.code === "Main" ? "main" : r.code}</a>`)}</span>`)}</p>`
-      : html`<p class=${open || unreached ? "ja-tile-reach ja-open-text" : "ja-tile-reach ja-muted"}>${v.ask === false ? "A mode: never asked, never unreached." : "No scenario shows it."}${open ? html` <strong>· open screen question</strong>. Asked once for this screen, not in each of its ${plural(fact.mainUseCases.size, "use case")}.` : ""}</p>`}
+      : html`<p class=${open || unreached ? "ja-tile-reach ja-open-text" : "ja-tile-reach ja-muted"}>${v.ask === false ? "A mode: not a question, so no scenario needs to show it." : "No scenario shows it."}${open ? html` <strong>· open screen question</strong>. Asked once for this screen, not in each of its ${plural(fact.mainUseCases.size, "use case")}.` : ""}</p>`}
     ${decision ? html`<p class="ja-muted">${decision.reason ? `“${decision.reason}”` : "Decided once for this screen."}
       ${store.state.writable ? html` <${Button} variant="quiet" onClick=${() => act(() => store.decide({ key: `screen:${screen}:${k}`, decision: null }), "Reopened", store.undo)}>Reopen<//>` : null}</p>` : null}
     ${(open || (unreached && !sq)) && v.ask !== false && !v.implicit ? html`<${StateActions} data=${data} screen=${screen} k=${k} v=${v} question=${sq} useCases=${users} />` : null}
@@ -349,6 +352,7 @@ export function ScreenPage({ route }) {
   if (!def) return html`<section><h1 class="ja-h1">${name}</h1><${Empty} title="No such screen">No screen named “${name}” is declared in project.json. <a href=${href("screens")}>All screens</a><//></section>`;
   const fact = facts.get(name);
   const states = declaredStates(def);
+  const modeN = states.filter(([, v]) => v.ask === false).length;
   const drafts = [];
   for (const d of data.drafts || []) {
     if (!SHOWN_DRAFTS.has(d.state)) continue;
@@ -368,7 +372,7 @@ export function ScreenPage({ route }) {
   return html`<section class="ja-scr">
     <div class="ja-row ja-wrap ja-scr-title"><h1 class="ja-h1">${name}</h1><${ScreenStatus} status=${fact.status} />${fact.surface ? html`<${Chip}>${surfaceLabel(p, fact.surface)}<//>` : null}
       ${def.kind ? html`<${Chip} title="A gate the user can back out of">${def.kind}<//>` : null}</div>
-    <p class="ja-lede">${def.description ? `${def.description} ` : ""}${plural(states.length, "state")}${drafts.length ? `, plus ${drafts.length} in a Claude draft` : ""} · ${fact.unreached.length} reached by no scenario.</p>
+    <p class="ja-lede">${def.description ? `${def.description} ` : ""}${plural(states.length, "state")}${modeN ? `, ${modeN} of them ${modeN === 1 ? "a mode" : "modes"}` : ""}${drafts.length ? `, plus ${drafts.length} in a Claude draft` : ""} · ${fact.unreached.length} reached by no scenario.</p>
     <div class="ja-scr-cols">
       <section class="ja-scr-states" aria-labelledby="ja-scr-states-h">
         <h2 id="ja-scr-states-h" class="ja-h2">States</h2>
