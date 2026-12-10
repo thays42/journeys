@@ -108,3 +108,25 @@ test("skills lint catches what it is for", () => {
     "journeys queue next --wait --pid $PPID", "Files in `.journeys/use-cases/`.", 'outputFile: "test-results/journeys.json"'].join("\n");
   assert.deepEqual(lintSkill("y", good), []);
 });
+
+// Plan 4 review: what the skills say about checks and product questions matches what the code does.
+const skillText = (n) => readFileSync(join(ROOT, "skills", n, "SKILL.md"), "utf8");
+
+test("skills: no example rule that decides a condition has appliesTo (it would not answer the product question)", () => {
+  for (const name of SKILLS) {
+    for (const m of skillText(name).matchAll(/\{[^{}]*"decides":\s*"condition:[^"]*"[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g))
+      assert.doesNotMatch(m[0], /appliesTo/, `${name}: ${m[0]}`);
+  }
+});
+
+test("skills: author and setup say a product question is answered only by a rule with no appliesTo", () => {
+  for (const name of ["author", "setup"]) assert.match(skillText(name), /rule with no `appliesTo`/, name);
+});
+
+test("skills: author and validate say validate checks the schemas (misspelt keys, bad values)", () => {
+  for (const name of ["author", "validate"]) assert.match(skillText(name), /misspelt key/i, name);
+});
+
+test("skills: work says draft check counts product questions in what it closes", () => {
+  assert.match(skillText("work"), /nothing left to close[^\n]*(product question|project:)/i);
+});

@@ -119,7 +119,7 @@ An extension is a branch: at a step, under a condition, other steps that rejoin,
   - `{ "outcome": "success" }` or `{ "outcome": "failure", "text": "Not shared." }`.
   - `{ "continues": "<use case id>" }`, with an optional `outcome`: the path goes on in another use case.
 - `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in.
-- `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds". It answers the condition in this use case only when the condition has `"ask": "per-use-case"`. Otherwise the condition is asked once for the product: answer it with a product-wide extension, a rule, or a decision in `project.json`.
+- `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds". It answers the condition in this use case only when the condition has `"ask": "per-use-case"`. Otherwise the condition is asked once for the product: answer it with a decision in `project.json` `decisions`, a product-wide extension, or a rule with no `appliesTo`. A rule with `appliesTo` does not answer it.
 - `answers`: only for keys the first step cannot show (`input:`, `external:`, `silent:`, `agent:`, `permission:`, `limit:`, `race:`, `backout`, `variant:`). Let the first step show the rest: the object state it ends in, the screen state it shows.
 - `frequency`, `status`: as on a use case.
 
@@ -140,12 +140,14 @@ A product-wide extension (in `project.json` `extensions`, `at: "*"` with `applie
    `not-applicable` needs a `reason`; `elsewhere` needs `useCase`; `open` keeps a key open even if a rule closes it. A decision you wrote is `"by": "claude", "reviewed": false`.
 3. a **rule** in `project.json` `rules`, when one sentence decides it for many use cases:
    ```json
-   "r-offline-read": { "text": "Offline, lists are read-only; edits say \"Needs a connection\".",
-                       "decides": "condition:offline", "appliesTo": { "groups": ["lists"] } }
+   "r-archived": { "text": "An archived list is read-only; edits say \"Unarchive to edit\".",
+                   "decides": "object:list:archived", "appliesTo": { "groups": ["lists"] } }
    ```
-   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). A rule with no `decides` is an invariant.
+   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). `appliesTo` limits it to some use cases (`groups`, `goals`, `useCases`, `surfaces`). A rule with no `decides` is an invariant.
 
-Screen questions (`screen:<screen>:<state>`) are decided once per screen, in `project.json` `decisions`.
+Product questions are asked once for the product. `journeys coverage` lists them under "Product questions open"; a draft names them `project:<key>`.
+- A condition (`condition:offline`) is answered by a decision in `project.json` `decisions`, a product-wide extension, or a rule with no `appliesTo`, such as `{ "text": "Offline, lists are read-only.", "decides": "condition:offline" }`. A rule with `appliesTo` does not answer it; `journeys validate` warns.
+- A screen question (`screen:<screen>:<state>`) is answered by an extension that shows the state, or a decision in `project.json` `decisions`. A rule does not answer it.
 
 ## Modelling guide
 
@@ -245,4 +247,4 @@ journeys coverage uc-tasks-01
 
 ## Check
 
-Before you hand back: `journeys draft check` passes for every draft you wrote, and `journeys validate` shows no new errors. Report what each draft does and what `journeys coverage` still lists as open. Offer `/journeys:view` to review and accept.
+Before you hand back: `journeys draft check` passes for every draft you wrote, and `journeys validate` shows no new errors. Both check each file against the schemas: a misspelt key (`screnState`, `wehn`) or a bad value (`"status": "exist"`, `"mode": "insted"`) is an error. Report what each draft does and what `journeys coverage` still lists as open. Offer `/journeys:view` to review and accept.

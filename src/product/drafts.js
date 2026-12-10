@@ -82,10 +82,11 @@ function countsOf(d) {
   return { ...coverage(d), scenarios };
 }
 
-/** "<uc>:<key>" for each candidate status, from derived data. */
+/** "<uc>:<key>" for each candidate status and "project:<key>" for each product question (screen, condition), from derived data. */
 function statuses(d) {
   const m = new Map();
   for (const [id, u] of Object.entries(d.useCases)) for (const c of u.candidates) m.set(`${id}:${c.key}`, c.status);
+  for (const [k, s] of Object.entries({ ...d.screenQuestions, ...d.conditionQuestions })) m.set(`project:${k}`, s);
   return m;
 }
 

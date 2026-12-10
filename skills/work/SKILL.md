@@ -76,7 +76,7 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
    journeys draft check .journeys/drafts/<draft id>
    ```
 
-   It prints each group as `ready` or `stale` with reasons, what it closes and the count changes, and exits 1 on a stale or invalid draft or a validation error (unknown reference, a walk that no longer runs). Fix the draft until it passes. If it says "nothing left to close", the owner decided those keys meanwhile; the draft is still acceptable.
+   It prints each group as `ready` or `stale` with reasons, what it closes and the count changes, and exits 1 on a stale or invalid draft or a validation error (unknown reference, a walk that no longer runs). Fix the draft until it passes. If it says "nothing left to close", the owner decided those keys meanwhile (use case questions and product questions, `project:<key>`, alike); the draft is still acceptable.
 
 5. **Mark it done:**
 

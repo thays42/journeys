@@ -3,6 +3,7 @@ import { createModel, normState, objType } from "./model.js";
 import { mainSteps, extSteps, resolveAt } from "./scenarios.js";
 import { ruleMatches } from "./status.js";
 import { derive } from "./index.js";
+import { schemaErrors } from "./schema-check.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const indexIn = (uc, id) => mainSteps(uc).findIndex((s) => s.id === id);
@@ -14,6 +15,8 @@ export function validateProduct(project, useCases) {
   const ids = new Set(m.ucs.keys());
   const roles = new Set(Object.values(m.personas).flatMap((p) => (p && p.roles) || []));
 
+  // Misspelt keys and bad enum values: the schemas name them (a dropped "when" or "screenState" otherwise passes).
+  for (const e of schemaErrors(project, useCases)) errors.push(e);
   for (const e of d.refErrors) errors.push(e);
   for (const u of m.ucs.values()) {
     const exts = (u.extensions || []).filter(isObj);
@@ -77,6 +80,14 @@ export function validateProduct(project, useCases) {
   for (const w of d.warnings) warnings.push(w);
   for (const [rid, r] of Object.entries(m.rules))
     if (r.decides && ![...asked].some((k) => ruleMatches(r, k))) warnings.push(`project: rule ${rid} matches no question`);
+  // Product questions: a condition is answered only by a rule with no appliesTo; a screen question never by a rule.
+  for (const [rid, r] of Object.entries(m.rules)) {
+    if (!r.decides) continue;
+    for (const k of Object.keys(d.screenQuestions).filter((k) => ruleMatches(r, k)))
+      warnings.push(`project: rule ${rid} does not answer product question ${k}: decide a screen question in project.json decisions`);
+    if (r.appliesTo) for (const k of Object.keys(d.conditionQuestions).filter((k) => ruleMatches(r, k)))
+      warnings.push(`project: rule ${rid} has appliesTo, so it does not answer product question ${k}: remove appliesTo, or decide it in project.json decisions`);
+  }
   for (const s of d.unreached) warnings.push(`project: screen state ${s} is unreached`);
   for (const t of d.uncaused) warnings.push(`project: transition ${t} is uncaused`);
   for (const g of Object.keys(m.goals)) if (![...m.ucs.values()].some((u) => u.goal === g)) warnings.push(`project: goal ${g} has no use case`);

@@ -13,7 +13,7 @@ Check the product model with the Journeys CLI. Node 18 or later is required. If 
    node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" status [path]
    node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" coverage [path]
    ```
-   `validate` exits 1 on errors; warnings do not fail. `status` lists every use case with its layers, extensions and open questions. `coverage` lists the open questions and the unpredicted extensions (`coverage [path] <use case>` for one).
+   `validate` exits 1 on errors; warnings do not fail. It checks each file against the schemas, so a misspelt key or a bad value (an unknown `status`, `mode` or `outcome`) is an error. `status` lists every use case with its layers, extensions and open questions. `coverage` lists the open questions and the unpredicted extensions (`coverage [path] <use case>` for one).
 3. If any screen has a `preview` and the project has the `playwright` package, also check the previews in a headless browser:
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" check [path]
