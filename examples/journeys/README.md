@@ -19,7 +19,7 @@ This folder holds what the model needs to play: the previews of the explorer's s
 - The two gaps that were fixed, in the model:
   - Not applicable needs a reason. uc-decide-01 has the extension `no-reason` (2a), which answers the question `input:reason@pick`.
   - A draft can be accepted group by group. uc-review-01 has the extension `one-group` (3a), and the extension `some-only` in uc-model-01 is no longer only wanted.
-- An Inbox with a fresh draft in two groups, a stale draft, a question from Claude, a queued request and the reply that carried the draft.
+- An Inbox with a fresh draft in two groups, a stale draft, a question from Claude, a queued request, and the Branches rows.
 - Review comments from Jordan on a main step and on an extension step.
 
 ## View it
@@ -39,7 +39,7 @@ Claude is not listening, so the header says "No Claude session": requests you se
 
 1. **Inbox** (the first page). Look at the first row: Claude's draft "Cancel a request Claude asked about, or one that failed", in two groups, each with its own Accept, and Accept all… under them.
    The second row is stale: someone edited `uc-edit-01` after Claude wrote it, so one group says "No longer applies" and the button is Accept the rest….
-   Below: a question from Claude (Answer…) and a queued request (Cancel).
+   Below: a question from Claude (Answer…), then five Branches rows, then a queued request (Cancel).
    *Try:* click Accept on "Extension cancel-question", then Accept. One group is written; the draft stays with the other group.
    Open Objects: `request: question → cancelled` is no longer uncaused.
 2. **Use cases** (rail). 15 use cases under 4 goals, and one sub-function (Review and accept a draft) at the end.
@@ -65,7 +65,7 @@ Claude is not listening, so the header says "No Claude session": requests you se
    *Try:* on "text empty, out of range or malformed" (Fix a word in place), click Not applicable…: Save decision stays off until you type why.
 8. **Ask Claude for a change → Walkthrough** (`#/uc/uc-queue-01/walkthrough`). Play it: the owner types into the Ask box
    on the Map and sends it, the lane says Queued, the header says Claude working on 1, then the request turns into a draft lane.
-   Scenario **3b** (failed) ends with Retry on the request in the Inbox.
+   Scenario **3b** (failed) has Retry on the request in the Inbox, then rejoins the main scenario at step 2 and goes on to the draft.
 9. **Walk through a use case → Walkthrough** (`#/uc/uc-walk-01/walkthrough`). ⌘K and "capture" in Go to anything,
    Enter, 2, then → through the todo sample's own Walkthrough, whose preview is the todo app. Jordan's open comment is on step 3.
 10. **Screens** (rail). 17 screens, 0 to build: the 15 explorer screens have a preview; Claude Code and Editor are external.

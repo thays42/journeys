@@ -68,7 +68,8 @@ as that person. For example: `http://127.0.0.1:4040/lists/groceries?seed=shared&
 
 6. **Coverage**. The four numbers: 44 extensions, 24 open, 48 dismissed (18 not applicable, 8 elsewhere, 22 by
    rule), 11 unpredicted. The open ones include questions kept open on purpose (*Kept open*, with the reason: "Ten
-   is a guess…"). Switch to **By question** and find *Someone else changes it at the same moment*: one rule
+   is a guess…"). The list starts filtered to `decision:open`: clear the search box, then switch to **By question** and find
+   *Someone else changes it at the same moment*: one rule
    (*r-ticks*: two ticks of one task agree) closes it in three use cases, one has an extension for it, two decide it
    does not apply, and two are kept open. **Try:** on an open row, **Not applicable…**: Save stays off until you type a reason.
 
