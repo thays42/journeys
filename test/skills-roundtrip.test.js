@@ -50,18 +50,6 @@ async function start() {
   return { root, dir, base, stop };
 }
 
-/** The author skill's worked draft was written when only Sam ticked tasks. Since the example added the
- * collaboration use cases, Alex ticks tasks too, so the rule asks object:task:done ("while held") in Capture a task
- * and after:task:done no longer comes up there. Put the copy back to the case the skill describes: Alex is not
- * another person in Capture a task. */
-async function asInTheAuthorSkill(dir) {
-  const file = join(dir, "use-cases", "uc-tasks-01.json");
-  const uc = JSON.parse(await readFile(file, "utf8"));
-  uc.personas = ["sam", "alex"];
-  delete uc.decisions["object:task:done"];
-  await writeFile(file, JSON.stringify(uc, null, 2) + "\n");
-}
-
 const get = async (base, path) => (await fetch(base + path)).json();
 const post = async (base, path, body) => {
   const r = await fetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -81,18 +69,17 @@ const coverage = (root) => {
 
 test("the author skill's worked draft passes draft check and accepts through the server", async () => {
   const draft = await workedExample();
-  assert.equal(draft.id, "done-at-once");
+  assert.equal(draft.id, "fix-typo");
   const s = await start();
-  await asInTheAuthorSkill(s.dir);
   try {
     const before = coverage(s.root);
-    assert.equal(before.candidates.find((c) => c.key === "after:task:done").status, "open");
+    assert.equal(before.candidates.find((c) => c.key === "edit:task").status, "open");
 
     await writeDraft(s.dir, draft);
     const check = run(s.root, "draft", "check", `.journeys/drafts/${draft.id}`);
     assert.equal(check.status, 0, out(check));
-    assert.match(check.stdout, /ready\s+Extension done-at-once/);
-    assert.match(check.stdout, /closes uc-tasks-01:after:task:done/);
+    assert.match(check.stdout, /ready\s+Extension fix-typo/);
+    assert.match(check.stdout, /closes uc-tasks-01:edit:task/);
 
     // The explorer sees it as a ready draft, then sends Accept as store.draft("accept", id) does.
     const p = await get(s.base, "/__product__");
@@ -101,7 +88,7 @@ test("the author skill's worked draft passes draft check and accepts through the
     assert.equal(a.status, 200, JSON.stringify(a.body));
     assert.equal(a.body.ok, true);
     assert.deepEqual(a.body.writes, ["use-cases/uc-tasks-01.json"]);
-    assert.ok(a.body.closes.includes("uc-tasks-01:after:task:done"), JSON.stringify(a.body.closes));
+    assert.ok(a.body.closes.includes("uc-tasks-01:edit:task"), JSON.stringify(a.body.closes));
     assert.equal(a.body.history.type, "accept");
 
     const v = run(s.root, "validate");
@@ -110,10 +97,10 @@ test("the author skill's worked draft passes draft check and accepts through the
 
     const after = coverage(s.root);
     assert.equal(after.extensions, before.extensions + 1);
-    assert.ok(after.scenarios.some(([name]) => name === "done-at-once"), JSON.stringify(after.scenarios));
-    assert.equal(after.candidates.find((c) => c.key === "after:task:done").status, "handled");
+    assert.ok(after.scenarios.some(([name]) => name === "fix-typo"), JSON.stringify(after.scenarios));
+    assert.equal(after.candidates.find((c) => c.key === "edit:task").status, "handled");
     const uc = JSON.parse(await readFile(join(s.dir, "use-cases", "uc-tasks-01.json"), "utf8"));
-    assert.equal(uc.extensions.at(-1).id, "done-at-once");
+    assert.equal(uc.extensions.at(-1).id, "fix-typo");
     assert.equal((await get(s.base, "/__product__")).drafts.some((d) => d.id === draft.id), false);
   } finally { await s.stop(); }
 });
@@ -127,8 +114,8 @@ test("a request from the explorer, claimed with queue next and answered with que
 
     const c = await post(s.base, "/__request__", {
       action: "create", kind: "draft-extension",
-      scope: { useCase: "uc-tasks-01", step: "save", candidates: ["after:task:done"] },
-      text: "Draft an extension for: Sam does the task at once.",
+      scope: { useCase: "uc-tasks-01", step: "save", candidates: ["edit:task"] },
+      text: "Draft an extension for: Sam fixes a typo after saving.",
     });
     assert.equal(c.status, 200, JSON.stringify(c.body));
     const id = c.body.request.id;

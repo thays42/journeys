@@ -199,39 +199,39 @@ It prints each group as `ready` or `stale` with reasons, the items it closes and
 
 ## Worked example
 
-The todo example's `uc-tasks-01` ("Capture a task") has the open question `after:task:done`: once the task is saved, Sam may do it at once. The draft adds a second extension at step 2 (`save`), shown as 2b. Its first step ends with the task done, so it answers the key without `answers`.
+The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:task`: once the task is saved, Sam may change it again. The draft adds a second extension at step 2 (`save`), shown as 2b. Its first step moves the task from open to open, so it answers the key without `answers`.
 
-`.journeys/drafts/done-at-once/draft.json`:
+`.journeys/drafts/fix-typo/draft.json`:
 
 ```json
 {
-  "id": "done-at-once",
-  "summary": "Capture a task: extension for a task Sam does as soon as it is added.",
-  "answers": ["uc-tasks-01:after:task:done"],
+  "id": "fix-typo",
+  "summary": "Capture a task: extension for a typo Sam fixes after the task is saved.",
+  "answers": ["uc-tasks-01:edit:task"],
   "groups": [
     {
-      "label": "Extension done-at-once",
+      "label": "Extension fix-typo",
       "ops": [
         {
           "op": "add",
           "file": "use-cases/uc-tasks-01.json",
           "path": "/extensions/-",
-          "refs": ["#/steps/@save", "project.json#/screens/Today/states/list"],
+          "refs": ["#/steps/@save", "project.json#/screens/Task detail/states/detail"],
           "value": {
-            "id": "done-at-once",
+            "id": "fix-typo",
             "at": "save",
             "mode": "after",
-            "when": "Sam does the task straight away.",
+            "when": "Sam sees a typo in the new task.",
             "steps": [
               {
-                "action": "Tick the new task.",
-                "response": "The task moves to Done.",
-                "screen": "Today",
-                "screenState": "list",
-                "transitions": [{ "object": "task", "from": "open", "to": "done" }]
+                "action": "Tap the task and fix the title.",
+                "response": "Today shows the new title.",
+                "screen": "Task detail",
+                "screenState": "detail",
+                "transitions": [{ "object": "task", "from": "open", "to": "open" }]
               }
             ],
-            "end": { "outcome": "success", "text": "The task is done." }
+            "end": { "outcome": "success", "text": "The task is on today's list with the right title." }
           }
         }
       ]
@@ -241,9 +241,9 @@ The todo example's `uc-tasks-01` ("Capture a task") has the open question `after
 ```
 
 ```bash
-journeys draft check .journeys/drafts/done-at-once
-#   ready  Extension done-at-once
-#   closes uc-tasks-01:after:task:done
+journeys draft check .journeys/drafts/fix-typo
+#   ready  Extension fix-typo
+#   closes uc-tasks-01:edit:task
 journeys coverage uc-tasks-01
 ```
 
