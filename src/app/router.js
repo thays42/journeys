@@ -30,11 +30,20 @@ export function navigate(hash) {
   if (location.hash !== hash) location.hash = hash;
 }
 
+const pathOf = (hash) => String(hash).replace(/^#/, "").split("?")[0];
+
 /** The current route; re-renders on hashchange. */
 export function useRoute() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
-    const on = () => setHash(location.hash);
+    // A different page opens at its top; a change of query alone (a filter, a scenario) keeps the scroll.
+    let path = pathOf(location.hash);
+    const on = () => {
+      const next = pathOf(location.hash);
+      if (next !== path) scrollTo(0, 0);
+      path = next;
+      setHash(location.hash);
+    };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);

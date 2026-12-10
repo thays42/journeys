@@ -124,6 +124,30 @@ test("the header and rail stay in place while the page scrolls", { skip }, async
   } finally { await t.close(); }
 });
 
+test("opening another page starts at its top; a change of query on the same page keeps the scroll", { skip }, async () => {
+  const t = await start();
+  try {
+    await t.page.goto(t.url + "#/coverage");
+    const link = t.page.locator('main a[href^="#/uc/"]').last();
+    await link.waitFor();
+    await t.page.evaluate(() => { document.body.style.minHeight = "5000px"; });
+    await link.scrollIntoViewIfNeeded();
+    await t.page.evaluate(() => window.scrollBy(0, 400));
+    assert.ok(await t.page.evaluate(() => window.scrollY) > 300);
+    await link.click();
+    await t.page.waitForURL(/#\/uc\//);
+    await t.page.waitForFunction(() => window.scrollY === 0);
+    assert.equal(await t.page.evaluate(() => window.scrollY), 0);
+    // Same lens, only the query changes (a filter, a scenario): the page stays where it was.
+    await t.page.goto(t.url + "#/use-cases");
+    await t.page.locator("tbody tr[data-uc]").first().waitFor();
+    await t.page.evaluate(() => { document.body.style.minHeight = "5000px"; window.scrollTo(0, 500); });
+    await t.page.evaluate(() => { location.hash = "#/use-cases?q=x"; });
+    await t.page.waitForTimeout(100);
+    assert.equal(await t.page.evaluate(() => window.scrollY), 500);
+  } finally { await t.close(); }
+});
+
 // ---- Task 2: Use cases list and Definition
 
 const ucIds = (scope) => scope.locator("tbody tr[data-uc]").evaluateAll((rows) => rows.map((r) => r.dataset.uc));

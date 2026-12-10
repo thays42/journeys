@@ -12,6 +12,8 @@ import { createPlayer, DWELL } from "./player.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+// Space presses a focused button, link or summary itself; it plays only when the focus is elsewhere.
+const pressable = (e) => !!(e.target.closest && e.target.closest("button, a[href], summary, [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab], [role=option], [role=menuitem]"));
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const actorLabel = (p, a) => {
@@ -241,6 +243,7 @@ export function Walkthrough({ useCase: u, route }) {
   useEffect(() => {
     const on = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e) || document.querySelector(".ja-scrim")) return;
+      if (e.key === " " && pressable(e)) return;
       if (e.key === " ") { e.preventDefault(); keys.current.toggle(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); keys.current.next(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); keys.current.prev(); }

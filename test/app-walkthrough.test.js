@@ -221,3 +221,31 @@ test("dwellFor: one short pause per step boundary, none after a step that ends o
   assert.equal(dwellFor({ beats: [] }), DWELL.still);
   assert.ok(DWELL.beats <= 400 && DWELL.beats > 0);
 });
+
+test("Space on a focused button presses that button and does not toggle the player", { skip }, async () => {
+  const t = await startApp(browser, { page: { reducedMotion: "reduce" } });
+  try {
+    await t.page.goto(t.url + "#/uc/uc-park-01/walkthrough");
+    const sw = scenarioSwitch(t.page);
+    const chip = sw.getByRole("button", { name: /^2a / });
+    await chip.waitFor();
+    await chip.focus();
+    await t.page.keyboard.press(" ");
+    await t.page.waitForURL(/\?s=not-found/);
+    assert.equal(await t.page.getByRole("button", { name: "Pause" }).count(), 0, "the player did not start");
+    // Space on Next steps once; the player stays paused.
+    await steps(t.page).getByText(/Leaves main at step 2/).waitFor();
+    await current(t.page).waitFor();
+    const first = await current(t.page).innerText();
+    const next = t.page.getByRole("button", { name: /^Next/ });
+    await next.focus();
+    await t.page.keyboard.press(" ");
+    await t.page.waitForFunction((f) => document.querySelector('[aria-current="step"]').innerText !== f, first);
+    assert.equal(await t.page.getByRole("button", { name: "Pause" }).count(), 0);
+    // With the focus on the page itself, Space still plays.
+    await t.page.evaluate(() => document.activeElement.blur());
+    await t.page.keyboard.press(" ");
+    await t.page.getByRole("button", { name: /^Pause/ }).waitFor();
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
