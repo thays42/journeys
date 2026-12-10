@@ -341,10 +341,6 @@ async function show(m) {
       : { api: "/__product__", events: "/__events__", data: current.data, writable: true, base: BASE });
     for (const end = performance.now() + 4000; performance.now() < end && !plan.built && plan.connected && !store.state.writable;) await frame();
     await frame();
-    // useStore subscribes in an effect, after the first paint: an update that came before it is not drawn
-    // (an explorer bug that a slow real server hides). One more reload, a frame later, draws the current state.
-    await frame();
-    if (!plan.built) await store.reload();
     for (const a of plan.actions) await run(a);
     shown = key;
   }

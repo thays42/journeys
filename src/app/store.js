@@ -1,7 +1,7 @@
 // The explorer's one store: the product as GET /__product__ answers it, kept current by /__events__, and the actions
 // that POST to serve (spec: "Editing and the queue", "Live updates"). In the built file it starts from embedded data
 // and every action throws.
-import { createContext, useContext, useEffect, useState } from "../vendor/preact-htm.js";
+import { createContext, useContext, useEffect, useRef, useState } from "../vendor/preact-htm.js";
 
 const RETRY_MS = 1000;
 
@@ -98,6 +98,14 @@ export const StoreContext = createContext(null);
 export function useStore() {
   const store = useContext(StoreContext);
   const [, tick] = useState(0);
-  useEffect(() => store && store.subscribe(() => tick((n) => n + 1)), [store]);
+  const drawn = useRef(null);
+  drawn.current = store && store.state;
+  useEffect(() => {
+    if (!store) return;
+    const off = store.subscribe(() => tick((n) => n + 1));
+    // Effects run after paint: a change between the render and this subscription told no one. Draw it now.
+    if (store.state !== drawn.current) tick((n) => n + 1);
+    return off;
+  }, [store]);
   return store;
 }
