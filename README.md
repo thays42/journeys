@@ -59,24 +59,21 @@ Requires Node 18 or later on the machine that runs Claude Code.
 
 ## Quick start (without the plugin)
 
-```bash
-node cli/journeys.mjs serve examples/todo
-# open http://127.0.0.1:4321/
-```
+The repo has three examples. Serve one from the repo root and open http://127.0.0.1:4321/.
 
-The sample is a todo app for Sam and Alex: 2 personas, 2 goals, 7 use cases with 14 extensions, the objects List, Task
-and Person, the conditions offline, first run and notifications off, phone, watch and desk surfaces and 10 screens.
-It has something for every lens: open branches, decisions (not applicable, elsewhere, closed by a rule, one Claude
-made and the owner has not reviewed), a product-wide extension, a ready draft in `drafts/`, a queued request, an
-unreached screen state and an uncaused transition.
-Its previews draw the app's own screens: `examples/todo/app/` holds the app (views, data, stylesheet), and the two pages in `examples/todo/screens/` import them.
-The app runs on its own, and `drift` walks each use case's main scenario on it:
+| Example | Serve it | What it shows |
+| --- | --- | --- |
+| Graph, a graphing calculator | `node cli/journeys.mjs serve examples/calculator` | The small example: a light model for a light product. See [examples/calculator/README.md](examples/calculator/README.md). |
+| Todo, shared lists for two people | `node cli/journeys.mjs serve examples/todo` | The medium example and the richest model: invites, roles, two people changing a list at once, no signal. See [examples/todo/README.md](examples/todo/README.md). |
+| Journeys itself | `node cli/journeys.mjs serve .` | The model in `.journeys/` at the repo root; its previews draw the real explorer. See [examples/journeys/README.md](examples/journeys/README.md). |
+
+Each README has a review path through the explorer. The calculator and todo apps also run on their own, and their
+previews draw the app's own views. `validate`, `check` and `coverage` take the same folder:
 
 ```bash
-node cli/journeys.mjs validate examples/todo    # 7 use cases, 0 errors
+node cli/journeys.mjs validate examples/todo    # errors and warnings
+node cli/journeys.mjs check examples/todo       # every preview loads and every tap lands
 node cli/journeys.mjs coverage examples/todo    # open branches and unpredicted extensions
-node examples/todo/app/serve.mjs                # the app, on http://127.0.0.1:4040/
-node cli/journeys.mjs drift examples/todo       # the use cases that exist today, on the running app
 ```
 
 ## Use it in another project
