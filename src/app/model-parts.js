@@ -89,6 +89,7 @@ export function ScreenSettings({ data, name, def }) {
   const path = `/screens/${esc(name)}`;
   const surfaces = entries(p.surfaces).map(([k, v]) => [k, (isObj(v) && v.label) || k]);
   const wr = store.state.writable;
+  const roles = [...new Set(entries(p.personas).flatMap(([, v]) => (isObj(v) && Array.isArray(v.roles) ? v.roles : [])))];
   const set = (key, v, done) => { if ((v || undefined) !== def[key]) act(() => store.edit(setKey(file, `${path}/${key}`, def[key], v || undefined)), done, store.undo); };
   const text = (key) => (t) => store.edit(setKey(file, `${path}/${key}`, def[key], t.trim() || undefined));
   return html`<section class="ja-side-card" aria-labelledby="ja-scr-set-h">
@@ -107,7 +108,53 @@ export function ScreenSettings({ data, name, def }) {
     <p><${EditField} value=${def.route} file=${file} path=${`${path}/route`} label=${`Route of ${name}`} onSave=${text("route")} placeholder="None: /lists/:id" /></p>
     <div class="ja-cap">Preview page</div>
     <p><${EditField} value=${def.preview} file=${file} path=${`${path}/preview`} label=${`Preview of ${name}`} onSave=${text("preview")} placeholder="None: the screen counts as missing" /></p>
+    <div class="ja-cap">Access</div>
+    <p>${wr ? html`<select class="ja-input" aria-label="Role it needs" value=${def.requires || ""} onChange=${(e) => { const v = e.currentTarget.value; set("requires", v, v ? `${name} needs the role ${v}` : `${name} needs no role`); }}>
+        <option value="">Anyone can open it</option>
+        ${roles.map((r) => html`<option key=${r} value=${r}>Needs the role ${r}</option>`)}
+        ${def.requires && !roles.includes(def.requires) ? html`<option value=${def.requires}>Needs the role ${def.requires}</option>` : null}
+      </select>` : def.requires ? `Needs the role ${def.requires}` : "Anyone can open it"}
+      ${wr && !roles.length ? html`<span class="ja-saves">No persona has a role yet. Roles are added in <a href="#/people">People</a>.</span>` : null}</p>
+    <p>${wr ? html`<label class="ja-check"><input type="checkbox" checked=${Boolean(def.external)} onChange=${(e) => { const on = e.currentTarget.checked;
+        act(() => store.edit(setKey(file, `${path}/external`, def.external, on || undefined)), on ? `${name} is not our page` : `${name} is our page`, store.undo); }} /> Not our page (external)</label>` : def.external ? "Not our page (external)" : "Our page"}
+      <span class="ja-saves">An external page is one another product shows, such as a bank's sign-in. It needs no preview.</span></p>
+    <${Anchors} data=${data} name=${name} def=${def} />
   </section>`;
+}
+
+/** A screen's anchors: the named places a step's animation taps or types into, each a box in the preview's pixels. */
+function Anchors({ data, name, def }) {
+  const store = useStore();
+  const file = data.sources.project;
+  const path = `/screens/${esc(name)}/anchors`;
+  const anchors = isObj(def.anchors) ? def.anchors : {};
+  const list = Object.entries(anchors);
+  const [k, setK] = useState("");
+  const [box, setBox] = useState(["", "", "", ""]);
+  const wr = store.state.writable;
+  const key = k.trim();
+  const nums = box.map((v) => (v === "" ? NaN : Number(v)));
+  const ok = key && !(key in anchors) && nums.every((n) => Number.isFinite(n) && n >= 0) && nums[2] > 0 && nums[3] > 0;
+  async function add() {
+    if (!ok) return;
+    const edit = isObj(def.anchors) ? { op: "add", file, path: `${path}/${esc(key)}`, value: nums } : setKey(file, path, def.anchors, { [key]: nums });
+    if (await act(() => store.edit(edit), `Added the anchor ${key}`, store.undo)) { setK(""); setBox(["", "", "", ""]); }
+  }
+  if (!wr && !list.length) return null;
+  return html`<div role="group" aria-label=${`Anchors of ${name}`} class="ja-anchors">
+    <div class="ja-cap">Anchors</div>
+    <p class="ja-saves">The named places on the preview that a step's animation taps or types into: left, top, width and height in pixels.</p>
+    ${list.length ? html`<ul class="ja-anchor-list">${list.map(([a, b]) => html`<li key=${a}><code>${a}</code>
+      <span class="ja-muted">${Array.isArray(b) ? `${b[0]}, ${b[1]} · ${b[2]} × ${b[3]}` : "as written"}</span><span class="ja-grow"></span>
+      <${DeleteButton} icon file=${file} path=${`${path}/${esc(a)}`} base=${b} name=${`Delete the anchor ${a}`} done=${`Deleted the anchor ${a}`} /></li>`)}</ul>` : null}
+    ${wr ? html`<div class="ja-anchor-add">
+      <input class="ja-input" aria-label="New anchor" placeholder="Name: send" value=${k} onInput=${(e) => setK(e.currentTarget.value)} />
+      ${["X", "Y", "Width", "Height"].map((n, i) => html`<input key=${n} class="ja-input ja-num" type="number" min="0" aria-label=${n} placeholder=${n} value=${box[i]}
+        onInput=${(e) => { const v = e.currentTarget.value; setBox((b) => b.map((x, j) => (j === i ? v : x))); }} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />`)}
+      <${Button} disabled=${!ok} onClick=${add}>Add anchor<//>
+    </div>
+    ${key in anchors ? html`<p class="ja-error" role="alert">This screen already has an anchor named ${key}.</p>` : null}` : null}
+  </div>`;
 }
 
 // ---- product areas

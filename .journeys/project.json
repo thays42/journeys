@@ -467,6 +467,28 @@
         }
       },
       "preview": "../examples/journeys/screens/explorer.html"
+    },
+    "Project": {
+      "surface": "browser",
+      "route": "#/project",
+      "states": {
+        "page": {
+          "label": "The product, the running app and the fixtures",
+          "default": true
+        }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
+    },
+    "Guide": {
+      "surface": "browser",
+      "route": "#/guide",
+      "states": {
+        "checklist": {
+          "label": "The steps a model grows by, ticked from the model",
+          "default": true
+        }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
     }
   },
   "objects": {

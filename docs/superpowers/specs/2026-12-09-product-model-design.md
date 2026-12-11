@@ -479,6 +479,10 @@ Ordering: drafts, questions and replies first, then by the use case's frequency.
 
 In place, with a pencil (and the field focusable by keyboard): titles, triggers, outcomes, step action and response, extension `when`, goal titles, persona labels and descriptions, screen state labels, object state labels, condition labels, rule text, the reason on a decision.
 Added directly: a persona, an actor, a goal, a screen, a screen state, an object, an object state, a condition, a rule.
+
+Set directly, with a list or a tick: a use case's level, status and frequency, its start state (object states, conditions, seed), a second trigger; a screen's required role, whether it is external, and its anchors. The Project page holds the product's name, description and subject, the `app` block and the fixtures (as JSON).
+
+The Guide page is the in-app tutorial. It is an ordered checklist derived from the model (a persona, a goal, a use case, an extension, screens on steps, step details, an object change, a condition or actor, a preview, a decision, a rule, a request or draft). It stores no progress.
 Decided directly: Not applicable (with a reason), Elsewhere (pick the use case), Keep open, Reopen (deletes a decision), Review on an unreviewed value. Coverage can select several rows and decide them at once (one reason), or turn the selection into a rule; before a rule is saved, the page shows what it would close ("closes 9 branches in 4 use cases").
 
 Each edit is one `POST` to `serve`, which writes the one file it names and answers with the new document. A bulk decision writes each file in turn and reports any that failed.

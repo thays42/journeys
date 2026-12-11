@@ -15,6 +15,8 @@ import { ScreensList, ScreenPage } from "./screens.js";
 import { ObjectsList, ObjectPage } from "./objects.js";
 import { Conditions } from "./conditions.js";
 import { People } from "./people.js";
+import { Project } from "./project.js";
+import { Guide } from "./guide.js";
 import { Empty } from "./ui.js";
 
 /** A lens that is not built yet: its name and an empty state. */
@@ -29,6 +31,8 @@ const LENSES = {
   history: () => html`<${History} />`,
   "use-cases": ({ route }) => html`<${UseCasesList} route=${route} />`,
   people: () => html`<${People} />`,
+  project: () => html`<${Project} />`,
+  guide: () => html`<${Guide} />`,
   screens: () => html`<${ScreensList} />`,
   screen: ({ route }) => html`<${ScreenPage} key=${route.id} route=${route} />`,
   objects: () => html`<${ObjectsList} />`,

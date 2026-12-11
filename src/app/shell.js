@@ -1,6 +1,7 @@
 // The frame around every lens (spec: "The explorer", "Navigation"): the header with the breadcrumb, Go to anything,
 // the worker status and the theme toggle; the rail split in Work and Model with counts; the disconnect banner; toasts.
 import { html, useEffect, useLayoutEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
+import { guideSteps } from "./guide-steps.js";
 import { useStore } from "./store.js";
 import { href, navigate, useRoute } from "./router.js";
 import { Button, Chip, Search, Toasts } from "./ui.js";
@@ -30,6 +31,7 @@ export function railCounts(data) {
     open,
     useCases: ucs.length,
     people: entries(p.personas).length + entries(p.actors).length,
+    guide: ((g) => `${g.filter((s) => s.done).length} of ${g.length}`)(guideSteps(data)),
     screens: screens.length,
     missing: screens.filter(([, s]) => !(s && (s.preview || s.external))).length,
     objects: objects.length,
@@ -51,6 +53,10 @@ const RAIL = [
     { lens: "screens", label: "Screens", also: ["screen"], show: (c, w) => c.screens > 0 || (w && c.useCases > 0), count: (c) => (c.missing ? `${c.missing} missing` : c.screens ? String(c.screens) : "add") },
     { lens: "objects", label: "Objects", also: ["object"], show: (c, w) => c.objects > 0 || (w && c.useCases > 0), count: (c) => (c.uncaused ? `${c.uncaused} uncaused` : c.objects ? String(c.objects) : "add") },
     { lens: "conditions", label: "Conditions", show: (c, w) => c.conditions > 0 || (w && c.useCases > 0), count: (c) => (c.noScope ? `${c.noScope} no scope` : c.conditions ? String(c.conditions) : "add") },
+  ] },
+  { group: "Setup", items: [
+    { lens: "project", label: "Project", show: (c, w) => w, count: () => null },
+    { lens: "guide", label: "Guide", show: (c, w) => w, count: (c) => c.guide },
   ] },
 ];
 export const LENS_LABEL = Object.fromEntries(RAIL.flatMap((g) => g.items.map((i) => [i.lens, i.label])));

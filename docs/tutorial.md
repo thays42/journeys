@@ -123,6 +123,8 @@ Stop the server with Ctrl+C.
 
 ## 4. Start your own model
 
+The explorer has its own short version of this part: **Guide**, at the bottom of the rail. It lists twelve steps, from the first persona to the first draft from Claude, ticks each one when your model shows it, and links to the page where the next one is done. It stores nothing; the ticks are read from the model.
+
 Work in your own project folder. Define a short name for the CLI, then create the model:
 
 ```bash
@@ -172,6 +174,9 @@ Each written extension has two controls beside its id: one changes the step it s
 - **Conditions:** *Delete condition*, a condition's values (typed with commas), and the **Limits** list at the bottom of the page.
 - **Coverage, Rules tab:** every rule, with its text, what it decides, its scope (*Edit scope*), how many questions it closes, and a delete control.
 - **Use cases:** **Product areas** are at the bottom of the page. A use case's area is changed in its Definition.
+- **A use case's Definition:** its level (use case or sub-function), status and note, how often it happens, evidence, *Add a trigger*, and **Starts from** (the state each object is already in, the conditions already true, the seed).
+- **A screen's Settings**, further down: the role it needs, *Not our page (external)*, and its **Anchors** (a name and a box in pixels for each place an animation taps or types into).
+- **Project:** the product's name, description and subject; the running app's address, anchor attribute and seed parameter; the fixtures as JSON.
 
 **To delete or move things:**
 

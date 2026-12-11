@@ -41,6 +41,10 @@ The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
 - In the Rules tab, a rule's `decides` and its scope are changed. A condition's values are typed with commas.
 - An extension's form covers a range of steps, any step, a step inside another extension, and "continues in another use case".
 - A step's **Animation** lists its beats: add, reorder and delete.
+- **Guide** (in the rail): an in-app tutorial. Twelve steps in the order a model usually grows, each ticked from the model itself, with a link to where the next one is done.
+- **Project** (in the rail): the product's name, description and subject, the running app's address, anchor attribute and seed parameter, and the fixtures as JSON.
+- A use case's Definition sets its level (use case or sub-function), status and status note, how often it happens, its evidence, more than one trigger, and **Starts from**: each object's state, the conditions already true, and the seed.
+- A screen's Settings also set the role it needs, whether it is another product's page, and its anchors.
 - `validate` reports a surface or a product area that is named but not declared.
 - `validate` reports a step that ends on, or a view that shows, an undeclared screen, and an extension or screen state under an undeclared condition.
 - `validate` reports a goal that names an unknown persona.

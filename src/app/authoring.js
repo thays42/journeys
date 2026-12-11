@@ -145,7 +145,7 @@ export function StartModel() {
       <div class="ja-row"><${Button} variant="primary" disabled=${!ready} onClick=${go}>Create<//>
         <span class="ja-saves">${ready ? "Saves to .journeys/project.json and a new file in .journeys/use-cases/" : "Fill in every box to create the first use case"}</span></div>
     </div>
-    <p class="ja-note">With Claude Code, <code>/journeys:interview</code> builds the model from a conversation instead.</p>
+    <p class="ja-note">With Claude Code, <code>/journeys:interview</code> builds the model from a conversation instead. The <a href="#/guide">Guide</a> lists what comes after the first sketch.</p>
   </section>`;
 }
 

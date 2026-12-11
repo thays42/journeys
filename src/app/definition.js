@@ -4,13 +4,16 @@
 import { html, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { AskClaude, Button, Chip, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
+import { AskClaude, Button, Chip, EditField, RequestList, act, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { LayerChips, areaOf, areaLabel, personaLabel, personasOf } from "./use-cases.js";
 import { AddStep, AreaPick, areasOf, DeleteUseCase, ExtensionEdit, ExtensionForm, ExtensionTools, GoalPick, StepDetails, StepTools } from "./authoring.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
-const SHOWN = new Set(["id", "title", "goal", "personas", "status", "level", "group", "trigger", "outcome", "steps", "extensions", "decisions"]);
+const SHOWN = new Set(["id", "title", "goal", "personas", "status", "statusNote", "level", "group", "trigger", "outcome", "frequency", "evidence", "start", "steps", "extensions", "decisions"]);
+const setKey = (file, path, now, value) => (value === undefined ? { op: "remove", file, path, base: now }
+  : now === undefined ? { op: "add", file, path, value } : { op: "replace", file, path, base: now, value });
+const CADENCE = [["", "Not said"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"], ["rarely", "Rarely"], ["unknown", "Unknown"]];
 const ACTIVE = new Set(["queued", "working", "question", "failed", "done"]);
 
 let nextId = 0;
@@ -200,11 +203,66 @@ function Decision({ data, uc, file, k, dec, question }) {
 function Trigger({ data, file, uc }) {
   const store = useStore();
   const t = uc.trigger;
+  const wr = store.state.writable;
+  const [adding, setAdding] = useState(false);
+  const [text, setText] = useState("");
+  const list = Array.isArray(t) ? t : t ? [t] : [];
+  const textOf = (x) => (isObj(x) ? x.text : x);
+  const asObj = (x) => (isObj(x) ? x : { text: x });
+  async function add() {
+    const v = text.trim();
+    if (!v) return;
+    // A second trigger turns a trigger written as one sentence into a list.
+    if (await act(() => store.edit(setKey(file, "/trigger", t, [...list.map(asObj), { text: v }])), "Added a trigger", store.undo)) { setText(""); setAdding(false); }
+  }
+  const more = wr ? (adding ? html`<div class="ja-row ja-trigger-add"><input class="ja-input" aria-label="New trigger" placeholder="Another way this starts" value=${text} autofocus
+      onInput=${(e) => setText(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") setAdding(false); }} />
+      <${Button} disabled=${!text.trim()} onClick=${add}>Add<//><${Button} variant="quiet" onClick=${() => setAdding(false)}>Cancel<//></div>`
+    : html`<button type="button" class="ja-link" onClick=${() => setAdding(true)}>Add a trigger</button>`) : null;
   if (!Array.isArray(t)) return html`<${EditField} value=${t} file=${file} path="/trigger" label="Trigger" multiline
-    onSave=${saveAt(store, file, "/trigger")} placeholder="No trigger written" />`;
-  const text = (x) => (isObj(x) ? x.text : x);
-  return html`<ul class="ja-triggers">${t.map((x, i) => html`<li key=${i}><${EditField} value=${text(x)} file=${file} path="/trigger" label=${`Trigger ${i + 1}`} multiline
-    onSave=${(v) => store.edit({ op: "replace", file, path: "/trigger", base: t, value: t.map((y, j) => (j !== i ? y : isObj(y) ? { ...y, text: v } : v)) })} /></li>`)}</ul>`;
+    onSave=${saveAt(store, file, "/trigger")} placeholder="No trigger written" />${t ? html`<div>${more}</div>` : null}`;
+  return html`<ul class="ja-triggers">${t.map((x, i) => html`<li key=${i}><${EditField} value=${textOf(x)} file=${file} path="/trigger" label=${`Trigger ${i + 1}`} multiline
+    onSave=${(v) => store.edit({ op: "replace", file, path: "/trigger", base: t, value: t.map((y, j) => (j !== i ? y : isObj(y) ? { ...y, text: v } : v)) })} />
+    ${wr && t.length > 1 ? html`<button type="button" class="ja-pen" aria-label=${`Delete trigger ${i + 1}`} title=${`Delete trigger ${i + 1}`}
+      onClick=${() => act(() => store.edit({ op: "replace", file, path: "/trigger", base: t, value: t.filter((y, j) => j !== i) }), "Deleted the trigger", store.undo)}>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg></button>` : null}</li>`)}</ul>${more}`;
+}
+
+/** Where the use case starts: the state each object is already in, and the conditions that already hold. */
+function StartsFrom({ data, file, uc }) {
+  const store = useStore();
+  const p = data.project || {};
+  const wr = store.state.writable;
+  const start = isObj(uc.start) ? uc.start : {};
+  const objs = Object.entries(isObj(p.objects) ? p.objects : {}).filter(([, o]) => isObj(o));
+  const conds = Object.entries(isObj(p.conditions) ? p.conditions : {});
+  const so = isObj(start.objects) ? start.objects : {};
+  const listed = Array.isArray(start.conditions) ? start.conditions : [];
+  const byValue = isObj(start.conditions);
+  if (!wr && !isObj(uc.start)) return null;
+  if (!objs.length && !conds.length && !isObj(uc.start)) return null;
+  const save = (next, done) => {
+    const clean = { ...next };
+    if (isObj(clean.objects) && !Object.keys(clean.objects).length) delete clean.objects;
+    if (Array.isArray(clean.conditions) && !clean.conditions.length) delete clean.conditions;
+    return act(() => store.edit(setKey(file, "/start", uc.start, Object.keys(clean).length ? clean : undefined)), done, store.undo);
+  };
+  const label = (k, o) => (isObj(o) && o.label) || k;
+  const setObj = (k, o, v) => { const objects = { ...so }; if (v) objects[k] = v; else delete objects[k]; save({ ...start, objects }, v ? `Starts with ${label(k, o)}: ${v === "none" ? "none yet" : v}` : `${label(k, o)} at the start is not said`); };
+  const setCond = (k, c, on) => save({ ...start, conditions: on ? [...listed, k] : listed.filter((x) => x !== k) }, `${on ? "Starts" : "No longer starts"} ${label(k, c)}`);
+  const seed = (t) => { const v = t.trim(); const next = { ...start }; if (v) next.seed = v; else delete next.seed; return store.edit(setKey(file, "/start", uc.start, Object.keys(next).length ? next : undefined)); };
+  return html`<${Part} title="Starts from" after=${html`<span class="ja-muted">what is already true at step 1</span>`}>
+    ${objs.length ? html`<div class="ja-start-grid">${objs.map(([k, o]) => html`<label key=${k} class="ja-start-row"><span>${label(k, o)}</span>
+      ${wr ? html`<select class="ja-input" aria-label=${`${label(k, o)} at the start`} value=${so[k] || ""} onChange=${(e) => setObj(k, o, e.currentTarget.value)}>
+        <option value="">Not said</option><option value="none">None yet</option>
+        ${Object.entries(isObj(o.states) ? o.states : {}).map(([s, sd]) => html`<option key=${s} value=${s}>${(isObj(sd) && sd.label) || s}</option>`)}
+        ${so[k] && so[k] !== "none" && !(isObj(o.states) && so[k] in o.states) ? html`<option value=${so[k]}>${so[k]} (not declared)</option>` : null}
+      </select>` : html`<span>${so[k] || "Not said"}</span>`}</label>`)}</div>` : null}
+    ${conds.length ? (byValue ? html`<p class="ja-muted">Conditions at the start: ${Object.entries(start.conditions).map(([k, v]) => `${label(k, p.conditions[k])} = ${v}`).join(", ")} (as written in the file)</p>`
+      : html`<div class="ja-row ja-start-conds"><span class="ja-muted">Already true:</span>${conds.map(([k, c]) => html`<label key=${k} class="ja-check"><input type="checkbox" disabled=${!wr} checked=${listed.includes(k)}
+        onChange=${(e) => setCond(k, c, e.currentTarget.checked)} /> ${label(k, c)}</label>`)}</div>`) : null}
+    <div class="ja-start-row"><span>Seed</span><${EditField} value=${start.seed} file=${file} path="/start" label="Seed" onSave=${seed} placeholder="None: the name the running app is seeded with" /></div>
+  <//>`;
 }
 
 /** The facts at the top: goal, personas, status, product area, layers. */
@@ -220,16 +278,41 @@ function Facts({ data, uc }) {
   const [moving, setMoving] = useState(false);
   const [areaMoving, setAreaMoving] = useState(false);
   const file = (data.sources || {})[uc.id];
+  const wr = store.state.writable;
+  const title = uc.title || uc.id;
+  const freq = isObj(uc.frequency) ? uc.frequency : {};
+  const optional = (path, now) => (t) => store.edit(setKey(file, path, now, t.trim() || undefined));
+  /** A sub-function has no goal: becoming one drops the goal, and becoming a use case again asks for one. */
+  const setLevel = async (v) => {
+    if (v === "subfunction") {
+      await act(async () => {
+        if (uc.goal !== undefined) { const r = await store.edit({ op: "remove", file, path: "/goal", base: uc.goal }); if (!r || !r.ok) return r; }
+        return store.edit(setKey(file, "/level", uc.level, "subfunction"));
+      }, `${title} is a sub-function`, store.undo);
+    } else if (await act(() => store.edit(setKey(file, "/level", uc.level, undefined)), `${title} is a use case. Give it a goal.`, store.undo)) setMoving(true);
+  };
   const move = store.state.writable && !moving ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the goal" title="Change the goal" onClick=${() => setMoving(true)}>
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null;
   return html`<dl class="ja-facts">
-    ${uc.level === "subfunction" ? html`<div><dt>Level</dt><dd>Sub-function, included by other use cases</dd></div>` : html`<div><dt>Goal</dt><dd>${moving ? html`<${GoalPick} uc=${uc} file=${file} onDone=${() => setMoving(false)} />` : html`${g
+    <div><dt>Level</dt><dd>${wr ? html`<select class="ja-input ja-short" aria-label="Level of this use case" value=${uc.level || ""} onChange=${(e) => setLevel(e.currentTarget.value)}>
+      <option value="">Use case</option><option value="subfunction">Sub-function</option></select>` : uc.level === "subfunction" ? "Sub-function" : "Use case"}
+      ${uc.level === "subfunction" ? html`<span class="ja-saves">Has no goal of its own. Other use cases include it as one step.</span>` : null}</dd></div>
+    ${uc.level === "subfunction" ? null : html`<div><dt>Goal</dt><dd>${moving ? html`<${GoalPick} uc=${uc} file=${file} onDone=${() => setMoving(false)} />` : html`${g
       ? html`<${EditField} value=${g.title} file=${pf} path=${`/goals/${esc(uc.goal)}/title`} label=${`Goal ${uc.goal}`} onSave=${saveAt(store, pf, `/goals/${esc(uc.goal)}/title`)} placeholder=${uc.goal} />`
       : html`<span class="ja-muted">${uc.goal || "None"}</span>`}${move}`}</dd></div>`}
     <div><dt>${ps.length === 1 ? "Persona" : "Personas"}</dt><dd class="ja-row">${ps.length ? ps.map((k) => isObj(p.personas) && isObj(p.personas[k])
       ? html`<${EditField} key=${k} value=${p.personas[k].label} file=${pf} path=${`/personas/${esc(k)}/label`} label=${`Persona ${k}`} onSave=${saveAt(store, pf, `/personas/${esc(k)}/label`)} placeholder=${k} />`
       : html`<span key=${k}>${personaLabel(p, k)}</span>`) : html`<span class="ja-muted">None</span>`}</dd></div>
-    <div><dt>Status</dt><dd><${StatusWord} status=${uc.status || "wanted"} />${uc.status ? null : html` <span class="ja-muted">(not written: the default)</span>`}</dd></div>
+    <div><dt>Status</dt><dd>${wr ? html`<select class="ja-input ja-short" aria-label="Status of this use case" value=${uc.status || "wanted"}
+        onChange=${(e) => { const v = e.currentTarget.value; act(() => store.edit(setKey(file, "/status", uc.status, v)), `${title} ${v === "exists" ? "exists in the product" : "is wanted, not built"}`, store.undo); }}>
+        <option value="wanted">Wanted</option><option value="exists">Exists</option></select>` : html`<${StatusWord} status=${uc.status || "wanted"} />`}
+      <${EditField} value=${uc.statusNote} file=${file} path="/statusNote" label="Status note" onSave=${optional("/statusNote", uc.statusNote)} placeholder="No note" /></dd></div>
+    <div><dt>How often</dt><dd>${wr ? html`<select class="ja-input ja-short" aria-label="How often it happens" value=${freq.cadence || ""}
+        onChange=${(e) => { const v = e.currentTarget.value; const next = { ...freq }; if (v) next.cadence = v; else delete next.cadence;
+          act(() => store.edit(setKey(file, "/frequency", uc.frequency, Object.keys(next).length ? next : undefined)), v ? `Happens ${v === "unknown" ? "at an unknown rate" : v}` : "How often is not said", store.undo); }}>
+        ${CADENCE.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}</select>` : (CADENCE.find(([k]) => k === (freq.cadence || "")) || CADENCE[0])[1]}</dd></div>
+    <div class="ja-fact-wide"><dt>Evidence</dt><dd><${EditField} value=${typeof uc.evidence === "string" ? uc.evidence : uc.evidence === undefined ? undefined : JSON.stringify(uc.evidence)} file=${file} path="/evidence" label="Evidence" multiline
+      onSave=${optional("/evidence", uc.evidence)} placeholder="None: how you know this use case is real" /></dd></div>
     ${area || areasOf(p).length ? html`<div><dt>Product area</dt><dd>${areaMoving ? html`<${AreaPick} uc=${uc} file=${file} onDone=${() => setAreaMoving(false)} />`
       : html`${area ? areaLabel(p, area) : html`<span class="ja-muted">None</span>`}${store.state.writable && areasOf(p).length ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the product area" title="Change the product area" onClick=${() => setAreaMoving(true)}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null}`}</dd></div>` : null}
@@ -257,6 +340,8 @@ export function Definition({ useCase: uc }) {
       <div><h2 class="ja-cap ja-field-cap">Outcome</h2><${EditField} value=${uc.outcome} file=${file} path="/outcome" label="Outcome" multiline
         onSave=${saveAt(store, file, "/outcome")} placeholder="No outcome written" /></div>
     </div>
+
+    <${StartsFrom} data=${data} file=${file} uc=${uc} />
 
     <${Part} title="Main scenario" after=${html`<span class="ja-muted">${mainOf(uc).length} steps</span>`}>
       <${StepList} data=${data} file=${file} useCase=${uc.id} steps=${mainOf(uc)} list="/steps" numOf=${(id) => nums.step.get(id) || id} />
