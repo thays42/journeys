@@ -28,11 +28,11 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
 
    It blocks until a request is queued, claims it (the file becomes `<id>.working.json`), prints it as JSON, and keeps a heartbeat for your session (`--pid`) so the explorer shows that Claude is listening. Pass the same `--pid $PPID` to `queue done`, `queue ask` and `queue fail`: without it they check the claim against the Bash call's own shell, find it lost, and discard your draft. It prints `{}` when it gives up (`--timeout SECONDS`); then run it again. If the Bash call itself times out, run it again: nothing is lost.
 
-2. **Read the request.** `id`, `kind` (`draft-extension`, `draft-answers`, `new-use-case`, `ask`, …), `scope` (`useCase`, `step`, `candidates`: the open keys it is about), `text` (what the owner wants), and `answers` (the owner's answers to questions you asked before). Read the files the scope names: `.journeys/project.json`, `.journeys/use-cases/<id>.json`. `journeys coverage <use case>` lists the open questions.
+2. **Read the request.** `id`, `kind` (`draft-extension`, `draft-answers`, `new-use-case`, `ask`, …), `scope` (`useCase`, `step`, `candidates`: the open keys it is about; any of them can be absent, and a `new-use-case` request carries `goal` instead), `text` (what the owner wants), and `answers` (the owner's answers to questions you asked before). Read the files the scope names: `.journeys/project.json`, `.journeys/use-cases/<id>.json`. `journeys coverage <use case>` lists the open questions.
 
 3. **Answer it.** Pick one:
    - **A question you can answer in words** ("why is this open?"): a reply. Go to step 5 with `--reply`.
-   - **You need the owner to choose**: `journeys queue ask <id> "<question>" --pid $PPID`. The request waits for the owner's answer and comes back through `queue next` with `answers`. Go to step 1.
+   - **You need the owner to choose**: `journeys queue ask <id> "<question>" --pid $PPID`. The request waits for the owner's answer and comes back through `queue next` with `answers`. (`answers` is a list of `{ "question", "text", "at" }`.) Go to step 1.
    - **You cannot do it**: `journeys queue fail <id> "<why>" --pid $PPID`. Go to step 1.
    - **Otherwise: a draft** (step 4).
 
@@ -63,6 +63,11 @@ CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). 
    ```
 
    - `answers`: the keys the draft closes, as `<use case>:<key>` (product-wide ones `project:<key>`), usually the request's `scope.candidates`.
+     `draft check` works out what the draft really closes and may report more than you listed; that is fine. An extension's own `answers` (bare keys) says which questions that extension answers.
+   - **No `scope.step`**: read the use case file for the step ids before you write `at`. Steps often have real ids, not `s1`, `s2`; `journeys coverage <use case>` shows the step each open key is at.
+   - **Several candidates** (a `draft-extension` or `draft-answers` request with more than one key): one group per candidate, so the owner can accept each alone.
+   - **`new-use-case`**: choose the next free id in the goal's product area (look at the ids in `.journeys/use-cases/`), create `use-cases/<id>.json` with `create-file`, and list the goal and each persona you name in `refs` (`project.json#/goals/<goal>`, `project.json#/personas/<persona>`).
+   - For what an extension can contain (`at`, `when`, the forms of `end`), read the `author` skill.
    - `groups`: each a `label` and `ops`. A group applies whole or not at all, so put each independent change (an extension, a screen state, a use case) in its own group. A draft that creates several use cases has one group per use case.
    - Ops: `add`, `replace`, `remove`, `insert` (`after` an id), `move` (`after` an id), `create-file` (`value` is the whole doc), `delete-file` (`base` is the file's hash). `file` is relative to `.journeys/`.
    - **Paths address by id, never by position**: `/steps/@open/action`, `/extensions/@offline`, `/screens/Share sheet/states/x`. Only `-` (append) is positional. `~1` encodes `/`, `~0` encodes `~`. Steps without a stored `id` have their default id (`s1`, `s2`, …; `<ext id>.1`, …), which the tool writes on first save.

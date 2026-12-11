@@ -326,6 +326,10 @@ The full list of fields is in the README section "Data model" and in `schema/`.
 
 ## 5. Work with Claude
 
+This part uses the todo example again, so there is something to ask about. `$J` is the short name from part 4
+(`J="node /path/to/journeys/cli/journeys.mjs"`). From the repository root you can type `node cli/journeys.mjs` instead.
+Start the explorer with `$J serve examples/todo`.
+
 Install the plugin first: see the README section "Install as a Claude Code plugin".
 
 **An interview.** In Claude Code, in your project folder, run `/journeys:interview`.
@@ -339,25 +343,45 @@ It keeps notes in `.journeys/notes/` and ends with one draft for you to review.
 - **Ask Claude to draft them**, on a Branches item in the Inbox.
 - **New use case**, on the Use cases page. Under *Or ask Claude*, describe the use case, then click **Ask Claude to draft it**.
 
-Each request waits in a queue. The Inbox shows it as *Request · queued*.
-The top of the explorer says **No Claude session** until a session works the queue.
+Each request waits in a queue. A message says *Sent to Claude*, and the Inbox shows the request as *Request · queued*.
+The row you asked from does not change; the Inbox is where you see what is already asked.
+The example already has requests waiting, so Claude takes those before yours.
 
 **Working the queue.** In Claude Code, in your project folder, run `/journeys:work`.
-Claude takes one request at a time. The top of the explorer then says that Claude is working.
-Claude answers with a draft, a reply, or a question for you. All three arrive in the Inbox.
-Review a draft as in part 3. While it works the queue, Claude never writes the model files itself.
+The top of the explorer shows the session:
+
+- **No Claude session**: nothing is working the queue.
+- **Claude listening**: a session is waiting for requests.
+- **Claude working on 1**: it has taken a request.
+
+Claude takes one request at a time and answers in the Inbox with one of three things:
+
+- **A draft.** Review it as in part 3.
+- **A reply**, in words.
+- **A question for you.** Click **Answer…**, type, then **Send answer**. The request goes back into the queue with your answer.
+
+A request Claude could not do shows as *Request · failed*, with **Retry** and **Cancel**.
+While it works the queue, Claude never writes the model files itself.
 `$J queue list` prints the requests and their status.
 
 ## 6. Previews, checks and tests, in brief
 
+Run these against `examples/todo`. On a new model they have nothing to show until screens have previews (`check`, `build`)
+and the product exists as a running app (`export`, `drift`).
+
 - **Previews.** A screen can have a `preview`: a page that draws the screen. The Walkthrough then plays each step on it.
   Without a preview, the Walkthrough shows a *Missing screen* card. See the README sections "Screen previews" and "Beats: step animations".
-- **Check.** `$J check` loads every preview in a headless browser. It fails when a page throws or a tap has no target.
-  It needs the `playwright` package. See "Check the previews".
-- **Share.** `$J build -o journeys.html` writes one read-only HTML file of the explorer. Readers can comment in it.
-- **Tests.** `$J export --playwright` writes one Playwright spec for each use case, from its main scenario.
-  `$J drift --url http://localhost:3000` walks the main scenarios on the running app and reports what no longer matches.
-  See "Tests and drift".
+- **Check.** `$J check examples/todo` loads every preview in a headless browser. It fails when a page throws or a tap has no target.
+  It needs the `playwright` package. Use cases with no screens are left out of its count. See "Check the previews".
+- **Share.** `$J build examples/todo -o journeys.html` writes one read-only HTML file of the explorer. Readers can comment in it:
+  they click **Copy comments for Claude** and send you the text, and `$J comments import <file>` brings it in.
+- **Drift.** Start the example's app first: `node examples/todo/app/serve.mjs` (it runs on port 4040).
+  Then `$J drift examples/todo` walks the main scenarios on the running app and reports what no longer matches.
+  It uses the address in the model (Project page, *Address of the running app*); `--url` overrides it.
+- **Tests.** `$J export examples/todo --playwright` writes one Playwright spec for each use case, from its main scenario.
+  It also writes a `test` link into each use case file, so the Inbox then reports those files as changed outside Journeys.
+  To run the specs, the project needs the `@playwright/test` package and a `playwright.config` whose `use.baseURL` is the
+  app's address. Then `npx playwright test e2e/journeys` runs them against the running app. See "Tests and drift".
 
 Each command explains its options: `$J <command> --help`.
 
