@@ -5,7 +5,7 @@ The model holds goals, personas, use cases, screens, objects, conditions and rul
 From the model, the tool derives questions that no use case answers yet. These are the open branches.
 You edit and decide in a browser app, the explorer. Claude proposes drafts, and a draft changes nothing until you accept it.
 
-This tutorial takes about 30 minutes. Parts 1 to 3 use an example. Parts 4 to 6 start your own model.
+This tutorial takes about 45 minutes. Parts 1 to 3 use an example. Part 4 builds your own model in the explorer. Parts 5 and 6 go back to the example.
 
 ## Before you start
 
@@ -143,186 +143,243 @@ Stop the server with Ctrl+C.
 
 ## 4. Start your own model
 
-The explorer has its own short version of this part: **Guide**, at the bottom of the rail. It lists twelve steps, from the first persona to the first draft from Claude, ticks each one when your model shows it, and links to the page where the next one is done. It stores nothing; the ticks are read from the model.
+This part builds a small model, a reading list, in the explorer. You do not edit a file.
+The explorer has its own short version of this part: **Guide**, at the bottom of the rail. It lists twelve steps in the same order and ticks each one when your model shows it. It stores nothing; the ticks are read from the model.
 
-Work in your own project folder. Define a short name for the CLI, then create the model:
+Work in your own project folder. Define a short name for the CLI, create the model, and start the explorer:
 
 ```bash
 J="node /path/to/journeys/cli/journeys.mjs"
 $J init --name "Reading list"
+$J serve
 ```
 
-`init` writes `.journeys/project.json`, an empty `.journeys/use-cases/` and a `.gitignore`.
+`init` writes `.journeys/project.json`, an empty `.journeys/use-cases/` and `.journeys/.gitignore`.
+`serve` prints the address to open. Keep it running, and run the other `$J` commands in a second terminal, in the same folder.
 
-**Start in the explorer.** Run `$J serve` and open the page. An empty model opens on **Start your model**.
-Type who uses the product, what they want, a use case title and the steps, one per line. Then click **Create**.
-The explorer writes the persona, the goal and the use case file, and opens the use case.
+A model starts light. Each layer is optional, and each layer makes the model ask more questions.
+The tool reads the layers from what a use case contains.
 
-In **Definition**, each step has controls on its right: move up, move down, details, add a step after it, and delete it.
-The pencil edits any text. On the Use cases page, **New use case** and **New goal** add more.
-A step that an extension starts at cannot be deleted; the explorer names the extension.
+### Layer 0: a sketch
 
-**Details** opens four fields under the step, and each saves as you set it:
+An empty model opens on **Start your model**.
 
-- **Who acts:** a persona, an actor, or the product itself.
-- **Screen:** one of the declared screens.
-- **Enters:** the fields the person types or picks, with commas.
-- **Changes:** an object and the state it goes from and to.
+1. In *Who uses the product?*, type `Rae`.
+2. In *What do they want?*, type `Remember the books people recommend`.
+3. In *Use case title*, type `Add a book a friend recommends`.
+4. In *Steps, one per line*, type two lines: `Open the app and tap Add.` and `Type the title and tap Save.`
+5. Click **Create**. It stays off until all four boxes are filled.
 
-**More details** opens the rest:
+The explorer writes the persona, the goal and the use case file, and opens the **Definition** of the use case.
+A persona is a person the product serves. A goal is what a persona wants.
 
-- **Screen state** and **Leaves on:** the state the step starts on, and the screen it leaves the person on.
-- **Needs the role:** a role of a persona, such as owner.
-- **Depends on:** the actors the step uses, such as an email service.
-- **Checks the limit:** the limits the step enforces.
-- **Others see:** another person and the screen they see at this step.
-- **Stands for:** another use case that this step runs as a whole.
-- **Animation:** the step's beats, in order: wait, tap an anchor, type text, show or hide the keyboard, change what the screen shows, go to a screen. Add one at the bottom; the arrows reorder and the bin deletes.
+6. Click the pencil beside *No trigger written*. Type `A friend names a book at dinner.` and press Enter.
+7. In the same way, set the outcome: `The book is on the list before Rae forgets the title.`
+8. Click the pencil beside *No response written* under step 1. Type `A field for the title appears.`
+   For step 2, type `The book is at the top of the list.`
 
-The model reads these to ask its questions. A step that enters a title makes the model ask what happens when the title is empty.
+A step has an action (what the person does) and a response (what the product does back).
+Now write one thing that can go differently:
 
-**Add extension**, under Extensions, writes what else can happen at a step: the step, when it happens, its steps and how it ends.
-**At step** also offers *Any step of the main scenario* and the steps of other extensions; **Through step** makes it cover a range. **How it ends** includes *Continues in another use case*.
-An open branch has **Write it myself** in the **Map**, in **Coverage** and in the **Inbox**. It opens the same form and answers that branch.
-Each written extension has two controls beside its id: one changes the step it starts at, how it ends, how it runs (replaces the step, comes after it, or alters it) and the condition it is under; the other deletes it.
+9. Under **Extensions**, click **Add extension**.
+10. In **At step**, choose *2 Type the title and tap Save.*
+11. In **When**, type `The book is already on the list.` In **Steps, one per line**, type `Tap Save.`
+12. In **How it ends**, choose *Ends: the goal is still reached*. A field *What the person is left with (optional)* appears. Type `Nothing is added twice.`
+13. Click **Save extension**. The extension is listed as *2a*.
+14. Click the pencil under step *2a.1* and type the response: `The app shows the book that is already there.`
 
-**The rest of the model** is edited in its own lens:
-
-- **People:** personas with their roles, and actors (outside systems, timers, AI agents) with their kind.
-- **Screens:** *Delete screen* on a screen's page, and its **Settings** (surface, kind, route in the real app, preview page). **Surfaces** are at the bottom of the Screens list: name, size, light or dark.
-- **Objects:** *Delete object*, a delete control on each state, and **New transition** under the lifecycle.
-- **Conditions:** *Delete condition*, a condition's values (typed with commas), and the **Limits** list at the bottom of the page.
-- **Coverage, Rules tab:** every rule, with its text, what it decides, its scope (*Edit scope*), how many questions it closes, and a delete control.
-- **Use cases:** **Product areas** are at the bottom of the page. A use case's area is changed in its Definition.
-- **A use case's Definition:** its level (use case or sub-function), status and note, how often it happens, evidence, *Add a trigger*, and **Starts from** (the state each object is already in, the conditions already true, the seed).
-- **A screen's Settings**, further down: the role it needs, *Not our page (external)*, and its **Anchors** (a name and a box in pixels for each place an animation taps or types into).
-- **Project:** the product's name, description and subject; the running app's address, anchor attribute and seed parameter; the fixtures as JSON.
-
-**To delete or move things:**
-
-- **A use case:** *Delete this use case…* is at the bottom of Definition. It asks once more, then removes the file.
-- **A use case's goal:** the arrows beside the goal in Definition move the use case to another goal.
-- **A goal:** *Delete goal* shows on a goal that no use case serves.
-- **A persona:** a persona that holds no goal is listed at the bottom of the Use cases page, with *Delete persona*. The People lens has the same button.
-
-Each of these has Undo in its toast and in History. If something still points to what you delete, the explorer refuses and names it.
-**Screens**, **Objects** and **Conditions** are in the rail and say *add* while they are empty. Add a screen there, then set it on a step.
-
-The rest of this part edits the files, so that you see what they hold. Stop the server with Ctrl+C.
-
-**The project file.** Replace the content of `.journeys/project.json` with this:
-
-```json
-{
-  "project": { "name": "Reading list" },
-  "personas": {
-    "reader": { "label": "Rae", "description": "Reads two books a month. Forgets the titles that people recommend." }
-  },
-  "goals": {
-    "remember": { "title": "Remember the books people recommend", "personas": ["reader"] }
-  }
-}
-```
-
-A persona is a person the product serves. A goal is what a persona wants. The keys (`reader`, `remember`) are ids.
-
-**One use case.** Each use case is one file, and the file name is the id.
-Delete the file that the explorer made in `.journeys/use-cases/`, then save this as `.journeys/use-cases/uc-books-01.json`:
-
-```json
-{
-  "id": "uc-books-01",
-  "title": "Add a book a friend recommends",
-  "goal": "remember",
-  "trigger": "A friend names a book at dinner.",
-  "outcome": "The book is on the list before Rae forgets the title.",
-  "steps": [
-    { "id": "open", "actor": "reader", "action": "Open the app and tap Add.",
-      "response": "A field for the title appears." },
-    { "id": "save", "action": "Type the title and tap Save.",
-      "response": "The book is at the top of the list." }
-  ],
-  "extensions": [
-    { "id": "duplicate", "at": "save", "when": "The book is already on the list.",
-      "steps": [
-        { "id": "dup1", "action": "Tap Save.", "response": "The app shows the book that is already there." }
-      ],
-      "end": { "outcome": "success", "text": "Nothing is added twice." } }
-  ]
-}
-```
-
-A step has an `action` (what the person does) and a `response` (what the product does back).
-The extension starts at the step `save`. Its `end` is an `outcome`, or `{ "rejoin": "<step id>" }` to go back to the main scenario.
-
-**Check it.**
+Check it in the second terminal:
 
 ```bash
 $J validate
 $J status
 $J coverage
-$J serve
 ```
 
-`validate` prints `1 use case, 0 errors, 0 warnings`. An error names the file to fix.
-`status` lists each use case by goal, with its layers, extensions and open branches. This one is a `sketch`.
-`coverage` lists the open branches. A sketch has none, so it lists only the extension, as *Unpredicted*.
-`serve` opens the same explorer on your model.
+`validate` prints `1 use case, 0 errors, 0 warnings`.
+`status` lists each use case by goal: `uc-remember-01  wanted  sketch  ext 1  open 0  unpredicted 1`.
+`coverage` lists the open branches. A sketch has none, so it lists only your extension, under `Unpredicted:`.
+This is layer 0, a sketch. It is enough for a first interview.
 
-### Grow the model by layers
+### Layer 1: screens
 
-A model starts light. Each layer is optional, and each layer makes the model ask more questions.
-The tool reads the layers from what a use case contains. After each layer, run `$J validate` and `$J coverage`.
-What you have now is layer 0, a sketch. It is enough for a first interview.
+**Screens**, **Objects** and **Conditions** are in the rail and say *add* while they are empty.
 
-**Layer 1, screens.** Add `surfaces` and `screens` to `project.json`:
+1. Click **Screens**. At the bottom, under **Surfaces**, click **+ Surface**. Type `Phone` and click **Add surface**.
+2. In the two number boxes of the surface, type `390` (width) and `844` (height). Press Tab after each. A message says *Phone is 390 × 844*.
+3. Click **+ Screen**. Type `List`, choose the surface *Phone*, and click **Add screen**. Do the same for `Add book`.
+4. Click *List* in the table. Every screen starts with one state, *Default*. Click its pencil and rename it `Books on the list`.
+5. In the box *New state*, type `No books yet` and click **Add state**.
+6. Click **Use cases**, then the use case. Move the pointer over step 1. Five controls appear on its right: move up, move down, details, add a step after it, and delete it.
+7. Click the details control (*Details of step 1*). In **Screen**, choose *List*. Each field saves as you set it. Click **Done**.
+8. In the details of step 2, choose the screen *Add book*.
 
-```json
-"surfaces": { "phone": { "label": "Phone", "viewport": { "width": 390, "height": 844 } } },
-"screens": {
-  "List": { "surface": "phone", "states": {
-    "books": { "label": "Books on the list", "default": true },
-    "empty": { "label": "No books yet" } } },
-  "Add book": { "surface": "phone" }
-}
+`$J validate` now warns `screen state List:no-books-yet is unreached`, and `$J status` shows `Screen questions: 1 open of 1`.
+The model asks one question: which scenario shows *List* in the state *No books yet*?
+
+9. Click **Inbox**. It says *1 new question*. New questions wait behind **Show them**; click it. The item is *List shows No books yet*.
+
+This question is asked once for the whole product, so it has no **Write it myself** button.
+You close it in one of two ways: a step that shows the screen in that state, or **Not applicable…** with a reason, in **Coverage**. Here you write the step:
+
+10. In the use case's Definition, click **Add extension**. Choose **At step** *1 Open the app and tap Add.* Type the **When** `The list is empty.` and the step `Look at the empty list and tap Add.` Keep **How it ends** on *Goes on with the next step*. Click **Save extension**.
+11. Open the details of step *1a.1*. In **Screen**, choose *List*. Click **More details**. In **Screen state**, choose *No books yet*. Click **Done**.
+
+`$J validate` has no warning again, and `$J status` shows `Screen questions: 0 open of 1`. The layers column says `screens`.
+
+A screen can also have a preview, an HTML page that draws it. You need such a file first, so this model has none: the rail says *2 missing*, and the Walkthrough shows a *Missing screen* card. Part 6 has more.
+
+### Layer 2: people and inputs
+
+1. Click **People**. Click the pencil beside *No description* under Rae and type `Reads two books a month. Forgets the titles that people recommend.`
+2. Click **+ Actor**. Type `Book catalogue`, keep the kind *An outside system*, and click **Add actor**.
+3. In the use case's Definition, open the details of step 1. In **Who acts**, choose *Rae*.
+4. Open the details of step 2. In **Enters**, type `title` and press Enter.
+5. Click **More details**. Under **Depends on**, tick *Book catalogue*. Click **Done**.
+
+`$J status` now shows `screens+people` and `open 2`. `$J coverage` lists the two open branches:
+
+```
+uc-remember-01  s2         external:book-catalogue@s2  book-catalogue slow, fails or disagrees
+uc-remember-01  s2         input:title@s2  title empty, out of range or malformed
 ```
 
-Then name a screen on each step: `"screen": "List"` on `open`, and `"screen": "Add book"` on `save`.
-The model now asks one question: which scenario shows *List* in the state *No books yet*?
+Answer both yourself. An open branch of a use case has **Write it myself** in **Coverage**, in the **Map** and in the **Inbox**.
 
-**Layer 2, people and systems.** Add an outside system to `project.json`:
-`"actors": { "catalogue": { "label": "Book catalogue", "kind": "external" } }`.
-On the step `save`, add `"uses": ["catalogue"]` and `"inputs": ["title"]`.
-The model now asks two more questions: what if the catalogue is slow or fails, and what if the title is empty or malformed?
+6. Click **Coverage**. On the row *title empty, out of range or malformed*, click **Write it myself**. The form is the extension form without **At step**.
+   Type the **When** `The title is empty.` and the step `Tap Save with no title.` Choose *Tries the step again*. Click **Save extension**.
+7. Open the use case and click **Map**. Under step 2, the branch *book-catalogue slow, fails or disagrees* is marked **Open**. Click its **Write it myself**.
+   Type the **When** `The catalogue does not answer.` and the step `Wait, then tap Save again.` Choose *Ends: the goal is still reached*. Click **Save extension**.
 
-**Layer 3, objects.** An object is a thing with states. Add it to `project.json`:
+`$J status` shows `ext 4  open 0`. The Map also asks *Does 2a answer …?* for extensions that no question foresaw; **Yes** links them, **No** dismisses the suggestion.
 
-```json
-"objects": {
-  "book": { "label": "Book", "states": { "wanted": {}, "reading": {}, "finished": {} },
-    "transitions": [{ "from": "none", "to": "wanted" }, { "from": "wanted", "to": "reading" },
-                    { "from": "reading", "to": "finished" }] }
-}
+### Layer 3: objects
+
+An object is a thing the product keeps track of, with the states it can be in.
+
+1. Click **Objects**, then **+ Object**. Type `Book` and click **Add object**. Click *Book* in the table.
+2. In *New state*, type `wanted` and click **Add state**. Add `reading` and `finished` in the same way.
+3. Under **New transition**, choose **From** *Nothing (it is created)* and **To** *wanted*. Click **Add transition**.
+   Add *wanted* to *reading*, and *reading* to *finished*.
+4. In the use case's Definition, open the details of step 2. Under **Changes**, choose *Book*, then *It does not exist yet*, then *wanted*. Click **Add change**, then **Done**.
+
+`$J validate` now prints two warnings:
+
+```
+warning  project: transition book:reading>finished is uncaused
+warning  project: transition book:wanted>reading is uncaused
 ```
 
-On the step `save`, add `"transitions": [{ "object": "book", "from": "none", "to": "wanted" }]`.
-`validate` now warns that no step causes *wanted to reading* or *reading to finished*. Each warning is a use case you did not write yet.
+Each warning is a use case you did not write yet. The rail shows them as *1 uncaused* beside Objects.
+`$J status` shows `screens+people+objects` and `open 1`: the model also asks what happens when the book goes from wanted to reading afterwards.
+Leave that branch open, or close it as in layer 2.
 
-**Layer 4, conditions and rules.** A condition is a fact about the world. A rule is one sentence that decides a question for the whole product.
+### Layer 4: conditions and a rule
 
-```json
-"conditions": { "offline": { "label": "Offline", "surfaces": ["phone"] } },
-"rules": {
-  "r-offline": { "text": "Offline, the list still opens and new books are saved on the phone.",
-    "decides": "condition:offline" }
-}
-```
+A condition is a fact about the world. A rule is one sentence that decides a question for the whole product.
 
-Without the rule, `status` shows `Condition questions: 1 open of 1`. With the rule, it shows `0 open of 1`.
+1. Click **Conditions**, then **+ Condition**. Type `Offline` and click **Add condition**.
+
+The table says *No scope*, and `$J validate` warns `condition offline has no scope`. A condition asks nothing until it has a scope.
+
+2. Click *Offline* in the table, then **Edit scope**. Tick *Phone* under Surfaces and click **Save scope**.
+
+`$J status` shows `Condition questions: 1 open of 1`. The question is *How does the product behave when offline?*
+
+3. Under **Answer**, click **Make a rule…**. In **Rule text**, type `Offline, the list still opens and new books are saved on the phone.` Click **Save rule**.
+
+`$J status` shows `Condition questions: 0 open of 1`. The rule is listed in **Coverage**, on the **Rules** tab.
+You can make a rule from any open question in Coverage: tick the checkbox at the left of its row, then click **Make a rule…** in the bar that appears.
 
 For a small product, stop at layer 2 and add only the one or two objects that matter.
-The full list of fields is in the README section "Data model" and in `schema/`.
-`examples/todo/.journeys/` uses most of them, and `examples/calculator/` shows a light model.
+
+### What the files hold
+
+The explorer wrote two readable JSON files. You never need to open them, but you can. Each use case is one file, and the file name is its id.
+This is the start of `.journeys/use-cases/uc-remember-01.json`:
+
+```json
+{
+  "id": "uc-remember-01",
+  "title": "Add a book a friend recommends",
+  "goal": "remember-the-books",
+  "steps": [
+    { "action": "Open the app and tap Add.", "id": "s1",
+      "response": "A field for the title appears.", "screen": "List", "actor": "rae" },
+    { "action": "Type the title and tap Save.", "id": "s2",
+      "response": "The book is at the top of the list.", "screen": "Add book",
+      "inputs": ["title"], "uses": ["book-catalogue"],
+      "transitions": [{ "object": "book", "from": "none", "to": "wanted" }] }
+  ],
+  "extensions": [
+    { "id": "the-book-is", "at": "s2", "when": "The book is already on the list.",
+      "steps": [{ "action": "Tap Save.", "id": "the-book-is.1",
+                  "response": "The app shows the book that is already there." }],
+      "end": { "outcome": "success", "text": "Nothing is added twice." } }
+  ]
+}
+```
+
+And part of `.journeys/project.json`:
+
+```json
+"personas": { "rae": { "label": "Rae", "description": "Reads two books a month. ..." } },
+"goals": { "remember-the-books": { "title": "Remember the books people recommend", "personas": ["rae"] } },
+"conditions": { "offline": { "label": "Offline", "surfaces": ["phone"] } },
+"rules": { "r-offline-the-list-still": {
+  "text": "Offline, the list still opens and new books are saved on the phone.", "decides": "condition:offline" } }
+```
+
+The explorer makes each id from the name you typed (`rae`, `remember-the-books`, `book-catalogue`, `the-book-is`). Steps are `s1`, `s2`. You cannot change an id in the explorer.
+The full list of fields is in the README section "Data model" and in `schema/`. `examples/todo/.journeys/` uses most of them.
+
+### Reference: where each thing is edited
+
+**A use case's Definition.** The pencil edits any text. The step controls appear when the pointer is over a step.
+A step that an extension starts at cannot be deleted; the explorer names the extension.
+The top of the page holds the level (use case or sub-function), status and note, how often it happens, evidence, *Add a trigger*,
+and **Starts from** (the state each object is already in, the conditions already true, the seed). **Starts from** shows once the model has an object or a condition.
+
+**Details** of a step opens four fields, and each saves as you set it:
+
+- **Who acts:** a persona, an actor, or the product itself.
+- **Screen:** one of the declared screens.
+- **Enters:** the fields the person types or picks, with commas. Press Enter to save.
+- **Changes:** an object and the state it goes from and to.
+
+**More details** opens the rest:
+
+- **Screen state:** the state the step starts on. It shows only when the step's screen has more than one state.
+- **Leaves on:** the screen the step leaves the person on.
+- **Needs the role:** a role of a persona, such as owner. **Depends on:** the actors the step uses. **Checks the limit:** the limits the step enforces.
+- **Others see:** another person and the screen they see at this step. **Stands for:** another use case that this step runs as a whole.
+- **Animation:** the step's beats, in order: wait, tap, type text, show or hide the keyboard, change what the screen shows, go to a screen.
+
+A field whose list is still empty says so and links to the lens where you add to it.
+
+**Extensions.** **Add extension** takes the step, when it happens, its steps (actions only, one per line) and how it ends. Add the responses afterwards with the pencil.
+**At step** also offers *Any step of the main scenario* and the steps of other extensions. **Through step** makes it cover a range; it shows when a later step exists.
+**How it ends** includes *Continues in another use case* when the model has a second use case.
+Each written extension has two controls beside its id. One changes the step it starts at, how it ends, how it runs (*Instead of the step*, *After the step*, *The step happens, but differently*) and the condition it is under. The other deletes it at once; **Undo** brings it back.
+
+**The rest of the model** is edited in its own lens:
+
+- **People:** personas with their description and roles, and actors (an outside system, a timer, an agent, another person).
+- **Screens:** on a screen's page, its states, *Delete screen*, and its **Settings**: surface, kind, route in the real app, preview page, the role it needs, *Not our page (external)*, and its **Anchors** (a name and a box in pixels). **Surfaces** are at the bottom of the Screens list: name, size, light or dark.
+- **Objects:** on an object's page, *Delete object*, a delete control on each state, and the **New transition** fields under the lifecycle.
+- **Conditions:** click a condition for *Delete condition*, its values (typed with commas), its scope (**Edit scope**) and its answer. The **Limits** list is at the bottom of the page.
+- **Coverage, Rules tab:** every rule, with its text, what it decides, its scope (*Edit scope*), how many questions it closes, and a delete control.
+- **Use cases:** **New use case** under a goal and **New goal** at the top add more. **Product areas** are at the bottom of the page (**+ Area**). When an area is declared, a use case's Definition has a control to change its area.
+- **Project:** the product's name, description and subject; the running app's address, anchor attribute and seed parameter; the fixtures as JSON.
+
+**To delete or move things:**
+
+- **A use case:** *Delete this use case…* is at the bottom of Definition. It asks once more, then removes the file.
+- **A use case's goal:** the control beside the goal in Definition (*Change the goal*) opens a list of the goals.
+- **A goal:** *Delete goal* shows on a goal that no use case serves.
+- **A persona:** a persona that holds no goal is listed at the bottom of the Use cases page, with *Delete persona*. The People lens has a delete button for each persona.
+
+Each change has **Undo** in its message and in History. If something still points to what you delete, the explorer refuses and says what uses it.
 
 ## 5. Work with Claude
 
