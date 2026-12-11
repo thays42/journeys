@@ -255,3 +255,14 @@ test("draft check prints each group's state; exit 1 when stale, invalid or addin
   assert.equal((await run(["draft", "--help"])).code, 0);
   await rm(dir, { recursive: true });
 });
+
+test("a draft whose replace or remove has no base is invalid: it could overwrite the owner's change", async () => {
+  const dir = await product([draftX()]);
+  await writeDraft(dir, { id: "d-nobase", created: "x", summary: "s", answers: [], groups: [{ label: "g", ops: [{ op: "replace", file: A, path: "/title", value: "New" }] }] });
+  await writeDraft(dir, { id: "d-noremove", created: "x", summary: "s", answers: [], groups: [{ label: "g", ops: [{ op: "remove", file: A, path: "/title" }] }] });
+  const by = Object.fromEntries((await readDrafts(dir)).map((d) => [d.id, d]));
+  assert.equal(by["d-nobase"].state, "invalid");
+  assert.match(by["d-nobase"].error, /replace in g needs a base/);
+  assert.equal(by["d-noremove"].state, "invalid");
+  assert.match(by["d-noremove"].error, /remove in g needs a base/);
+});

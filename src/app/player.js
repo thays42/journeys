@@ -178,7 +178,7 @@ export function createPlayer(el, opts = {}) {
       stage.src = null; stage.iframe = null; stage.anchors = {}; stage.pending = null; stage.error = null;
       const st = stateLabel(sc, at.screenState);
       layer.innerHTML = {
-        missing: `<div class="ja-card is-gap"><span class="ja-cap">Missing screen</span><span class="title">${escHtml(sc)}</span>${st ? `<span>${escHtml(st)}</span>` : ""}<span class="ja-muted">No preview yet. Add one to this screen in project.json to see it here.</span></div>`,
+        missing: `<div class="ja-card is-gap"><span class="ja-cap">Missing screen</span><span class="title">${escHtml(sc)}</span>${st ? `<span>${escHtml(st)}</span>` : ""}<span class="ja-muted">No preview yet. Add one in this screen's Settings to see it here.</span></div>`,
         unknown: `<div class="ja-card is-gap"><span class="ja-cap">Missing screen</span><span class="title">${escHtml(sc)}</span><span class="ja-muted">Not in project.json.</span></div>`,
         external: `<div class="ja-card"><span class="ja-cap">External screen</span><span class="title">${escHtml(sc)}</span><span class="ja-muted">A page the product does not own.</span></div>`,
         include: `<div class="ja-card"><span class="ja-cap">Includes</span><span class="title">${escHtml(s.include)}</span><span class="ja-muted">The steps of that use case happen here.</span></div>`,

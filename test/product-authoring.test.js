@@ -218,3 +218,15 @@ test("removing a product area a use case or a rule names is refused; an unused o
   assert.match(r.refused.join(" | "), /project: rule r-1 appliesTo product area lending is not declared/);
   assert.equal(removeFrom(fs, "/groups/@spare").ok, true);
 });
+
+test("removing a condition a rule decides is refused; the rule goes first", () => {
+  const p = { ...project(), conditions: { offline: { label: "Offline", everywhere: true } }, rules: { "r-off": { text: "Read-only when offline.", decides: "condition:offline" } } };
+  const fs = { "project.json": p, [A]: ucA() };
+  const r = applyEdit(fs, { op: "remove", file: "project.json", path: "/conditions/offline", base: p.conditions.offline });
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join("\n"), /project: rule r-off decides condition offline, which is not declared/);
+  const r2 = applyEdit(fs, { op: "remove", file: "project.json", path: "/rules/r-off", base: p.rules["r-off"] });
+  assert.equal(r2.ok, true, JSON.stringify(r2));
+  const r3 = applyEdit(r2.files, { op: "remove", file: "project.json", path: "/conditions/offline", base: p.conditions.offline });
+  assert.equal(r3.ok, true, JSON.stringify(r3));
+});

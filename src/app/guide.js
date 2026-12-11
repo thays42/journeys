@@ -22,6 +22,6 @@ export function Guide() {
         <p><a class=${s.next ? "ja-btn ja-btn-primary" : "ja-guide-link"} href=${s.href}>${s.done ? `Open ${s.go}` : `Show me: ${s.go}`}</a></p>
       </div>
     </li>`)}</ol>
-    <p class="ja-note">The written tutorial, <code>docs/tutorial.md</code>, walks through the todo example in more depth.</p>
+    <p class="ja-note">The written tutorial, <code>docs/tutorial.md</code>, part 4, does the same steps on an example with the output to expect.</p>
   </section>`;
 }

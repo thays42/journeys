@@ -111,7 +111,12 @@ test("Definition: status, how often, evidence, triggers, the start state and the
     await toast(t, /Save a book is a sub-function/);
     u = await U(t);
     assert.equal(u.level, "subfunction");
-    assert.equal("goal" in u, false);
+    assert.equal(u.goal, "keep", "a look at Sub-function and back must not lose the goal");
+    await t.page.getByRole("combobox", { name: "Level of this use case" }).selectOption("");
+    await toast(t, /Save a book is a use case/);
+    u = await U(t);
+    assert.equal("level" in u, false);
+    assert.equal(u.goal, "keep");
     assert.deepEqual(await errorsOf(t.dir), []);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }

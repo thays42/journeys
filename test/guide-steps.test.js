@@ -44,3 +44,18 @@ test("each step is done when the model shows it", () => {
   assert.deepEqual(ids(steps, (s) => !s.done), []);
   assert.deepEqual(ids(steps, (s) => s.next), []);
 });
+
+test("a question answered by an extension counts as decided", () => {
+  const d = empty();
+  d.useCases = [{ id: "u", title: "U", steps: [{ action: "a" }], extensions: [{ id: "x", at: "s1", when: "w", steps: [{ action: "c" }], end: { rejoin: "next" } }] }];
+  d.derived.useCases.u = { candidates: [{ key: "input:t@s1", status: "handled" }] };
+  assert.equal(guideSteps(d).find((s) => s.id === "decide").done, true);
+});
+
+test("the rule step links to where a rule is made, and the preview step to a screen without one", () => {
+  const d = empty();
+  d.project = { screens: { List: { preview: "l.html" }, "Add book": {} } };
+  const by = Object.fromEntries(guideSteps(d).map((s) => [s.id, s]));
+  assert.equal(by.rule.href, "#/coverage");
+  assert.equal(by.preview.href, "#/screen/Add%20book");
+});

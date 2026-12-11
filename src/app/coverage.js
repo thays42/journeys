@@ -276,7 +276,7 @@ function Rules({ data }) {
   const decide = (id, r) => (t) => { const v = t.trim(); const path = `/rules/${esc(id)}/decides`;
     return store.edit(!v ? { op: "remove", file, path, base: r.decides } : r.decides === undefined ? { op: "add", file, path, value: v } : { op: "replace", file, path, base: r.decides, value: v }); };
   const scopeWords = (ap) => Object.values(isObj(ap) ? ap : {}).flat().join(", ");
-  if (!list.length) return html`<${Empty} title="No rules yet">A rule answers the same question everywhere. Make one from a question's “Make a rule”, or from “Decide for all” in the Inbox.<//>`;
+  if (!list.length) return html`<${Empty} title="No rules yet">A rule answers the same question everywhere. To make one, tick the box at the left of an open question in the list of questions and press “Make a rule…”, or open a condition in Conditions.<//>`;
   return html`<div class="ja-table-wrap"><table class="ja-table ja-rules">
     <thead><tr><th scope="col">Rule</th><th scope="col">Decides</th><th scope="col">Closes now</th><th scope="col"><span class="ja-sr">Delete</span></th></tr></thead>
     <tbody>${list.map(([id, r]) => {

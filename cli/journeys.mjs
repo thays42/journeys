@@ -425,7 +425,7 @@ async function init() {
   await writeFile(join(dir, "project.json"), toText({ $schema: SCHEMA_URLS.project, project: { name } }));
   await ensureIgnore(dir);
   console.log(`Created ${rel(join(dir, "project.json"))} and ${rel(join(dir, "use-cases"))}/.
-Next: add personas and goals to project.json, then use cases in use-cases/<id>.json (or ask Claude for a draft).`);
+Next: run "journeys serve" and start the model in the browser (or ask Claude: /journeys:interview).`);
 }
 
 /** One History line's "what". */

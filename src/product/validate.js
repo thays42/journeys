@@ -127,6 +127,12 @@ function checkProduct(project, useCases) {
   for (const w of d.warnings) warnings.push(w);
   for (const [rid, r] of Object.entries(m.rules))
     if (r.decides && ![...asked].some((k) => ruleMatches(r, k))) warnings.push(`project: rule ${rid} matches no question`);
+  // A rule that decides a condition names it: a condition that is gone leaves the rule deciding nothing.
+  for (const [rid, r] of Object.entries(m.rules))
+    for (const k of (Array.isArray(r.decides) ? r.decides : [r.decides])) {
+      const c = typeof k === "string" && /^condition:([^:@=*]+)/.exec(k);
+      if (c && !(c[1] in m.conditions)) errors.push(`project: rule ${rid} decides condition ${c[1]}, which is not declared`);
+    }
   // Product questions: a condition is answered only by a rule with no appliesTo; a screen question never by a rule.
   for (const [rid, r] of Object.entries(m.rules)) {
     if (!r.decides) continue;

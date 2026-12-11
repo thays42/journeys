@@ -410,7 +410,7 @@ export function ExtensionForm({ uc, file, candidates, onDone }) {
       <input id=${`${uid}-text`} class="ja-input" value=${endText} onInput=${(e) => setEndText(e.currentTarget.value)} />` : null}
     <div class="ja-row"><${Button} variant="primary" disabled=${!ready} onClick=${save}>Save extension<//>
       ${onDone ? html`<${Button} variant="quiet" onClick=${() => onDone(null)}>Cancel<//>` : null}
-      <span class="ja-saves">${ready ? `Saves to .journeys/${file || ""}` : "When and at least one step are needed"}</span></div>
+      <span class="ja-saves">${ready ? `Saves to .journeys/${file || ""}` : end === "continues" && !cont && when.trim() ? "Pick the use case it continues in" : "When and at least one step are needed"}</span></div>
   </div>`;
 }
 

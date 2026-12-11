@@ -20,7 +20,10 @@ export function guideSteps(data) {
   const where = first ? `the Definition of "${first.title || first.id}"` : "Use cases";
   const derived = ((data && data.derived) || {}).useCases || {};
   const open = Object.values(derived).some((d) => (d.candidates || []).some((c) => c.status === "open"));
-  const decided = some(p.decisions) || ucs.some((u) => some(u.decisions));
+  const decided = some(p.decisions) || ucs.some((u) => some(u.decisions))
+    || Object.values(derived).some((d) => (d.candidates || []).some((c) => c.status && c.status !== "open"));
+  const screens = Object.entries(isObj(p.screens) ? p.screens : {});
+  const bare = screens.find(([, s]) => !(isObj(s) && s.preview));
   const list = [
     { id: "persona", title: "Say who uses the product",
       why: "Every goal and use case belongs to someone. One persona is enough to start.",
@@ -38,35 +41,35 @@ export function guideSteps(data) {
       why: "An extension is a branch off a step: an error, a refusal, another choice. This is what a sketch leaves out.",
       how: "Under Extensions, press Add extension. Pick the step, say when it happens, type its steps and how it ends.",
       href: def, go: where, done: ucs.some((u) => (u.extensions || []).length > 0) },
-    { id: "screen", title: "Say which screen each step is on",
+    { id: "screen", title: "Put steps on screens",
       why: "With screens, the model can ask what each screen's other states mean for this path, and the Walkthrough can show it.",
-      how: some(p.screens) ? "Hover a step and use the screen control to pick its screen." : "In Screens, press + Screen for each page of the product. Then give steps their screens in a use case's Definition.",
+      how: some(p.screens) ? "Hover a step and press its details control (the sliders). Pick the screen under Screen." : "In Screens, press + Screen for each page of the product. Then give steps their screens in a use case's Definition.",
       href: some(p.screens) ? def : "#/screens", go: some(p.screens) ? where : "Screens", done: some(p.screens) && steps.some((s) => s.screen) },
-    { id: "details", title: "Say who acts and what they enter",
+    { id: "details", title: "Say who acts or what they enter",
       why: "A step with inputs gets questions about bad input. A step done by the system or another actor gets questions about it failing or not answering.",
-      how: "Hover a step and open its details. Set who does it and what is typed or chosen.",
+      how: "Hover a step and press its details control (the sliders). Set who does it, or what is typed or chosen.",
       href: def, go: where, done: steps.some((s) => s.actor || (s.inputs || []).length || s.requires) },
     { id: "object", title: "Declare an object and change its state",
       why: "Objects are the things the product keeps: a list, an order, an invite. Their states tell the model what else can happen to them meanwhile.",
-      how: some(p.objects) ? "In a step's details, add the change it makes to an object." : "In Objects, press + Object and give it states. Then add the change to a step in its details.",
+      how: some(p.objects) ? "In a step's details, add the change it makes to an object." : "In Objects, press + Object. Open the new object and add its states. Then add the change to a step in its details.",
       href: some(p.objects) ? def : "#/objects", go: some(p.objects) ? where : "Objects", done: some(p.objects) && steps.some((s) => (s.transitions || []).length) },
     { id: "condition", title: "Add a condition or another actor",
       why: "Conditions are circumstances such as offline or signed out. Actors are outside systems, timers and agents. Each one adds its own questions.",
-      how: "In Conditions, press + Condition. Or in People, press + Actor.",
+      how: "In Conditions, press + Condition, then Edit scope: a condition asks nothing until it says where it applies. Or in People, press + Actor.",
       href: "#/conditions", go: "Conditions", done: some(p.conditions) || some(p.actors) },
     { id: "preview", title: "Give a screen a preview",
-      why: "A preview is an HTML page of the screen. The Walkthrough plays the use case over it.",
-      how: "On a screen's page, under Settings, type the path of its preview page.",
-      href: "#/screens", go: "Screens", done: Object.values(isObj(p.screens) ? p.screens : {}).some((s) => isObj(s) && s.preview) },
+      why: "A preview is an HTML page that draws the screen. The Walkthrough plays the use case over it. You or Claude write the page; the explorer does not make it.",
+      how: "When the page exists, open the screen and type its path under Settings, Preview page. The path is relative to the .journeys folder. Skip this step until you have a page.",
+      href: bare ? `#/screen/${encodeURIComponent(bare[0])}` : "#/screens", go: bare ? `the screen ${bare[0]}` : "Screens", done: Object.values(isObj(p.screens) ? p.screens : {}).some((s) => isObj(s) && s.preview) },
     { id: "decide", title: "Decide an open question",
       why: "The model asks what happens at each point it found. You answer with an extension, or say why it does not apply.",
-      how: open ? "In Coverage, open a question. Write it yourself, ask Claude to draft it, or mark it not applicable with a reason."
+      how: open ? "In Coverage, pick an open question. Press Write it myself, Draft an extension (Claude), or Not applicable… with a reason."
         : "No question is open now. Add screens, inputs or object changes to steps and questions will appear in Coverage.",
       href: "#/coverage", go: "Coverage", done: decided },
     { id: "rule", title: "Make a rule for a question that repeats",
       why: "A rule answers the same question everywhere it comes up, so you decide it once.",
-      how: "On an open question, choose Make a rule. Rules are listed in Coverage, under Rules.",
-      href: "#/coverage?tab=rules", go: "Coverage, Rules", done: some(p.rules) },
+      how: "In Coverage, tick the box at the left of an open question, then press Make a rule…. A condition's detail in Conditions has the same button. Rules are listed in Coverage, under Rules.",
+      href: "#/coverage", go: "Coverage", done: some(p.rules) },
     { id: "claude", title: "Ask Claude to draft something",
       why: "Claude writes drafts and you accept, change or reject them. Nothing Claude writes enters the model until you accept it.",
       how: "Press Draft an extension on an open question, or use any Ask Claude box. In Claude Code, run /journeys:work so Claude picks requests up.",

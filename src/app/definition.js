@@ -282,21 +282,14 @@ function Facts({ data, uc }) {
   const title = uc.title || uc.id;
   const freq = isObj(uc.frequency) ? uc.frequency : {};
   const optional = (path, now) => (t) => store.edit(setKey(file, path, now, t.trim() || undefined));
-  /** A sub-function has no goal: becoming one drops the goal, and becoming a use case again asks for one. */
-  const setLevel = async (v) => {
-    if (v === "subfunction") {
-      await act(async () => {
-        if (uc.goal !== undefined) { const r = await store.edit({ op: "remove", file, path: "/goal", base: uc.goal }); if (!r || !r.ok) return r; }
-        return store.edit(setKey(file, "/level", uc.level, "subfunction"));
-      }, `${title} is a sub-function`, store.undo);
-    } else if (await act(() => store.edit(setKey(file, "/level", uc.level, undefined)), `${title} is a use case. Give it a goal.`, store.undo)) setMoving(true);
-  };
+  /** The goal is kept in the file when a use case becomes a sub-function, so switching back loses nothing. */
+  const setLevel = (v) => act(() => store.edit(setKey(file, "/level", uc.level, v || undefined)), v === "subfunction" ? `${title} is a sub-function` : `${title} is a use case`, store.undo);
   const move = store.state.writable && !moving ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the goal" title="Change the goal" onClick=${() => setMoving(true)}>
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null;
   return html`<dl class="ja-facts">
     <div><dt>Level</dt><dd>${wr ? html`<select class="ja-input ja-short" aria-label="Level of this use case" value=${uc.level || ""} onChange=${(e) => setLevel(e.currentTarget.value)}>
       <option value="">Use case</option><option value="subfunction">Sub-function</option></select>` : uc.level === "subfunction" ? "Sub-function" : "Use case"}
-      ${uc.level === "subfunction" ? html`<span class="ja-saves">Has no goal of its own. Other use cases include it as one step.</span>` : null}</dd></div>
+      ${uc.level === "subfunction" ? html`<span class="ja-saves">Other use cases include it as one step. It is listed under Sub-functions, not under its goal.</span>` : null}</dd></div>
     ${uc.level === "subfunction" ? null : html`<div><dt>Goal</dt><dd>${moving ? html`<${GoalPick} uc=${uc} file=${file} onDone=${() => setMoving(false)} />` : html`${g
       ? html`<${EditField} value=${g.title} file=${pf} path=${`/goals/${esc(uc.goal)}/title`} label=${`Goal ${uc.goal}`} onSave=${saveAt(store, pf, `/goals/${esc(uc.goal)}/title`)} placeholder=${uc.goal} />`
       : html`<span class="ja-muted">${uc.goal || "None"}</span>`}${move}`}</dd></div>`}

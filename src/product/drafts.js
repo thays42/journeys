@@ -32,6 +32,8 @@ function malformed(d, name) {
       if (typeof op.file !== "string" || !op.file) return `${op.op} in ${labelOf(g, i)} needs a file`;
       if (!isModelFile(op.file)) return `${op.file} in ${labelOf(g, i)} is not a model file (project.json or use-cases/<name>.json)`;
       if (!["create-file", "delete-file"].includes(op.op) && typeof op.path !== "string") return `${op.op} in ${labelOf(g, i)} needs a path`;
+      // Without the value it expects to replace, a draft would overwrite what the owner changed since it was written.
+      if (["replace", "remove"].includes(op.op) && !Object.hasOwn(op, "base")) return `${op.op} in ${labelOf(g, i)} needs a base: the value it expects to find at ${op.path}`;
     }
   }
   return null;
