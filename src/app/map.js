@@ -9,6 +9,7 @@ import { html, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
 import { AskClaude, Button, EditField, ReasonForm, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
+import { ExtensionForm } from "./authoring.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { scenarioList } from "./scenario-list.js";
 import { DraftBox } from "./walkthrough.js";
@@ -189,7 +190,7 @@ function ExtLane({ data, uc, file, nums, e, open, onToggle, sugs }) {
 /** An open branch as a lane: its question and key; Draft an extension, Not applicable…, Elsewhere…. */
 function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
   const store = useStore();
-  const [mode, setMode] = useState(null);   // null | "na" | "elsewhere"
+  const [mode, setMode] = useState(null);   // null | "na" | "elsewhere" | "write"
   const [other, setOther] = useState("");
   const kept = isObj(uc.decisions) && isObj(uc.decisions[c.key]) && uc.decisions[c.key].decision === "open" ? uc.decisions[c.key] : null;
   const writable = store.state.writable;
@@ -211,10 +212,12 @@ function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
     ${open ? html`<div class="ja-lane-body">
       ${kept ? html`<p class="ja-muted">You kept this open${kept.reason ? `: ${kept.reason}` : "."}</p>` : html`<p class="ja-muted">No extension, decision or rule answers this yet.</p>`}
       ${writable && !mode ? html`<div class="ja-row ja-wrap">
+        <${Button} onClick=${() => setMode("write")}>Write it myself<//>
         <${Button} variant="claude" onClick=${ask}>Draft an extension<//>
         <${Button} onClick=${() => setMode("na")}>Not applicable…<//>
         <${Button} onClick=${() => setMode("elsewhere")}>Elsewhere…<//>
       </div>` : null}
+      ${mode === "write" ? html`<${ExtensionForm} uc=${uc} file=${(data.sources || {})[uc.id]} at=${stepRef || c.anchor} answers=${[c.key]} when=${c.question || ""} onDone=${() => setMode(null)} />` : null}
       ${mode === "na" ? html`<${ReasonForm} onSave=${(why) => decide({ decision: "not-applicable", reason: why }, "Decided: not applicable")} onCancel=${() => setMode(null)} />` : null}
       ${mode === "elsewhere" ? html`<div class="ja-lane-form">
         <select class="ja-input" aria-label="The use case that answers it" value=${other} onChange=${(ev) => setOther(ev.currentTarget.value)}>

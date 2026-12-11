@@ -4,6 +4,7 @@ import { html, useLayoutEffect, useRef, useState } from "../vendor/preact-htm.js
 import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
 import { Button, act, esc, showToast, slugOf } from "./ui.js";
+import { numbers } from "./numbers.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -205,9 +206,10 @@ export function newStepId(ids, prefix = "s") {
 /**
  * The controls of one step in a list: move up, move down, add a step after it, delete it.
  * file: the use case file; list: the JSON Pointer of the steps array; ids: the list's step ids in order;
- * i: this step's index; n: its number on the page; step: the step as the file holds it (with its id); onAdd(): open the add box.
+ * i: this step's index; n: its number on the page; step: the step as the file holds it (with its id); onAdd(): open the add box;
+ * onScreen(): open the screen select.
  */
-export function StepTools({ file, list, ids, i, n, step, onAdd }) {
+export function StepTools({ file, list, ids, i, n, step, onAdd, onScreen }) {
   const store = useStore();
   if (!store.state.writable) return null;
   const at = `${list}/@${esc(ids[i])}`;
@@ -231,6 +233,7 @@ export function StepTools({ file, list, ids, i, n, step, onAdd }) {
   return html`<span class="ja-step-tools">
     ${b(`Move step ${n} up`, "M12 19V5M6 11l6-6 6 6", () => move(i > 1 ? ids[i - 2] : null, "up"), i === 0)}
     ${b(`Move step ${n} down`, "M12 5v14M6 13l6 6 6-6", () => move(ids[i + 1], "down"), i >= ids.length - 1)}
+    ${onScreen ? b(`Set the screen of step ${n}`, "M4 5h16v11H4zM9 20h6M12 16v4", onScreen) : null}
     ${b(`Add a step after step ${n}`, "M12 5v14M5 12h14", onAdd)}
     ${b(`Delete step ${n}`, "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", del)}
   </span>`;
@@ -270,4 +273,107 @@ export function AddStep({ file, list, ids, after, actor, prefix = "s", number, o
         <span class="ja-saves">Saves to .journeys/${file || ""}</span></div>
     </div>
   </li>`;
+}
+
+// ---- extensions
+
+const END_WORDS = [["next", "Goes on with the next step"], ["retry", "Tries the step again"], ["success", "Ends: the goal is still reached"], ["failure", "Ends: the goal is not reached"]];
+
+/** The `end` of an extension for a choice of the form: next, retry, success, failure, or step:<id>. */
+export function endOf(choice, text = "") {
+  if (choice === "success" || choice === "failure") return { outcome: choice, ...(text.trim() ? { text: text.trim() } : {}) };
+  return { rejoin: choice.startsWith("step:") ? choice.slice(5) : choice };
+}
+
+/**
+ * A form that writes an extension by hand: where it starts, when, its steps (one per line) and how it ends.
+ * uc: the use case; file: its file; at: the main step it starts at (a step id; without it the form asks);
+ * answers: the open questions it answers (keys); when: the first wording of its condition.
+ */
+export function ExtensionForm({ uc, file, at, answers, when: when0 = "", onDone }) {
+  const store = useStore();
+  const main = (uc.steps || []).filter(isObj).map((st, i) => ({ id: st.id !== undefined ? String(st.id) : `s${i + 1}`, n: i + 1, action: st.action || "" }));
+  const fixed = main.some((m) => m.id === at);
+  const [step, setStep] = useState(fixed ? at : (main[0] || {}).id || "");
+  const [when, setWhen] = useState(when0);
+  const [steps, setSteps] = useState("");
+  const [end, setEnd] = useState("next");
+  const [endText, setEndText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const ref = useRef(null);
+  useLayoutEffect(() => { if (ref.current) { ref.current.focus(); ref.current.select(); } }, []);
+  const [uid] = useState(() => `ja-ex${Math.random().toString(36).slice(2, 8)}`);
+  const ready = step && when.trim() && linesOf(steps).length && !busy;
+  const short = (t) => (t.length > 48 ? `${t.slice(0, 47)}…` : t);
+  const save = async () => {
+    if (!ready) return;
+    setBusy(true);
+    try {
+      const exts = Array.isArray(uc.extensions) ? uc.extensions : null;
+      const taken = Object.fromEntries([...(exts || []).filter(isObj).map((e) => [e.id, 1]), ...main.map((m) => [m.id, 1])]);
+      const id = keyFor(when, taken, "branch");
+      const value = { id, at: step, when: when.trim(), ...(answers && answers.length ? { answers } : {}), steps: linesOf(steps).map((action) => ({ action })), end: endOf(end, endText) };
+      const r = await store.edit(exts ? { op: "add", file, path: "/extensions/-", value } : { op: "add", file, path: "/extensions", value: [value] });
+      const data = await store.reload();
+      if (r.ok) {
+        const now = (data.useCases || []).find((u) => u.id === uc.id);
+        const label = now ? numbers(now).ext.get(id) : null;
+        showToast({ text: `Added the extension${label ? ` ${label}` : ""}`, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null });
+        if (onDone) onDone(id);
+      } else showToast({ text: `Not saved: ${why(r)}` });
+    } catch (e) { showToast({ text: `Not saved: ${e.message}` }); }
+    finally { setBusy(false); }
+  };
+  return html`<div class="ja-author ja-ext-form" role="group" aria-label="Write the extension">
+    ${fixed ? null : html`<label class="ja-field-cap" for=${`${uid}-at`}>At step</label>
+      <select id=${`${uid}-at`} class="ja-input" value=${step} onChange=${(e) => setStep(e.currentTarget.value)}>
+        ${main.map((m) => html`<option key=${m.id} value=${m.id}>${m.n} ${short(m.action)}</option>`)}
+      </select>`}
+    <label class="ja-field-cap" for=${`${uid}-when`}>When</label>
+    <input ref=${ref} id=${`${uid}-when`} class="ja-input" value=${when} placeholder="What is different: The book is already on the list." onInput=${(e) => setWhen(e.currentTarget.value)} />
+    <label class="ja-field-cap" for=${`${uid}-steps`}>Steps, one per line</label>
+    <textarea id=${`${uid}-steps`} class="ja-input" rows="3" value=${steps} placeholder="What happens then" onInput=${(e) => setSteps(e.currentTarget.value)}
+      onKeyDown=${(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } }}></textarea>
+    <label class="ja-field-cap" for=${`${uid}-end`}>How it ends</label>
+    <select id=${`${uid}-end`} class="ja-input" value=${end} onChange=${(e) => setEnd(e.currentTarget.value)}>
+      ${END_WORDS.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+      ${main.map((m) => html`<option key=${`step:${m.id}`} value=${`step:${m.id}`}>Goes to step ${m.n}: ${short(m.action)}</option>`)}
+    </select>
+    ${end === "success" || end === "failure" ? html`<label class="ja-field-cap" for=${`${uid}-text`}>What the person is left with (optional)</label>
+      <input id=${`${uid}-text`} class="ja-input" value=${endText} onInput=${(e) => setEndText(e.currentTarget.value)} />` : null}
+    <div class="ja-row"><${Button} variant="primary" disabled=${!ready} onClick=${save}>Save extension<//>
+      ${onDone ? html`<${Button} variant="quiet" onClick=${() => onDone(null)}>Cancel<//>` : null}
+      <span class="ja-saves">${ready ? `Saves to .journeys/${file || ""}` : "When and at least one step are needed"}</span></div>
+  </div>`;
+}
+
+// ---- the screen of a step
+
+/**
+ * A select that sets the screen of a step: a declared screen, or none (the step then stays on the screen before it).
+ * path: the step's JSON Pointer; value: the step's own screen (undefined when it has none); n: its number.
+ */
+export function StepScreen({ file, path, value, n, onDone }) {
+  const store = useStore();
+  const p = store.state.data.project || {};
+  const names = Object.keys(isObj(p.screens) ? p.screens : {});
+  const ref = useRef(null);
+  useLayoutEffect(() => { if (ref.current) ref.current.focus(); }, []);
+  const set = async (name) => {
+    if ((name || undefined) === value) { onDone(); return; }
+    const at = `${path}/screen`;
+    const edit = !name ? { op: "remove", file, path: at, base: value } : value === undefined ? { op: "add", file, path: at, value: name } : { op: "replace", file, path: at, base: value, value: name };
+    const r = await act(() => store.edit(edit), name ? `Step ${n} is on ${name}` : `Step ${n} has no screen of its own`, store.undo);
+    if (r) onDone();
+  };
+  return html`<div class="ja-row ja-step-screen">
+    <select ref=${ref} class="ja-input" aria-label=${`Screen of step ${n}`} value=${value || ""} onChange=${(e) => set(e.currentTarget.value)}
+      onKeyDown=${(e) => { if (e.key === "Escape") onDone(); }}>
+      <option value="">The same screen as the step before</option>
+      ${names.map((k) => html`<option key=${k} value=${k}>${k}</option>`)}
+      ${value && !names.includes(value) ? html`<option value=${value}>${value} (not declared)</option>` : null}
+    </select>
+    <${Button} variant="quiet" onClick=${onDone}>Done<//>
+    ${names.length ? null : html`<span class="ja-saves">No screen is declared yet. <a href=${href("screens")}>Add one in Screens</a></span>`}
+  </div>`;
 }

@@ -171,3 +171,87 @@ test("New goal adds a goal for a new persona, and the goal then offers its first
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });
+
+const product = async (t) => (await fetch(t.url + "__product__")).json();
+
+test("Map: Write it myself on an open branch saves an extension that answers it", { skip }, async () => {
+  const t = await startApp(browser);
+  try {
+    const file = join(t.dir, "use-cases", "uc-pay-01.json");
+    const u0 = await json(file);
+    const mainIds = new Set(u0.steps.map((s) => s.id));
+    const c = (await product(t)).derived.useCases["uc-pay-01"].candidates.find((x) => x.status === "open" && mainIds.has(x.anchor));
+    assert.ok(c, "the fixture has an open branch at a main step");
+    await t.page.goto(t.url + "#/uc/uc-pay-01/map");
+    const lane = t.page.locator(`[data-open="${c.key}"]`);
+    await lane.waitFor();
+    if (!(await lane.getByRole("button", { name: "Write it myself" }).count())) await lane.getByRole("button").first().click();
+    await lane.getByRole("button", { name: "Write it myself" }).click();
+    const form = lane.getByRole("group", { name: "Write the extension" });
+    assert.equal(await form.getByRole("textbox", { name: "When" }).inputValue(), c.question, "the question is the first wording of when");
+    await form.getByRole("textbox", { name: "When" }).fill("The driver waits too long.");
+    await form.getByRole("textbox", { name: "Steps, one per line" }).fill("Show the price again.\nAsk to confirm.");
+    await form.getByRole("combobox", { name: "How it ends" }).selectOption({ label: "Ends: the goal is not reached" });
+    await form.getByRole("button", { name: "Save extension" }).click();
+    await t.page.getByRole("status").getByText(/Added the extension/).waitFor();
+    const u = await json(file);
+    assert.equal(u.extensions.length, u0.extensions.length + 1);
+    const e = u.extensions[u.extensions.length - 1];
+    assert.equal(e.at, c.anchor);
+    assert.equal(e.when, "The driver waits too long.");
+    assert.deepEqual(e.steps.map((s) => s.action), ["Show the price again.", "Ask to confirm."]);
+    assert.deepEqual(e.end, { outcome: "failure" });
+    assert.deepEqual(e.answers, [c.key]);
+    assert.equal((await product(t)).derived.useCases["uc-pay-01"].candidates.find((x) => x.key === c.key).status, "handled", "the question is answered");
+    await lane.waitFor({ state: "detached" });
+    assert.deepEqual(await errorsOf(t.dir), []);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});
+
+test("a sketch grows by hand: an extension from Definition, then a screen from the Screens lens set on a step", { skip }, async () => {
+  const t = await startApp(browser, { setup: async (root, dir) => {
+    await fresh(root, dir);
+    await writeFile(join(dir, "project.json"), JSON.stringify({ project: { name: "Reading list" }, personas: { maya: { label: "Maya" } }, goals: { keep: { title: "Keep track", personas: ["maya"] } } }));
+    await writeFile(join(dir, "use-cases", "uc-keep-01.json"), JSON.stringify({ id: "uc-keep-01", title: "Save a book", goal: "keep", steps: [{ action: "Tap +." }, { action: "Type the title." }, { action: "Save." }] }));
+  } });
+  try {
+    const file = join(t.dir, "use-cases", "uc-keep-01.json");
+    // The model lenses are in the rail before they hold anything.
+    await t.page.goto(t.url + "#/uc/uc-keep-01/definition");
+    const rail = t.page.getByRole("navigation", { name: "Lenses" });
+    for (const name of ["Screens", "Objects", "Conditions"]) await rail.getByRole("link", { name: new RegExp(name) }).waitFor();
+
+    await t.page.getByRole("region", { name: "Extensions" }).getByRole("button", { name: "Add extension" }).click();
+    const form = t.page.getByRole("group", { name: "Write the extension" });
+    await form.getByRole("combobox", { name: "At step" }).selectOption({ label: "3 Save." });
+    await form.getByRole("textbox", { name: "When" }).fill("The book is already on the list.");
+    await form.getByRole("textbox", { name: "Steps, one per line" }).fill("Show the book that is there.");
+    await form.getByRole("combobox", { name: "How it ends" }).selectOption({ label: "Ends: the goal is still reached" });
+    await form.getByRole("button", { name: "Save extension" }).click();
+    await t.page.getByRole("status").getByText(/Added the extension 3a/).waitFor();
+    let u = await json(file);
+    assert.equal(u.extensions.length, 1);
+    assert.equal(u.extensions[0].at, "s3");
+    assert.deepEqual(u.extensions[0].end, { outcome: "success" });
+    assert.equal("answers" in u.extensions[0], false);
+    await t.page.locator(`#ext-${u.extensions[0].id}`).getByText("The book is already on the list.").waitFor();
+
+    await rail.getByRole("link", { name: /Screens/ }).click();
+    await t.page.getByText("No screens yet").waitFor();
+    await t.page.getByRole("button", { name: "+ Screen" }).click();
+    await t.page.getByRole("textbox", { name: "New screen" }).fill("Add book");
+    await t.page.getByRole("button", { name: "Add screen" }).click();
+    await t.page.getByRole("status").getByText(/Add book/).waitFor();
+
+    await t.page.goto(t.url + "#/uc/uc-keep-01/definition");
+    const main = t.page.getByRole("region", { name: "Main scenario" });
+    await main.getByRole("button", { name: "Set the screen of step 2" }).click();
+    await main.getByRole("combobox", { name: "Screen of step 2" }).selectOption({ label: "Add book" });
+    await t.page.getByRole("status").getByText(/Step 2 is on Add book/).waitFor();
+    u = await json(file);
+    assert.equal(u.steps[1].screen, "Add book");
+    assert.deepEqual(await errorsOf(t.dir), []);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});

@@ -136,12 +136,15 @@ $J init --name "Reading list"
 Type who uses the product, what they want, a use case title and the steps, one per line. Then click **Create**.
 The explorer writes the persona, the goal and the use case file, and opens the use case.
 
-In **Definition**, each step has four controls on its right: move up, move down, add a step after it, and delete it.
+In **Definition**, each step has controls on its right: move up, move down, set its screen, add a step after it, and delete it.
 The pencil edits any text. On the Use cases page, **New use case** and **New goal** add more.
 A step that an extension starts at cannot be deleted; the explorer names the extension.
 
-The explorer cannot write an extension by hand yet. The rest of this part edits the files, so that you see what they hold.
-Stop the server with Ctrl+C.
+**Add extension**, under Extensions, writes what else can happen at a step: the step, when it happens, its steps and how it ends.
+On the **Map**, an open branch has **Write it myself**, which opens the same form and answers that branch.
+**Screens**, **Objects** and **Conditions** are in the rail and say *add* while they are empty. Add a screen there, then set it on a step.
+
+The rest of this part edits the files, so that you see what they hold. Stop the server with Ctrl+C.
 
 **The project file.** Replace the content of `.journeys/project.json` with this:
 

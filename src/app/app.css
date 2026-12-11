@@ -565,3 +565,6 @@ code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
 .ja-step-add .ja-step-body { gap: 8px; }
 .ja-step-add .ja-input { width: 100%; box-sizing: border-box; }
 @media (hover: none) { .ja-step-tools { opacity: 1; } }
+.ja-ext-form { margin-top: 10px; }
+.ja-step-screen { margin-top: 6px; }
+.ja-step-screen .ja-input { max-width: 320px; }

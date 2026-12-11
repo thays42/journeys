@@ -26,6 +26,9 @@ The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
 - An empty model opens on **Start your model** in the explorer: one form makes the persona, the goal and the first use case.
 - **New use case** writes a sketch from a title and one step per line; asking Claude is still offered beside it. **New goal** adds a goal and, if needed, its persona.
 - In Definition, each step of the main scenario and of an extension can move up or down, take a new step after it, or be deleted. A step that an extension starts at or rejoins is not deleted, and the message names the extension.
+- **Add extension** in Definition writes an extension by hand: the step it starts at, when, its steps and how it ends. **Write it myself** on an open branch in the Map opens the same form, starting from the question, and the saved extension answers that branch.
+- A step's screen can be set from the declared screens.
+- On a served page, the Screens, Objects and Conditions lenses stay in the rail while empty and say "add". The built file still hides empty lenses.
 - `validate` prints "1 use case", not "1 use cases".
 
 ### Safety

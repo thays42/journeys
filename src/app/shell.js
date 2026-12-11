@@ -15,7 +15,7 @@ export const projectName = (data) => {
   return (isObj(p.project) && p.project.name) || p.title || p.name || "This product";
 };
 
-/** Rail counts and which lenses have anything in them (a lens with nothing in it is hidden). */
+/** Rail counts. An empty model lens shows only where it can be filled: on a served page, once the model has a use case. */
 export function railCounts(data) {
   const p = (data && data.project) || {};
   const d = (data && data.derived) || {};
@@ -46,9 +46,9 @@ const RAIL = [
   ] },
   { group: "Model", items: [
     { lens: "use-cases", label: "Use cases", also: ["uc"], count: (c) => String(c.useCases) },
-    { lens: "screens", label: "Screens", also: ["screen"], show: (c) => c.screens > 0, count: (c) => (c.missing ? `${c.missing} missing` : String(c.screens)) },
-    { lens: "objects", label: "Objects", also: ["object"], show: (c) => c.objects > 0, count: (c) => (c.uncaused ? `${c.uncaused} uncaused` : String(c.objects)) },
-    { lens: "conditions", label: "Conditions", show: (c) => c.conditions > 0, count: (c) => (c.noScope ? `${c.noScope} no scope` : String(c.conditions)) },
+    { lens: "screens", label: "Screens", also: ["screen"], show: (c, w) => c.screens > 0 || (w && c.useCases > 0), count: (c) => (c.missing ? `${c.missing} missing` : c.screens ? String(c.screens) : "add") },
+    { lens: "objects", label: "Objects", also: ["object"], show: (c, w) => c.objects > 0 || (w && c.useCases > 0), count: (c) => (c.uncaused ? `${c.uncaused} uncaused` : c.objects ? String(c.objects) : "add") },
+    { lens: "conditions", label: "Conditions", show: (c, w) => c.conditions > 0 || (w && c.useCases > 0), count: (c) => (c.noScope ? `${c.noScope} no scope` : c.conditions ? String(c.conditions) : "add") },
   ] },
 ];
 export const LENS_LABEL = Object.fromEntries(RAIL.flatMap((g) => g.items.map((i) => [i.lens, i.label])));
@@ -56,11 +56,12 @@ LENS_LABEL.uc = "Use cases"; LENS_LABEL.screen = "Screens"; LENS_LABEL.object = 
 const LENS_OF = { uc: "use-cases", screen: "screens", object: "objects" };
 
 function Rail({ data, route }) {
+  const writable = useStore().state.writable;
   const c = railCounts(data);
   return html`<nav class="ja-rail" aria-label="Lenses">
     ${RAIL.map((g) => html`<div class="ja-rail-group" key=${g.group}>
       <div class="ja-cap ja-rail-cap">${g.group}</div>
-      ${g.items.filter((i) => !i.show || i.show(c)).map((i) => {
+      ${g.items.filter((i) => !i.show || i.show(c, writable)).map((i) => {
         const here = route.lens === i.lens || (i.also || []).includes(route.lens);
         const n = i.count(c);
         return html`<a key=${i.lens} href=${href(i.lens)} class=${here ? "ja-rail-item is-here" : "ja-rail-item"} aria-current=${here ? "page" : undefined}>

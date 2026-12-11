@@ -7,7 +7,7 @@ import { href } from "./router.js";
 import { AskClaude, Button, Chip, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { LayerChips, areaOf, areaLabel, personaLabel, personasOf } from "./use-cases.js";
-import { AddStep, StepTools } from "./authoring.js";
+import { AddStep, ExtensionForm, StepScreen, StepTools } from "./authoring.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const SHOWN = new Set(["id", "title", "goal", "personas", "status", "level", "group", "trigger", "outcome", "steps", "extensions", "decisions"]);
@@ -65,6 +65,7 @@ function StepMeta({ data, st, prevActor }) {
 function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-steps", actor }) {
   const store = useStore();
   const [adding, setAdding] = useState(undefined);   // the id the add box sits after (null: first); undefined: closed
+  const [screenOf, setScreenOf] = useState(null);     // the id of the step whose screen select is open
   const ids = steps.map((st, i) => stepId(st, i, prefix));
   let prev = null;
   const box = (after, i) => html`<${AddStep} key="add" file=${file} list=${list} ids=${ids} after=${after} prefix=${prefix}
@@ -75,7 +76,9 @@ function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-step
       const id = ids[i];
       const full = { ...st, id };
       const el = html`<${Step} key=${id} data=${data} file=${file} st=${full} n=${numOf(id)} path=${`${list}/@${esc(id)}`} prevActor=${prev}
-        tools=${html`<${StepTools} file=${file} list=${list} ids=${ids} i=${i} n=${numOf(id)} step=${full} onAdd=${() => setAdding(id)} />`} />`;
+        screenPick=${screenOf === id ? html`<${StepScreen} file=${file} path=${`${list}/@${esc(id)}`} value=${st.screen} n=${numOf(id)} onDone=${() => setScreenOf(null)} />` : null}
+        tools=${html`<${StepTools} file=${file} list=${list} ids=${ids} i=${i} n=${numOf(id)} step=${full} onAdd=${() => setAdding(id)}
+          onScreen=${st.include ? null : () => setScreenOf(screenOf === id ? null : id)} />`} />`;
       prev = st.actor || prev;
       return adding === id ? [el, box(id, i)] : el;
     })}
@@ -85,7 +88,7 @@ function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-step
 }
 
 /** One step: its number, action and response (each edited in place), its facts and its controls. */
-function Step({ data, file, st, n, path, prevActor, tools }) {
+function Step({ data, file, st, n, path, prevActor, tools, screenPick }) {
   const store = useStore();
   const inc = st.include;
   return html`<li class="ja-step" id=${`step-${st.id}`}>
@@ -99,6 +102,7 @@ function Step({ data, file, st, n, path, prevActor, tools }) {
       ${!inc || st.response ? html`<div class="ja-step-response"><${EditField} value=${st.response} file=${file} path=${`${path}/response`} label=${`Step ${n} response`}
         onSave=${saveAt(store, file, `${path}/response`)} placeholder="No response written" /></div>` : null}
       <${StepMeta} data=${data} st=${st} prevActor=${prevActor} />
+      ${screenPick}
       ${st.note ? html`<div class="ja-muted ja-step-note">${st.note}</div>` : null}
     </div>
     ${tools}
@@ -235,6 +239,7 @@ export function Definition({ useCase: uc }) {
   const decisions = Object.entries(isObj(uc.decisions) ? uc.decisions : {}).filter(([, v]) => isObj(v));
   const requests = (data.requests || []).filter((r) => isObj(r.scope) && r.scope.useCase === uc.id && ACTIVE.has(r.status));
   const rest = Object.entries(uc).filter(([k]) => !SHOWN.has(k));
+  const [addExt, setAddExt] = useState(false);
   return html`<div class="ja-def">
     <${Facts} data=${data} uc=${uc} />
     <div class="ja-def-pair">
@@ -250,7 +255,9 @@ export function Definition({ useCase: uc }) {
 
     <${Part} title="Extensions" cls="ja-exts" after=${html`<span class="ja-muted">${exts.size ? `${exts.size}, numbered from the step where each starts` : "none yet"}</span>`}>
       ${exts.size ? html`<ol class="ja-ext-list">${nums.order.map((id) => html`<${Extension} key=${id} data=${data} uc=${uc} file=${file} nums=${nums} e=${exts.get(id)} />`)}</ol>`
-        : html`<p class="ja-muted">No extension is written. Coverage lists the branches the model asks about.</p>`}
+        : html`<p class="ja-muted">No extension is written. An extension is what else can happen at a step: the book is already on the list, there is no signal.</p>`}
+      ${store.state.writable && mainOf(uc).length ? (addExt ? html`<${ExtensionForm} uc=${uc} file=${file} onDone=${() => setAddExt(false)} />`
+        : html`<div class="ja-row"><${Button} onClick=${() => setAddExt(true)}>Add extension<//></div>`) : null}
     <//>
 
     <${Part} title="Decisions" after=${html`<span class="ja-muted">${decisions.length ? `${decisions.length} answered` : "none"}</span>`}>

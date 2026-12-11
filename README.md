@@ -159,7 +159,7 @@ The rail has two parts. **Work**: the Inbox (everything that needs the owner: dr
 unreviewed values, unreached states, uncaused transitions, comments), Coverage (the open questions, decided alone,
 together, or by a rule) and History (every accepted, rejected or undone draft and edit, with Undo).
 **Model**: Use cases (grouped by persona and goal), Screens (missing first, each screen's states as live tiles),
-Objects (each lifecycle, with uncaused transitions marked) and Conditions. A lens with nothing in it is hidden.
+Objects (each lifecycle, with uncaused transitions marked) and Conditions. An empty lens says "add" in the explorer, and is hidden in the built file.
 
 A use case has three tabs: **Definition** (everything in the file, every field editable in place), **Walkthrough**
 (the scenario switch, the step list and the stage that plays each step's beats on its preview) and **Map** (the main
@@ -395,7 +395,7 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
 
 For the product model (`.journeys/project.json` and `.journeys/use-cases/<id>.json`; `journeys init` writes a minimal one), `journeys serve` is where the owner edits and Claude proposes.
 
-- **Start and write by hand.** An empty model opens on **Start your model**: a persona, a goal and a first use case typed as one step per line. **New use case** and **New goal** on the Use cases page add more, and each step in Definition can move up or down, take a step after it, or be deleted. Extensions cannot be written by hand yet; ask Claude or edit the file.
+- **Start and write by hand.** An empty model opens on **Start your model**: a persona, a goal and a first use case typed as one step per line. **New use case** and **New goal** on the Use cases page add more, and each step in Definition can move up or down, take a step after it, or be deleted. **Add extension** in Definition, and **Write it myself** on an open branch in the Map, write an extension: the step, when, its steps and how it ends. A step can be given one of the declared screens.
 - **Edit directly.** Titles, steps, reasons and decisions save from the explorer, one file per edit. A save whose target changed on disk since the page loaded is refused and shows both values. Every edit goes to History (`.journeys/history.jsonl`) and can be undone there.
 - **Ask Claude.** New use cases, extensions, answers to open branches and anything typed into Ask become requests in `.journeys/requests/`. In a Claude Code session, `/journeys:work` (the `work` skill) works the queue: `journeys queue next --wait --pid $PPID` claims the next request and keeps a heartbeat, so the explorer shows that Claude is listening; if that session closes, the request goes back to the queue.
 - **Drafts.** Claude answers with a draft in `.journeys/drafts/<id>/draft.json`: groups of changes addressed by id, each change carrying the value it expects to replace. `journeys draft check <folder>` checks it before `journeys queue done <id> --draft <folder> --pid $PPID` (`done`, `ask` and `fail` take the same `--pid` as `next`, the process that holds the claim). In the explorer, Accept applies it (or only the groups that still apply), Reject records a reason, and Undo reverses an accept. Claude never writes the model directly while working the queue, and nothing commits.

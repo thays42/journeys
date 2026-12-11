@@ -320,7 +320,7 @@ test("Definition lists decisions with Review and Reopen, and edits their reason"
   } finally { await t.close(); }
 });
 
-test("a layer-0 product shows only what it has", { skip }, async () => {
+test("a layer-0 product shows what it has, and offers the model lenses to add to", { skip }, async () => {
   const t = await startApp(browser, { setup: async (root, dir) => {
     await rm(dir, { recursive: true, force: true });
     await mkdir(join(dir, "use-cases"), { recursive: true });
@@ -335,7 +335,8 @@ test("a layer-0 product shows only what it has", { skip }, async () => {
     const r = rail(t.page);
     await r.getByRole("link", { name: /Use cases/ }).waitFor();
     const links = await r.getByRole("link").allInnerTexts();
-    assert.deepEqual(links.map((l) => l.split("\n")[0].trim()), ["Inbox", "Coverage", "History", "Use cases"]);
+    assert.deepEqual(links.map((l) => l.split("\n")[0].trim()), ["Inbox", "Coverage", "History", "Use cases", "Screens", "Objects", "Conditions"]);
+    assert.match(links[4], /add/, "an empty lens says add, not a count");
     await t.page.getByRole("heading", { name: "Inbox", level: 1 }).waitFor();
     await t.page.goto(t.url + "#/coverage");
     await t.page.getByRole("heading", { name: "Coverage", level: 1 }).waitFor();

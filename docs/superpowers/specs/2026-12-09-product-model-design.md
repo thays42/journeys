@@ -580,7 +580,7 @@ The mockups are the reference for layout and copy. Fixed rules:
 - The header (breadcrumb, Go to anything ⌘K, worker status, theme toggle) and the rail stay in place while the page scrolls. Below 900 px the rail stacks above the page.
 - Worker status in the header: "Claude listening", "Claude working on 1", or "No Claude session" (with the command).
 - Breadcrumb: Project › Lens › (group or goal, when filtered) › item. The project name goes to the Inbox.
-- A lens with nothing in it is hidden (a tip calculator has no Objects or Conditions).
+- A lens with nothing in it is hidden in the built file (a tip calculator has no Objects or Conditions). On a served page it stays in the rail and says "add", so the owner can add the first screen, object or condition by hand.
 
 ### Screens
 

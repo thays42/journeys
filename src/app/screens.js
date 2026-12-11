@@ -184,7 +184,8 @@ export function ScreensList() {
           <td>${f.rank ? `${f.rank} · ${cadenceWord(f.score / Math.max(1, f.useCases.size))}` : "—"}</td>
         </tr>`;
       })}</tbody>
-    </table></div>` : html`<${Empty} title="No screen here">Choose another filter.<//>`}
+    </table></div>` : sorted.length ? html`<${Empty} title="No screen here">Choose another filter.<//>`
+      : html`<${Empty} title="No screens yet">A screen is a place in the product where steps happen. Add one, then set it on a step in a use case's Definition. Screens turn on the questions about what each screen shows.<//>`}
   </section>`;
 }
 

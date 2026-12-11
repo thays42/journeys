@@ -111,7 +111,7 @@ export function ObjectsList() {
         <td>${r.trs.length}${r.uncaused ? html` · <span class="ja-open-text">${r.uncaused} uncaused</span>` : null}</td>
         <td>${r.useCases}</td>
       </tr>`)}</tbody>
-    </table></div>` : html`<${Empty} title="No objects yet">Objects turn on object questions and uncaused transitions.<//>`}
+    </table></div>` : html`<${Empty} title="No objects yet">An object is a thing the product keeps track of, with the states it can be in: a list that is active or archived. Objects turn on the questions about what happens when one changes under a use case.<//>`}
   </section>`;
 }
 
