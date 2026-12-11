@@ -2,9 +2,9 @@
 // (spec: "What the owner edits directly"). Pure: takes and returns file maps.
 import { parsePath, getAt, withIds, checkOp, applyOp, applyOps } from "./ops.js";
 import { validateProduct } from "./validate.js";
-import { toModel } from "./workspace.js";
+import { toModel, safeId } from "./workspace.js";
 
-const DIRECT = new Set(["replace", "add", "remove", "insert"]);
+const DIRECT = new Set(["replace", "add", "remove", "insert", "move", "create-file"]);
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const esc = (s) => String(s).replace(/~/g, "~0").replace(/\//g, "~1");
@@ -25,11 +25,17 @@ function currentAt(files, op) {
 }
 
 /**
- * Apply one direct edit (replace, add, remove, insert). A stale target is a conflict with the value now on disk;
+ * Apply one direct edit (replace, add, remove, insert, move, or create-file for a new use case). A stale target is a conflict with the value now on disk;
  * an edit that adds a validation error is refused with those errors.
  */
 export function applyEdit(files, edit) {
   if (!isObj(edit) || !DIRECT.has(edit.op)) return { ok: false, error: `${isObj(edit) ? edit.op : edit} is not a direct edit` };
+  if (edit.op === "create-file") {
+    // The owner creates use cases only: use-cases/<id>.json, a plain name, holding the use case with that id.
+    const m = /^use-cases\/([^/]+)\.json$/.exec(String(edit.file));
+    if (!m || !safeId(m[1])) return { ok: false, error: `${edit.file} is not a use case file (use-cases/<id>.json)` };
+    if (!isObj(edit.value) || edit.value.id !== m[1]) return { ok: false, error: `${edit.file} must hold the use case with the id ${m[1]}` };
+  }
   const reason = checkOp(files, edit);
   if (reason) {
     if (/ (changed|is missing)( in |$)/.test(reason)) return { ok: false, conflict: { path: edit.path, current: currentAt(files, edit) } };

@@ -250,7 +250,7 @@ async function productValidate(dir) {
   for (const w of warnings) console.warn(`warning  ${w}`);
   for (const p of problems) console.error(`error    ${p}`);
   for (const e of errors) console.error(`error    ${e}`);
-  console.log(`${useCases.length} use cases, ${errors.length + problems.length} errors, ${warnings.length} warnings`);
+  console.log(`${useCases.length} use case${useCases.length === 1 ? "" : "s"}, ${errors.length + problems.length} errors, ${warnings.length} warnings`);
   return !errors.length && !problems.length;
 }
 

@@ -65,10 +65,12 @@ test("removing an unused screen is ok", () => {
   assert.equal(r.entry.inverse.op, "add");
 });
 
-test("only replace, add, remove and insert are direct edits; other stale reasons are errors", () => {
-  const mv = applyEdit(files(), { op: "move", file: A, path: "/steps/@pick", after: null });
-  assert.equal(mv.ok, false);
-  assert.match(mv.error, /move/);
+test("delete-file and remove-last are not direct edits; other stale reasons are errors", () => {
+  for (const op of ["delete-file", "remove-last"]) {
+    const r = applyEdit(files(), { op, file: A, path: "/steps" });
+    assert.equal(r.ok, false);
+    assert.match(r.error, new RegExp(op));
+  }
   const dup = applyEdit(files(), { op: "add", file: "project.json", path: "/screens/List", value: {} });
   assert.equal(dup.ok, false);
   assert.equal(dup.error, "List already exists in /screens of project.json");

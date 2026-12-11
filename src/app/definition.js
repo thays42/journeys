@@ -7,6 +7,7 @@ import { href } from "./router.js";
 import { AskClaude, Button, Chip, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { LayerChips, areaOf, areaLabel, personaLabel, personasOf } from "./use-cases.js";
+import { AddStep, StepTools } from "./authoring.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const SHOWN = new Set(["id", "title", "goal", "personas", "status", "level", "group", "trigger", "outcome", "steps", "extensions", "decisions"]);
@@ -56,8 +57,35 @@ function StepMeta({ data, st, prevActor }) {
   return html`<div class="ja-step-meta">${bits.map((b, i) => html`${i ? html`<span aria-hidden="true"> · </span>` : null}${b}`)}</div>`;
 }
 
-/** One step: its number, action and response (each edited in place), and its facts. */
-function Step({ data, file, st, n, path, prevActor }) {
+/**
+ * A list of steps (the main scenario or an extension's) with its controls: each step can move up or down, be deleted,
+ * or have a step added after it. list: the JSON Pointer of the array; prefix: of default step ids; numOf(id): the
+ * number shown; next(n): the number a step added after step n would get.
+ */
+function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-steps", actor }) {
+  const store = useStore();
+  const [adding, setAdding] = useState(undefined);   // the id the add box sits after (null: first); undefined: closed
+  const ids = steps.map((st, i) => stepId(st, i, prefix));
+  let prev = null;
+  const box = (after, i) => html`<${AddStep} key="add" file=${file} list=${list} ids=${ids} after=${after} prefix=${prefix}
+    actor=${(i >= 0 ? steps[i].actor : null) || actor} number=${i >= 0 ? `${i + 2}` : "1"} onMoved=${setAdding} onClose=${() => setAdding(undefined)} />`;
+  return html`<ol class=${cls}>
+    ${adding === null ? box(null, -1) : null}
+    ${steps.map((st, i) => {
+      const id = ids[i];
+      const full = { ...st, id };
+      const el = html`<${Step} key=${id} data=${data} file=${file} st=${full} n=${numOf(id)} path=${`${list}/@${esc(id)}`} prevActor=${prev}
+        tools=${html`<${StepTools} file=${file} list=${list} ids=${ids} i=${i} n=${numOf(id)} step=${full} onAdd=${() => setAdding(id)} />`} />`;
+      prev = st.actor || prev;
+      return adding === id ? [el, box(id, i)] : el;
+    })}
+    ${!steps.length && adding === undefined && store.state.writable ? html`<li class="ja-step ja-step-add"><span class="ja-step-n" aria-hidden="true">+</span>
+      <div class="ja-step-body"><${Button} onClick=${() => setAdding(null)}>Add the first step<//></div></li>` : null}
+  </ol>`;
+}
+
+/** One step: its number, action and response (each edited in place), its facts and its controls. */
+function Step({ data, file, st, n, path, prevActor, tools }) {
   const store = useStore();
   const inc = st.include;
   return html`<li class="ja-step" id=${`step-${st.id}`}>
@@ -73,6 +101,7 @@ function Step({ data, file, st, n, path, prevActor }) {
       <${StepMeta} data=${data} st=${st} prevActor=${prevActor} />
       ${st.note ? html`<div class="ja-muted ja-step-note">${st.note}</div>` : null}
     </div>
+    ${tools}
   </li>`;
 }
 
@@ -116,7 +145,6 @@ function Extension({ data, uc, file, nums, e }) {
   if (isObj(e.start) && e.start.conditions) facts.push(`assumes ${brief(e.start.conditions)}`);
   if (Array.isArray(e.answers) && e.answers.length) facts.push(`answers ${e.answers.join(", ")}`);
   if (e.status) facts.push(e.status);
-  let prev = null;
   return html`<li class="ja-ext" id=${`ext-${e.id}`}>
     <div class="ja-ext-head">
       <span class="ja-ext-n">${label}</span>
@@ -125,12 +153,7 @@ function Extension({ data, uc, file, nums, e }) {
       <span class="ja-ext-id">${e.id}</span>
     </div>
     ${facts.length ? html`<div class="ja-step-meta">${facts.join(" · ")}</div>` : null}
-    <ol class="ja-steps ja-ext-steps">${extStepsOf(e).map((st, i) => {
-      const id = stepId(st, i, `${e.id}.`);
-      const el = html`<${Step} key=${id} data=${data} file=${file} st=${{ ...st, id }} n=${nums.step.get(id)} path=${`${path}/steps/@${esc(id)}`} prevActor=${prev} />`;
-      prev = st.actor || prev;
-      return el;
-    })}</ol>
+    <${StepList} data=${data} file=${file} steps=${extStepsOf(e)} list=${`${path}/steps`} prefix=${`${e.id}.`} numOf=${(id) => nums.step.get(id) || id} cls="ja-steps ja-ext-steps" />
     <div class="ja-ext-end"><span class="ja-cap">End</span> <${ExtEnd} data=${data} uc=${uc} nums=${nums} e=${e} /></div>
   </li>`;
 }
@@ -212,7 +235,6 @@ export function Definition({ useCase: uc }) {
   const decisions = Object.entries(isObj(uc.decisions) ? uc.decisions : {}).filter(([, v]) => isObj(v));
   const requests = (data.requests || []).filter((r) => isObj(r.scope) && r.scope.useCase === uc.id && ACTIVE.has(r.status));
   const rest = Object.entries(uc).filter(([k]) => !SHOWN.has(k));
-  let prev = null;
   return html`<div class="ja-def">
     <${Facts} data=${data} uc=${uc} />
     <div class="ja-def-pair">
@@ -222,12 +244,7 @@ export function Definition({ useCase: uc }) {
     </div>
 
     <${Part} title="Main scenario" after=${html`<span class="ja-muted">${mainOf(uc).length} steps</span>`}>
-      <ol class="ja-steps">${mainOf(uc).map((st, i) => {
-        const id = stepId(st, i);
-        const el = html`<${Step} key=${id} data=${data} file=${file} st=${{ ...st, id }} n=${nums.step.get(id)} path=${`/steps/@${esc(id)}`} prevActor=${prev} />`;
-        prev = st.actor || prev;
-        return el;
-      })}</ol>
+      <${StepList} data=${data} file=${file} steps=${mainOf(uc)} list="/steps" numOf=${(id) => nums.step.get(id) || id} />
       ${(uc.repeat || []).map((r, i) => isObj(r) ? html`<p key=${i} class="ja-muted">Repeats from step ${nums.step.get(r.from) || r.from} to ${nums.step.get(r.to) || r.to}${r.until ? ` until: ${r.until}` : ""}</p>` : null)}
     <//>
 

@@ -4,6 +4,7 @@ import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
 import { AskClaude, Button, Chip, EditField, Empty, Search, StatusWord, esc, saveAt, showToast } from "./ui.js";
+import { NewUseCaseForm, NewGoalForm, StartModel } from "./authoring.js";
 import { mainOf } from "./numbers.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
@@ -191,15 +192,30 @@ function Section({ level = 2, title, after, cls = "", children }) {
   </section>`;
 }
 
-/** "New use case" for a goal: a blue outline button that opens an Ask box. */
+/** "New use case" (for a goal, or for none): write it by hand as a sketch, or ask Claude to draft it. */
 function NewUseCase({ goal, title }) {
   const store = useStore();
   const [open, setOpen] = useState(false);
   if (!store.state.writable) return null;
+  const label = title ? `New use case for ${title}` : "New use case";
   return html`<span class="ja-new-uc">
-    <${Button} variant="claude" onClick=${() => setOpen(!open)} aria-expanded=${open}>New use case<//>
-    ${open ? html`<div class="ja-new-uc-box"><${AskClaude} kind="new-use-case" scope=${{ goal }} label=${`New use case for ${title}`}
-      placeholder="What should the new use case cover?" button="Ask Claude to draft it" autofocus onSent=${() => setOpen(false)} /></div>` : null}
+    <${Button} onClick=${() => setOpen(!open)} aria-expanded=${open}>New use case<//>
+    ${open ? html`<div class="ja-new-uc-box">
+      <${NewUseCaseForm} goal=${goal} label=${label} onDone=${() => setOpen(false)} />
+      <p class="ja-cap ja-or">Or ask Claude</p>
+      <${AskClaude} kind="new-use-case" scope=${goal ? { goal } : {}} label=${`Ask Claude: ${label}`}
+        placeholder="What should the new use case cover?" button="Ask Claude to draft it" onSent=${() => setOpen(false)} /></div>` : null}
+  </span>`;
+}
+
+/** "New goal": a goal and whose it is. */
+function NewGoal() {
+  const store = useStore();
+  const [open, setOpen] = useState(false);
+  if (!store.state.writable) return null;
+  return html`<span class="ja-new-uc">
+    <${Button} onClick=${() => setOpen(!open)} aria-expanded=${open}>New goal<//>
+    ${open ? html`<div class="ja-new-uc-box"><${NewGoalForm} onDone=${() => setOpen(false)} /></div>` : null}
   </span>`;
 }
 
@@ -212,8 +228,8 @@ function EmptyGoal({ goal, title }) {
     } catch (e) { showToast({ text: `Not sent: ${e.message}` }); }
   };
   return html`<div class="ja-empty ja-empty-open">
-    <p>Nothing serves this goal yet.${store.state.writable ? " Claude can propose use cases for it." : ""}</p>
-    ${store.state.writable ? html`<${Button} variant="claude" onClick=${propose}>Propose use cases<//>` : null}
+    <p>Nothing serves this goal yet.${store.state.writable ? " Write the first use case, or Claude can propose some." : ""}</p>
+    ${store.state.writable ? html`<${NewUseCase} goal=${goal} title=${title} /><${Button} variant="claude" onClick=${propose}>Propose use cases<//>` : null}
   </div>`;
 }
 
@@ -302,6 +318,7 @@ export function UseCasesList({ route }) {
   const sketches = all.filter((r) => !r.modelled).map((r) => `"${r.title}"`);
   const filtering = Boolean(q.trim());
 
+  if (!all.length && !hasGoals) return html`<${StartModel} />`;
   return html`<section class="ja-ucs">
     <h1 class="ja-h1">Use cases</h1>
     <p class="ja-lede">${[plural(Object.keys(isObj(p.personas) ? p.personas : {}).length, "persona"), plural(Object.keys(isObj(p.goals) ? p.goals : {}).length, "goal"),
@@ -318,11 +335,13 @@ export function UseCasesList({ route }) {
         ${GROUP_BY.map(([k, name]) => html`<button key=${k} type="button" class=${mode === k ? "ja-seg-btn is-on" : "ja-seg-btn"} aria-pressed=${mode === k}
           onClick=${() => choose(k)}>${name}</button>`)}
       </div>
+      <span class="ja-grow"></span>
+      <${NewGoal} />${mode === "goal" ? null : html`<${NewUseCase} />`}
     </div>
     ${unknown.length ? html`<p class="ja-hint">${unknown.join(", ")} ${unknown.length === 1 ? "is not a keyword" : "are not keywords"} this list knows; it filters nothing. Keywords: ${
       Object.entries(KINDS).map(([k, v]) => `${k}: ${v.about}`).join("; ")}.</p>` : null}
     ${onlyGoal ? html`<p class="ja-hint">Showing one goal. <a href=${href("use-cases")}>Show every goal</a></p>` : null}
-    ${shown.length ? null : html`<${Empty} title="No use case matches">Change or clear the filter.<//>`}
+    ${shown.length || !filtering ? null : html`<${Empty} title="No use case matches">Change or clear the filter.<//>`}
     ${main.length || (mode === "goal" && !filtering) ? (mode === "goal" ? html`<${ByGoal} data=${data} rows=${main} fresh=${fresh} filtering=${filtering} onlyGoal=${onlyGoal} />`
       : mode === "area" ? html`<${ByArea} data=${data} rows=${main} fresh=${fresh} />`
       : html`<${Section} level=${2} title="All use cases"><${Table} rows=${main} fresh=${fresh} /><//>`) : null}

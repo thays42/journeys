@@ -132,6 +132,17 @@ $J init --name "Reading list"
 
 `init` writes `.journeys/project.json`, an empty `.journeys/use-cases/` and a `.gitignore`.
 
+**Start in the explorer.** Run `$J serve` and open the page. An empty model opens on **Start your model**.
+Type who uses the product, what they want, a use case title and the steps, one per line. Then click **Create**.
+The explorer writes the persona, the goal and the use case file, and opens the use case.
+
+In **Definition**, each step has four controls on its right: move up, move down, add a step after it, and delete it.
+The pencil edits any text. On the Use cases page, **New use case** and **New goal** add more.
+A step that an extension starts at cannot be deleted; the explorer names the extension.
+
+The explorer cannot write an extension by hand yet. The rest of this part edits the files, so that you see what they hold.
+Stop the server with Ctrl+C.
+
 **The project file.** Replace the content of `.journeys/project.json` with this:
 
 ```json
@@ -148,7 +159,8 @@ $J init --name "Reading list"
 
 A persona is a person the product serves. A goal is what a persona wants. The keys (`reader`, `remember`) are ids.
 
-**One use case.** Each use case is one file, and the file name is the id. Save this as `.journeys/use-cases/uc-books-01.json`:
+**One use case.** Each use case is one file, and the file name is the id.
+Delete the file that the explorer made in `.journeys/use-cases/`, then save this as `.journeys/use-cases/uc-books-01.json`:
 
 ```json
 {
@@ -185,7 +197,7 @@ $J coverage
 $J serve
 ```
 
-`validate` prints `1 use cases, 0 errors, 0 warnings`. An error names the file to fix.
+`validate` prints `1 use case, 0 errors, 0 warnings`. An error names the file to fix.
 `status` lists each use case by goal, with its layers, extensions and open branches. This one is a `sketch`.
 `coverage` lists the open branches. A sketch has none, so it lists only the extension, as *Unpredicted*.
 `serve` opens the same explorer on your model.
@@ -258,7 +270,7 @@ It keeps notes in `.journeys/notes/` and ends with one draft for you to review.
 - **Ask Claude**, a text box at the foot of the Inbox and of each use case. Type a question or a change, then press Ctrl+Enter (⌘+Enter on a Mac).
 - **Draft an extension**, on an open branch in Coverage.
 - **Ask Claude to draft them**, on a Branches item in the Inbox.
-- **New use case**, on the Use cases page. Describe the use case, then click **Ask Claude to draft it**.
+- **New use case**, on the Use cases page. Under *Or ask Claude*, describe the use case, then click **Ask Claude to draft it**.
 
 Each request waits in a queue. The Inbox shows it as *Request · queued*.
 The top of the explorer says **No Claude session** until a session works the queue.

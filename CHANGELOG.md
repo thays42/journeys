@@ -21,6 +21,13 @@ The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
 - **Skills** rewritten for the product model; new `work` skill.
 - **Examples:** a graphing calculator (`examples/calculator`), a todo app with shared lists (`examples/todo`) and Journeys itself (`.journeys/` at the repo root).
 
+### Authoring by hand
+
+- An empty model opens on **Start your model** in the explorer: one form makes the persona, the goal and the first use case.
+- **New use case** writes a sketch from a title and one step per line; asking Claude is still offered beside it. **New goal** adds a goal and, if needed, its persona.
+- In Definition, each step of the main scenario and of an extension can move up or down, take a new step after it, or be deleted. A step that an extension starts at or rejoins is not deleted, and the message names the extension.
+- `validate` prints "1 use case", not "1 use cases".
+
 ### Safety
 
 - `serve` refuses a draft or request id that is not a plain name. Before, rejecting a draft with the id `../..` removed the project folder.

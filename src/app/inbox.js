@@ -4,6 +4,7 @@ import { html, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
 import { AskClaude, Button, Chip, Empty, ReasonForm, showToast } from "./ui.js";
+import { StartModel } from "./authoring.js";
 import { DraftBox } from "./walkthrough.js";
 import { RuleForm } from "./rules.js";
 import { productQuestion } from "./coverage.js";
@@ -229,6 +230,8 @@ export function Inbox({ route }) {
   const data = store.state.data;
   const ib = data.inbox || { items: [], later: [] };
   const [filter, setFilter] = useState(route.params.kind || "all");
+  const p = data.project || {};
+  if (!(data.useCases || []).length && !Object.keys(p.goals || {}).length) return html`<${StartModel} />`;
   const counts = new Map();
   for (const it of ib.items) { const f = FILTER_OF[it.kind] || "checks"; counts.set(f, (counts.get(f) || 0) + 1); }
   const list = filter === "later" ? ib.later : filter === "all" ? ib.items : ib.items.filter((it) => (FILTER_OF[it.kind] || "checks") === filter);
