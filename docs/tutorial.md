@@ -32,21 +32,35 @@ Start the explorer with this command. Then open http://127.0.0.1:4321/ in a brow
 The explorer saves your changes into `examples/todo/.journeys/`. Parts 2 and 3 change files there.
 To go back to the committed state later, stop the server and run
 `git checkout examples/todo && git clean -fdX examples/todo/.journeys`.
+The first command restores the model files. The second removes what the explorer wrote beside them (its history and its own state).
+File paths in this tutorial, such as `use-cases/uc-lists-02.json`, are inside that `.journeys/` folder.
 
-**The rail.** The left rail has two parts.
-**Work** holds Inbox, Coverage and History. **Model** holds Use cases, Screens, Objects and Conditions.
+**The rail.** The left rail has three parts.
+**Work** holds Inbox, Coverage and History. **Model** holds Use cases, People, Screens, Objects and Conditions.
+**Setup** holds Project and Guide. The words beside a name are counts: *2 missing* means two screens have no preview page, and
+*4 uncaused* means four object changes that no step makes.
+The header says *No Claude session* until Claude Code is listening (part 5).
 
 **The Inbox.** The Inbox opens first. It lists everything that needs you.
-The buttons at the top filter it by kind: Drafts, Requests, Replies, Branches and more. **Later** sets an item aside.
+The buttons at the top filter it by kind:
 
-**A use case.** Click **Use cases**, then click *Share a list with Alex*. A use case has three tabs.
+- **Drafts**: changes Claude proposes. **Requests**: what you asked Claude and it has not finished. **Replies**: Claude's questions to you.
+- **Branches**: use cases with open branches. A branch marked *Kept open* is one you chose to leave undecided for now.
+- **Unreviewed**: decisions in a use case that you have not confirmed yet. **Model checks**: gaps in the model itself, such as a use case with a layer not modelled. **Outside**: files changed outside Journeys.
+
+The **Later** button on an item sets it aside; the *Later* filter at the top shows what you set aside.
+
+**A use case.** Click **Use cases**, then click *Share a list with Alex* in the table. A use case has three tabs.
+The table's *Layers* column says how much of each use case is described: a *sketch* has only steps, and each layer
+(Screens, People, Objects, Conditions) is named once the use case uses it. *Not modelled* means that layer is not used yet.
 
 - **Definition** shows everything in the file: goal, personas, trigger, outcome, the main scenario and the extensions.
   Extensions are numbered from the step where they start: *1a*, *2a*, *2d.2a*.
 - **Walkthrough** plays a scenario on the screens. Click **Play**.
   The list under **Scenario** holds the main scenario and one entry for each extension. Click *2a* to see that path.
+  The entry *\*crash* is an extension written once for the whole product, so it appears in every use case.
 - **Map** shows the main scenario on the left and the branches of each step beside it.
-  An extension is a branch. An open branch is marked **Open** in red dashes.
+  An extension is a branch. An open branch is in red dashes, marked **Open** or **Kept open**.
 
 The keys `1`, `2` and `3` switch between the tabs.
 
@@ -70,12 +84,16 @@ An extension, a decision or a rule closes an open branch. Here you decide one.
 
 The Coverage count in the rail drops from 24 to 23.
 The decision is now in `use-cases/uc-lists-02.json`, with your reason.
-The other buttons on a row are **Elsewhere…** (another use case answers it) and **Draft an extension** (a request to Claude, see part 5).
+The other buttons on a row are **Write it myself** (you write the extension, see part 4), **Elsewhere…** (another use case
+answers it) and **Draft an extension** (a request to Claude, see part 5).
+
+The rail's count is two higher than the count on the Use cases page. The rail also counts the questions asked once for
+the whole product; the Use cases page counts only the open branches of use cases.
 
 ### Edit a field in place
 
 1. Click **Use cases**, then *Copy a list for the next trip*.
-2. On the **Definition** tab, click the pencil next to the trigger.
+2. On the **Definition** tab, click the pencil next to the trigger. (A use case with several triggers has a pencil for each.)
 3. Change the words.
 4. Press Enter.
 
@@ -87,8 +105,9 @@ Every field with a pencil works the same way.
 1. Click **History**. It lists your decision and your edit, newest first.
 2. Click **Undo** on the decision.
 
-The entry is marked *Undone*, and the Coverage count is 24 again.
-The explorer never commits to git. `node cli/journeys.mjs history examples/todo` prints the same list in a terminal.
+The entry is marked *Undone*, and the Coverage count is 24 again. The undo is itself a new entry at the top of the list.
+The explorer never commits to git. `node cli/journeys.mjs history examples/todo` prints the same entries in a terminal,
+as the file and path each one changed.
 
 ## 3. Review a draft from Claude
 
@@ -114,7 +133,8 @@ The Coverage count drops by one, because the new extension answers an open branc
 3. Type a reason in the *Reason (optional)* field. Claude reads it when it drafts again.
 4. Click **Reject** below the field.
 
-The draft leaves the Inbox, and its open branch is open again. History lists the rejected draft with your reason.
+The draft leaves the Inbox. Its branch was open all along; it loses its *Draft* tag and goes back to the Inbox's Branches.
+History lists the rejected draft with your reason.
 
 The third draft is marked *Stale*: a step changed after Claude wrote the draft, so one group no longer applies.
 You can accept the group that is still *Ready*, or click **Re-draft** to send the draft back to Claude.
