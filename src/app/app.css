@@ -566,5 +566,18 @@ code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
 .ja-step-add .ja-input { width: 100%; box-sizing: border-box; }
 @media (hover: none) { .ja-step-tools { opacity: 1; } }
 .ja-ext-form { margin-top: 10px; }
-.ja-step-screen { margin-top: 6px; }
-.ja-step-screen .ja-input { max-width: 320px; }
+.ja-step-details { margin-top: 8px; }
+.ja-detail-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; align-items: start; }
+.ja-detail-grid > .ja-field-cap { margin-top: 7px; }
+.ja-detail-grid .ja-input { width: auto; min-width: 0; max-width: 100%; }
+.ja-detail-grid input.ja-input { width: 100%; }
+.ja-detail-grid .ja-saves { display: block; margin-top: 3px; }
+.ja-detail-changes { display: flex; flex-direction: column; gap: 6px; }
+.ja-ext-head > .ja-ext-tools { margin-left: auto; }
+.ja-ext:hover .ja-ext-tools, .ja-ext:focus-within .ja-ext-tools { opacity: 1; }
+.ja-btn-danger { background: var(--je-open); color: #fff; border-color: var(--je-open); }
+.ja-btn-danger:hover { background: var(--je-open); opacity: .9; }
+.ja-detail-grid select.ja-input { width: 100%; max-width: 340px; }
+.ja-detail-changes select.ja-input { width: auto; }
+.ja-delete-part { margin-top: 28px; }
+.ja-loose { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }

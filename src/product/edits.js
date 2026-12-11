@@ -1,10 +1,10 @@
 // Direct edits by the owner: one op, conflict checks, reference-safe removal, decisions, undo
 // (spec: "What the owner edits directly"). Pure: takes and returns file maps.
-import { parsePath, getAt, withIds, checkOp, applyOp, applyOps } from "./ops.js";
+import { parsePath, getAt, withIds, checkOp, applyOp, applyOps, docHash, same } from "./ops.js";
 import { validateProduct } from "./validate.js";
 import { toModel, safeId } from "./workspace.js";
 
-const DIRECT = new Set(["replace", "add", "remove", "insert", "move", "create-file"]);
+const DIRECT = new Set(["replace", "add", "remove", "insert", "move", "create-file", "delete-file"]);
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const esc = (s) => String(s).replace(/~/g, "~0").replace(/\//g, "~1");
@@ -25,8 +25,9 @@ function currentAt(files, op) {
 }
 
 /**
- * Apply one direct edit (replace, add, remove, insert, move, or create-file for a new use case). A stale target is a conflict with the value now on disk;
- * an edit that adds a validation error is refused with those errors.
+ * Apply one direct edit (replace, add, remove, insert, move, create-file for a new use case, or delete-file for a use
+ * case, with the use case as the owner saw it as `base`). A stale target is a conflict with the value now on disk; an
+ * edit that adds a validation error is refused with those errors.
  */
 export function applyEdit(files, edit) {
   if (!isObj(edit) || !DIRECT.has(edit.op)) return { ok: false, error: `${isObj(edit) ? edit.op : edit} is not a direct edit` };
@@ -35,6 +36,16 @@ export function applyEdit(files, edit) {
     const m = /^use-cases\/([^/]+)\.json$/.exec(String(edit.file));
     if (!m || !safeId(m[1])) return { ok: false, error: `${edit.file} is not a use case file (use-cases/<id>.json)` };
     if (!isObj(edit.value) || edit.value.id !== m[1]) return { ok: false, error: `${edit.file} must hold the use case with the id ${m[1]}` };
+  }
+  if (edit.op === "delete-file") {
+    // The owner deletes use cases only, and names the one they saw: the file as it is now must still be that one.
+    const { file } = edit;
+    if (!/^use-cases\/[^/]+\.json$/.test(String(file))) return { ok: false, error: `${file} is not a use case file (use-cases/<id>.json)` };
+    if (!isObj(edit.base)) return { ok: false, error: `delete-file needs the use case as base (${file})` };
+    if (!has(files, file)) return { ok: false, conflict: { path: "", current: undefined } };
+    const plain = (d) => { const c = withIds(file, d); delete c.$schema; return c; };
+    if (!same(plain(files[file]), plain(edit.base))) return { ok: false, conflict: { path: "", current: files[file] } };
+    edit = { op: "delete-file", file, base: docHash(files[file]) };
   }
   const reason = checkOp(files, edit);
   if (reason) {

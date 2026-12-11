@@ -217,7 +217,7 @@ function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
         <${Button} onClick=${() => setMode("na")}>Not applicable…<//>
         <${Button} onClick=${() => setMode("elsewhere")}>Elsewhere…<//>
       </div>` : null}
-      ${mode === "write" ? html`<${ExtensionForm} uc=${uc} file=${(data.sources || {})[uc.id]} at=${stepRef || c.anchor} answers=${[c.key]} when=${c.question || ""} onDone=${() => setMode(null)} />` : null}
+      ${mode === "write" ? html`<${ExtensionForm} uc=${uc} file=${(data.sources || {})[uc.id]} candidates=${[{ key: c.key, question: c.question || "", anchor: stepRef || c.anchor }]} onDone=${() => setMode(null)} />` : null}
       ${mode === "na" ? html`<${ReasonForm} onSave=${(why) => decide({ decision: "not-applicable", reason: why }, "Decided: not applicable")} onCancel=${() => setMode(null)} />` : null}
       ${mode === "elsewhere" ? html`<div class="ja-lane-form">
         <select class="ja-input" aria-label="The use case that answers it" value=${other} onChange=${(ev) => setOther(ev.currentTarget.value)}>

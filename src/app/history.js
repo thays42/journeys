@@ -63,6 +63,11 @@ export function describe(data, e, byId) {
       const r = rule[1] ? op.value : Object.values(op.value || {})[0];
       return { who: "You", kind: "edit", title: `New rule · ${(r && r.text) || rule[1] || ""}`, detail: `Decides ${[].concat((r && r.decides) || []).join(", ")}` };
     }
+    // A whole use case: created (the op holds it) or deleted (the inverse holds it, to bring it back).
+    if (op.op === "create-file" || op.op === "delete-file") {
+      const was = op.op === "create-file" ? op.value : isObj(e.inverse) ? e.inverse.value : null;
+      return { who: "You", kind: "edit", title: `${op.op === "create-file" ? "Created" : "Deleted"} the use case`, detail: [isObj(was) && was.title ? was.title : null, op.file].filter(Boolean).join(" · ") };
+    }
     const place = placeWords(u, op.path || "");
     const verb = { replace: "Edited", add: "Added", remove: "Removed", insert: "Inserted" }[op.op] || "Changed";
     const change = op.op === "replace" && op.base !== undefined ? `“${short(op.base)}” → “${short(op.value)}”`

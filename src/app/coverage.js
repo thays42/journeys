@@ -9,6 +9,7 @@ import { Button, Chip, Empty, ReasonForm, Search, StatusWord, showToast } from "
 import { LayerChips } from "./use-cases.js";
 import { numbers } from "./numbers.js";
 import { RuleForm, decidesFor } from "./rules.js";
+import { ExtensionForm } from "./authoring.js";
 import { ruleMatches, ruleApplies } from "../product/status.js";
 import { ucSurfaces } from "../product/candidates.js";
 
@@ -67,7 +68,7 @@ export function coverageRows(data) {
       }
       const k = c.kind || kindOfKey(c.key);
       rows.push({
-        id: `${u.id}:${c.key}`, uc: u.id, title: u.title || u.id, key: c.key, kind: k, layer: (KIND[k] || [])[1], question: c.question || c.key,
+        id: `${u.id}:${c.key}`, uc: u.id, title: u.title || u.id, key: c.key, kind: k, layer: (KIND[k] || [])[1], question: c.question || c.key, anchor: c.anchor,
         status: c.status, decision: isObj(dec[c.key]) ? dec[c.key] : null, rule, draft: drafts.get(`${u.id}:${c.key}`) || null,
       });
     }
@@ -153,9 +154,10 @@ const askDraft = (store, rows) => {
 /** One question: checkbox, kind, question, key, status, and the actions that decide it. */
 function Row({ r, data, selected, onSelect, showUc }) {
   const store = useStore();
-  const [mode, setMode] = useState(null);   // null | "na" | "elsewhere"
+  const [mode, setMode] = useState(null);   // null | "na" | "elsewhere" | "write"
   const [other, setOther] = useState("");
   const w = store.state.writable;
+  const own = r.uc === PROJECT ? null : (data.useCases || []).find((x) => x.id === r.uc);
   const decide = (d, words) => run(() => store.decide({ useCase: ucOf(r), key: r.key, ...d }), words, store.undo).then((ok) => ok && setMode(null));
   const kept = r.decision && r.decision.decision === "open";
   const decided = r.decision && ["not-applicable", "elsewhere", "open"].includes(r.decision.decision);
@@ -172,10 +174,12 @@ function Row({ r, data, selected, onSelect, showUc }) {
       ${r.decision && r.decision.decision !== "open" && r.decision.reason ? html`<p class="ja-muted">“${r.decision.reason}”</p>` : null}
       ${r.decision && r.decision.useCase ? html`<p class="ja-muted">Answered in <a href=${href("uc", r.decision.useCase, "map")}>${((data.useCases || []).find((x) => x.id === r.decision.useCase) || {}).title || r.decision.useCase}</a></p>` : null}
       ${w && r.status === "open" && !mode ? html`<div class="ja-row ja-wrap">
+        ${own ? html`<${Button} onClick=${() => setMode("write")}>Write it myself<//>` : null}
         <${Button} variant="claude" onClick=${() => askDraft(store, [r])}>Draft an extension<//>
         <${Button} onClick=${() => setMode("na")}>Not applicable…<//>
         ${r.uc !== PROJECT ? html`<${Button} onClick=${() => setMode("elsewhere")}>Elsewhere…<//>` : null}
       </div>` : null}
+      ${mode === "write" && own ? html`<${ExtensionForm} uc=${own} file=${(data.sources || {})[own.id]} candidates=${[{ key: r.key, question: r.question, anchor: r.anchor }]} onDone=${() => setMode(null)} />` : null}
       ${mode === "na" ? html`<${ReasonForm} onSave=${(why) => decide({ decision: "not-applicable", reason: why }, "Decided: not applicable")} onCancel=${() => setMode(null)} />` : null}
       ${mode === "elsewhere" ? html`<div class="ja-lane-form">
         <select class="ja-input" aria-label="The use case that answers it" value=${other} onChange=${(ev) => setOther(ev.currentTarget.value)}>

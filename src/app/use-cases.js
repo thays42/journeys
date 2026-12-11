@@ -4,7 +4,7 @@ import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
 import { AskClaude, Button, Chip, EditField, Empty, Search, StatusWord, esc, saveAt, showToast } from "./ui.js";
-import { NewUseCaseForm, NewGoalForm, StartModel } from "./authoring.js";
+import { DeleteGoal, LoosePersonas, NewUseCaseForm, NewGoalForm, StartModel } from "./authoring.js";
 import { mainOf } from "./numbers.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
@@ -229,7 +229,7 @@ function EmptyGoal({ goal, title }) {
   };
   return html`<div class="ja-empty ja-empty-open">
     <p>Nothing serves this goal yet.${store.state.writable ? " Write the first use case, or Claude can propose some." : ""}</p>
-    ${store.state.writable ? html`<${NewUseCase} goal=${goal} title=${title} /><${Button} variant="claude" onClick=${propose}>Propose use cases<//>` : null}
+    ${store.state.writable ? html`<${NewUseCase} goal=${goal} title=${title} /><${Button} variant="claude" onClick=${propose}>Propose use cases<//><${DeleteGoal} goal=${goal} title=${title} />` : null}
   </div>`;
 }
 
@@ -281,7 +281,8 @@ function ByGoal({ data, rows, fresh, filtering, onlyGoal }) {
       <//>`)}
     <//>`;
   })}
-  ${loose.length ? html`<${Section} level=${2} title="No goal"><${Table} rows=${loose} fresh=${fresh} /><//>` : null}`;
+  ${loose.length ? html`<${Section} level=${2} title="No goal"><${Table} rows=${loose} fresh=${fresh} /><//>` : null}
+  ${filtering || onlyGoal ? null : html`<${LoosePersonas} keys=${Object.keys(isObj(p.personas) ? p.personas : {}).filter((k) => ![...holders.values()].some((h) => h.personas.includes(k)))} />`}`;
 }
 
 function ByArea({ data, rows, fresh }) {

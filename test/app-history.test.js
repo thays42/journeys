@@ -69,3 +69,20 @@ test("a refused undo shows the reason and offers Ask Claude to undo it", { skip 
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });
+
+test("History names a use case that was created and one that was deleted", { skip }, async () => {
+  const t = await startApp(browser);
+  try {
+    const value = { id: "uc-new-01", title: "Find my car", steps: [{ action: "Open the map." }] };
+    const made = await post(t, "/__edit__", { edit: { op: "create-file", file: "use-cases/uc-new-01.json", value } });
+    assert.equal(made.ok, true, JSON.stringify(made));
+    const gone = await post(t, "/__edit__", { edit: { op: "delete-file", file: "use-cases/uc-new-01.json", base: value } });
+    assert.equal(gone.ok, true, JSON.stringify(gone));
+    await t.page.goto(t.url + "#/history");
+    const entries = t.page.locator("[data-history]");
+    await entries.first().waitFor();
+    assert.match(await entries.nth(0).innerText(), /Deleted the use case[\s\S]*Find my car/);
+    assert.match(await entries.nth(1).innerText(), /Created the use case[\s\S]*Find my car/);
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});

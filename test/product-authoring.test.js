@@ -91,3 +91,65 @@ test("POST /__edit__ with create-file writes the file and History; Undo removes 
     await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });
+
+// ---- deleting: a use case, a goal, a persona, an extension
+
+test("delete-file removes a use case the owner names as they saw it; Undo brings the file back", () => {
+  const fs = { ...files(), [N]: { $schema: "x", ...sketch() } };
+  const r = applyEdit(fs, { op: "delete-file", file: N, base: sketch() });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(N in r.files, false);
+  const u = undoEntry(r.files, r.entry);
+  assert.equal(u.ok, true, JSON.stringify(u));
+  assert.equal(u.files[N].title, "Save a book");
+});
+
+test("delete-file is refused for project.json and with no base; a use case that changed since is a conflict", () => {
+  const fs = { ...files(), [N]: sketch() };
+  assert.equal(typeof applyEdit(fs, { op: "delete-file", file: "project.json", base: project() }).error, "string");
+  assert.equal(typeof applyEdit(fs, { op: "delete-file", file: N }).error, "string");
+  const c = applyEdit(fs, { op: "delete-file", file: N, base: sketch({ title: "Save a film" }) });
+  assert.equal(c.ok, false);
+  assert.equal(c.conflict.current.title, "Save a book");
+});
+
+test("deleting a use case another one includes is refused, and says which", () => {
+  const fs = { ...files(), [N]: sketch({ steps: [{ action: "Tap +." }, { include: "uc-a-01" }] }) };
+  const r = applyEdit(fs, { op: "delete-file", file: A, base: ucA() });
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" "), /uc-books-01.*include uc-a-01 unknown/);
+});
+
+test("removing a goal a use case serves is refused; a goal nothing serves goes", () => {
+  const fs = { ...files(), [N]: sketch() };
+  const r = applyEdit(fs, { op: "remove", file: "project.json", path: "/goals/read", base: project().goals.read });
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" "), /uc-books-01: goal read unknown/);
+  const ok = applyEdit(files(), { op: "remove", file: "project.json", path: "/goals/read", base: project().goals.read });
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+});
+
+test("removing a persona a goal names is refused; a persona nothing names goes", () => {
+  const p = { ...project(), personas: { sam: { label: "Sam" }, kim: { label: "Kim" } } };
+  const fs = { "project.json": p };
+  const r = applyEdit(fs, { op: "remove", file: "project.json", path: "/personas/sam", base: p.personas.sam });
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" "), /goal read: persona sam unknown/);
+  const ok = applyEdit(fs, { op: "remove", file: "project.json", path: "/personas/kim", base: p.personas.kim });
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+});
+
+test("an extension is removed whole, and its start and its end are replaced; a start that is no step is refused", () => {
+  const fs = files();
+  const x = fs[A].extensions[0];
+  const del = applyEdit(fs, { op: "remove", file: A, path: "/extensions/@x", base: { ...x, steps: [{ id: "x.1", ...x.steps[0] }] } });
+  assert.equal(del.ok, true, JSON.stringify(del));
+  assert.deepEqual(del.files[A].extensions, []);
+  const at = applyEdit(fs, { op: "replace", file: A, path: "/extensions/@x/at", base: "pick", value: "open" });
+  assert.equal(at.ok, true, JSON.stringify(at));
+  const end = applyEdit(fs, { op: "replace", file: A, path: "/extensions/@x/end", base: { rejoin: "send" }, value: { outcome: "failure" } });
+  assert.equal(end.ok, true, JSON.stringify(end));
+  const bad = applyEdit(fs, { op: "replace", file: A, path: "/extensions/@x/at", base: "pick", value: "nowhere" });
+  assert.equal(bad.ok, false);
+  assert.match(bad.refused.join(" "), /nowhere/);
+});

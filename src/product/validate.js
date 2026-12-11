@@ -74,6 +74,8 @@ function checkProduct(project, useCases) {
     for (const st of (Array.isArray(e.steps) ? e.steps : []).filter(isObj)) for (const x of unknownLimits(m, st)) errors.push(`project ${e.id} ${st.id || ""}`.trim() + `: ${x}`);
   for (const [k, dec] of Object.entries((isObj(project) && project.decisions) || {}))
     if (noReason(dec)) errors.push(`project: decision ${k} is not-applicable with no reason`);
+  for (const [g, gd] of Object.entries(m.goals))
+    for (const x of (isObj(gd) && Array.isArray(gd.personas) ? gd.personas : [])) if (!(x in m.personas)) errors.push(`project: goal ${g}: persona ${x} unknown`);
   for (const [rid, r] of Object.entries(m.rules)) {
     const ap = r.appliesTo || {};
     for (const x of ap.useCases || []) if (!ids.has(x)) errors.push(`project: rule ${rid} appliesTo use case ${x} unknown`);

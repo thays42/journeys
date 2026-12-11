@@ -7,7 +7,7 @@ import { href } from "./router.js";
 import { AskClaude, Button, Chip, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { LayerChips, areaOf, areaLabel, personaLabel, personasOf } from "./use-cases.js";
-import { AddStep, ExtensionForm, StepScreen, StepTools } from "./authoring.js";
+import { AddStep, DeleteUseCase, ExtensionEdit, ExtensionForm, ExtensionTools, GoalPick, StepDetails, StepTools } from "./authoring.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const SHOWN = new Set(["id", "title", "goal", "personas", "status", "level", "group", "trigger", "outcome", "steps", "extensions", "decisions"]);
@@ -65,7 +65,7 @@ function StepMeta({ data, st, prevActor }) {
 function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-steps", actor }) {
   const store = useStore();
   const [adding, setAdding] = useState(undefined);   // the id the add box sits after (null: first); undefined: closed
-  const [screenOf, setScreenOf] = useState(null);     // the id of the step whose screen select is open
+  const [detailsOf, setDetailsOf] = useState(null);   // the id of the step whose details are open
   const ids = steps.map((st, i) => stepId(st, i, prefix));
   let prev = null;
   const box = (after, i) => html`<${AddStep} key="add" file=${file} list=${list} ids=${ids} after=${after} prefix=${prefix}
@@ -76,9 +76,9 @@ function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-step
       const id = ids[i];
       const full = { ...st, id };
       const el = html`<${Step} key=${id} data=${data} file=${file} st=${full} n=${numOf(id)} path=${`${list}/@${esc(id)}`} prevActor=${prev}
-        screenPick=${screenOf === id ? html`<${StepScreen} file=${file} path=${`${list}/@${esc(id)}`} value=${st.screen} n=${numOf(id)} onDone=${() => setScreenOf(null)} />` : null}
+        details=${detailsOf === id ? html`<${StepDetails} file=${file} path=${`${list}/@${esc(id)}`} st=${st} n=${numOf(id)} onDone=${() => setDetailsOf(null)} />` : null}
         tools=${html`<${StepTools} file=${file} list=${list} ids=${ids} i=${i} n=${numOf(id)} step=${full} onAdd=${() => setAdding(id)}
-          onScreen=${st.include ? null : () => setScreenOf(screenOf === id ? null : id)} />`} />`;
+          onDetails=${st.include ? null : () => setDetailsOf(detailsOf === id ? null : id)} />`} />`;
       prev = st.actor || prev;
       return adding === id ? [el, box(id, i)] : el;
     })}
@@ -88,7 +88,7 @@ function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-step
 }
 
 /** One step: its number, action and response (each edited in place), its facts and its controls. */
-function Step({ data, file, st, n, path, prevActor, tools, screenPick }) {
+function Step({ data, file, st, n, path, prevActor, tools, details }) {
   const store = useStore();
   const inc = st.include;
   return html`<li class="ja-step" id=${`step-${st.id}`}>
@@ -102,7 +102,7 @@ function Step({ data, file, st, n, path, prevActor, tools, screenPick }) {
       ${!inc || st.response ? html`<div class="ja-step-response"><${EditField} value=${st.response} file=${file} path=${`${path}/response`} label=${`Step ${n} response`}
         onSave=${saveAt(store, file, `${path}/response`)} placeholder="No response written" /></div>` : null}
       <${StepMeta} data=${data} st=${st} prevActor=${prevActor} />
-      ${screenPick}
+      ${details}
       ${st.note ? html`<div class="ja-muted ja-step-note">${st.note}</div>` : null}
     </div>
     ${tools}
@@ -149,16 +149,19 @@ function Extension({ data, uc, file, nums, e }) {
   if (isObj(e.start) && e.start.conditions) facts.push(`assumes ${brief(e.start.conditions)}`);
   if (Array.isArray(e.answers) && e.answers.length) facts.push(`answers ${e.answers.join(", ")}`);
   if (e.status) facts.push(e.status);
+  const [editing, setEditing] = useState(false);
   return html`<li class="ja-ext" id=${`ext-${e.id}`}>
     <div class="ja-ext-head">
       <span class="ja-ext-n">${label}</span>
       <span class="ja-ext-when"><${EditField} value=${e.when} file=${file} path=${`${path}/when`} label=${`Extension ${label} when`}
         onSave=${saveAt(store, file, `${path}/when`)} placeholder="No condition written" /></span>
       <span class="ja-ext-id">${e.id}</span>
+      <${ExtensionTools} uc=${uc} file=${file} e=${e} label=${label} onEdit=${() => setEditing(!editing)} />
     </div>
     ${facts.length ? html`<div class="ja-step-meta">${facts.join(" · ")}</div>` : null}
     <${StepList} data=${data} file=${file} steps=${extStepsOf(e)} list=${`${path}/steps`} prefix=${`${e.id}.`} numOf=${(id) => nums.step.get(id) || id} cls="ja-steps ja-ext-steps" />
     <div class="ja-ext-end"><span class="ja-cap">End</span> <${ExtEnd} data=${data} uc=${uc} nums=${nums} e=${e} /></div>
+    ${editing ? html`<${ExtensionEdit} uc=${uc} file=${file} e=${e} label=${label} onDone=${() => setEditing(false)} />` : null}
   </li>`;
 }
 
@@ -214,10 +217,14 @@ function Facts({ data, uc }) {
   const d = ((data.derived || {}).useCases || {})[uc.id] || {};
   const open = (d.candidates || []).filter((c) => c.status === "open").length;
   const area = areaOf(uc);
+  const [moving, setMoving] = useState(false);
+  const file = (data.sources || {})[uc.id];
+  const move = store.state.writable && !moving ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the goal" title="Change the goal" onClick=${() => setMoving(true)}>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null;
   return html`<dl class="ja-facts">
-    ${uc.level === "subfunction" ? html`<div><dt>Level</dt><dd>Sub-function, included by other use cases</dd></div>` : html`<div><dt>Goal</dt><dd>${g
+    ${uc.level === "subfunction" ? html`<div><dt>Level</dt><dd>Sub-function, included by other use cases</dd></div>` : html`<div><dt>Goal</dt><dd>${moving ? html`<${GoalPick} uc=${uc} file=${file} onDone=${() => setMoving(false)} />` : html`${g
       ? html`<${EditField} value=${g.title} file=${pf} path=${`/goals/${esc(uc.goal)}/title`} label=${`Goal ${uc.goal}`} onSave=${saveAt(store, pf, `/goals/${esc(uc.goal)}/title`)} placeholder=${uc.goal} />`
-      : html`<span class="ja-muted">${uc.goal || "None"}</span>`}</dd></div>`}
+      : html`<span class="ja-muted">${uc.goal || "None"}</span>`}${move}`}</dd></div>`}
     <div><dt>${ps.length === 1 ? "Persona" : "Personas"}</dt><dd class="ja-row">${ps.length ? ps.map((k) => isObj(p.personas) && isObj(p.personas[k])
       ? html`<${EditField} key=${k} value=${p.personas[k].label} file=${pf} path=${`/personas/${esc(k)}/label`} label=${`Persona ${k}`} onSave=${saveAt(store, pf, `/personas/${esc(k)}/label`)} placeholder=${k} />`
       : html`<span key=${k}>${personaLabel(p, k)}</span>`) : html`<span class="ja-muted">None</span>`}</dd></div>
@@ -274,5 +281,7 @@ export function Definition({ useCase: uc }) {
         placeholder="A question, or a change you want drafted (a new extension, steps to reorder)" />
       <${RequestList} requests=${requests} />
     <//>` : null}
+
+    ${store.state.writable ? html`<${Part} title="Delete" cls="ja-delete-part"><${DeleteUseCase} uc=${uc} file=${file} /><//>` : null}
   </div>`;
 }

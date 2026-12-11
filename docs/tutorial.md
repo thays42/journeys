@@ -136,12 +136,31 @@ $J init --name "Reading list"
 Type who uses the product, what they want, a use case title and the steps, one per line. Then click **Create**.
 The explorer writes the persona, the goal and the use case file, and opens the use case.
 
-In **Definition**, each step has controls on its right: move up, move down, set its screen, add a step after it, and delete it.
+In **Definition**, each step has controls on its right: move up, move down, details, add a step after it, and delete it.
 The pencil edits any text. On the Use cases page, **New use case** and **New goal** add more.
 A step that an extension starts at cannot be deleted; the explorer names the extension.
 
+**Details** opens four fields under the step, and each saves as you set it:
+
+- **Who acts:** a persona, an actor, or the product itself.
+- **Screen:** one of the declared screens.
+- **Enters:** the fields the person types or picks, with commas.
+- **Changes:** an object and the state it goes from and to.
+
+The model reads these to ask its questions. A step that enters a title makes the model ask what happens when the title is empty.
+
 **Add extension**, under Extensions, writes what else can happen at a step: the step, when it happens, its steps and how it ends.
-On the **Map**, an open branch has **Write it myself**, which opens the same form and answers that branch.
+An open branch has **Write it myself** in the **Map**, in **Coverage** and in the **Inbox**. It opens the same form and answers that branch.
+Each written extension has two controls beside its id: one changes the step it starts at and how it ends, the other deletes it.
+
+**To delete or move things:**
+
+- **A use case:** *Delete this use case…* is at the bottom of Definition. It asks once more, then removes the file.
+- **A use case's goal:** the arrows beside the goal in Definition move the use case to another goal.
+- **A goal:** *Delete goal* shows on a goal that no use case serves.
+- **A persona:** a persona that holds no goal is listed at the bottom of the Use cases page, with *Delete persona*.
+
+Each of these has Undo in its toast and in History. If something still points to what you delete, the explorer refuses and names it.
 **Screens**, **Objects** and **Conditions** are in the rail and say *add* while they are empty. Add a screen there, then set it on a step.
 
 The rest of this part edits the files, so that you see what they hold. Stop the server with Ctrl+C.

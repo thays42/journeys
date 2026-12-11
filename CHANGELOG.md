@@ -27,7 +27,12 @@ The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
 - **New use case** writes a sketch from a title and one step per line; asking Claude is still offered beside it. **New goal** adds a goal and, if needed, its persona.
 - In Definition, each step of the main scenario and of an extension can move up or down, take a new step after it, or be deleted. A step that an extension starts at or rejoins is not deleted, and the message names the extension.
 - **Add extension** in Definition writes an extension by hand: the step it starts at, when, its steps and how it ends. **Write it myself** on an open branch in the Map opens the same form, starting from the question, and the saved extension answers that branch.
-- A step's screen can be set from the declared screens.
+- A step's **details** set who acts, its screen, what is entered and the object states it changes. Each saves as it is set.
+- A written extension can change the step it starts at and how it ends, and can be deleted.
+- **Write it myself** is also on open questions in Coverage and on a use case's open branches in the Inbox, where the form asks which question.
+- A use case can move to another goal, and can be deleted from Definition (the button asks once more). A goal nothing serves has **Delete goal**; personas that hold no goal are listed on the Use cases page with **Delete persona**. A removal that something still points to is refused, and the message names it.
+- History says "Created the use case" and "Deleted the use case", with its title.
+- `validate` reports a goal that names an unknown persona.
 - On a served page, the Screens, Objects and Conditions lenses stay in the rail while empty and say "add". The built file still hides empty lenses.
 - `validate` prints "1 use case", not "1 use cases".
 

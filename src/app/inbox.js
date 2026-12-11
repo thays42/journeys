@@ -4,7 +4,7 @@ import { html, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
 import { AskClaude, Button, Chip, Empty, ReasonForm, showToast } from "./ui.js";
-import { StartModel } from "./authoring.js";
+import { ExtensionForm, StartModel } from "./authoring.js";
 import { DraftBox } from "./walkthrough.js";
 import { RuleForm } from "./rules.js";
 import { productQuestion } from "./coverage.js";
@@ -58,6 +58,9 @@ function Branches({ data, it, title, tail }) {
   const store = useStore();
   const w = store.state.writable;
   const qs = questionsOf(data, it);
+  const [writing, setWriting] = useState(false);
+  const uc = it.useCase ? (data.useCases || []).find((u) => u.id === it.useCase) : null;
+  const cands = uc ? ((((data.derived || {}).useCases || {})[uc.id] || {}).candidates || []).filter((c) => it.keys.includes(c.key)).map((c) => ({ key: c.key, question: c.question || c.key, anchor: c.anchor })) : [];
   return html`
     <div class="ja-inbox-detail">${qs.slice(0, 6).map(([k, q, why], i) => html`${i ? " · " : ""}<span title=${k}>${q}${why !== undefined ? html` <span class="ja-muted">(Claude's draft was rejected${why ? `: ${why}` : ""})</span>` : null}</span>`)}${qs.length > 6 ? ` · ${qs.length - 6} more` : ""}
       ${it.keptOpen ? html` <span class="ja-muted">· ${it.keptOpen} kept open by you, not counted</span>` : null}</div>
@@ -65,8 +68,10 @@ function Branches({ data, it, title, tail }) {
       <a class="ja-btn ja-btn-primary" href=${href("coverage", null, null, it.useCase ? { uc: it.useCase } : { q: "decision:open uc:project" })}>Decide in Coverage</a>
       ${w ? html`<${Button} variant="claude" onClick=${() => ask(store, "draft-extension", it.useCase ? { useCase: it.useCase, candidates: it.keys } : { candidates: it.keys.map((k) => `${PROJECT}:${k}`) },
         `Draft extensions for ${plural(it.keys.length, "open branch", "open branches")} in ${title}`)}>Ask Claude to draft them<//>` : null}
+      ${w && cands.length && !writing ? html`<${Button} onClick=${() => setWriting(true)}>Write it myself<//>` : null}
       ${tail}
-    </div>`;
+    </div>
+    ${writing && uc ? html`<div class="ja-inbox-form"><${ExtensionForm} uc=${uc} file=${(data.sources || {})[uc.id]} candidates=${cands} onDone=${() => setWriting(false)} /></div>` : null}`;
 }
 
 function KeyRow({ data, it, tail }) {

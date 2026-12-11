@@ -489,7 +489,8 @@ Each direct edit is recorded in `history.jsonl` with its old value, so it can be
 
 **Changed outside Journeys.** `serve` keeps the hash of each model file as it last wrote or saw it (`.serve-state.json`). On start and on each change it compares: a file that differs and that serve did not write is an item; when many files change at once (a pull, a branch switch), it is one item, "The model changed in git (N files)". There is nothing to undo; git holds the history.
 
-Removed directly: anything nothing refers to. If something refers to it, the removal is refused with the list of references and a button that asks Claude to remove it and update them. Reordering steps and removing a use case go to Claude.
+Written directly: a use case as a sketch (a title and one action per line), steps (add, move, delete), an extension (the step, when, its steps, how it ends; later its start and its end), and a step's details (who acts, its screen, what is entered, the object states it changes). A use case's goal is changed directly.
+Removed directly: anything nothing refers to, including an extension, a use case (the page asks once more), a goal no use case serves and a persona that holds no goal. If something refers to it, the removal is refused and the message names what refers to it.
 
 ### What goes to Claude
 
