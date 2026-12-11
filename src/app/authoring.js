@@ -395,16 +395,23 @@ export function ExtensionEdit({ uc, file, e, label, onDone }) {
   const [at, setAt] = useState(at0);
   const [end, setEnd] = useState(end0);
   const [endText, setEndText] = useState((isObj(e.end) && e.end.text) || "");
+  const mode0 = e.mode || "instead", on0 = e.on || "";
+  const [mode, setMode] = useState(mode0);
+  const [on, setOn] = useState(on0);
+  const conds = Object.entries(isObj((store.state.data.project || {}).conditions) ? store.state.data.project.conditions : {})
+    .flatMap(([c, cd]) => (isObj(cd) && Array.isArray(cd.values) && cd.values.length ? cd.values.map((v) => [`condition:${c}=${v}`, `${cd.label || c}: ${v}`]) : [[`condition:${c}`, (isObj(cd) && cd.label) || c]]));
   const [busy, setBusy] = useState(false);
   const [uid] = useState(() => `ja-xe${Math.random().toString(36).slice(2, 8)}`);
   const outcome = end === "success" || end === "failure";
-  const changed = at !== at0 || end !== end0 || (outcome && endText.trim() !== ((isObj(e.end) && e.end.text) || ""));
+  const changed = at !== at0 || end !== end0 || mode !== mode0 || on !== on0 || (outcome && endText.trim() !== ((isObj(e.end) && e.end.text) || ""));
   const save = async () => {
     if (!changed || busy) return;
     setBusy(true);
     try {
       const base = withStepIds(e);
       const value = { ...base, ...(at !== "keep" ? { at } : {}), ...(end !== "keep" ? { end: endOf(end, endText) } : {}) };
+      if (mode !== mode0) { if (mode === "instead") delete value.mode; else value.mode = mode; }
+      if (on !== on0) { if (on) value.on = on; else delete value.on; }
       const r = await store.edit({ op: "replace", file, path: `/extensions/@${esc(e.id)}`, base, value });
       const data = await store.reload();
       if (r.ok) {
@@ -428,6 +435,19 @@ export function ExtensionEdit({ uc, file, e, label, onDone }) {
     </select>
     ${outcome ? html`<label class="ja-field-cap" for=${`${uid}-text`}>What the person is left with (optional)</label>
       <input id=${`${uid}-text`} class="ja-input" value=${endText} onInput=${(ev) => setEndText(ev.currentTarget.value)} />` : null}
+    <label class="ja-field-cap" for=${`${uid}-mode`}>How it runs</label>
+    <select id=${`${uid}-mode`} class="ja-input" value=${mode} onChange=${(ev) => setMode(ev.currentTarget.value)}>
+      <option value="instead">Instead of the step</option>
+      <option value="after">After the step</option>
+      <option value="alter">The step happens, but differently</option>
+    </select>
+    <label class="ja-field-cap" for=${`${uid}-on`}>Under the condition</label>
+    <select id=${`${uid}-on`} class="ja-input" value=${on} onChange=${(ev) => setOn(ev.currentTarget.value)}>
+      <option value="">None: it can happen at any time</option>
+      ${conds.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+      ${on0 && !conds.some(([k]) => k === on0) ? html`<option value=${on0}>${on0}</option>` : null}
+    </select>
+    ${conds.length ? null : html`<span class="ja-saves">No condition is declared yet. <a href=${href("conditions")}>Add one in Conditions</a></span>`}
     <div class="ja-row"><${Button} variant="primary" disabled=${!changed || busy} onClick=${save}>Save<//>
       <${Button} variant="quiet" onClick=${onDone}>Cancel<//>
       <span class="ja-saves">Saves to .journeys/${file || ""}</span></div>
@@ -469,7 +489,7 @@ const stateNames = (o) => (isObj(o) && isObj(o.states) ? Object.keys(o.states) :
  * These are what the model reads to ask its questions (another person acts, an object is already in another state).
  * path: the step's JSON Pointer; st: the step as the file holds it; n: its number.
  */
-export function StepDetails({ file, path, st, n, onDone }) {
+export function StepDetails({ file, path, st, n, useCase, onDone }) {
   const store = useStore();
   const p = store.state.data.project || {};
   const personas = isObj(p.personas) ? p.personas : {}, actors = isObj(p.actors) ? p.actors : {};
@@ -508,6 +528,35 @@ export function StepDetails({ file, path, st, n, onDone }) {
     save("transitions", rest.length ? rest : undefined, `Step ${n} no longer changes ${objWord(trs[i].object)}`);
   };
   const states = stateNames(objects[obj]);
+
+  // ---- more: the screen's state, where the step leaves, a role, actors used, limits checked, other views, an include
+  const limits = isObj(p.limits) ? p.limits : {};
+  const roles = [...new Set(Object.values(personas).flatMap((d) => (isObj(d) && Array.isArray(d.roles) ? d.roles : [])))];
+  const scrStates = (sc) => Object.entries(isObj(p.screens) && isObj(p.screens[sc]) && isObj(p.screens[sc].states) ? p.screens[sc].states : {}).map(([k, v]) => [k, (isObj(v) && v.label) || k]);
+  const ends = isObj(st.ends) ? st.ends : {};
+  const uses = Array.isArray(st.uses) ? st.uses : [];
+  const checks = Array.isArray(st.checks) ? st.checks : [];
+  const views = (Array.isArray(st.views) ? st.views : []).filter(isObj);
+  const others = (store.state.data.useCases || []).filter((u) => u.id !== useCase);
+  const [more, setMore] = useState(Boolean(st.screenState || st.ends || st.requires || uses.length || checks.some((c) => typeof c === "string") || views.length || st.include));
+  const [viewer, setViewer] = useState("");
+  const [vScreen, setVScreen] = useState("");
+  const stateWord = (sc, k) => (scrStates(sc).find(([x]) => x === k) || [k, k])[1];
+  const setState = (k) => { if ((k || undefined) !== st.screenState) save("screenState", k || undefined, k ? `Step ${n} shows ${st.screen}: ${stateWord(st.screen, k)}` : `Step ${n} shows ${st.screen} in its default state`); };
+  const setEnds = (next, done) => save("ends", Object.keys(next).length ? next : undefined, done);
+  const setEndScreen = (k) => { if ((k || undefined) !== ends.screen) setEnds(k ? { screen: k } : {}, k ? `Step ${n} leaves the person on ${k}` : `Step ${n} leaves the person where they were`); };
+  const setEndState = (k) => { if ((k || undefined) !== ends.screenState) { const { screenState: _, ...rest } = ends; setEnds(k ? { ...rest, screenState: k } : rest, k ? `Step ${n} leaves the person on ${ends.screen || st.screen}: ${stateWord(ends.screen || st.screen, k)}` : `Step ${n} leaves the screen in its default state`); } };
+  const setRole = (r) => { if ((r || undefined) !== st.requires) save("requires", r || undefined, r ? `Step ${n} needs the role ${r}` : `Step ${n} needs no role`); };
+  const toggle = (key, list, k, on, yes, no) => { const next = on ? [...list, k] : list.filter((x) => x !== k); save(key, next.length ? next : undefined, on ? yes : no); };
+  const addView = async () => {
+    if (!viewer || !vScreen) return;
+    if (await save("views", [...(Array.isArray(st.views) ? st.views : []), { viewer, screen: vScreen }], `${whoWord(viewer)} sees ${vScreen} at step ${n}`)) { setViewer(""); setVScreen(""); }
+  };
+  const removeView = (v) => { const rest = (st.views || []).filter((x) => x !== v); save("views", rest.length ? rest : undefined, `${whoWord(v.viewer)} no longer sees a screen at step ${n}`); };
+  const ucTitle = (id) => ((store.state.data.useCases || []).find((u) => u.id === id) || {}).title || id;
+  const setInclude = (id) => { if ((id || undefined) !== st.include) save("include", id || undefined, id ? `Step ${n} stands for ${ucTitle(id)}` : `Step ${n} stands for no other use case`); };
+  const endScreen = ends.screen || st.screen;
+
   return html`<div class="ja-author ja-step-details" role="group" aria-label=${`Details of step ${n}`} onKeyDown=${(e) => { if (e.key === "Escape") onDone(); }}>
     <div class="ja-detail-grid">
       <label class="ja-field-cap" for=${`${uid}-who`}>Who acts</label>
@@ -552,7 +601,63 @@ export function StepDetails({ file, path, st, n, onDone }) {
         </div>` : html`<span class="ja-saves">No object is declared yet. <a href=${href("objects")}>Add one in Objects</a></span>`}
       </div>
     </div>
+    ${more ? html`<div class="ja-detail-grid ja-detail-more">
+      ${st.screen && scrStates(st.screen).length ? html`<label class="ja-field-cap" for=${`${uid}-ss`}>Screen state</label>
+        <select id=${`${uid}-ss`} class="ja-input" aria-label=${`Screen state of step ${n}`} value=${st.screenState || ""} onChange=${(e) => setState(e.currentTarget.value)}>
+          <option value="">Its default state</option>
+          ${scrStates(st.screen).map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+        </select>` : null}
+      <label class="ja-field-cap" for=${`${uid}-ends`}>Leaves on</label>
+      <div class="ja-row ja-wrap"><select id=${`${uid}-ends`} class="ja-input" aria-label=${`Where step ${n} leaves the person`} value=${ends.screen || ""} onChange=${(e) => setEndScreen(e.currentTarget.value)}>
+          <option value="">The screen it happens on</option>
+          ${screens.map((k) => html`<option key=${k} value=${k}>${k}</option>`)}
+          ${ends.screen && !screens.includes(ends.screen) ? html`<option value=${ends.screen}>${ends.screen} (not declared)</option>` : null}
+        </select>
+        ${endScreen && scrStates(endScreen).length ? html`<select class="ja-input" aria-label=${`State of the screen step ${n} leaves the person on`} value=${ends.screenState || ""} onChange=${(e) => setEndState(e.currentTarget.value)}>
+          <option value="">${ends.screen ? "Its default state" : "In the same state"}</option>
+          ${scrStates(endScreen).map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+        </select>` : null}</div>
+      <label class="ja-field-cap" for=${`${uid}-role`}>Needs the role</label>
+      <div><select id=${`${uid}-role`} class="ja-input" aria-label=${`Role step ${n} needs`} value=${st.requires || ""} onChange=${(e) => setRole(e.currentTarget.value)}>
+          <option value="">None: anyone may do it</option>
+          ${roles.map((r) => html`<option key=${r} value=${r}>${r}</option>`)}
+          ${st.requires && !roles.includes(st.requires) ? html`<option value=${st.requires}>${st.requires}</option>` : null}
+        </select>
+        ${roles.length ? null : html`<span class="ja-saves">No persona has a role yet. <a href=${href("people")}>Add one in People</a></span>`}</div>
+      <span class="ja-field-cap">Depends on</span>
+      <div class="ja-detail-checks">${Object.keys(actors).length ? Object.keys(actors).map((k) => html`<label key=${k} class="ja-check"><input type="checkbox" aria-label=${`Step ${n} uses ${whoWord(k)}`} checked=${uses.includes(k)}
+          onChange=${(e) => toggle("uses", uses, k, e.currentTarget.checked, `Step ${n} uses ${whoWord(k)}`, `Step ${n} no longer uses ${whoWord(k)}`)} /> ${whoWord(k)}</label>`)
+        : html`<span class="ja-saves">No actor is declared yet. <a href=${href("people")}>Add one in People</a></span>`}</div>
+      <span class="ja-field-cap">Checks the limit</span>
+      <div class="ja-detail-checks">${Object.keys(limits).length ? Object.keys(limits).map((k) => html`<label key=${k} class="ja-check"><input type="checkbox" aria-label=${`Step ${n} checks ${labelOf(limits, k)}`} checked=${checks.includes(k)}
+          onChange=${(e) => toggle("checks", checks, k, e.currentTarget.checked, `Step ${n} checks ${labelOf(limits, k)}`, `Step ${n} no longer checks ${labelOf(limits, k)}`)} /> ${labelOf(limits, k)}</label>`)
+        : html`<span class="ja-saves">No limit is declared yet. <a href=${href("conditions")}>Add one in Conditions</a></span>`}</div>
+      <span class="ja-field-cap">Others see</span>
+      <div class="ja-detail-changes">
+        ${views.map((v, i) => { const words = `${whoWord(v.viewer)} sees ${v.screen || "a screen"}${v.screenState ? `: ${v.screenState}` : ""}`; return html`<div key=${i} class="ja-row"><span class="ja-meta-tr">${words}</span>
+          <button type="button" class="ja-pen" aria-label=${`Remove the view ${words}`} title="Remove this view" onClick=${() => removeView(v)}><${Icon} d="M6 6l12 12M18 6L6 18" /></button></div>`; })}
+        ${screens.length ? html`<div class="ja-row ja-wrap">
+          <select class="ja-input" aria-label="Who else sees a screen" value=${viewer} onChange=${(e) => setViewer(e.currentTarget.value)}>
+            <option value="">Someone else…</option>
+            ${who.filter(([k]) => k !== "system").map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+          </select>
+          <span>sees</span>
+          <select class="ja-input" aria-label="The screen they see" value=${vScreen} onChange=${(e) => setVScreen(e.currentTarget.value)}>
+            <option value="">A screen…</option>
+            ${screens.map((k) => html`<option key=${k} value=${k}>${k}</option>`)}
+          </select>
+          <${Button} disabled=${!viewer || !vScreen} onClick=${addView}>Add view<//>
+        </div>` : html`<span class="ja-saves">Declare a screen first. <a href=${href("screens")}>Add one in Screens</a></span>`}
+      </div>
+      <label class="ja-field-cap" for=${`${uid}-inc`}>Stands for</label>
+      <div><select id=${`${uid}-inc`} class="ja-input" aria-label=${`Use case step ${n} stands for`} value=${st.include || ""} onChange=${(e) => setInclude(e.currentTarget.value)}>
+          <option value="">Nothing: it is a step of its own</option>
+          ${others.map((u) => html`<option key=${u.id} value=${u.id}>${u.title || u.id}</option>`)}
+        </select>
+        <span class="ja-saves">A step can stand for a whole other use case, such as signing in.</span></div>
+    </div>` : null}
     <div class="ja-row"><${Button} variant="quiet" keys="Esc" onClick=${onDone}>Done<//>
+      <${Button} variant="quiet" aria-expanded=${more} onClick=${() => setMore(!more)}>${more ? "Fewer details" : "More details"}<//>
       <span class="ja-saves">Each change saves to .journeys/${file || ""}</span></div>
   </div>`;
 }
@@ -661,3 +766,41 @@ export function LoosePersonas({ keys }) {
     <p class="ja-muted">New goal gives one of them a goal.</p>
   </section>`;
 }
+
+// ---- deleting anything the model declares
+
+/** Why a removal was refused, in the owner's words: the use cases (by title) and goals that still name the thing. */
+export function usedBy(data, refused) {
+  const titles = new Map((data.useCases || []).map((u) => [u.id, u.title || u.id]));
+  const goals = ((data.project || {}).goals) || {};
+  const ucs = pointers(refused).filter((id) => titles.has(id)).map((id) => titles.get(id));
+  const theirs = [...new Set(refused.map((x) => (/^project: goal ([^:]+): persona /.exec(x) || [])[1]).filter(Boolean))].map((g) => (isObj(goals[g]) && goals[g].title) || g);
+  const parts = [];
+  if (ucs.length) parts.push(`${ucs.join(", ")} still ${ucs.length === 1 ? "uses" : "use"} it`);
+  if (theirs.length) parts.push(`the goal${theirs.length === 1 ? "" : "s"} ${theirs.map((g) => `"${g}"`).join(", ")} ${theirs.length === 1 ? "is" : "are"} theirs`);
+  if (!parts.length) return `Not deleted: ${String(refused[0] || "something still names it").replace(/^project: /, "")}`;
+  return `Not deleted: ${parts.join("; ")}. Change ${ucs.length + theirs.length === 1 ? "it" : "them"} first.`;
+}
+
+/**
+ * A button that removes one thing from a file (project.json unless `file` says otherwise). A removal that something
+ * still points to is refused, and the toast names what points to it.
+ * path: its JSON Pointer; base: its value now; name: the button's full name; done: the toast; after(): runs once it is gone.
+ */
+export function DeleteButton({ file, path, base, name, done, after, children = "Delete", variant = "quiet", icon = false }) {
+  const store = useStore();
+  if (!store.state.writable) return null;
+  const go = async () => {
+    const data = store.state.data;
+    try {
+      const r = await store.edit({ op: "remove", file: file || data.sources.project, path, base });
+      if (r.ok) { showToast({ text: done, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null }); if (after) after(); }
+      else showToast({ text: r.refused ? usedBy(data, r.refused) : `Not deleted: ${why(r)}` });
+    } catch (e) { showToast({ text: `Not deleted: ${e.message}` }); }
+  };
+  if (icon) return html`<button type="button" class="ja-pen" aria-label=${name} title=${name} onClick=${go}><${Icon} d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></button>`;
+  return html`<${Button} variant=${variant} aria-label=${name} onClick=${go}>${children}<//>`;
+}
+
+/** The edit that adds key to the object at /<part> of project.json (exported for the lens pages). */
+export const addToProject = addTo;

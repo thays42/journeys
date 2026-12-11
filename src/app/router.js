@@ -1,9 +1,9 @@
 // Hash routes, so the built file works from file:// (plan 3, "Global Constraints").
 //   #/inbox  #/coverage  #/history  #/use-cases  #/uc/<id>/definition|walkthrough|map
-//   #/screens  #/screen/<name>  #/objects  #/object/<id>  #/conditions      (each may end in ?key=value&…)
+//   #/people  #/screens  #/screen/<name>  #/objects  #/object/<id>  #/conditions      (each may end in ?key=value&…)
 import { useEffect, useState } from "../vendor/preact-htm.js";
 
-export const LENSES = ["inbox", "coverage", "history", "use-cases", "uc", "screens", "screen", "objects", "object", "conditions"];
+export const LENSES = ["inbox", "coverage", "history", "use-cases", "uc", "people", "screens", "screen", "objects", "object", "conditions"];
 export const TABS = ["definition", "walkthrough", "map"];
 
 /** { lens, id, tab, params } for a hash; an unknown or empty one is the Inbox. */

@@ -147,18 +147,35 @@ A step that an extension starts at cannot be deleted; the explorer names the ext
 - **Enters:** the fields the person types or picks, with commas.
 - **Changes:** an object and the state it goes from and to.
 
+**More details** opens the rest:
+
+- **Screen state** and **Leaves on:** the state the step starts on, and the screen it leaves the person on.
+- **Needs the role:** a role of a persona, such as owner.
+- **Depends on:** the actors the step uses, such as an email service.
+- **Checks the limit:** the limits the step enforces.
+- **Others see:** another person and the screen they see at this step.
+- **Stands for:** another use case that this step runs as a whole.
+
 The model reads these to ask its questions. A step that enters a title makes the model ask what happens when the title is empty.
 
 **Add extension**, under Extensions, writes what else can happen at a step: the step, when it happens, its steps and how it ends.
 An open branch has **Write it myself** in the **Map**, in **Coverage** and in the **Inbox**. It opens the same form and answers that branch.
-Each written extension has two controls beside its id: one changes the step it starts at and how it ends, the other deletes it.
+Each written extension has two controls beside its id: one changes the step it starts at, how it ends, how it runs (replaces the step, comes after it, or alters it) and the condition it is under; the other deletes it.
+
+**The rest of the model** is edited in its own lens:
+
+- **People:** personas with their roles, and actors (outside systems, timers, AI agents) with their kind.
+- **Screens:** *Delete screen* on a screen's page.
+- **Objects:** *Delete object*, a delete control on each state, and **New transition** under the lifecycle.
+- **Conditions:** *Delete condition*, and the **Limits** list at the bottom of the page.
+- **Coverage, Rules tab:** every rule, with its text, what it decides, how many questions it closes, and a delete control.
 
 **To delete or move things:**
 
 - **A use case:** *Delete this use case…* is at the bottom of Definition. It asks once more, then removes the file.
 - **A use case's goal:** the arrows beside the goal in Definition move the use case to another goal.
 - **A goal:** *Delete goal* shows on a goal that no use case serves.
-- **A persona:** a persona that holds no goal is listed at the bottom of the Use cases page, with *Delete persona*.
+- **A persona:** a persona that holds no goal is listed at the bottom of the Use cases page, with *Delete persona*. The People lens has the same button.
 
 Each of these has Undo in its toast and in History. If something still points to what you delete, the explorer refuses and names it.
 **Screens**, **Objects** and **Conditions** are in the rail and say *add* while they are empty. Add a screen there, then set it on a step.

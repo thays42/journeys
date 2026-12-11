@@ -28,6 +28,11 @@ function checkProduct(project, useCases) {
   const ids = new Set(m.ucs.keys());
   const roles = new Set(Object.values(m.personas).flatMap((p) => (p && p.roles) || []));
 
+  const hasScreens = Object.keys(m.screens).length > 0;
+  // A removal is checked against the model before it: the last condition may not go while something names it.
+  const hasConditions = isObj(project) && isObj(project.conditions);
+  const condOf = (ref) => (typeof ref === "string" && ref.startsWith("condition:") ? ref.slice("condition:".length).split("=")[0] : null);
+
   // Misspelt keys and bad enum values: the schemas name them (a dropped "when" or "screenState" otherwise passes).
   for (const e of schemaErrors(project, useCases)) errors.push(e);
   for (const e of d.refErrors) errors.push(e);
@@ -39,6 +44,12 @@ function checkProduct(project, useCases) {
       const at = `${u.id} ${st.id}`;
       if (st.include && !ids.has(st.include)) errors.push(`${at}: include ${st.include} unknown`);
       if (st.requires && !roles.has(st.requires)) errors.push(`${at}: role ${st.requires} unknown`);
+      // Once screens are declared, every screen a step names is one of them (reach.js checks the step's own screen).
+      if (hasScreens) {
+        const end = (st.ends || {}).screen;
+        if (end && !(end in m.screens)) errors.push(`${at}: ends on screen ${end}, which is not declared`);
+        for (const v of (st.views || []).filter(isObj)) if (v.screen && !(v.screen in m.screens)) errors.push(`${at}: a view shows screen ${v.screen}, which is not declared`);
+      }
       for (const [sc, ss] of [[st.screen, st.screenState], [(st.ends || {}).screen, (st.ends || {}).screenState]]) {
         const states = (m.screens[sc] || {}).states;
         if (ss && states && !(ss in states)) errors.push(`${at}: screenState ${ss} not a state of ${sc}`);
@@ -51,6 +62,7 @@ function checkProduct(project, useCases) {
     }
     for (const e of exts) {
       const end = e.end || {};
+      if (hasConditions && condOf(e.on) && !(condOf(e.on) in m.conditions)) errors.push(`${u.id} ${e.id}: on ${e.on}, which is not declared`);
       if (end.continues && !ids.has(end.continues)) errors.push(`${u.id} ${e.id}: continues ${end.continues} unknown`);
       if (typeof e.at === "string" && e.at.includes("..")) {
         const [a, b] = e.at.split("..");
@@ -86,6 +98,7 @@ function checkProduct(project, useCases) {
     for (const [k, v] of Object.entries(scr.states || {})) {
       const w = (v || {}).when;
       if (w && !/^(object:[^:]+:[^:]+|condition:[^=]+(=.+)?)$/.test(w)) errors.push(`project: screen ${sc} state ${k} when ${w} is not object:<o>:<s> or condition:<c>`);
+      if (hasConditions && condOf(w) && !(condOf(w) in m.conditions)) errors.push(`project: screen ${sc} state ${k} when ${w}, which is not declared`);
     }
 
   // ---- warnings

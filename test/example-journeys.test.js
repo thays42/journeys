@@ -18,12 +18,13 @@ const project = () => JSON.parse(readFileSync(join(ROOT, ".journeys", "project.j
 const useCase = (id) => JSON.parse(readFileSync(join(ROOT, ".journeys", "use-cases", `${id}.json`), "utf8"));
 const PREVIEW = "../examples/journeys/screens/explorer.html";
 
-test("validate: 0 errors, and only the 9 warnings the README explains", () => {
+test("validate: 0 errors, and only the 10 warnings the README explains", () => {
   const r = cli("validate", ".");
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /15 use cases, 0 errors, 9 warnings/);
+  assert.match(r.stdout, /15 use cases, 0 errors, 10 warnings/);
   const warnings = (r.stdout + r.stderr).split("\n").filter((l) => l.startsWith("warning")).map((l) => l.replace(/^warning\s+/, ""));
   assert.deepEqual(warnings.sort(), [
+    "project: screen state People:list is unreached",
     "project: transition comment:open>resolved is uncaused",
     "project: transition draft:stale>rejected is uncaused",
     "project: transition extension:written>written is uncaused",
@@ -39,7 +40,7 @@ test("validate: 0 errors, and only the 9 warnings the README explains", () => {
 test("every screen in the browser has the explorer preview; no screen is missing", () => {
   const screens = Object.entries(project().screens);
   const browser = screens.filter(([, s]) => s.surface === "browser");
-  assert.equal(browser.length, 15);
+  assert.equal(browser.length, 16);
   assert.deepEqual(browser.filter(([, s]) => s.preview !== PREVIEW).map(([n]) => n), []);
   assert.deepEqual(screens.filter(([, s]) => !s.preview && !s.external).map(([n]) => n), []);
 });
@@ -60,7 +61,7 @@ test("coverage --json: the counts", () => {
   assert.equal(unpredicted, 30);
   assert.deepEqual(Object.values(c.screenQuestions), Array(10).fill("handled"));
   assert.deepEqual(c.conditionQuestions, { "condition:read-only": "rule", "condition:serve-stopped": "handled" });
-  assert.deepEqual(c.unreached, []);
+  assert.deepEqual(c.unreached, ["People:list"]);
   assert.equal(c.uncaused.length, 6);
   const open = Object.entries(c.useCases).flatMap(([id, u]) => u.candidates.filter((x) => x.status === "open").map((x) => `${id} ${x.key}`));
   assert.deepEqual(open.sort(), [

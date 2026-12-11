@@ -29,6 +29,7 @@ export function railCounts(data) {
     inbox: data && data.inbox ? data.inbox.items.length : 0,
     open,
     useCases: ucs.length,
+    people: entries(p.personas).length + entries(p.actors).length,
     screens: screens.length,
     missing: screens.filter(([, s]) => !(s && (s.preview || s.external))).length,
     objects: objects.length,
@@ -46,6 +47,7 @@ const RAIL = [
   ] },
   { group: "Model", items: [
     { lens: "use-cases", label: "Use cases", also: ["uc"], count: (c) => String(c.useCases) },
+    { lens: "people", label: "People", show: (c, w) => c.people > 0 || (w && c.useCases > 0), count: (c) => (c.people ? String(c.people) : "add") },
     { lens: "screens", label: "Screens", also: ["screen"], show: (c, w) => c.screens > 0 || (w && c.useCases > 0), count: (c) => (c.missing ? `${c.missing} missing` : c.screens ? String(c.screens) : "add") },
     { lens: "objects", label: "Objects", also: ["object"], show: (c, w) => c.objects > 0 || (w && c.useCases > 0), count: (c) => (c.uncaused ? `${c.uncaused} uncaused` : c.objects ? String(c.objects) : "add") },
     { lens: "conditions", label: "Conditions", show: (c, w) => c.conditions > 0 || (w && c.useCases > 0), count: (c) => (c.noScope ? `${c.noScope} no scope` : c.conditions ? String(c.conditions) : "add") },

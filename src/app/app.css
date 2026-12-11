@@ -581,3 +581,21 @@ code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
 .ja-detail-changes select.ja-input { width: auto; }
 .ja-delete-part { margin-top: 28px; }
 .ja-loose { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* People, limits, rules and the further step details */
+.ja-people-list { list-style: none; margin: 0 0 20px; padding: 0; border: 1px solid var(--je-border); border-radius: var(--je-radius); background: var(--je-surface); }
+.ja-people-row { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--je-border); }
+.ja-people-row[data-limit] { flex-direction: row; align-items: flex-start; gap: 12px; }
+.ja-people-row:first-child { border-top: 0; }
+.ja-people-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ja-kind { width: auto; }
+.ja-chip-x { margin-left: 4px; padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 4px; }
+.ja-chip-x:hover, .ja-chip-x:focus-visible { background: var(--je-border); }
+.ja-role-input { width: 150px; min-width: 0; padding: 2px 8px; font-size: 13px; }
+.ja-detail-more { margin-top: 10px; }
+.ja-detail-checks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.ja-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.ja-limits { margin-top: 32px; }
+.ja-add-trans { margin-top: 12px; }
+.ja-add-trans .ja-input { min-width: 0; flex: 0 1 220px; }
+.ja-rules th[scope="row"] { font-weight: 400; }

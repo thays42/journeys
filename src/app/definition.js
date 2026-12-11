@@ -62,7 +62,7 @@ function StepMeta({ data, st, prevActor }) {
  * or have a step added after it. list: the JSON Pointer of the array; prefix: of default step ids; numOf(id): the
  * number shown; next(n): the number a step added after step n would get.
  */
-function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-steps", actor }) {
+function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-steps", actor, useCase }) {
   const store = useStore();
   const [adding, setAdding] = useState(undefined);   // the id the add box sits after (null: first); undefined: closed
   const [detailsOf, setDetailsOf] = useState(null);   // the id of the step whose details are open
@@ -76,9 +76,9 @@ function StepList({ data, file, steps, list, prefix = "s", numOf, cls = "ja-step
       const id = ids[i];
       const full = { ...st, id };
       const el = html`<${Step} key=${id} data=${data} file=${file} st=${full} n=${numOf(id)} path=${`${list}/@${esc(id)}`} prevActor=${prev}
-        details=${detailsOf === id ? html`<${StepDetails} file=${file} path=${`${list}/@${esc(id)}`} st=${st} n=${numOf(id)} onDone=${() => setDetailsOf(null)} />` : null}
+        details=${detailsOf === id ? html`<${StepDetails} file=${file} path=${`${list}/@${esc(id)}`} st=${st} n=${numOf(id)} useCase=${useCase} onDone=${() => setDetailsOf(null)} />` : null}
         tools=${html`<${StepTools} file=${file} list=${list} ids=${ids} i=${i} n=${numOf(id)} step=${full} onAdd=${() => setAdding(id)}
-          onDetails=${st.include ? null : () => setDetailsOf(detailsOf === id ? null : id)} />`} />`;
+          onDetails=${() => setDetailsOf(detailsOf === id ? null : id)} />`} />`;
       prev = st.actor || prev;
       return adding === id ? [el, box(id, i)] : el;
     })}
@@ -159,7 +159,7 @@ function Extension({ data, uc, file, nums, e }) {
       <${ExtensionTools} uc=${uc} file=${file} e=${e} label=${label} onEdit=${() => setEditing(!editing)} />
     </div>
     ${facts.length ? html`<div class="ja-step-meta">${facts.join(" · ")}</div>` : null}
-    <${StepList} data=${data} file=${file} steps=${extStepsOf(e)} list=${`${path}/steps`} prefix=${`${e.id}.`} numOf=${(id) => nums.step.get(id) || id} cls="ja-steps ja-ext-steps" />
+    <${StepList} data=${data} file=${file} useCase=${uc.id} steps=${extStepsOf(e)} list=${`${path}/steps`} prefix=${`${e.id}.`} numOf=${(id) => nums.step.get(id) || id} cls="ja-steps ja-ext-steps" />
     <div class="ja-ext-end"><span class="ja-cap">End</span> <${ExtEnd} data=${data} uc=${uc} nums=${nums} e=${e} /></div>
     ${editing ? html`<${ExtensionEdit} uc=${uc} file=${file} e=${e} label=${label} onDone=${() => setEditing(false)} />` : null}
   </li>`;
@@ -256,7 +256,7 @@ export function Definition({ useCase: uc }) {
     </div>
 
     <${Part} title="Main scenario" after=${html`<span class="ja-muted">${mainOf(uc).length} steps</span>`}>
-      <${StepList} data=${data} file=${file} steps=${mainOf(uc)} list="/steps" numOf=${(id) => nums.step.get(id) || id} />
+      <${StepList} data=${data} file=${file} useCase=${uc.id} steps=${mainOf(uc)} list="/steps" numOf=${(id) => nums.step.get(id) || id} />
       ${(uc.repeat || []).map((r, i) => isObj(r) ? html`<p key=${i} class="ja-muted">Repeats from step ${nums.step.get(r.from) || r.from} to ${nums.step.get(r.to) || r.to}${r.until ? ` until: ${r.until}` : ""}</p>` : null)}
     <//>
 

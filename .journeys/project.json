@@ -363,6 +363,17 @@
       },
       "preview": "../examples/journeys/screens/explorer.html"
     },
+    "People": {
+      "surface": "browser",
+      "route": "#/people",
+      "states": {
+        "list": {
+          "label": "Personas with their roles, and actors",
+          "default": true
+        }
+      },
+      "preview": "../examples/journeys/screens/explorer.html"
+    },
     "Screens": {
       "surface": "browser",
       "route": "#/screens",

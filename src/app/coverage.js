@@ -5,11 +5,11 @@
 import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
-import { Button, Chip, Empty, ReasonForm, Search, StatusWord, showToast } from "./ui.js";
+import { Button, Chip, EditField, Empty, ReasonForm, Search, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { LayerChips } from "./use-cases.js";
 import { numbers } from "./numbers.js";
 import { RuleForm, decidesFor } from "./rules.js";
-import { ExtensionForm } from "./authoring.js";
+import { ExtensionForm, DeleteButton } from "./authoring.js";
 import { ruleMatches, ruleApplies } from "../product/status.js";
 import { ucSurfaces } from "../product/candidates.js";
 
@@ -264,6 +264,30 @@ function Numbers({ data, rows }) {
 }
 
 /** Use cases with unpredicted extensions: each extension's number, when, and whether a screen state or its position links it. */
+/** Every rule: what it says, which questions it decides, how many it closes now, and a way to delete it. */
+function Rules({ data }) {
+  const store = useStore();
+  const p = data.project || {};
+  const file = data.sources.project;
+  const list = Object.entries(isObj(p.rules) ? p.rules : {}).filter(([, r]) => isObj(r));
+  const rows = useMemo(() => coverageRows(data), [data]);
+  if (!list.length) return html`<${Empty} title="No rules yet">A rule answers the same question everywhere. Make one from a question's “Make a rule”, or from “Decide for all” in the Inbox.<//>`;
+  return html`<div class="ja-table-wrap"><table class="ja-table ja-rules">
+    <thead><tr><th scope="col">Rule</th><th scope="col">Decides</th><th scope="col">Closes now</th><th scope="col"><span class="ja-sr">Delete</span></th></tr></thead>
+    <tbody>${list.map(([id, r]) => {
+      const n = rows.filter((x) => x.status === "rule" && x.rule === id).length;
+      return html`<tr key=${id} data-rule=${id}>
+        <th scope="row"><${EditField} value=${r.text} file=${file} path=${`/rules/${esc(id)}/text`} label=${`Rule ${id} text`} onSave=${saveAt(store, file, `/rules/${esc(id)}/text`)} placeholder=${id} />
+          <div><code class="ja-key">${id}</code></div></th>
+        <td>${r.decides ? html`<code class="ja-key">${r.decides}</code>` : html`<span class="ja-muted">Nothing: an invariant</span>`}
+          ${r.appliesTo ? html`<div class="ja-muted">only in ${[].concat(isObj(r.appliesTo) ? Object.values(r.appliesTo).flat() : r.appliesTo).join(", ")}</div>` : null}</td>
+        <td>${n ? `${n} question${n === 1 ? "" : "s"}` : html`<span class="ja-muted">none</span>`}</td>
+        <td><${DeleteButton} icon path=${`/rules/${esc(id)}`} base=${r} name=${`Delete the rule ${id}`} done="Deleted the rule" /></td>
+      </tr>`;
+    })}</tbody>
+  </table></div>`;
+}
+
 function Unpredicted({ data }) {
   const d = data.derived || { useCases: {} };
   const list = (data.useCases || []).filter((u) => d.useCases[u.id] && d.useCases[u.id].unpredicted.length);
@@ -302,7 +326,7 @@ export function Coverage({ route }) {
   const [q, setQ] = useState(start);
   const [by, setBy] = useState(() => params.by || (() => { try { return localStorage.getItem(BY_KEY); } catch { return null; } })() || "uc");
   const [sel, setSel] = useState(() => new Set());
-  const tab = params.tab === "unpredicted" ? "unpredicted" : "questions";
+  const tab = params.tab === "unpredicted" ? "unpredicted" : params.tab === "rules" ? "rules" : "questions";
   useEffect(() => setQ(start), [params.q, params.uc]);
   const choose = (b) => { setBy(b); try { localStorage.setItem(BY_KEY, b); } catch { /* private mode */ } };
 
@@ -359,8 +383,10 @@ export function Coverage({ route }) {
     <div class="ja-tabs" role="tablist" aria-label="Coverage views">
       <a role="tab" id="ja-cov-tab-q" aria-selected=${tab === "questions"} class=${tab === "questions" ? "ja-tab is-here" : "ja-tab"} href=${href("coverage", null, null, { ...params, tab: null })}>Questions</a>
       <a role="tab" id="ja-cov-tab-u" aria-selected=${tab === "unpredicted"} class=${tab === "unpredicted" ? "ja-tab is-here" : "ja-tab"} href=${href("coverage", null, null, { ...params, tab: "unpredicted" })}>Unpredicted extensions <span class="ja-rail-count">${unCount}</span></a>
+      <a role="tab" id="ja-cov-tab-r" aria-selected=${tab === "rules"} class=${tab === "rules" ? "ja-tab is-here" : "ja-tab"} href=${href("coverage", null, null, { ...params, tab: "rules" })}>Rules <span class="ja-rail-count">${Object.keys(isObj((data.project || {}).rules) ? data.project.rules : {}).length}</span></a>
     </div>
-    ${tab === "unpredicted" ? html`<div role="tabpanel" aria-labelledby="ja-cov-tab-u"><${Unpredicted} data=${data} /></div>` : html`<div role="tabpanel" aria-labelledby="ja-cov-tab-q">
+    ${tab === "rules" ? html`<div role="tabpanel" aria-labelledby="ja-cov-tab-r"><${Rules} data=${data} /></div>`
+    : tab === "unpredicted" ? html`<div role="tabpanel" aria-labelledby="ja-cov-tab-u"><${Unpredicted} data=${data} /></div>` : html`<div role="tabpanel" aria-labelledby="ja-cov-tab-q">
       <div class="ja-toolbar">
         <label class="ja-filter"><${Search} />
           <input aria-label="Filter questions" placeholder="Words or keywords: uc:, candidate:, kind:, layer:, decision:, by:, reviewed:" value=${q}

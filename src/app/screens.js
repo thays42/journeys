@@ -8,6 +8,7 @@ import { href } from "./router.js";
 import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { scenarioList } from "./scenario-list.js";
 import { draftedDoc } from "./drafted.js";
+import { DeleteButton } from "./authoring.js";
 import { statesDrawn, DEFAULT_VIEWPORT } from "./player.js";
 import { screensOf as stepScreens } from "../product/scenarios.js";
 
@@ -372,7 +373,10 @@ export function ScreenPage({ route }) {
 
   return html`<section class="ja-scr">
     <div class="ja-row ja-wrap ja-scr-title"><h1 class="ja-h1">${name}</h1><${ScreenStatus} status=${fact.status} />${fact.surface ? html`<${Chip}>${surfaceLabel(p, fact.surface)}<//>` : null}
-      ${def.kind ? html`<${Chip} title="A gate the user can back out of">${def.kind}<//>` : null}</div>
+      ${def.kind ? html`<${Chip} title="A gate the user can back out of">${def.kind}<//>` : null}
+      <span class="ja-grow"></span>
+      <${DeleteButton} path=${`/screens/${esc(name)}`} base=${def} name="Delete this screen" done=${`Deleted the screen "${name}"`}
+        after=${() => { location.hash = href("screens"); }}>Delete screen<//></div>
     <p class="ja-lede">${def.description ? `${def.description} ` : ""}${plural(states.length, "state")}${modeN ? `, ${modeN} of them ${modeN === 1 ? "a mode" : "modes"}` : ""}${drafts.length ? `, plus ${drafts.length} in a Claude draft` : ""} · ${fact.unreached.length} reached by no scenario.</p>
     <div class="ja-scr-cols">
       <section class="ja-scr-states" aria-labelledby="ja-scr-states-h">

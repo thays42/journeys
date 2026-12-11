@@ -335,8 +335,8 @@ test("a layer-0 product shows what it has, and offers the model lenses to add to
     const r = rail(t.page);
     await r.getByRole("link", { name: /Use cases/ }).waitFor();
     const links = await r.getByRole("link").allInnerTexts();
-    assert.deepEqual(links.map((l) => l.split("\n")[0].trim()), ["Inbox", "Coverage", "History", "Use cases", "Screens", "Objects", "Conditions"]);
-    assert.match(links[4], /add/, "an empty lens says add, not a count");
+    assert.deepEqual(links.map((l) => l.split("\n")[0].trim()), ["Inbox", "Coverage", "History", "Use cases", "People", "Screens", "Objects", "Conditions"]);
+    assert.match(links[5], /add/, "an empty lens says add, not a count");
     await t.page.getByRole("heading", { name: "Inbox", level: 1 }).waitFor();
     await t.page.goto(t.url + "#/coverage");
     await t.page.getByRole("heading", { name: "Coverage", level: 1 }).waitFor();

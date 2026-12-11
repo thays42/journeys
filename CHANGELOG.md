@@ -32,6 +32,11 @@ The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
 - **Write it myself** is also on open questions in Coverage and on a use case's open branches in the Inbox, where the form asks which question.
 - A use case can move to another goal, and can be deleted from Definition (the button asks once more). A goal nothing serves has **Delete goal**; personas that hold no goal are listed on the Use cases page with **Delete persona**. A removal that something still points to is refused, and the message names it.
 - History says "Created the use case" and "Deleted the use case", with its title.
+- A new **People** lens lists personas with their roles, and actors with their kind; each can be added, renamed and deleted.
+- A step's **More details** set its screen state, the screen it leaves the person on, the role it needs, the actors it depends on, the limits it checks, what other people see, and a use case it stands for.
+- An extension's form also sets how it runs (replace, after, alter) and the condition it is under.
+- Screens, objects, object states, conditions, limits and rules can be deleted in the explorer. An object takes a **New transition** by hand. Conditions lists **Limits**; Coverage has a **Rules** tab.
+- `validate` reports a step that ends on, or a view that shows, an undeclared screen, and an extension or screen state under an undeclared condition.
 - `validate` reports a goal that names an unknown persona.
 - On a served page, the Screens, Objects and Conditions lenses stay in the rail while empty and say "add". The built file still hides empty lenses.
 - `validate` prints "1 use case", not "1 use cases".

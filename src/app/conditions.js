@@ -7,6 +7,7 @@ import { useStore } from "./store.js";
 import { href } from "./router.js";
 import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { RuleForm } from "./rules.js";
+import { DeleteButton, addToProject } from "./authoring.js";
 import { productQuestion } from "./coverage.js";
 import { areaOf, areaLabel } from "./use-cases.js";
 import { numbers } from "./numbers.js";
@@ -171,7 +172,10 @@ function Detail({ data, c, cd, model }) {
   perUseCase(cd) ? "Saved: asked once for the product" : "Saved: asked in each use case", store.undo);
   return html`<section class="ja-cond-detail" aria-label=${label} data-detail=${c}>
     <div class="ja-cond-title"><${EditField} value=${cd.label} file=${file} path=${`/conditions/${esc(c)}/label`} label=${`Condition ${c} label`}
-      onSave=${saveAt(store, file, `/conditions/${esc(c)}/label`)} placeholder=${c} /> <code class="ja-key">${c}</code></div>
+      onSave=${saveAt(store, file, `/conditions/${esc(c)}/label`)} placeholder=${c} /> <code class="ja-key">${c}</code>
+      <span class="ja-grow"></span>
+      <${DeleteButton} path=${`/conditions/${esc(c)}`} base=${cd} name="Delete this condition" done=${`Deleted the condition "${label}"`}
+        after=${() => { location.hash = href("conditions"); }}>Delete condition<//></div>
     <p class="ja-lede"><${EditField} value=${cd.description} file=${file} path=${`/conditions/${esc(c)}/description`} label=${`Condition ${c} description`}
       onSave=${saveAt(store, file, `/conditions/${esc(c)}/description`)} placeholder="No description" /></p>
     <dl class="ja-cond-grid">
@@ -191,6 +195,49 @@ function Detail({ data, c, cd, model }) {
     <${InScope} data=${data} c=${c} cd=${cd} model=${model} statuses=${cq} />
   </section>`;
 }
+
+// ---- limits
+
+/** Numbers and thresholds the product enforces. A step says which it checks (Definition, More details). */
+function Limits({ data }) {
+  const store = useStore();
+  const p = data.project || {};
+  const [adding, setAdding] = useState(false);
+  const [label, setLabel] = useState("");
+  const file = data.sources.project;
+  const list = entries(p.limits).map(([k, v]) => [k, isObj(v) ? v : {}]);
+  const k = slugOf(label);
+  const taken = isObj(p.limits) && k in p.limits;
+  const uses = (id) => (data.useCases || []).filter((u) => allSteps(u).some((st) => Array.isArray(st.checks) && st.checks.includes(id)));
+  async function add() {
+    if (!k || taken) return;
+    if (await act(() => store.edit(addToProject(data, "limits", k, { label: label.trim() })), `Added the limit ${label.trim()}`, store.undo)) { setLabel(""); setAdding(false); }
+  }
+  return html`<section class="ja-limits" aria-labelledby="ja-limits-h">
+    <div class="ja-lens-head">
+      <div><h2 id="ja-limits-h" class="ja-h2">Limits</h2>
+        <p class="ja-lede">Numbers and thresholds the product enforces: a maximum stay, a daily limit. A step that checks one asks what happens when it is reached.</p></div>
+      ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Limit<//>` : null}
+    </div>
+    ${adding ? html`<div class="ja-add-form">
+      <input class="ja-input" aria-label="New limit" placeholder="Most people on a list (20)" value=${label}
+        onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
+      <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add limit<//>
+      <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>
+      ${taken ? html`<span class="ja-warn">${k} is already a limit</span>` : html`<span class="ja-saves">Saves to .journeys/${file}</span>`}
+    </div>` : null}
+    ${list.length ? html`<ul class="ja-people-list">${list.map(([id, v]) => {
+      const us = uses(id);
+      return html`<li key=${id} class="ja-people-row" data-limit=${id}>
+        <div class="ja-people-main"><strong><${EditField} value=${v.label} file=${file} path=${`/limits/${esc(id)}/label`} label=${`Limit ${id} label`}
+          onSave=${saveAt(store, file, `/limits/${esc(id)}/label`)} placeholder=${id} /></strong> <code class="ja-key">${id}</code>
+          <div class="ja-muted">${us.length ? html`Checked in ${us.map((u, i) => html`${i ? ", " : ""}<a href=${href("uc", u.id, "definition")}>${u.title || u.id}</a>`)}` : "No step checks it yet."}</div></div>
+        <${DeleteButton} icon path=${`/limits/${esc(id)}`} base=${p.limits[id]} name=${`Delete the limit ${v.label || id}`} done=${`Deleted the limit "${v.label || id}"`} />
+      </li>`;
+    })}</ul>` : html`<p class="ja-muted">No limits yet.</p>`}
+  </section>`;
+}
+const allSteps = (u) => [...(Array.isArray(u.steps) ? u.steps : []), ...(Array.isArray(u.extensions) ? u.extensions : []).flatMap((e) => (Array.isArray(e.steps) ? e.steps : []))].filter(isObj);
 
 // ---- the list
 
@@ -264,5 +311,6 @@ export function Conditions({ route }) {
     </table></div>` : html`<${Empty} title="No conditions yet">Add one: a fact about the world, the device or the account, such as offline.<//>`}
     ${chosen && !pick ? html`<${Empty} title="No such condition">${chosen} is not in project.json.<//>` : null}
     ${pick ? html`<${Detail} key=${pick[0]} data=${data} c=${pick[0]} cd=${pick[1]} model=${model} />` : null}
+    <${Limits} data=${data} />
   </section>`;
 }

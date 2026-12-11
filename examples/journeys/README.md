@@ -104,14 +104,15 @@ Claude is not listening, so the header says "No Claude session": requests you se
 ## Checks
 
 ```bash
-node cli/journeys.mjs validate .    # 15 use cases, 0 errors, 9 warnings
+node cli/journeys.mjs validate .    # 15 use cases, 0 errors, 10 warnings
 node cli/journeys.mjs check .       # every preview loads, no console errors, every tap lands
 node cli/journeys.mjs coverage .    # 5 open
 node --test test/example-journeys.test.js test/self-model.test.js
 ```
 
-The 9 warnings of `validate`, all real:
+The 10 warnings of `validate`, all real:
 
+- **1 × "screen state People:list is unreached"**: the People lens exists, but no use case shows it yet.
 - **3 × "rejoin … goes back"**: a question or a failure sends the request back to Claude (uc-queue-01 `question` and
   `failed` rejoin `claim`), and a comment reply that does not settle it goes back to `draft` (uc-share-02 `disagree`).
   These are loops in the product; the spec has no way to mark an intended loop in an extension.

@@ -7,6 +7,7 @@ import { useStore } from "./store.js";
 import { href } from "./router.js";
 import { Button, Chip, EditField, Empty, act, esc, saveAt, slugOf } from "./ui.js";
 import { numbers } from "./numbers.js";
+import { DeleteButton } from "./authoring.js";
 import { createModel, normState, objType, causesOf } from "../product/model.js";
 import { scenarios, walk } from "../product/scenarios.js";
 import { productExtensionsFor } from "../product/reach.js";
@@ -203,6 +204,45 @@ function AddObjectState({ data, o, obj }) {
   </div>`;
 }
 
+/** A transition written by hand: from a state (or nothing, or any state) to a state, and what causes it. */
+function AddTransition({ data, o, obj }) {
+  const store = useStore();
+  const states = entries(obj.states);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [cause, setCause] = useState("actor");
+  const file = data.sources.project;
+  if (!store.state.writable || !states.length) return null;
+  const trs = obj.transitions;
+  const same = from && to && from === to;
+  async function add() {
+    if (!from || !to || same) return;
+    const tr = { from, to, cause };
+    const path = `/objects/${esc(o)}/transitions`;
+    const op = Array.isArray(trs) ? { op: "replace", file, path, base: trs, value: [...trs, tr] } : { op: "add", file, path, value: [tr] };
+    if (await act(() => store.edit(op), `Added ${stateName(obj, from)} → ${stateName(obj, to)}`, store.undo)) { setFrom(""); setTo(""); }
+  }
+  return html`<div class="ja-add-form ja-add-trans" role="group" aria-label="New transition">
+    <span class="ja-cap">New transition</span>
+    <select class="ja-input" aria-label="From" value=${from} onChange=${(e) => setFrom(e.currentTarget.value)}>
+      <option value="">From…</option><option value="none">Nothing (it is created)</option>
+      ${states.map(([s, v]) => html`<option key=${s} value=${s}>${(isObj(v) && v.label) || s}</option>`)}
+      <option value="*">Any state</option>
+    </select>
+    <select class="ja-input" aria-label="To" value=${to} onChange=${(e) => setTo(e.currentTarget.value)}>
+      <option value="">To…</option>
+      ${states.map(([s, v]) => html`<option key=${s} value=${s}>${(isObj(v) && v.label) || s}</option>`)}
+      <option value="none">Nothing (it is destroyed)</option>
+    </select>
+    <select class="ja-input" aria-label="Caused by" value=${cause} onChange=${(e) => setCause(e.currentTarget.value)}>
+      <option value="actor">A person or actor, in a step</option>
+      <option value="timer">A timer (time passing, a deadline)</option>
+      <option value="external">An outside system</option>
+    </select>
+    <${Button} onClick=${add} disabled=${!from || !to || same}>Add transition<//>
+  </div>`;
+}
+
 export function ObjectPage({ route }) {
   const store = useStore();
   const data = store.state.data;
@@ -229,7 +269,10 @@ export function ObjectPage({ route }) {
     ${entries(p.objects).length > 1 ? html`<div class="ja-seg ja-obj-switch" role="group" aria-label="Object">
       ${entries(p.objects).map(([k, od]) => html`<a key=${k} class=${`ja-seg-btn${k === o ? " is-on" : ""}`} aria-current=${k === o ? "page" : undefined} href=${href("object", k)}>${(isObj(od) && od.label) || k}</a>`)}
     </div>` : null}
-    <h1 class="ja-h1"><${EditField} value=${obj.label} file=${file} path=${`/objects/${esc(o)}/label`} label=${`Object ${o} label`} onSave=${saveAt(store, file, `/objects/${esc(o)}/label`)} placeholder=${o} /></h1>
+    <div class="ja-row ja-wrap"><h1 class="ja-h1"><${EditField} value=${obj.label} file=${file} path=${`/objects/${esc(o)}/label`} label=${`Object ${o} label`} onSave=${saveAt(store, file, `/objects/${esc(o)}/label`)} placeholder=${o} /></h1>
+      <span class="ja-grow"></span>
+      <${DeleteButton} path=${`/objects/${esc(o)}`} base=${obj} name="Delete this object" done=${`Deleted the object "${obj.label || o}"`}
+        after=${() => { location.hash = href("objects"); }}>Delete object<//></div>
     <p class="ja-lede"><${EditField} value=${obj.description} file=${file} path=${`/objects/${esc(o)}/description`} label=${`Object ${o} description`}
       onSave=${saveAt(store, file, `/objects/${esc(o)}/description`)} placeholder="No description" /></p>
     <p class="ja-lede">${plural(states.length, "state")} · ${plural(trs.length, "transition")} · ${nUn} caused by no use case. Touched by ${plural(touches, "use case")}.${obj.mode ? " A mode object: asked only what timers, outside systems and other facts do to it." : ""}</p>
@@ -246,7 +289,9 @@ export function ObjectPage({ route }) {
                 : html`<${EditField} value=${sv.label} file=${file} path=${path(s, "label")} label=${`State ${s} label`} onSave=${saveAt(store, file, path(s, "label"))} placeholder=${s} />
                   ${sv.label ? html`<code class="ja-key">${s}</code>` : null}
                   ${sv.final ? html`<${Chip}>Final<//>` : null}
-                  ${!held.has(s) && !into(s) ? html`<${Chip} tone="open">Nothing leads here<//>` : null}`}
+                  ${!held.has(s) && !into(s) ? html`<${Chip} tone="open">Nothing leads here<//>` : null}
+                  <span class="ja-grow"></span>
+                  <${DeleteButton} icon path=${`/objects/${esc(o)}/states/${esc(s)}`} base=${v} name=${`Delete the state ${sv.label || s}`} done=${`Deleted the state ${sv.label || s}`} />`}
             </div>
             ${out.length ? html`<ul class="ja-trans-list">${out.map(([tr, i]) => html`<${Transition} key=${i} data=${data} o=${o} obj=${obj} tr=${tr} index=${i} w=${w} held=${held} />`)}</ul>`
               : html`<p class="ja-muted ja-life-none">${sv.final ? "Final: nothing leaves it." : "No transition leaves it."}</p>`}
@@ -254,6 +299,7 @@ export function ObjectPage({ route }) {
         })}
       </div>
       <${AddObjectState} data=${data} o=${o} obj=${obj} />
+      <${AddTransition} data=${data} o=${o} obj=${obj} />
     </section>
   </section>`;
 }

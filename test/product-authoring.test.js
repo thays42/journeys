@@ -153,3 +153,42 @@ test("an extension is removed whole, and its start and its end are replaced; a s
   assert.equal(bad.ok, false);
   assert.match(bad.refused.join(" "), /nowhere/);
 });
+
+// ---- references that a delete must not leave dangling
+
+const rich = () => ({
+  ...project(),
+  actors: { catalog: { label: "Catalog", kind: "external" } },
+  screens: { List: {}, Sheet: { states: { default: { label: "Default", default: true }, offline: { label: "Offline", when: "condition:offline" } } } },
+  conditions: { offline: { label: "Offline", everywhere: true }, slow: { label: "Slow" } },
+  limits: { "max-books": { label: "Most books on a list" } },
+  rules: { "r-1": { text: "Offline shows a banner.", decides: "condition:offline" } },
+});
+const richUc = () => ({
+  id: "uc-a-01", title: "Share", personas: ["sam"],
+  steps: [{ id: "open", actor: "sam", action: "Open the list.", screen: "List", ends: { screen: "Sheet" } }, { id: "send", action: "Send.", views: [{ viewer: "sam", screen: "Sheet" }] }],
+  extensions: [{ id: "off", at: "send", on: "condition:offline", when: "There is no signal.", steps: [{ action: "Show a banner." }], end: { outcome: "failure" } }],
+});
+const removeFrom = (fs, path) => applyEdit(fs, { op: "remove", file: "project.json", path });
+
+test("removing a screen a step leaves on, or another person sees, is refused", () => {
+  const fs = { "project.json": rich(), [A]: richUc() };
+  const r = removeFrom(fs, "/screens/Sheet");
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" | "), /uc-a-01 open: ends on screen Sheet, which is not declared/);
+  assert.match(r.refused.join(" | "), /uc-a-01 send: a view shows screen Sheet, which is not declared/);
+});
+
+test("removing a condition an extension is on, or a screen state shows, is refused; an unused one goes", () => {
+  const fs = { "project.json": rich(), [A]: richUc() };
+  const r = removeFrom(fs, "/conditions/offline");
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" | "), /uc-a-01 off: on condition:offline, which is not declared/);
+  assert.match(r.refused.join(" | "), /project: screen Sheet state offline when condition:offline, which is not declared/);
+  assert.equal(removeFrom(fs, "/conditions/slow").ok, true);
+});
+
+test("a limit no step checks, a rule and an actor no step names are removed", () => {
+  const fs = { "project.json": rich(), [A]: richUc() };
+  for (const path of ["/limits/max-books", "/rules/r-1", "/actors/catalog"]) { const r = removeFrom(fs, path); assert.equal(r.ok, true, `${path}: ${JSON.stringify(r)}`); }
+});
