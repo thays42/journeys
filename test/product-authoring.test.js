@@ -192,3 +192,29 @@ test("a limit no step checks, a rule and an actor no step names are removed", ()
   const fs = { "project.json": rich(), [A]: richUc() };
   for (const path of ["/limits/max-books", "/rules/r-1", "/actors/catalog"]) { const r = removeFrom(fs, path); assert.equal(r.ok, true, `${path}: ${JSON.stringify(r)}`); }
 });
+
+const placed = () => ({ ...rich(), surfaces: { phone: { label: "Phone" }, watch: { label: "Watch", frame: "phone" }, tv: { label: "TV" } },
+  groups: [{ id: "lending", label: "Lending" }, { id: "spare", label: "Spare" }],
+  screens: { ...rich().screens, List: { ...rich().screens.List, surface: "phone" } },
+  conditions: { ...rich().conditions, slow: { ...rich().conditions.slow, surfaces: ["phone"] } },
+  rules: { "r-1": { text: "Offline shows a banner.", decides: "condition:offline", appliesTo: { groups: ["lending"] } } } });
+const placedUc = () => ({ ...richUc(), group: "lending" });
+
+test("removing a surface a screen, a condition or another surface names is refused; an unused one goes", () => {
+  const fs = { "project.json": placed(), [A]: placedUc() };
+  const r = removeFrom(fs, "/surfaces/phone");
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" | "), /project: screen List: surface phone is not declared/);
+  assert.match(r.refused.join(" | "), /project: condition slow: surface phone is not declared/);
+  assert.match(r.refused.join(" | "), /project: surface watch: frame phone is not declared/);
+  assert.equal(removeFrom(fs, "/surfaces/tv").ok, true);
+});
+
+test("removing a product area a use case or a rule names is refused; an unused one goes", () => {
+  const fs = { "project.json": placed(), [A]: placedUc() };
+  const r = removeFrom(fs, "/groups/@lending");
+  assert.equal(r.ok, false);
+  assert.match(r.refused.join(" | "), /uc-a-01: product area lending is not declared/);
+  assert.match(r.refused.join(" | "), /project: rule r-1 appliesTo product area lending is not declared/);
+  assert.equal(removeFrom(fs, "/groups/@spare").ok, true);
+});

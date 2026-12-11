@@ -599,3 +599,24 @@ code, kbd { font-family: var(--je-font-mono); font-size: 12px; }
 .ja-add-trans { margin-top: 12px; }
 .ja-add-trans .ja-input { min-width: 0; flex: 0 1 220px; }
 .ja-rules th[scope="row"] { font-weight: 400; }
+
+/* Surfaces, areas, a screen's settings, a rule's scope, beats */
+.ja-num { width: 96px; min-width: 0; }
+.ja-short { width: 150px; min-width: 0; flex: 0 0 auto; }
+.ja-size { gap: 6px; }
+.ja-link { padding: 0; border: 0; background: none; color: var(--je-link, inherit); font: inherit; text-decoration: underline; cursor: pointer; }
+.ja-scope-form { margin-top: 8px; }
+.ja-scope-part { border: 0; margin: 0 0 8px; padding: 0; }
+.ja-beats { display: flex; flex-direction: column; gap: 8px; }
+.ja-beat-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 2px; }
+.ja-beat-list li { padding: 1px 0; }
+.ja-beat-words { margin-right: 8px; }
+.ja-beat-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ja-beat-add .ja-input { width: auto; min-width: 0; }
+.ja-beat-add input.ja-input:not(.ja-num):not(.ja-short) { flex: 1 1 180px; width: auto; }
+.ja-part-lede { margin: 0 0 4px; color: var(--je-muted); font-size: 15px; max-width: 760px; }
+.ja-detail-grid .ja-beat-add .ja-input { width: auto; flex: 0 1 auto; }
+.ja-detail-grid .ja-beat-add input.ja-input { width: 200px; }
+.ja-detail-grid .ja-beat-add input.ja-num { width: 96px; }
+.ja-detail-grid .ja-beat-add input.ja-short { width: 150px; }
+.ja-rules td, .ja-rules th { vertical-align: top; }

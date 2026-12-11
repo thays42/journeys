@@ -450,3 +450,20 @@ test("Inbox: Write it myself on a use case's open branches picks the question, t
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });
+
+test("a second change right after a save uses the saved value, even when the page is slow to reload", { skip }, async () => {
+  const t = await startApp(browser, { setup: small });
+  try {
+    await t.page.goto(t.url + "#/uc/uc-keep-01/definition");
+    const main = t.page.getByRole("region", { name: "Main scenario" });
+    await main.getByRole("button", { name: "Details of step 3" }).click();
+    const who = main.getByRole("group", { name: "Details of step 3" }).getByRole("combobox", { name: "Who acts in step 3" });
+    await t.page.route("**/__product__", async (route) => { await new Promise((r) => setTimeout(r, 700)); await route.continue(); });
+    await who.selectOption({ label: "Book catalog" });
+    await toast(t, /Step 3 is done by Book catalog/);
+    await who.selectOption({ label: "Maya" });
+    await toast(t, /Step 3 is done by Maya/);
+    assert.equal((await json(KEEP(t))).steps[2].actor, "maya");
+    assert.deepEqual(t.errors, []);
+  } finally { await t.close(); }
+});

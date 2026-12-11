@@ -283,11 +283,55 @@ const short = (t, n = 48) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 /** The main steps of a use case as the forms list them: { id, n, action }. */
 const mainSteps = (uc) => (uc.steps || []).filter(isObj).map((st, i) => ({ id: st.id !== undefined ? String(st.id) : `s${i + 1}`, n: i + 1, action: st.action || (st.include ? `Includes ${st.include}` : "") }));
 /** The options of "How it ends". */
-const EndOptions = ({ main }) => html`${END_WORDS.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
-  ${main.map((m) => html`<option key=${`step:${m.id}`} value=${`step:${m.id}`}>Goes to step ${m.n}: ${short(m.action)}</option>`)}`;
+const EndOptions = ({ main, others = [] }) => html`${END_WORDS.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+  ${main.map((m) => html`<option key=${`step:${m.id}`} value=${`step:${m.id}`}>Goes to step ${m.n}: ${short(m.action)}</option>`)}
+  ${others.length ? html`<option value="continues">Continues in another use case</option>` : null}`;
+
+/** The other use cases, for "continues in". */
+const othersOf = (data, uc) => (data.useCases || []).filter((u) => isObj(u) && u.id !== uc.id);
+/** The select that names the use case an extension continues in. */
+const ContinuesIn = ({ uid, others, cont, setCont }) => html`<label class="ja-field-cap" for=${`${uid}-cont`}>The use case it continues in</label>
+  <select id=${`${uid}-cont`} class="ja-input" value=${cont} onChange=${(e) => setCont(e.currentTarget.value)}>
+    <option value="">Pick a use case…</option>
+    ${others.map((u) => html`<option key=${u.id} value=${u.id}>${u.title || u.id}</option>`)}
+  </select>`;
+
+/** The steps of the other extensions, where an extension can start inside one: { id, label, action }. */
+function innerSteps(uc, not) {
+  const nums = numbers(uc).ext;
+  return (Array.isArray(uc.extensions) ? uc.extensions : []).filter((e) => isObj(e) && e.id !== not).flatMap((e) =>
+    (Array.isArray(e.steps) ? e.steps : []).filter(isObj).map((st, i) => ({ id: st.id !== undefined ? String(st.id) : `${e.id}.${i + 1}`, label: `${nums.get(e.id) || e.id}.${i + 1}`, action: st.action || "" })));
+}
+/** What the form's two selects say for an `at`: { at, through }, or { at: "keep" } when they cannot say it (a list of steps). */
+export function atChoice(at, main, inner) {
+  if (at === "*") return { at: "*", through: "" };
+  if (typeof at !== "string") return { at: "keep", through: "" };
+  if (main.some((m) => m.id === at) || inner.some((m) => m.id === at)) return { at, through: "" };
+  const [a, b, more] = at.split("..");
+  const ia = main.findIndex((m) => m.id === a), ib = main.findIndex((m) => m.id === b);
+  return more === undefined && ia >= 0 && ib > ia ? { at: a, through: b } : { at: "keep", through: "" };
+}
+/** "At step" and, for a main step with steps after it, "Through step". */
+function AtFields({ uid, main, inner, at, setAt, through, setThrough, written }) {
+  const i = main.findIndex((m) => m.id === at);
+  const later = i >= 0 ? main.slice(i + 1) : [];
+  return html`<label class="ja-field-cap" for=${`${uid}-at`}>At step</label>
+    <select id=${`${uid}-at`} class="ja-input" value=${at} onChange=${(e) => { setAt(e.currentTarget.value); setThrough(""); }}>
+      ${written !== undefined ? html`<option value="keep">As written: ${written}</option>` : null}
+      ${main.map((m) => html`<option key=${m.id} value=${m.id}>${m.n} ${short(m.action)}</option>`)}
+      <option value="*">Any step of the main scenario</option>
+      ${inner.length ? html`<optgroup label="Inside another extension">${inner.map((m) => html`<option key=${m.id} value=${m.id}>${m.label} ${short(m.action)}</option>`)}</optgroup>` : null}
+    </select>
+    ${later.length ? html`<label class="ja-field-cap" for=${`${uid}-thru`}>Through step</label>
+      <select id=${`${uid}-thru`} class="ja-input" value=${through} onChange=${(e) => setThrough(e.currentTarget.value)}>
+        <option value="">Only this step</option>
+        ${later.map((m) => html`<option key=${m.id} value=${m.id}>${m.n} ${short(m.action)}</option>`)}
+      </select>` : null}`;
+}
 
 /** The `end` of an extension for a choice of the form: next, retry, success, failure, or step:<id>. */
-export function endOf(choice, text = "") {
+export function endOf(choice, text = "", cont = "") {
+  if (choice === "continues") return { continues: cont };
   if (choice === "success" || choice === "failure") return { outcome: choice, ...(text.trim() ? { text: text.trim() } : {}) };
   return { rejoin: choice.startsWith("step:") ? choice.slice(5) : choice };
 }
@@ -318,11 +362,15 @@ export function ExtensionForm({ uc, file, candidates, onDone }) {
   const [steps, setSteps] = useState("");
   const [end, setEnd] = useState("next");
   const [endText, setEndText] = useState("");
+  const [through, setThrough] = useState("");
+  const [cont, setCont] = useState("");
+  const inner = innerSteps(uc);
+  const others = othersOf(store.state.data, uc);
   const [busy, setBusy] = useState(false);
   const ref = useRef(null);
   useLayoutEffect(() => { if (ref.current) { ref.current.focus(); ref.current.select(); } }, []);
   const [uid] = useState(() => `ja-ex${Math.random().toString(36).slice(2, 8)}`);
-  const ready = step && when.trim() && linesOf(steps).length && !busy;
+  const ready = step && when.trim() && linesOf(steps).length && (end !== "continues" || cont) && !busy;
   const save = async () => {
     if (!ready) return;
     setBusy(true);
@@ -330,7 +378,7 @@ export function ExtensionForm({ uc, file, candidates, onDone }) {
       const exts = Array.isArray(uc.extensions) ? uc.extensions : null;
       const taken = Object.fromEntries([...(exts || []).filter(isObj).map((e) => [e.id, 1]), ...main.map((m) => [m.id, 1])]);
       const id = keyFor(when, taken, "branch");
-      const value = { id, at: step, when: when.trim(), ...(answers && answers.length ? { answers } : {}), steps: linesOf(steps).map((action) => ({ action })), end: endOf(end, endText) };
+      const value = { id, at: !fixed && through ? `${step}..${through}` : step, when: when.trim(), ...(answers && answers.length ? { answers } : {}), steps: linesOf(steps).map((action) => ({ action })), end: endOf(end, endText, cont) };
       const r = await store.edit(exts ? { op: "add", file, path: "/extensions/-", value } : { op: "add", file, path: "/extensions", value: [value] });
       const data = await store.reload();
       if (r.ok) {
@@ -347,10 +395,7 @@ export function ExtensionForm({ uc, file, candidates, onDone }) {
       <select id=${`${uid}-q`} class="ja-input" value=${pick} onChange=${(e) => choose(e.currentTarget.value)}>
         ${cands.map((c) => html`<option key=${c.key} value=${c.key}>${short(c.question || c.key, 90)}</option>`)}
       </select>` : null}
-    ${fixed ? null : html`<label class="ja-field-cap" for=${`${uid}-at`}>At step</label>
-      <select id=${`${uid}-at`} class="ja-input" value=${step} onChange=${(e) => setStep(e.currentTarget.value)}>
-        ${main.map((m) => html`<option key=${m.id} value=${m.id}>${m.n} ${short(m.action)}</option>`)}
-      </select>`}
+    ${fixed ? null : html`<${AtFields} uid=${uid} main=${main} inner=${inner} at=${step} setAt=${setStep} through=${through} setThrough=${setThrough} />`}
     <label class="ja-field-cap" for=${`${uid}-when`}>When</label>
     <input ref=${ref} id=${`${uid}-when`} class="ja-input" value=${when} placeholder="What is different: The book is already on the list." onInput=${(e) => setWhen(e.currentTarget.value)} />
     <label class="ja-field-cap" for=${`${uid}-steps`}>Steps, one per line</label>
@@ -358,8 +403,9 @@ export function ExtensionForm({ uc, file, candidates, onDone }) {
       onKeyDown=${(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } }}></textarea>
     <label class="ja-field-cap" for=${`${uid}-end`}>How it ends</label>
     <select id=${`${uid}-end`} class="ja-input" value=${end} onChange=${(e) => setEnd(e.currentTarget.value)}>
-      <${EndOptions} main=${main} />
+      <${EndOptions} main=${main} others=${others} />
     </select>
+    ${end === "continues" ? html`<${ContinuesIn} uid=${uid} others=${others} cont=${cont} setCont=${setCont} />` : null}
     ${end === "success" || end === "failure" ? html`<label class="ja-field-cap" for=${`${uid}-text`}>What the person is left with (optional)</label>
       <input id=${`${uid}-text`} class="ja-input" value=${endText} onInput=${(e) => setEndText(e.currentTarget.value)} />` : null}
     <div class="ja-row"><${Button} variant="primary" disabled=${!ready} onClick=${save}>Save extension<//>
@@ -370,7 +416,8 @@ export function ExtensionForm({ uc, file, candidates, onDone }) {
 
 /** The choice of "How it ends" an end stands for, or "keep" when the form cannot say it (continues in another use case). */
 export function choiceOf(end, main) {
-  if (!isObj(end) || end.continues) return "keep";
+  if (isObj(end) && end.continues) return "continues";
+  if (!isObj(end)) return "keep";
   if ("rejoin" in end) {
     const r = String(end.rejoin);
     if (r === "next" || r === "retry") return r;
@@ -390,9 +437,14 @@ const withStepIds = (e) => ({ ...e, ...(Array.isArray(e.steps) ? { steps: e.step
 export function ExtensionEdit({ uc, file, e, label, onDone }) {
   const store = useStore();
   const main = mainSteps(uc);
-  const at0 = typeof e.at === "string" && main.some((m) => m.id === e.at) ? e.at : "keep";
+  const inner = innerSteps(uc, e.id);
+  const others = othersOf(store.state.data, uc);
+  const { at: at0, through: through0 } = atChoice(e.at, main, inner);
   const end0 = choiceOf(e.end, main);
+  const cont0 = (isObj(e.end) && e.end.continues) || "";
   const [at, setAt] = useState(at0);
+  const [through, setThrough] = useState(through0);
+  const [cont, setCont] = useState(cont0);
   const [end, setEnd] = useState(end0);
   const [endText, setEndText] = useState((isObj(e.end) && e.end.text) || "");
   const mode0 = e.mode || "instead", on0 = e.on || "";
@@ -403,13 +455,14 @@ export function ExtensionEdit({ uc, file, e, label, onDone }) {
   const [busy, setBusy] = useState(false);
   const [uid] = useState(() => `ja-xe${Math.random().toString(36).slice(2, 8)}`);
   const outcome = end === "success" || end === "failure";
-  const changed = at !== at0 || end !== end0 || mode !== mode0 || on !== on0 || (outcome && endText.trim() !== ((isObj(e.end) && e.end.text) || ""));
+  const changed = (at !== at0 || through !== through0 || end !== end0 || cont !== cont0 || mode !== mode0 || on !== on0 || (outcome && endText.trim() !== ((isObj(e.end) && e.end.text) || ""))) && (end !== "continues" || cont);
   const save = async () => {
     if (!changed || busy) return;
     setBusy(true);
     try {
       const base = withStepIds(e);
-      const value = { ...base, ...(at !== "keep" ? { at } : {}), ...(end !== "keep" ? { end: endOf(end, endText) } : {}) };
+      const value = { ...base, ...(at !== "keep" ? { at: through ? `${at}..${through}` : at } : {}),
+        ...(end === "continues" ? { end: { ...(cont0 ? e.end : {}), continues: cont } } : end !== "keep" ? { end: endOf(end, endText) } : {}) };
       if (mode !== mode0) { if (mode === "instead") delete value.mode; else value.mode = mode; }
       if (on !== on0) { if (on) value.on = on; else delete value.on; }
       const r = await store.edit({ op: "replace", file, path: `/extensions/@${esc(e.id)}`, base, value });
@@ -423,16 +476,14 @@ export function ExtensionEdit({ uc, file, e, label, onDone }) {
     finally { setBusy(false); }
   };
   return html`<div class="ja-author ja-ext-form" role="group" aria-label=${`Change extension ${label}`}>
-    <label class="ja-field-cap" for=${`${uid}-at`}>At step</label>
-    <select id=${`${uid}-at`} class="ja-input" value=${at} onChange=${(ev) => setAt(ev.currentTarget.value)}>
-      ${at0 === "keep" ? html`<option value="keep">As written: ${Array.isArray(e.at) ? e.at.join(", ") : e.at === "*" ? "any step" : String(e.at)}</option>` : null}
-      ${main.map((m) => html`<option key=${m.id} value=${m.id}>${m.n} ${short(m.action)}</option>`)}
-    </select>
+    <${AtFields} uid=${uid} main=${main} inner=${inner} at=${at} setAt=${setAt} through=${through} setThrough=${setThrough}
+      written=${at0 === "keep" ? (Array.isArray(e.at) ? e.at.join(", ") : String(e.at)) : undefined} />
     <label class="ja-field-cap" for=${`${uid}-end`}>How it ends</label>
     <select id=${`${uid}-end`} class="ja-input" value=${end} onChange=${(ev) => setEnd(ev.currentTarget.value)}>
       ${end0 === "keep" ? html`<option value="keep">As written</option>` : null}
-      <${EndOptions} main=${main} />
+      <${EndOptions} main=${main} others=${others} />
     </select>
+    ${end === "continues" ? html`<${ContinuesIn} uid=${uid} others=${others} cont=${cont} setCont=${setCont} />` : null}
     ${outcome ? html`<label class="ja-field-cap" for=${`${uid}-text`}>What the person is left with (optional)</label>
       <input id=${`${uid}-text`} class="ja-input" value=${endText} onInput=${(ev) => setEndText(ev.currentTarget.value)} />` : null}
     <label class="ja-field-cap" for=${`${uid}-mode`}>How it runs</label>
@@ -489,6 +540,76 @@ const stateNames = (o) => (isObj(o) && isObj(o.states) ? Object.keys(o.states) :
  * These are what the model reads to ask its questions (another person acts, an object is already in another state).
  * path: the step's JSON Pointer; st: the step as the file holds it; n: its number.
  */
+const BEAT_VERBS = [["hold", "Wait"], ["tap", "Tap"], ["type", "Type text"], ["keyboard", "Show or hide the keyboard"], ["state", "Change what the screen shows"], ["screen", "Go to a screen"]];
+/** A beat in the owner's words. */
+export function beatWords(b) {
+  if (!isObj(b)) return String(b);
+  if ("hold" in b) return `Wait ${b.hold} ms`;
+  if ("tap" in b) return `Tap ${isObj(b.tap) ? `at ${b.tap.x}, ${b.tap.y}` : b.tap}`;
+  if ("type" in b) return `Type “${b.type}”${b.into ? ` into ${b.into}` : ""}`;
+  if ("keyboard" in b) return b.keyboard ? "Show the keyboard" : "Hide the keyboard";
+  if ("screen" in b) return `Go to ${b.screen}${b.state ? ` showing ${JSON.stringify(b.state)}` : ""}`;
+  if ("state" in b) return `Show ${JSON.stringify(b.state)}`;
+  if ("tween" in b) return `Animate ${b.tween} from ${b.from} to ${b.to}`;
+  if ("stream" in b) return `Stream text into ${b.stream}`;
+  return JSON.stringify(b);
+}
+const parseObj = (text) => { try { const v = JSON.parse(text); return isObj(v) ? v : null; } catch { return null; } };
+
+/** The animation of a step: its beats in order, each can move or go, and a row that adds one. The list saves whole. */
+function Beats({ file, path, st, n }) {
+  const store = useStore();
+  const p = store.state.data.project || {};
+  const beats = Array.isArray(st.beats) ? st.beats : [];
+  const [verb, setVerb] = useState("hold");
+  const [v, setV] = useState("");
+  const [into, setInto] = useState("");
+  const [label, setLabel] = useState("");
+  const anchors = Object.keys((isObj(p.screens) && isObj(p.screens[st.screen]) && isObj(p.screens[st.screen].anchors) && p.screens[st.screen].anchors) || {});
+  const screens = Object.keys(isObj(p.screens) ? p.screens : {});
+  const put = (list, done) => act(() => store.edit(setKey(file, `${path}/beats`, st.beats, list.length ? list : undefined)), done, store.undo);
+  const made = () => {
+    const l = label.trim() ? { label: label.trim() } : {};
+    if (verb === "hold") { const ms = Number(v); return v !== "" && Number.isFinite(ms) && ms >= 0 ? { hold: ms, ...l } : null; }
+    if (verb === "tap") return v.trim() ? { tap: v.trim(), ...l } : null;
+    if (verb === "type") return v ? { type: v, ...(into.trim() ? { into: into.trim() } : {}), ...l } : null;
+    if (verb === "keyboard") return { keyboard: v !== "down", ...l };
+    if (verb === "state") { const o = parseObj(v); return o ? { state: o, ...l } : null; }
+    if (verb === "screen") return v ? { screen: v, ...l } : null;
+    return null;
+  };
+  const beat = made();
+  const add = async () => { if (beat && await put([...beats, beat], `Added a beat to step ${n}`)) { setV(verb === "keyboard" ? v : ""); setLabel(""); } };
+  const move = (i, d) => { const list = beats.slice(); const [x] = list.splice(i, 1); list.splice(i + d, 0, x); put(list, "Moved the beat"); };
+  const pick = (k) => { setVerb(k); setV(k === "keyboard" ? "up" : ""); };
+  return html`<div class="ja-beats" role="group" aria-label=${`Animation of step ${n}`}>
+    ${beats.length ? html`<ol class="ja-beat-list">${beats.map((b, i) => html`<li key=${i}>
+      <span class="ja-beat-words">${beatWords(b)}${isObj(b) && b.label ? html` <span class="ja-muted">· ${b.label}</span>` : null}</span>
+      <button type="button" class="ja-pen" aria-label=${`Move beat ${i + 1} up`} title="Move up" disabled=${i === 0} onClick=${() => move(i, -1)}><${Icon} d="M12 19V5M6 11l6-6 6 6" /></button>
+      <button type="button" class="ja-pen" aria-label=${`Move beat ${i + 1} down`} title="Move down" disabled=${i === beats.length - 1} onClick=${() => move(i, 1)}><${Icon} d="M12 5v14M6 13l6 6 6-6" /></button>
+      <button type="button" class="ja-pen" aria-label=${`Delete beat ${i + 1}`} title="Delete" onClick=${() => put(beats.filter((_, j) => j !== i), "Deleted the beat")}><${Icon} d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></button>
+    </li>`)}</ol>` : html`<span class="ja-saves">No beats: the walkthrough shows the step's screen and moves on.</span>`}
+    <div class="ja-beat-add">
+      <select class="ja-input" aria-label="New beat" value=${verb} onChange=${(e) => pick(e.currentTarget.value)}>
+        ${BEAT_VERBS.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+      </select>
+      ${verb === "hold" ? html`<input class="ja-input ja-num" type="number" min="0" step="100" aria-label="Milliseconds" placeholder="ms" value=${v} onInput=${(e) => setV(e.currentTarget.value)} />`
+        : verb === "tap" ? (anchors.length ? html`<select class="ja-input" aria-label="Anchor tapped" value=${v} onChange=${(e) => setV(e.currentTarget.value)}>
+            <option value="">An anchor of ${st.screen}…</option>${anchors.map((a) => html`<option key=${a} value=${a}>${a}</option>`)}</select>`
+          : html`<input class="ja-input" aria-label="Anchor tapped" placeholder="The anchor's name" value=${v} onInput=${(e) => setV(e.currentTarget.value)} />`)
+        : verb === "type" ? html`<input class="ja-input" aria-label="Text typed" placeholder="The text" value=${v} onInput=${(e) => setV(e.currentTarget.value)} />
+            <input class="ja-input ja-short" aria-label="Typed into" placeholder="into: draft" value=${into} onInput=${(e) => setInto(e.currentTarget.value)} />`
+        : verb === "keyboard" ? html`<select class="ja-input" aria-label="Keyboard" value=${v || "up"} onChange=${(e) => setV(e.currentTarget.value)}><option value="up">Slides up</option><option value="down">Slides down</option></select>`
+        : verb === "state" ? html`<input class="ja-input" aria-label="State as JSON" placeholder=${'{ "saved": true }'} value=${v} onInput=${(e) => setV(e.currentTarget.value)} />`
+        : html`<select class="ja-input" aria-label="Screen shown" value=${v} onChange=${(e) => setV(e.currentTarget.value)}>
+            <option value="">A screen…</option>${screens.map((k) => html`<option key=${k} value=${k}>${k}</option>`)}</select>`}
+      <input class="ja-input ja-short" aria-label="Name of the beat" placeholder="Name (optional)" value=${label} onInput=${(e) => setLabel(e.currentTarget.value)} />
+      <${Button} disabled=${!beat} onClick=${add}>Add beat<//>
+    </div>
+    ${verb === "state" && v && !beat ? html`<span class="ja-warn">Not a JSON object yet</span>` : null}
+  </div>`;
+}
+
 export function StepDetails({ file, path, st, n, useCase, onDone }) {
   const store = useStore();
   const p = store.state.data.project || {};
@@ -655,6 +776,8 @@ export function StepDetails({ file, path, st, n, useCase, onDone }) {
           ${others.map((u) => html`<option key=${u.id} value=${u.id}>${u.title || u.id}</option>`)}
         </select>
         <span class="ja-saves">A step can stand for a whole other use case, such as signing in.</span></div>
+      <span class="ja-field-cap">Animation</span>
+      <${Beats} file=${file} path=${path} st=${st} n=${n} />
     </div>` : null}
     <div class="ja-row"><${Button} variant="quiet" keys="Esc" onClick=${onDone}>Done<//>
       <${Button} variant="quiet" aria-expanded=${more} onClick=${() => setMore(!more)}>${more ? "Fewer details" : "More details"}<//>
@@ -681,6 +804,30 @@ export function GoalPick({ uc, file, onDone }) {
       <option value="">No goal</option>
       ${Object.keys(goals).map((g) => html`<option key=${g} value=${g}>${title(g)}</option>`)}
       ${uc.goal && !has(goals, uc.goal) ? html`<option value=${uc.goal}>${uc.goal} (not declared)</option>` : null}
+    </select><${Button} variant="quiet" onClick=${onDone}>Cancel<//></span>`;
+}
+
+/** The declared product areas as [id, label]; the file holds a list of { id, label } or a map of id to label. */
+export const areasOf = (project) => {
+  const g = (project || {}).groups;
+  return Array.isArray(g) ? g.filter(isObj).map((x) => [String(x.id), x.label || String(x.id)]) : isObj(g) ? Object.entries(g).map(([k, v]) => [k, typeof v === "string" && v ? v : k]) : [];
+};
+
+/** A select that moves a use case to another product area (its `group`); "by its id" removes the key. */
+export function AreaPick({ uc, file, onDone }) {
+  const store = useStore();
+  const areas = areasOf(store.state.data.project);
+  const ref = useRef(null);
+  useLayoutEffect(() => { if (ref.current) ref.current.focus(); }, []);
+  const set = async (g) => {
+    if ((g || undefined) === uc.group) { onDone(); return; }
+    if (await act(() => store.edit(setKey(file, "/group", uc.group, g || undefined)), g ? `Moved to ${(areas.find(([k]) => k === g) || [g, g])[1]}` : "The area follows the use case's id", store.undo)) onDone();
+  };
+  return html`<span class="ja-row"><select ref=${ref} class="ja-input" aria-label="Product area of this use case" value=${uc.group || ""} onChange=${(e) => set(e.currentTarget.value)}
+      onKeyDown=${(e) => { if (e.key === "Escape") onDone(); }}>
+      <option value="">From its id</option>
+      ${areas.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}
+      ${uc.group && !areas.some(([k]) => k === uc.group) ? html`<option value=${uc.group}>${uc.group} (not declared)</option>` : null}
     </select><${Button} variant="quiet" onClick=${onDone}>Cancel<//></span>`;
 }
 

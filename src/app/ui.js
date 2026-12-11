@@ -121,7 +121,7 @@ export function EditField({ value, file, path, label = "value", onSave, multilin
   const id = useRef(`ja-f${Math.random().toString(36).slice(2, 8)}`).current;
 
   // A change from elsewhere while editing: keep the text, show both values.
-  useEffect(() => { if (editing && show(value) !== show(base)) setTheirs(value); }, [value]);
+  useEffect(() => { if (editing && !saving && show(value) !== show(base)) setTheirs(value); }, [value]);
   useLayoutEffect(() => { if (editing && input.current) input.current.focus(); }, [editing]);
 
   const start = () => { setText(show(value)); setBase(value); setTheirs(undefined); setError(null); setEditing(true); };

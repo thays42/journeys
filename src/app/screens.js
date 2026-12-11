@@ -9,6 +9,7 @@ import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveA
 import { scenarioList } from "./scenario-list.js";
 import { draftedDoc } from "./drafted.js";
 import { DeleteButton } from "./authoring.js";
+import { Surfaces, ScreenSettings } from "./model-parts.js";
 import { statesDrawn, DEFAULT_VIEWPORT } from "./player.js";
 import { screensOf as stepScreens } from "../product/scenarios.js";
 
@@ -187,6 +188,7 @@ export function ScreensList() {
       })}</tbody>
     </table></div>` : sorted.length ? html`<${Empty} title="No screen here">Choose another filter.<//>`
       : html`<${Empty} title="No screens yet">A screen is a place in the product where steps happen. Add one, then set it on a step in a use case's Definition. Screens turn on the questions about what each screen shows.<//>`}
+    <${Surfaces} data=${data} />
   </section>`;
 }
 
@@ -388,6 +390,7 @@ export function ScreenPage({ route }) {
         <${AddState} data=${data} screen=${name} def=${def} />
       </section>
       <aside class="ja-scr-side">
+        <${ScreenSettings} data=${data} name=${name} def=${def} />
         <section class="ja-side-card" aria-labelledby="ja-scr-nav-h">
           <h2 id="ja-scr-nav-h" class="ja-h3">Navigation</h2>
           <div class="ja-cap">Comes from</div><p>${fact.from.size ? join([...fact.from]) : html`<span class="ja-muted">Where the use cases start</span>`}</p>

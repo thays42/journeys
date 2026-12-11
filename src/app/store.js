@@ -69,7 +69,8 @@ export function createStore({ api, events, data = null, writable = false, base }
     let out;
     try { out = await res.json(); } catch { out = { ok: false, error: `${res.status} ${res.statusText}` }; }
     out.status = res.status;
-    store.reload();
+    // The answer waits for the page to hold the new model, so a second change right after starts from the saved value.
+    await store.reload();
     return out;
   }
 

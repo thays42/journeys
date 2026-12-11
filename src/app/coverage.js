@@ -10,6 +10,7 @@ import { LayerChips } from "./use-cases.js";
 import { numbers } from "./numbers.js";
 import { RuleForm, decidesFor } from "./rules.js";
 import { ExtensionForm, DeleteButton } from "./authoring.js";
+import { RuleScope } from "./model-parts.js";
 import { ruleMatches, ruleApplies } from "../product/status.js";
 import { ucSurfaces } from "../product/candidates.js";
 
@@ -271,6 +272,10 @@ function Rules({ data }) {
   const file = data.sources.project;
   const list = Object.entries(isObj(p.rules) ? p.rules : {}).filter(([, r]) => isObj(r));
   const rows = useMemo(() => coverageRows(data), [data]);
+  const [scoping, setScoping] = useState(null);
+  const decide = (id, r) => (t) => { const v = t.trim(); const path = `/rules/${esc(id)}/decides`;
+    return store.edit(!v ? { op: "remove", file, path, base: r.decides } : r.decides === undefined ? { op: "add", file, path, value: v } : { op: "replace", file, path, base: r.decides, value: v }); };
+  const scopeWords = (ap) => Object.values(isObj(ap) ? ap : {}).flat().join(", ");
   if (!list.length) return html`<${Empty} title="No rules yet">A rule answers the same question everywhere. Make one from a question's “Make a rule”, or from “Decide for all” in the Inbox.<//>`;
   return html`<div class="ja-table-wrap"><table class="ja-table ja-rules">
     <thead><tr><th scope="col">Rule</th><th scope="col">Decides</th><th scope="col">Closes now</th><th scope="col"><span class="ja-sr">Delete</span></th></tr></thead>
@@ -279,8 +284,10 @@ function Rules({ data }) {
       return html`<tr key=${id} data-rule=${id}>
         <th scope="row"><${EditField} value=${r.text} file=${file} path=${`/rules/${esc(id)}/text`} label=${`Rule ${id} text`} onSave=${saveAt(store, file, `/rules/${esc(id)}/text`)} placeholder=${id} />
           <div><code class="ja-key">${id}</code></div></th>
-        <td>${r.decides ? html`<code class="ja-key">${r.decides}</code>` : html`<span class="ja-muted">Nothing: an invariant</span>`}
-          ${r.appliesTo ? html`<div class="ja-muted">only in ${[].concat(isObj(r.appliesTo) ? Object.values(r.appliesTo).flat() : r.appliesTo).join(", ")}</div>` : null}</td>
+        <td><code class="ja-key"><${EditField} value=${r.decides} file=${file} path=${`/rules/${esc(id)}/decides`} label=${`Rule ${id} decides`} onSave=${decide(id, r)} placeholder="Nothing: an invariant" /></code>
+          <div class="ja-muted">${r.appliesTo ? `only in ${scopeWords(r.appliesTo)}` : "everywhere"}
+            ${store.state.writable && scoping !== id ? html` <button type="button" class="ja-link" aria-label=${`Edit the scope of ${id}`} onClick=${() => setScoping(id)}>Edit scope</button>` : null}</div>
+          ${scoping === id ? html`<${RuleScope} data=${data} id=${id} rule=${r} onDone=${() => setScoping(null)} />` : null}</td>
         <td>${n ? `${n} question${n === 1 ? "" : "s"}` : html`<span class="ja-muted">none</span>`}</td>
         <td><${DeleteButton} icon path=${`/rules/${esc(id)}`} base=${r} name=${`Delete the rule ${id}`} done="Deleted the rule" /></td>
       </tr>`;

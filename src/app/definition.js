@@ -7,7 +7,7 @@ import { href } from "./router.js";
 import { AskClaude, Button, Chip, EditField, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
 import { LayerChips, areaOf, areaLabel, personaLabel, personasOf } from "./use-cases.js";
-import { AddStep, DeleteUseCase, ExtensionEdit, ExtensionForm, ExtensionTools, GoalPick, StepDetails, StepTools } from "./authoring.js";
+import { AddStep, AreaPick, areasOf, DeleteUseCase, ExtensionEdit, ExtensionForm, ExtensionTools, GoalPick, StepDetails, StepTools } from "./authoring.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const SHOWN = new Set(["id", "title", "goal", "personas", "status", "level", "group", "trigger", "outcome", "steps", "extensions", "decisions"]);
@@ -218,6 +218,7 @@ function Facts({ data, uc }) {
   const open = (d.candidates || []).filter((c) => c.status === "open").length;
   const area = areaOf(uc);
   const [moving, setMoving] = useState(false);
+  const [areaMoving, setAreaMoving] = useState(false);
   const file = (data.sources || {})[uc.id];
   const move = store.state.writable && !moving ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the goal" title="Change the goal" onClick=${() => setMoving(true)}>
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null;
@@ -229,7 +230,9 @@ function Facts({ data, uc }) {
       ? html`<${EditField} key=${k} value=${p.personas[k].label} file=${pf} path=${`/personas/${esc(k)}/label`} label=${`Persona ${k}`} onSave=${saveAt(store, pf, `/personas/${esc(k)}/label`)} placeholder=${k} />`
       : html`<span key=${k}>${personaLabel(p, k)}</span>`) : html`<span class="ja-muted">None</span>`}</dd></div>
     <div><dt>Status</dt><dd><${StatusWord} status=${uc.status || "wanted"} />${uc.status ? null : html` <span class="ja-muted">(not written: the default)</span>`}</dd></div>
-    ${area ? html`<div><dt>Product area</dt><dd>${areaLabel(p, area)}</dd></div>` : null}
+    ${area || areasOf(p).length ? html`<div><dt>Product area</dt><dd>${areaMoving ? html`<${AreaPick} uc=${uc} file=${file} onDone=${() => setAreaMoving(false)} />`
+      : html`${area ? areaLabel(p, area) : html`<span class="ja-muted">None</span>`}${store.state.writable && areasOf(p).length ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the product area" title="Change the product area" onClick=${() => setAreaMoving(true)}>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null}`}</dd></div>` : null}
     <div><dt>Layers</dt><dd><${LayerChips} layers=${d.layers || ["sketch"]} /></dd></div>
     <div><dt>Open branches</dt><dd>${open ? html`<a href=${href("coverage", null, null, { uc: uc.id })}>${open} open</a>` : html`<span class="ja-muted">none open</span>`}</dd></div>
   </dl>`;

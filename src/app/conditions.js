@@ -179,7 +179,10 @@ function Detail({ data, c, cd, model }) {
     <p class="ja-lede"><${EditField} value=${cd.description} file=${file} path=${`/conditions/${esc(c)}/description`} label=${`Condition ${c} description`}
       onSave=${saveAt(store, file, `/conditions/${esc(c)}/description`)} placeholder="No description" /></p>
     <dl class="ja-cond-grid">
-      <dt class="ja-cap">Values</dt><dd>${cd.values && cd.values.length ? html`${cd.values.join(", ")} <span class="ja-muted">· the first, ${cd.values[0]}, is assumed in main scenarios</span>` : "on / off"}</dd>
+      <dt class="ja-cap">Values</dt><dd><${EditField} value=${cd.values && cd.values.length ? cd.values.join(", ") : undefined} file=${file} path=${`/conditions/${esc(c)}/values`} label=${`Condition ${c} values`} placeholder="on / off"
+        onSave=${(t) => { const list = [...new Set(t.split(",").map((x) => x.trim()).filter(Boolean))]; const path = `/conditions/${esc(c)}/values`;
+          return store.edit(!list.length ? { op: "remove", file, path, base: cd.values } : cd.values === undefined ? { op: "add", file, path, value: list } : { op: "replace", file, path, base: cd.values, value: list }); }} />
+        ${cd.values && cd.values.length ? html` <span class="ja-muted">· the first, ${cd.values[0]}, is assumed in main scenarios</span>` : html` <span class="ja-muted">· type values with commas to give it more than two</span>`}</dd>
       <dt class="ja-cap">Applies to</dt><dd>
         ${hasScope(cd) ? scopeWords(p, cd) : html`<${Chip} tone="open">No scope<//> <span class="ja-muted">It asks nothing until it has one.</span>`}
         ${w && !editing ? html` <${Button} onClick=${() => setEditing(true)}>Edit scope<//>` : null}

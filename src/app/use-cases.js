@@ -4,6 +4,7 @@ import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href, navigate } from "./router.js";
 import { AskClaude, Button, Chip, EditField, Empty, Search, StatusWord, esc, saveAt, showToast } from "./ui.js";
+import { Areas } from "./model-parts.js";
 import { DeleteGoal, LoosePersonas, NewUseCaseForm, NewGoalForm, StartModel } from "./authoring.js";
 import { mainOf } from "./numbers.js";
 
@@ -348,5 +349,6 @@ export function UseCasesList({ route }) {
       : html`<${Section} level=${2} title="All use cases"><${Table} rows=${main} fresh=${fresh} /><//>`) : null}
     ${subs.length ? html`<${Section} level=${2} title="Sub-functions" after=${html`<span class="ja-group-sub">· included by other use cases</span>`}>
       <${Table} rows=${subs} fresh=${fresh} /><//>` : null}
+    ${filtering || onlyGoal ? null : html`<${Areas} data=${data} areaOf=${areaOf} />`}
   </section>`;
 }

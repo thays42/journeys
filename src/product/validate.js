@@ -88,8 +88,20 @@ function checkProduct(project, useCases) {
     if (noReason(dec)) errors.push(`project: decision ${k} is not-applicable with no reason`);
   for (const [g, gd] of Object.entries(m.goals))
     for (const x of (isObj(gd) && Array.isArray(gd.personas) ? gd.personas : [])) if (!(x in m.personas)) errors.push(`project: goal ${g}: persona ${x} unknown`);
+  // Once surfaces or product areas are declared, everything that names one names a declared one.
+  const P = isObj(project) ? project : {};
+  const hasSurfaces = isObj(P.surfaces);
+  const areas = Array.isArray(P.groups) ? new Set(P.groups.filter(isObj).map((g) => g.id)) : isObj(P.groups) ? new Set(Object.keys(P.groups)) : null;
+  if (hasSurfaces) {
+    for (const [sc, scr] of Object.entries(m.screens)) if (isObj(scr) && scr.surface && !m.surfaces.includes(scr.surface)) errors.push(`project: screen ${sc}: surface ${scr.surface} is not declared`);
+    for (const [c, cd] of Object.entries(isObj(P.conditions) ? P.conditions : {}))
+      for (const x of (isObj(cd) && Array.isArray(cd.surfaces) ? cd.surfaces : [])) if (!m.surfaces.includes(x)) errors.push(`project: condition ${c}: surface ${x} is not declared`);
+    for (const [k, sd] of Object.entries(P.surfaces)) if (isObj(sd) && sd.frame && !m.surfaces.includes(sd.frame)) errors.push(`project: surface ${k}: frame ${sd.frame} is not declared`);
+  }
+  if (areas) for (const u of useCases) if (isObj(u) && typeof u.group === "string" && !areas.has(u.group)) errors.push(`${u.id}: product area ${u.group} is not declared`);
   for (const [rid, r] of Object.entries(m.rules)) {
     const ap = r.appliesTo || {};
+    if (areas) for (const x of ap.groups || []) if (!areas.has(x)) errors.push(`project: rule ${rid} appliesTo product area ${x} is not declared`);
     for (const x of ap.useCases || []) if (!ids.has(x)) errors.push(`project: rule ${rid} appliesTo use case ${x} unknown`);
     for (const x of ap.goals || []) if (!(x in m.goals)) errors.push(`project: rule ${rid} appliesTo goal ${x} unknown`);
     for (const x of ap.surfaces || []) if (!m.surfaces.includes(x)) errors.push(`project: rule ${rid} appliesTo surface ${x} unknown`);

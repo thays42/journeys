@@ -25,7 +25,7 @@ test("the page loads with the rail split in Work and Model, with counts", { skip
   try {
     await t.page.goto(t.url);
     const r = rail(t.page);
-    await r.getByRole("link", { name: /Inbox/ }).waitFor();
+    await r.getByRole("link", { name: /Conditions/ }).waitFor();
     assert.match(await r.innerText(), /Work[\s\S]*Inbox[\s\S]*Coverage[\s\S]*History[\s\S]*Model[\s\S]*Use cases[\s\S]*Screens[\s\S]*Objects[\s\S]*Conditions/i);
     const data = await (await fetch(t.url + "__product__")).json();
     assert.match(await r.getByRole("link", { name: /Inbox/ }).innerText(), new RegExp(String(data.inbox.items.length)));

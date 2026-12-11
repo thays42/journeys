@@ -36,6 +36,12 @@ The design is in `docs/superpowers/specs/2026-12-09-product-model-design.md`.
 - A step's **More details** set its screen state, the screen it leaves the person on, the role it needs, the actors it depends on, the limits it checks, what other people see, and a use case it stands for.
 - An extension's form also sets how it runs (replace, after, alter) and the condition it is under.
 - Screens, objects, object states, conditions, limits and rules can be deleted in the explorer. An object takes a **New transition** by hand. Conditions lists **Limits**; Coverage has a **Rules** tab.
+- **Surfaces** (name, size, light or dark) are edited at the bottom of Screens; a screen's page has **Settings** for its surface, kind, route and preview.
+- **Product areas** are edited at the bottom of Use cases; a use case's area is changed in its Definition.
+- In the Rules tab, a rule's `decides` and its scope are changed. A condition's values are typed with commas.
+- An extension's form covers a range of steps, any step, a step inside another extension, and "continues in another use case".
+- A step's **Animation** lists its beats: add, reorder and delete.
+- `validate` reports a surface or a product area that is named but not declared.
 - `validate` reports a step that ends on, or a view that shows, an undeclared screen, and an extension or screen state under an undeclared condition.
 - `validate` reports a goal that names an unknown persona.
 - On a served page, the Screens, Objects and Conditions lenses stay in the rail while empty and say "add". The built file still hides empty lenses.

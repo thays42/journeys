@@ -155,20 +155,23 @@ A step that an extension starts at cannot be deleted; the explorer names the ext
 - **Checks the limit:** the limits the step enforces.
 - **Others see:** another person and the screen they see at this step.
 - **Stands for:** another use case that this step runs as a whole.
+- **Animation:** the step's beats, in order: wait, tap an anchor, type text, show or hide the keyboard, change what the screen shows, go to a screen. Add one at the bottom; the arrows reorder and the bin deletes.
 
 The model reads these to ask its questions. A step that enters a title makes the model ask what happens when the title is empty.
 
 **Add extension**, under Extensions, writes what else can happen at a step: the step, when it happens, its steps and how it ends.
+**At step** also offers *Any step of the main scenario* and the steps of other extensions; **Through step** makes it cover a range. **How it ends** includes *Continues in another use case*.
 An open branch has **Write it myself** in the **Map**, in **Coverage** and in the **Inbox**. It opens the same form and answers that branch.
 Each written extension has two controls beside its id: one changes the step it starts at, how it ends, how it runs (replaces the step, comes after it, or alters it) and the condition it is under; the other deletes it.
 
 **The rest of the model** is edited in its own lens:
 
 - **People:** personas with their roles, and actors (outside systems, timers, AI agents) with their kind.
-- **Screens:** *Delete screen* on a screen's page.
+- **Screens:** *Delete screen* on a screen's page, and its **Settings** (surface, kind, route in the real app, preview page). **Surfaces** are at the bottom of the Screens list: name, size, light or dark.
 - **Objects:** *Delete object*, a delete control on each state, and **New transition** under the lifecycle.
-- **Conditions:** *Delete condition*, and the **Limits** list at the bottom of the page.
-- **Coverage, Rules tab:** every rule, with its text, what it decides, how many questions it closes, and a delete control.
+- **Conditions:** *Delete condition*, a condition's values (typed with commas), and the **Limits** list at the bottom of the page.
+- **Coverage, Rules tab:** every rule, with its text, what it decides, its scope (*Edit scope*), how many questions it closes, and a delete control.
+- **Use cases:** **Product areas** are at the bottom of the page. A use case's area is changed in its Definition.
 
 **To delete or move things:**
 
