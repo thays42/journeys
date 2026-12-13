@@ -34,7 +34,7 @@ const ch1 = {
   id: "interface", title: "The interface", fixture: "empty", home: "#/inbox",
   summary: "The minimum you need to start a project: the start page, the rail, a use case page, editing, undo and finding things.",
   // Only the steps up to the first sketch need an empty project; after it, the model has a use case.
-  ready: (ctx) => ctx.ucs.length === 0, readyBefore: 3,
+  ready: (ctx) => ctx.ucs.length === 0,
   readyText: "This chapter starts from an empty project. Your model already has use cases. Start again from an empty project to do the first steps.",
   readyButton: "Start from an empty project",
   steps: [

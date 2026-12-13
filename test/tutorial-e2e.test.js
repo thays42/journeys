@@ -77,8 +77,11 @@ test("the tutorial plays from the first step to the last", { skip, timeout: 300_
 test("a step locks the rest of the explorer and waits for the exact text", { skip, timeout: 60_000 }, async () => {
   const { p, coach, errs, close, next, title } = await open();
   try {
-    await next.click(); await next.click();
-    assert.equal(await title(), "Say who and what");
+    for (const want of ["An empty project starts here", "Say who and what"]) {
+      await next.click();
+      await p.waitForFunction((w) => document.querySelector(".ja-coach-h")?.textContent === w, want, { timeout: 10_000 });
+    }
+    await p.waitForFunction(() => document.querySelector("aside.ja-coach")?.getAttribute("aria-busy") === "false");
     await p.locator("#ja-start-who").type("S");
     await p.waitForTimeout(400);
     assert.equal(await next.isEnabled(), false, "one letter does not finish the step");
@@ -95,6 +98,39 @@ test("a step locks the rest of the explorer and waits for the exact text", { ski
     await p.waitForFunction(() => document.querySelector("#ja-start-who") && document.querySelector("#ja-start-who").value === "", null, { timeout: 10_000 });
     await coach.locator(".ja-coach-h").waitFor();
     assert.equal(await title(), "Say who and what");
+    assert.deepEqual(errs, []);
+  } finally { await close(); }
+});
+
+test("Back shows the previous step done, Reset its start, and the menu fills in steps not visited", { skip, timeout: 120_000 }, async () => {
+  const { p, coach, errs, close, next, title } = await open();
+  const settle = async () => {
+    await p.waitForTimeout(500);
+    await p.waitForFunction(() => document.querySelector("aside.ja-coach")?.getAttribute("aria-busy") === "false", null, { timeout: 60_000 });
+    await coach.locator(".ja-coach-h").waitFor();
+    await p.waitForTimeout(500);
+  };
+  const hash = () => p.evaluate(() => location.hash);
+  try {
+    await coach.locator(".ja-coach-chapter").click();
+    await coach.getByRole("button", { name: "Edit and undo" }).first().click();
+    await settle();
+    assert.equal(await title(), "Open History", "the jump replays the steps before it");
+    assert.equal(await next.isEnabled(), false);
+    await coach.getByRole("button", { name: "Back" }).click();
+    await settle();
+    assert.equal(await title(), "Open Use cases");
+    assert.equal(await hash(), "#/use-cases", "Back opens the previous step's end state");
+    assert.equal(await next.isEnabled(), true);
+    await coach.getByRole("button", { name: "Reset this step" }).click();
+    await settle();
+    assert.equal(await title(), "Open Use cases");
+    assert.notEqual(await hash(), "#/use-cases", "Reset goes back to the step's start");
+    assert.equal(await next.isEnabled(), false);
+    await coach.getByRole("button", { name: "Do this step for me" }).click();
+    await settle();
+    assert.equal(await next.isEnabled(), true, "Do this step for me reaches its end state");
+    assert.equal(await coach.locator(".ja-coach-ready").count(), 0, "no banner asks to start again");
     assert.deepEqual(errs, []);
   } finally { await close(); }
 });

@@ -87,7 +87,8 @@ export async function createTutorialServer(work, { fresh = false, thinkMs = 2500
   const project = join(work, "project");
   const progressFile = join(work, "progress.json");
   await mkdir(work, { recursive: true });
-  if (fresh) await rm(progressFile, { force: true });
+  const snaps = join(work, "snaps");
+  if (fresh) { await rm(progressFile, { force: true }); await rm(snaps, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
   let progress = (await readJson(progressFile)) || { chapter: 0, step: 0, fixture: "empty", done: [] };
   if (fresh || !(await exists(join(project, ".journeys", "project.json")))) {
     await writeFixture(project, progress.fixture || "empty");
@@ -102,23 +103,57 @@ export async function createTutorialServer(work, { fresh = false, thinkMs = 2500
   let swapping = null;
   const tutor = startTutor(() => (swapping ? null : join(project, ".journeys")), { thinkMs, pollMs });
 
-  async function reset(fixture) {
-    if (!FIXTURES.includes(fixture)) throw new Error(`fixture must be one of ${FIXTURES.join(", ")}`);
+  /** Replace the sandbox with write(): the explorer and the scripted Claude stop, the files change, both start again. */
+  async function swap(write) {
     swapping = (async () => {
       await tutor.idle();
       app.close();
-      await writeFixture(project, fixture);
+      await write();
       app = createAppServer(join(project, ".journeys"), { root: project, settings });
       await app.ready;
     })();
     try { await swapping; } finally { swapping = null; }
     tutor.beatNow();
+  }
+
+  async function reset(fixture) {
+    if (!FIXTURES.includes(fixture)) throw new Error(`fixture must be one of ${FIXTURES.join(", ")}`);
+    await swap(() => writeFixture(project, fixture));
     progress = { ...progress, fixture };
     await saveProgress();
   }
 
+  // Snapshots: the whole sandbox as it was when a step started, by key (chapter-step id), with the page it was on.
+  // Back, Reset this step and the chapter menu restore them.
+  const snapDir = (key) => {
+    if (typeof key !== "string" || !/^[a-z0-9][a-z0-9-]{0,80}$/i.test(key)) throw new Error("key must be letters, digits and dashes");
+    return join(snaps, key);
+  };
+  async function snapshot(key, hash) {
+    const d = snapDir(key);
+    if (swapping) await swapping.catch(() => {});
+    await tutor.idle();
+    await rm(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    await mkdir(d, { recursive: true });
+    await cp(project, join(d, "project"), { recursive: true });
+    await writeFile(join(d, "meta.json"), toText({ hash: typeof hash === "string" ? hash.slice(0, 300) : "", fixture: progress.fixture }));
+  }
+  async function restore(key) {
+    const d = snapDir(key);
+    const meta = await readJson(join(d, "meta.json"));
+    if (!meta) return null;
+    await swap(async () => {
+      await rm(project, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+      await cp(join(d, "project"), project, { recursive: true });
+    });
+    progress = { ...progress, fixture: meta.fixture || progress.fixture };
+    await saveProgress();
+    return meta;
+  }
+  const snapList = async () => { try { return (await readdir(snaps)).sort(); } catch { return []; } };
+
   async function tutorialApi(req, res) {
-    if (req.method === "GET") { json(res, 200, { ok: true, progress }); return; }
+    if (req.method === "GET") { json(res, 200, { ok: true, progress, snaps: await snapList() }); return; }
     const okType = /^application\/json\b/.test(req.headers["content-type"] || "");
     const okOrigin = !req.headers.origin || req.headers.origin === `http://${req.headers.host}`;
     if (req.method !== "POST" || !okType || !okOrigin) { json(res, 403, { ok: false, error: "Changes can only be saved from this page." }); return; }
@@ -133,7 +168,15 @@ export async function createTutorialServer(work, { fresh = false, thinkMs = 2500
         progress = { ...progress, chapter: n(b.chapter), step: n(b.step), ...(Array.isArray(b.done) ? { done: b.done.filter((x) => typeof x === "string").slice(0, 200) } : {}) };
         await saveProgress();
       } else if (b.action === "reset") await reset(b.fixture);
-      else { json(res, 400, { ok: false, error: "action must be progress or reset" }); return; }
+      else if (b.action === "snapshot") await snapshot(b.key, b.hash);
+      else if (b.action === "restore") {
+        const meta = await restore(b.key);
+        if (!meta) { json(res, 404, { ok: false, missing: true, error: `No snapshot ${b.key}` }); return; }
+        json(res, 200, { ok: true, progress, hash: meta.hash }); return;
+      } else if (b.action === "forget") {
+        // Snapshots after a change made with the coach hidden no longer follow from it.
+        await rm(snaps, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+      } else { json(res, 400, { ok: false, error: "action must be progress, reset, snapshot, restore or forget" }); return; }
       json(res, 200, { ok: true, progress });
     } catch (e) { json(res, 400, { ok: false, error: e.message }); }
   }
@@ -150,6 +193,8 @@ export async function createTutorialServer(work, { fresh = false, thinkMs = 2500
     ready: app.ready,
     dir: () => join(project, ".journeys"),
     reset,
+    snapshot,
+    restore,
     close: async () => { tutor.stop(); app.close(); await tutor.idle(); },
   };
 }

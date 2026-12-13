@@ -8,6 +8,7 @@ import { findTarget, locate, makeCtx, move, passes, valueOf } from "./tutorial-e
 import { drive, installLock, makeApi, markAllowed } from "./tutorial-actions.js";
 
 const TICK_MS = 400;
+const AFTER = "journeys-tutorial-after";
 
 // ---- text: paragraphs, "- " lists, **bold**, *italic*, `code`
 
@@ -119,6 +120,7 @@ export function Coach({ api }) {
   const [open, setOpen] = useState(true);
   const [menu, setMenu] = useState(false);
   const [picks, setPicks] = useState({});           // quiz picks by step id
+  const pickRef = useRef({}); pickRef.current = picks;
   const [hint, setHint] = useState(0);              // hints shown for this step
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -150,7 +152,8 @@ export function Coach({ api }) {
   if (start.current.key !== key && data) start.current = { key, data, hash: location.hash };
   const ctx = makeCtx({ data, start: start.current.data, picks });
   // Until the model has loaded, nothing says the chapter's starting point is missing.
-  const ready = !data || !ch.ready || (ch.readyBefore != null && s >= ch.readyBefore) || valueOf(ch.ready, ctx);
+  // The banner that loads a chapter's model shows only on its first step, when Next could not load it (the coach was hidden).
+  const ready = !data || !ch.ready || s > 0 || valueOf(ch.ready, ctx);
   const kind = st.kind || (st.check ? "do" : st.choices ? "quiz" : "read");
   const acts = kind === "do" || kind === "exercise";
   const quizRight = kind === "quiz" && picks[st.id] != null && picks[st.id] === valueOf(st.answer, ctx);
@@ -162,62 +165,158 @@ export function Coach({ api }) {
   useEffect(() => { markAllowed(allow); });
   useEffect(() => () => markAllowed(null), []);
 
-  const go = (next, doneList) => {
-    if (!next) return;
-    setPlace(next); setHint(0); setMenu(false); setError(null);
-    save(next, doneList);
-    if (body.current) body.current.scrollTop = 0;
+  // ---- moving between steps. Each step has a start state (a snapshot of the sandbox, taken when the step starts)
+  // and an end state (the start, then the step done). Next: snapshot the next step's start. Back: the previous step's
+  // end. Reset this step: this step's start. Do this step for me: this step's end. The chapter menu: that step's start.
+  const snapKey = (p) => { const x = locate(CHAPTERS, p.chapter, p.step); return `${x.ch.id}-${x.st.id}`; };
+  const post = async (body) => {
+    const r = await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && !j.missing) throw new Error(j.error || `${r.status}`);
+    return j;
   };
+  const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const snapshot = (p) => post({ action: "snapshot", key: snapKey(p), hash: location.hash });
+  /** Leave the page: it opens again on place, from its saved progress, with a clean explorer. then: run after load. */
+  const reopen = async (p, doneList, hash, then) => {
+    await save(p, doneList);
+    if (then) sessionStorage.setItem(AFTER, JSON.stringify({ key: snapKey(p), then }));
+    if (hash != null && location.hash !== hash) location.hash = hash;
+    location.reload();
+    await new Promise(() => {});                  // the page is going away
+  };
+  const stepCtx = (startData) => makeCtx({ data: store.state.data, start: startData, picks: pickRef.current });
+  const apiFor = (startData) => makeApi({ ctx: () => stepCtx(startData), store });
+
+  /** Do step p's work in the explorer (its doIt), or wait for it to be done (a step Claude finishes). */
+  async function finish(p, startData) {
+    const x = locate(CHAPTERS, p.chapter, p.step);
+    if (x.st.doIt) await drive(x.st.doIt, apiFor(startData));
+    const kind = x.st.kind || (x.st.check ? "do" : x.st.choices ? "quiz" : "read");
+    if (kind === "do" || kind === "exercise") {
+      for (let i = 0; i < 100 && !passes(x.st, stepCtx(startData)); i++) { await sleep(250); await store.reload(); }
+    }
+  }
+
+  /** Put the sandbox at the start of p: its snapshot, or else replay the chapter up to it and snapshot each start. */
+  async function toStart(p) {
+    const r = await post({ action: "restore", key: snapKey(p) });
+    if (r.ok) return r.hash;
+    const ch = CHAPTERS[p.chapter];
+    const have = new Set(((await (await fetch(api, { cache: "no-store" })).json()).snaps) || []);
+    let j = p.step;
+    while (j > 0 && !have.has(snapKey({ chapter: p.chapter, step: j }))) j--;
+    if (have.has(snapKey({ chapter: p.chapter, step: j }))) {
+      const h = (await post({ action: "restore", key: snapKey({ chapter: p.chapter, step: j }) })).hash;
+      if (h && location.hash !== h) location.hash = h;
+    } else {
+      await post({ action: "reset", fixture: ch.fixture });
+      if (ch.home) location.hash = ch.home;
+    }
+    await sleep(300);
+    await store.reload();
+    if (j === 0 && !have.has(snapKey({ chapter: p.chapter, step: 0 }))) await snapshot({ chapter: p.chapter, step: 0 });
+    for (; j < p.step; j++) {
+      const at = { chapter: p.chapter, step: j };
+      setBusy(`Getting step ${p.step + 1} ready (${j + 1} of ${p.step})…`);
+      setPlace(at);
+      await sleep(350);
+      await finish(at, store.state.data && store.state.data);
+      await store.reload();
+      await snapshot({ chapter: p.chapter, step: j + 1 });
+    }
+    return location.hash;
+  }
+
+  /** The banner's button: load the chapter's model; this step starts from it. */
+  const loadFixture = async (fixture) => {
+    setBusy("Loading…"); setError(null);
+    try {
+      await post({ action: "reset", fixture });
+      if (ch.home) location.hash = ch.home;
+      await sleep(300); await store.reload(); await snapshot(place);
+      start.current = { key: null, data: null, hash: "" };
+    } catch (e) { setError(`Could not load it: ${e.message}`); }
+    finally { setBusy(null); }
+  };
+
   const markDone = () => {
     if (done.includes(st.id)) return done;
     const d = [...done, st.id];
     setDone(d);
     return d;
   };
-  const next = () => {
+
+  const next = async () => {
     const d = markDone(); const n = move(CHAPTERS, c, s, 1);
     if (!n) { save(place, d); return; }
-    // A new chapter starts on its home page.
-    if (n.chapter !== c && CHAPTERS[n.chapter].home) location.hash = CHAPTERS[n.chapter].home;
-    go(n, d);
-  };
-  const back = () => go(move(CHAPTERS, c, s, -1));
-
-  const reset = async (fixture) => {
-    setBusy("Loading…");
+    setBusy("Saving…"); setError(null);
     try {
-      await fetch(api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "reset", fixture }) });
-      // The server swaps the sandbox; the page reconnects and loads the new model.
-      await new Promise((r) => setTimeout(r, 600));
-      await store.reload();
-      start.current = { key: null, data: null, hash: "" };
-      if (ch.home) location.hash = ch.home;
-    } finally { setBusy(null); }
+      if (n.chapter !== c) {
+        // A new chapter starts from its own model, when the one in the sandbox does not fit, and on its home page.
+        const nch = CHAPTERS[n.chapter];
+        if (nch.ready && !valueOf(nch.ready, makeCtx({ data: store.state.data, start: store.state.data, picks }))) {
+          await post({ action: "reset", fixture: nch.fixture }); await sleep(300); await store.reload();
+        }
+        if (nch.home) location.hash = nch.home;
+        await sleep(200);
+      }
+      await snapshot(n);
+      setPlace(n); setHint(0); setMenu(false); save(n, d);
+      if (body.current) body.current.scrollTop = 0;
+    } catch (e) { setError(`Could not go on: ${e.message}`); }
+    finally { setBusy(null); }
+  };
+
+  const back = async () => {
+    const p = move(CHAPTERS, c, s, -1);
+    if (!p) return;
+    setBusy("Going back…"); setError(null);
+    try { const hash = await toStart(p); await reopen(p, done, hash, "finish"); }
+    catch (e) { setError(`Could not go back: ${e.message}`); setBusy(null); }
+  };
+
+  const jump = async (p) => {
+    setMenu(false); setBusy("Opening the step…"); setError(null);
+    try { const hash = await toStart(p); await reopen(p, done, hash); }
+    catch (e) { setError(`Could not open that step: ${e.message}`); setBusy(null); }
+  };
+
+  const resetStep = async () => {
+    setBusy("Resetting…"); setError(null);
+    try { const hash = await toStart(place); await reopen(place, done, hash); }
+    catch (e) { setError(`Could not reset: ${e.message}`); setBusy(null); }
   };
 
   /** Do the step: the same clicks and typing a learner would make. */
   const doIt = async () => {
     setBusy("Doing it…"); setError(null);
-    try { await drive(st.doIt, makeApi({ ctx: () => makeCtx({ data: store.state.data, start: start.current.data, picks }), store })); }
+    try { await drive(st.doIt, apiFor(start.current.data)); }
     catch (e) { setError(`Could not do it: ${e.message}. Try it yourself, or Reset this step.`); }
     finally { setBusy(null); }
   };
 
-  /** Back to how the model and the page were when the step began: undo its changes, cancel its requests, reload. */
-  const resetStep = async () => {
-    setBusy("Resetting…"); setError(null);
-    try {
-      const before = new Set(((start.current.data && start.current.data.history) || []).map((e) => e.id));
-      const all = (store.state.data && store.state.data.history) || [];
-      const undone = new Set(all.filter((e) => e.type === "undo").map((e) => e.of));
-      // History is newest first: undo in that order.
-      for (const e of all) if (!before.has(e.id) && (e.type === "edit" || e.type === "accept") && !undone.has(e.id)) await store.undo(e.id);
-      const reqBefore = new Set(((start.current.data && start.current.data.requests) || []).map((r) => r.id));
-      for (const r of (store.state.data.requests || [])) if (!reqBefore.has(r.id) && ["queued", "working", "question"].includes(r.status)) await store.request("cancel", { id: r.id }).catch(() => {});
-      if (start.current.hash) location.hash = start.current.hash;
-      location.reload();
-    } catch (e) { setError(`Could not reset: ${e.message}`); setBusy(null); }
-  };
+  // After Back, the page opens at the previous step's start; finish it, so it shows its end state.
+  useEffect(() => {
+    if (!place || !data) return;
+    const raw = sessionStorage.getItem(AFTER);
+    if (!raw) return;
+    sessionStorage.removeItem(AFTER);
+    let a; try { a = JSON.parse(raw); } catch { return; }
+    if (a.key !== snapKey(place) || a.then !== "finish") return;
+    const x = locate(CHAPTERS, place.chapter, place.step);
+    if (x.st.choices) { setPicks((pk) => ({ ...pk, [x.st.id]: valueOf(x.st.answer, makeCtx({ data, start: data, picks })) })); return; }
+    setBusy("Going back…");
+    (async () => { await sleep(400); try { await finish(place, start.current.data || data); } catch (e) { setError(`Could not show the end of this step: ${e.message}`); } finally { setBusy(null); } })();
+  }, [place && place.chapter, place && place.step, Boolean(data)]);
+
+  // A step opened with no snapshot of its start (progress from before snapshots): its start is now.
+  useEffect(() => {
+    if (!place || !data) return;
+    fetch(api, { cache: "no-store" }).then((r) => r.json()).then((r) => {
+      if (!(r.snaps || []).includes(snapKey(place))) snapshot(place).catch(() => {});
+    }).catch(() => {});
+  }, [Boolean(place), Boolean(data)]);
 
   if (!place) return null;
   if (!open) return html`<button type="button" class="ja-coach-tab" onClick=${() => setOpen(true)} aria-label="Open the tutorial">
@@ -229,9 +328,8 @@ export function Coach({ api }) {
   const target = valueOf(st.target, ctx);
   const showSpot = target && ready && !menu && (kind === "read" || (kind === "do" && !ok) || (kind === "exercise" && !ok && hint >= hints.length));
   const recent = Date.now() - blocked < 2500;
-  const changed = acts && data && (ctx.newHistory().length > 0 || (data.requests || []).length !== ((start.current.data && start.current.data.requests) || []).length);
 
-  return html`<aside class="ja-coach" aria-label="Tutorial">
+  return html`<aside class="ja-coach" aria-label="Tutorial" aria-busy=${busy ? "true" : "false"}>
     <${Spotlight} target=${target} on=${showSpot} />
     <div class="ja-coach-head">
       <button type="button" class="ja-coach-chapter" onClick=${() => setMenu(!menu)} aria-expanded=${menu}>
@@ -243,12 +341,12 @@ export function Coach({ api }) {
     <div class="ja-coach-bar" aria-hidden="true"><span style=${`width:${Math.round((doneCount / total) * 100)}%`}></span></div>
     ${menu ? html`<div class="ja-coach-menu">
       ${CHAPTERS.map((x, i) => html`<div class="ja-coach-menu-ch" key=${x.id}>
-        <button type="button" class="ja-coach-menu-title" onClick=${() => go({ chapter: i, step: 0 })}>
+        <button type="button" class="ja-coach-menu-title" onClick=${() => jump({ chapter: i, step: 0 })}>
           <span class="ja-cap">Chapter ${i + 1}</span> ${x.title}
           <span class="ja-muted">${x.steps.filter((y) => done.includes(y.id)).length} of ${x.steps.length}</span></button>
         <p class="ja-muted">${x.summary}</p>
         <ol class="ja-coach-sections">${sections(x).map((sec) => html`<li key=${sec.at}>
-          <button type="button" class="ja-linklike" onClick=${() => go({ chapter: i, step: sec.at })}>${sec.title}</button></li>`)}</ol>
+          <button type="button" class="ja-linklike" onClick=${() => jump({ chapter: i, step: sec.at })}>${sec.title}</button></li>`)}</ol>
       </div>`)}
       <p class="ja-muted ja-coach-small">Run <code>journeys tutorial --fresh</code> to start over from an empty project.</p>
     </div>` : html`<div class="ja-coach-body" ref=${body}>
@@ -260,7 +358,7 @@ export function Coach({ api }) {
       <h2 class="ja-coach-h">${valueOf(st.title, ctx)}</h2>
       ${!ready ? html`<div class="ja-coach-ready">
         <${Text} text=${ch.readyText || "This chapter starts from a model of its own."} />
-        <button type="button" class="ja-btn ja-btn-primary" disabled=${!!busy} onClick=${() => reset(ch.fixture)}>${busy || ch.readyButton || "Load the starting point"}</button>
+        <button type="button" class="ja-btn ja-btn-primary" disabled=${!!busy} onClick=${() => loadFixture(ch.fixture)}>${busy || ch.readyButton || "Load the starting point"}</button>
       </div>` : null}
       <div class="ja-coach-text"><${Text} text=${valueOf(st.text, ctx)} /></div>
       ${kind === "quiz" && ready ? html`<${Quiz} step=${st} ctx=${ctx} picked=${picks[st.id]} onPick=${(i) => setPicks({ ...picks, [st.id]: i })} />` : null}
@@ -274,14 +372,15 @@ export function Coach({ api }) {
         ${hints.slice(0, hint).map((h, i) => html`<div class="ja-coach-hint" key=${i}><span class="ja-cap">Hint ${i + 1}</span><${Text} text=${h} /></div>`)}
         ${hint < hints.length ? html`<button type="button" class="ja-btn ja-btn-quiet" onClick=${() => setHint(hint + 1)}>${hint ? "Another hint" : "Show a hint"}</button>` : null}
       </div>` : null}
-      ${acts && ready ? html`<div class="ja-coach-tools">
+      ${(acts || kind === "quiz") && ready ? html`<div class="ja-coach-tools">
         ${!ok && st.doIt ? html`<button type="button" class="ja-btn ja-btn-claude" disabled=${!!busy} onClick=${doIt}>${busy === "Doing it…" ? busy : "Do this step for me"}</button>` : null}
-        ${changed || ok ? html`<button type="button" class="ja-btn ja-btn-quiet" disabled=${!!busy} onClick=${resetStep} title="Undo what changed in this step and start it again">${busy === "Resetting…" ? busy : "Reset this step"}</button>` : null}
+        <button type="button" class="ja-btn ja-btn-quiet" disabled=${!!busy} onClick=${resetStep} title="Put everything back as it was when this step started">${busy === "Resetting…" ? busy : "Reset this step"}</button>
       </div>` : null}
+      ${busy && !["Doing it…", "Resetting…"].includes(busy) ? html`<p class="ja-coach-small ja-muted" role="status">${busy}</p>` : null}
       ${error ? html`<p class="ja-coach-bad" role="alert">${error}</p>` : null}
     </div>`}
     ${menu ? null : html`<div class="ja-coach-foot">
-      <button type="button" class="ja-btn ja-btn-quiet" onClick=${back} disabled=${c === 0 && s === 0}>Back</button>
+      <button type="button" class="ja-btn ja-btn-quiet" onClick=${back} disabled=${(c === 0 && s === 0) || !!busy} title="The previous step, done">Back</button>
       <span class="ja-coach-gap"></span>
       <button type="button" class="ja-btn ja-btn-primary" onClick=${next} disabled=${!ok || !ready || !!busy}
         title=${ok ? "" : kind === "quiz" ? "Pick the right answer first" : "Do the step first"}>${move(CHAPTERS, c, s, 1) ? (s + 1 === ch.steps.length ? "Next chapter" : "Next") : "Finish"}</button>
