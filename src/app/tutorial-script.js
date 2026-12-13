@@ -186,8 +186,9 @@ Each step has an **action** (what the person does) and a **response** (what the 
       text: "Under step 1, click the pencil next to *No response written*. Type `The add sheet slides up with the keyboard.` and press Enter.",
       check: (ctx) => mine(ctx) && String((mainSteps(mine(ctx))[0] || {}).response || "").trim() },
     { id: "c-resp2", section: "A use case, closely", title: "Exercise: the second response", kind: "exercise", target: { sel: "button[aria-label='Edit step 2 response']" },
-      text: "Write the response of step 2 yourself: what does the app do when Sam taps Save? Click its pencil, type your answer and press Enter.",
-      hint: ["Something like `The sheet closes and the task is at the top of Today.`"],
+      text: `Now write the response of step 2: what does the app do when Sam taps Save?
+
+Click the pencil under step 2, type \`The sheet closes and the task is at the top of Today.\` (or your own words) and press **Enter**.`,
       check: (ctx) => mine(ctx) && mainSteps(mine(ctx)).every((s) => String(s.response || "").trim()) },
     { id: "q-action", section: "A use case, closely", title: "Action or response?",
       text: "Which of these is a good **action** for a step?",
@@ -214,8 +215,14 @@ Then click **Save extension**.`,
       check: (ctx) => extsOf(mine(ctx)).length >= 1,
       after: "It is listed as **1a**: the first extension at step 1." },
     { id: "c-ext2", section: "Extensions", title: "Exercise: an extension that ends", kind: "exercise", target: { sel: "button", text: "Add extension" },
-      text: "Sam added a task by mistake. Write that extension **at step 2**, ending with **the goal still reached** (nothing is added twice, nothing is lost).",
-      hint: ["**When:** `Sam added it by mistake.` **Steps:** `Swipe the task left and tap Delete.`", "Under **How it ends**, choose *Ends: the goal is still reached*."],
+      text: `Sam added a task by mistake. Write that extension. Click **Add extension** and fill in:
+- **At step:** *2 Tap Save.*
+- **When:** \`Sam added it by mistake.\`
+- **Steps:** \`Swipe the task left and tap Delete.\`
+- **How it ends:** *Ends: the goal is still reached* (nothing is added twice, nothing is lost)
+
+Then click **Save extension**.`,
+      hint: ["You can write your own **When** and **Steps**. What counts is **at step 2** and the ending *the goal is still reached*."],
       check: (ctx) => { const u = mine(ctx); const s2 = (mainSteps(u)[1] || {}).id; return extsOf(u).some((e) => [].concat(e.at).includes(s2) && e.end && e.end.outcome === "success"); } },
     { id: "q-number", section: "Extensions", title: "Its number",
       text: "Your new extension is the first one at step 2. What is its number?",
@@ -248,18 +255,41 @@ The model finds the questions; you answer them. That is the core idea of Journey
       text: "Click **Today** in the table. Every screen starts with one state, *Default*. In the box **New state**, type `No tasks yet` and click **Add state**.\n\nA *screen state* is one way the screen can look: full, empty, offline, an error.",
       check: (ctx) => { const s = screenOf(ctx, /^today$/i); return s && Object.keys((s[1] && s[1].states) || {}).length >= 2; } },
     { id: "c-place", section: "Layer 1: screens", title: "Put the steps on screens", kind: "do", target: { sel: "button[aria-label^='Details of step']" },
-      text: `Open your use case. Move the pointer over step 1: five controls appear on its right. Click the **details** control (*Details of step 1*), choose the screen **Today**, and click **Done**.
-
-Then put step 2 on **Quick add** the same way.`,
+      text: `Now say which screen each step happens on.
+1. Click **Use cases** in the rail, then **Capture a task**.
+2. To the right of step 1 is a row of small buttons. Click the **details** button (the sliders icon, *Details of step 1*). A panel opens under the step.
+3. Under **Screen**, choose **Today**. Click **Done**.
+4. Do the same for step 2, with the screen **Quick add**.`,
       check: (ctx) => { const st = mainSteps(mine(ctx)); return st.length >= 2 && st[0].screen && st[1].screen; },
-      after: "The use case now has the **Screens** layer. Look at the rail: the model has started to ask." },
+      after: "The use case now has the **Screens** layer. Look at the rail: **Coverage** has a number next to it now. The model has started to ask." },
+    { id: "c-see-q", section: "Layer 1: screens", title: "See what the model asks", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
+      text: `An **open question** is something your model makes possible but does not answer yet. Journeys finds them for you. The rail counts them next to **Coverage**, and the **Inbox** lists the new ones.
+
+Click **Coverage** in the rail. You will see one row: *Today shows No tasks yet*.`,
+      check: route("coverage"),
+      after: `Here is why it appeared:
+- You gave the screen **Today** a second state, *No tasks yet*: the list can be empty.
+- Step 1 now happens on Today.
+- But no step says what Sam sees or does when Today is empty.
+
+So the model asks. The row's buttons are the ways to answer it; you will use them in a moment.` },
     { id: "q-why-screen", section: "Layer 1: screens", title: "Why a question appeared",
-      text: (ctx) => `The model now asks: *Today shows No tasks yet*. Why?`,
+      text: (ctx) => `The model asks: *Today shows No tasks yet*. Why?`,
       choices: ["Every new screen gets one question", "Today can show *No tasks yet*, and no step shows it, so the model asks what happens then", "The screen has no preview page yet", "Claude added it"], answer: 1,
-      explain: "Step 1 happens on Today, which can also be *No tasks yet*. Nothing says what Sam sees then. That is an **open question**: a branch nobody has decided yet. The Inbox lists it as *1 new question*, and Coverage lists it under the whole product." },
+      explain: "Step 1 happens on Today, which can also be *No tasks yet*. Nothing says what Sam sees then. That is an **open question**: a branch nobody has decided yet. Next you answer it." },
     { id: "c-screen-ext", section: "Layer 1: screens", title: "Exercise: answer it", kind: "exercise", target: { sel: "button", text: "Add extension" },
-      text: "Answer the question with an extension **at step 1**: **when** `There are no tasks yet.` Its step: `Look at the empty list and tap +.` Then open that step's details and put it on **Today**, in the screen state **No tasks yet** (under **More details**).",
-      hint: ["Add the extension first, ending with *Goes on with the next step*.", "Then hover its step (1b.1 or similar), click its details control, choose the screen *Today*, click **More details**, and pick the state *No tasks yet*."],
+      text: `Answer the question with an extension. Click **Add extension** and fill in:
+- **At step:** *1 Tap + and type the task.*
+- **When:** \`There are no tasks yet.\`
+- **Steps:** \`Look at the empty list and tap +.\`
+- **How it ends:** *Goes on with the next step*
+
+Click **Save extension**. Then put its step on the empty screen:
+1. Hover the new extension's step (**1b.1**) and click its details control (*Details of step 1b.1*).
+2. Under **Screen**, choose *Today*.
+3. Click **More details**, and under **Screen state** choose *No tasks yet*.
+4. Click **Done**.`,
+      hint: ["The question closes when an extension's step shows Today in the state *No tasks yet*."],
       check: (ctx) => !screenOpen(ctx) && extsOf(mine(ctx)).some((e) => (e.steps || []).some((s) => s.screenState)),
       after: "The question is closed: the model sees an extension that shows the state." },
 
@@ -276,8 +306,12 @@ Then put step 2 on **Quick add** the same way.`,
 - **Elsewhere…**: another use case answers it.
 - **Draft an extension**: ask Claude.` },
     { id: "c-na", section: "Layer 2: people and inputs", title: "Exercise: close the input question", kind: "exercise", target: { sel: "button", text: "Write it myself" },
-      text: "Close *title empty, out of range or malformed*. Your choice: **Write it myself** (when nothing is typed, Save stays off), or **Not applicable…** with a reason.",
-      hint: ["Click **Write it myself** on its row. **When:** `Nothing is typed.` **Steps:** `Tap Save with the field empty.` End: *Goes on with the next step* or *retry*."],
+      text: `Close the question *title empty, out of range or malformed*. On its row, click **Write it myself** and fill in:
+- **When:** \`Nothing is typed.\`
+- **Steps:** \`Tap Save with the field empty.\`
+
+Leave **How it ends** as it is and click **Save extension**.`,
+      hint: ["**Not applicable…** with a reason would close it too. Use it when the case truly cannot happen."],
       check: (ctx) => mine(ctx) && closedOrGone(ctx, mine(ctx).id, /^input:/) },
     { id: "q-na", section: "Layer 2: people and inputs", title: "Not applicable",
       text: "What does Journeys require when you mark a question **Not applicable**?",
@@ -302,8 +336,11 @@ Click **Objects**, then **+ Object**. Type \`Task\` and click **Add object**. Cl
       choices: ["How the task looks on screen", "What else can happen to the task, during or after the use case: here, it is ticked done afterwards", "Which database stores the task", "How fast the task is saved"], answer: 1,
       explain: "From the object's states and transitions, the model asks what else can happen to it during and after the use case. These are the questions people forget." },
     { id: "c-map", section: "Layer 3: objects", title: "Exercise: decide one on the Map", kind: "exercise", target: { sel: "button", text: "Not applicable" },
-      text: "On the **Map**, each open branch has buttons. Decide one of them, any way you like.",
-      hint: ["Press `3` for the Map. A red dashed box is an open branch; use **Write it myself** or **Not applicable…** on it."],
+      text: `Decide one open branch on the Map:
+1. Click the **Map** tab (key \`3\`). Each red dashed box is an open branch.
+2. On the first one, click **Not applicable…**.
+3. Type \`Ticking a task is its own use case.\` and click **Save decision**.`,
+      hint: ["**Write it myself** on a branch works too: any decision closes it."],
       check: (ctx) => ctx.openCount() < ctx.startOpen },
 
     { id: "c-condition", section: "Layer 4: conditions and rules", title: "A condition: offline", kind: "do",
@@ -393,7 +430,11 @@ Tick the box at the left of each of its rows, then click **Make a rule…**. Typ
       check: (ctx) => ctx.rules.length > ((ctx.start && Object.keys((ctx.start.project || {}).rules || {}).length) || 0),
       after: (ctx) => `One rule closed that question everywhere it was open. Open is now **${ctx.openCount()}**.` },
     { id: "w-write", section: "Decide at scale", title: "Exercise: write one yourself", kind: "exercise", target: { sel: "button", text: "Write it myself" },
-      text: "Pick any open question that needs its own steps and click **Write it myself**. Write the extension and save it.",
+      text: `Write an extension for an open question yourself:
+1. Click **By use case**.
+2. On the first row with **Write it myself**, click it. **When** is filled in from the question.
+3. Under **Steps**, type \`Show a message and let Sam try again.\` (or your own steps).
+4. Click **Save extension**.`,
       hint: ["**When** says what is different; the steps say what the person does then and what the app does back."],
       check: (ctx) => ctx.newHistory("edit").some((e) => /^\/extensions\//.test((e.op && e.op.path) || "")) },
     { id: "q-decide", section: "Decide at scale", title: "Pick the right answer",
@@ -419,7 +460,7 @@ Here the same queue is worked by the scripted Claude. The header says *Claude li
       hint: ["Click **Replies** at the top of the Inbox to see only replies."],
       after: "A reply you have read moves to History." },
     { id: "w-answer", section: "Work with Claude", title: "Answer Claude's question", kind: "do", target: { sel: "button", text: "Answer" },
-      text: "Claude asks which wins when Sam unticks a task while Alex, offline, has it ticked. Click **Answer…**, write what you think, and click **Send answer**.",
+      text: "Claude asks which wins when Sam unticks a task while Alex, offline, has it ticked. On that request, click **Answer…**, type `Alex's tick wins: Alex has the eggs in the basket.` (or what you think), and click **Send answer**.",
       check: (ctx) => (ctx.data.requests || []).some((r) => r.id === "rq-20261210-0002" && (r.answers || []).length),
       hint: ["Click **Requests** or **Replies** at the top of the Inbox to find it."],
       after: "The request went back into the queue with your answer. Watch the header: Claude takes it, and a draft that uses your answer arrives in a few seconds." },
@@ -434,11 +475,11 @@ Click **Accept** on the group *Extension deleted-first*. A box shows what it wri
       check: (ctx) => ctx.newHistory("accept").length > 0,
       after: "The group is marked *Accepted*; the other groups stay a draft. **Accept all…** takes every group that is left. **Revise** sends the draft back to Claude." },
     { id: "w-reject", section: "Work with Claude", title: "Reject with a reason", kind: "do", target: { sel: "button", text: /^Reject$/, near: "Saving with nothing typed" },
-      text: "Find the draft *Saving with nothing typed*. Click **Reject**, type a reason (Claude reads it when it drafts again) and click **Reject** below the field.",
+      text: "Find the draft *Saving with nothing typed*. Click **Reject**, type a reason such as `Add task should say why it is off.` (Claude reads it when it drafts again) and click **Reject** below the field.",
       check: (ctx) => ctx.newHistory("reject").length > 0,
       after: "The draft left the Inbox, and its question is open again under **Branches**. History keeps the draft and your reason." },
     { id: "w-review-yours", section: "Work with Claude", title: "Exercise: review the draft from your answer", kind: "exercise",
-      text: "Open the draft Claude wrote from your answer. Check that it says what you meant, then accept it, or reject it with a reason.",
+      text: "Find the draft Claude wrote from your answer, *Sam unticks the task while Alex, offline, still has it ticked*. Read it. Then click **Accept…** on it, and **Accept** in the box. (Or **Reject** it with a reason, if it is not what you meant.)",
       hint: ["It is under **Drafts**: *Sam unticks the task while Alex, offline, still has it ticked*. Its group says *Extension untick-offline*."],
       check: (ctx) => ctx.newHistory().some((e) => (e.type === "accept" || e.type === "reject") && JSON.stringify(e.draft || "").includes("d-tut-20261210-0002")) },
     { id: "q-stale", section: "Work with Claude", title: "A stale draft",
@@ -446,12 +487,12 @@ Click **Accept** on the group *Extension deleted-first*. A box shows what it wri
       choices: ["Claude is still working on it", "Something it changes was edited after Claude wrote it, so a group no longer applies", "It is older than a week", "It failed the tests"], answer: 1,
       explain: "A draft records what it expects to find. When the model changed since, the group cannot apply safely. Accept the groups still *Ready*, or **Re-draft** to send it back to Claude." },
     { id: "w-ask-draft", section: "Work with Claude", title: "Ask for a draft", kind: "do", target: { sel: "button", text: "Draft an extension" },
-      text: "Open **Coverage**, pick any open question, and click **Draft an extension**. The request goes to the queue; the scripted Claude answers in a few seconds.",
+      text: "Open **Coverage**. On the first open question, click **Draft an extension**. The request goes to the queue; the scripted Claude answers in a few seconds.",
       check: (ctx) => (ctx.data.drafts || []).some((d) => /^d-tut-/.test(d.id) && d.id !== "d-tut-20261210-0001" && d.id !== "d-tut-20261210-0002"),
       waiting: "Waiting for your request, then for Claude's draft…", success: "Claude's draft is in the Inbox.",
       after: "The row you asked from does not change: the Inbox is where you see what is asked and what came back." },
     { id: "w-review", section: "Work with Claude", title: "Exercise: review it", kind: "exercise",
-      text: (ctx) => `Review that draft in the Inbox${askedDraft(ctx) ? `, *${askedDraft(ctx).summary}*` : ""}: accept it, or reject it with a reason.`,
+      text: (ctx) => `Open the **Inbox** and find that draft${askedDraft(ctx) ? `, *${askedDraft(ctx).summary}*` : ""}. Click **Accept…** on it, and **Accept** in the box. (Or **Reject** it with a reason.)`,
       hint: ["Click **Drafts** at the top of the Inbox to see only drafts. **Review on the map** shows where it would go in the use case."],
       check: (ctx) => ctx.newHistory().some((e) => (e.type === "accept" || e.type === "reject") && /d-tut-(?!20261210-000[12])/.test(JSON.stringify(e.draft || ""))) },
     { id: "w-new-uc", section: "Work with Claude", title: "Ask Claude for a whole use case", kind: "do", target: { sel: "button", text: "New use case" },
@@ -461,7 +502,7 @@ Click **Accept** on the group *Extension deleted-first*. A box shows what it wri
       after: "Claude drafted a sketch. From here it is your use case: add layers, and the model starts asking about it." },
 
     { id: "w-history", section: "History and undo", title: "Undo an accepted draft", kind: "do", target: { sel: "nav.ja-rail a", text: "History" },
-      text: "Open **History**. Find an *Accepted draft* entry and click its **Undo**.",
+      text: "Open **History**. Find the newest *Accepted draft* entry and click its **Undo**.",
       check: (ctx) => ctx.newHistory("undo").length > 0,
       after: "Accepting a draft is one entry, and one Undo takes it all back. `journeys history` prints the same list in a terminal." },
     { id: "q-git", section: "History and undo", title: "Who commits?",
@@ -824,6 +865,51 @@ const PAGES = {
   "w-reply": "#/inbox", "w-answer": "#/inbox", "w-accept-group": "#/inbox", "w-reject": "#/inbox", "w-review-yours": "#/inbox",
 };
 for (const [id, page] of Object.entries(PAGES)) EXTRA[id].page = page;
+
+// Targets that follow the learner: each page on the way to the control gets the outline first.
+const TABS = { definition: "Definition", walkthrough: "Walkthrough", map: "Map" };
+const onMine = (ctx) => ctx.route.lens === "uc" && mine(ctx) && ctx.route.id === mine(ctx).id;
+const toMine = (inner, tab = "definition") => (ctx) => (onMine(ctx) ? (ctx.route.tab === tab ? valueOf2(inner, ctx) : TAB(TABS[tab]))
+  : ctx.route.lens === "use-cases" ? LINK("Capture a task") : RAIL("Use cases"));
+const via = (lens, rail, inner) => (ctx) => (ctx.route.lens === lens ? valueOf2(inner, ctx) : RAIL(rail));
+const valueOf2 = (v, ctx) => (typeof v === "function" ? v(ctx) : v);
+const openGroup = (n) => Boolean(document.querySelector(`[role=group][aria-label='Details of step ${n}']`));
+const TARGETS = {
+  "c-place": toMine((ctx) => {
+    const st = mainSteps(mine(ctx));
+    for (const n of [1, 2]) {
+      if (openGroup(n)) return `[role=group][aria-label='Details of step ${n}'] select[aria-label^='Screen of step']`;
+      if (!(st[n - 1] || {}).screen) return `button[aria-label='Details of step ${n}']`;
+    }
+    return null;
+  }),
+  "c-screen-ext": toMine((ctx) => (hasExt(mine(ctx), ext3) ? "button[aria-label^='Details of step 1b']" : BTN("Add extension"))),
+  "c-people": toMine("button[aria-label='Details of step 1']"),
+  "c-change": toMine("button[aria-label='Details of step 2']"),
+  "c-walk": toMine(null, "walkthrough"),
+  "c-map": toMine({ sel: ".ja-lane-open button", text: "Not applicable" }, "map"),
+  "c-na": via("coverage", "Coverage", { sel: "button", text: "Write it myself", near: "title empty" }),
+  "w-capture": (ctx) => (ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" ? (ctx.route.tab === "walkthrough" ? BTN(/^Play/) : TAB("Walkthrough")) : "button.ja-goto"),
+  "w-na": via("coverage", "Coverage", COV(/already there: already archived/)),
+  "w-rule": via("coverage", "Coverage", BTN("By question")),
+  "w-write": via("coverage", "Coverage", BTN("Write it myself")),
+  "w-reply": via("inbox", "Inbox", { sel: "button", text: "Mark read", near: "It is a sketch" }),
+  "w-answer": via("inbox", "Inbox", { sel: "button", text: "Answer", near: "which wins" }),
+  "w-accept-group": via("inbox", "Inbox", { sel: "button", text: /^Accept$/, near: "Extension deleted-first" }),
+  "w-reject": via("inbox", "Inbox", { sel: "button", text: /^Reject$/, near: "Saving with nothing typed" }),
+  "w-review-yours": via("inbox", "Inbox", { sel: "button", text: /^Accept/, near: "Sam unticks the task while Alex" }),
+  "w-ask-draft": via("coverage", "Coverage", { sel: "li.ja-cov-row button", text: "Draft an extension" }),
+  "w-review": via("inbox", "Inbox", (ctx) => (askedDraft(ctx) ? { sel: "button", text: /^Accept/, near: askedDraft(ctx).summary } : null)),
+  "w-new-uc": (ctx) => ((ctx.data.drafts || []).some((d) => /Clear the ticked/.test(d.summary || ""))
+    ? via("inbox", "Inbox", { sel: "button", text: /^Accept/, near: "New use case: Clear the ticked" })(ctx)
+    : via("use-cases", "Use cases", () => (document.querySelector(".ja-new-uc-box") ? BTN("Ask Claude to draft it") : BTN("New use case")))(ctx)),
+  "w-history": via("history", "History", { sel: "li.ja-hist-row button", text: /^Undo$/ }),
+};
+for (const [id, t] of Object.entries(TARGETS)) EXTRA[id].target = t;
+for (const id of ["c-na", "w-na", "w-rule", "w-write", "w-ask-draft"]) EXTRA[id].allow = [].concat(EXTRA[id].allow, RAIL("Coverage"));
+for (const id of ["w-reply", "w-answer", "w-accept-group", "w-reject", "w-review-yours"]) EXTRA[id].allow = [].concat(EXTRA[id].allow, RAIL("Inbox"));
+EXTRA["c-see-q"] = { allow: [RAIL("Coverage")], doIt: (api) => api.click(RAIL("Coverage")) };
+EXTRA["q-why-screen"] = { allow: [RAIL("Coverage"), RAIL("Inbox")] };
 
 for (const ch of [ch1, ch2, ch3]) for (const st of ch.steps) if (EXTRA[st.id]) Object.assign(st, EXTRA[st.id]);
 

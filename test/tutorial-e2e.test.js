@@ -19,6 +19,12 @@ let browser;
 before(async () => { if (!skip) browser = await playwright.chromium.launch(); });
 after(async () => { if (browser) await browser.close(); });
 
+/** True once the coach is idle on a loaded page and Next can be pressed (Do this step for me reloads the page). */
+const NEXT_ON = () => {
+  const b = document.querySelector(".ja-coach-foot .ja-btn-primary");
+  return Boolean(b && !b.disabled && document.querySelector("aside.ja-coach")?.getAttribute("aria-busy") === "false");
+};
+
 /** A tutorial server in a temp folder, and a page on it. */
 async function open() {
   const work = await mkdtemp(join(tmpdir(), "journeys-tutorial-e2e-"));
@@ -62,7 +68,7 @@ test("the tutorial plays from the first step to the last, and each step from its
         assert.equal(await next.isEnabled(), false, `${t}: Next is off before the step is done`);
         await doit.click();
       }
-      await p.waitForFunction(() => !document.querySelector(".ja-coach-foot .ja-btn-primary").disabled, null, { timeout: 25_000 })
+      await p.waitForFunction(NEXT_ON, null, { timeout: 25_000 })
         .catch(async () => { throw new Error(`stuck at ${t}: ${(await coach.locator(".ja-coach-bad").allInnerTexts()).join(" ")}`); });
       if (seen.length === total) break;
       await next.click();
@@ -86,7 +92,7 @@ test("the tutorial plays from the first step to the last, and each step from its
       await p.waitForTimeout(800);
       const doit = coach.getByRole("button", { name: "Do this step for me" });
       if (await doit.count()) await doit.click();
-      await p.waitForFunction(() => !document.querySelector(".ja-coach-foot .ja-btn-primary").disabled, null, { timeout: 25_000 })
+      await p.waitForFunction(NEXT_ON, null, { timeout: 25_000 })
         .catch(async () => failed.push(`${st.id}: ${(await coach.locator(".ja-coach-bad").allInnerTexts()).join(" ")}`));
     }
     assert.deepEqual(failed, [], "every step can be done from its start");
@@ -118,6 +124,11 @@ test("a step locks the rest of the explorer and waits for the exact text", { ski
     await p.waitForFunction(() => document.querySelector("#ja-start-who") && document.querySelector("#ja-start-who").value === "", null, { timeout: 10_000 });
     await coach.locator(".ja-coach-h").waitFor();
     assert.equal(await title(), "Say who and what");
+    // Half done, then Do this step for me: it starts the step over and finishes it.
+    await p.locator("#ja-start-who").type("Sx");
+    await coach.getByRole("button", { name: "Do this step for me" }).click();
+    await p.waitForFunction(NEXT_ON, null, { timeout: 20_000 });
+    assert.equal(await p.locator("#ja-start-who").inputValue(), "Sam");
     assert.deepEqual(errs, []);
   } finally { await close(); }
 });

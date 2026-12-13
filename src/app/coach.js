@@ -203,11 +203,16 @@ export function Coach({ api }) {
   /** Do step p's work in the explorer (its doIt), or wait for it to be done (a step Claude finishes). */
   async function finish(p, startData) {
     const x = locate(CHAPTERS, p.chapter, p.step);
-    if (x.st.doIt) await runDoIt(x.st, startData);
     const kind = x.st.kind || (x.st.check ? "do" : x.st.choices ? "quiz" : "read");
-    if (kind === "do" || kind === "exercise") {
-      for (let i = 0; i < 100 && !passes(x.st, stepCtx(startData)); i++) { await sleep(250); await store.reload(); }
+    const acts2 = kind === "do" || kind === "exercise";
+    if (x.st.doIt) await runDoIt(x.st, startData);
+    if (!acts2) return;
+    for (let i = 0; i < 100 && !passes(x.st, stepCtx(startData)); i++) {
+      await sleep(250); await store.reload();
+      // The page can redraw just after a reload and lose what was typed: do it once more.
+      if (i === 16 && x.st.doIt && !passes(x.st, stepCtx(startData))) await runDoIt(x.st, startData);
     }
+    if (!passes(x.st, stepCtx(startData))) throw new Error("the step did not finish");
   }
 
   /** Put the sandbox at the start of p: its snapshot, or else replay the chapter up to it and snapshot each start. */
@@ -301,11 +306,11 @@ export function Coach({ api }) {
   };
 
   /** Do the step: the same clicks and typing a learner would make. */
+  // From the step's start, whatever was half done: reset the step (the page reopens at its start), then do it.
   const doIt = async () => {
     setBusy("Doing it…"); setError(null);
-    try { await runDoIt(st, start.current.data); }
-    catch (e) { setError(`Could not do it: ${e.message}. Try it yourself, or Reset this step.`); }
-    finally { setBusy(null); }
+    try { const hash = await toStart(place); await reopen(place, done, hash, "finish"); }
+    catch (e) { setError(`Could not do it: ${e.message}`); setBusy(null); }
   };
 
   // After Back, the page opens at the previous step's start; finish it, so it shows its end state.
@@ -318,8 +323,12 @@ export function Coach({ api }) {
     if (a.key !== snapKey(place) || a.then !== "finish") return;
     const x = locate(CHAPTERS, place.chapter, place.step);
     if (x.st.choices) { setPicks((pk) => ({ ...pk, [x.st.id]: valueOf(x.st.answer, makeCtx({ data, start: data, picks })) })); return; }
-    setBusy("Going back…");
-    (async () => { await sleep(400); try { await finish(place, start.current.data || data); } catch (e) { setError(`Could not show the end of this step: ${e.message}`); } finally { setBusy(null); } })();
+    setBusy("Doing it…");
+    (async () => {
+      // Wait for the live connection and the reload it starts, so the page does not redraw under the typing.
+      for (let i = 0; i < 40 && !store.state.connected; i++) await sleep(100);
+      await sleep(600); await store.reload();
+      try { await finish(place, start.current.data || data); } catch (e) { setError(`Could not do this step: ${e.message}. Reset this step and try it yourself.`); } finally { setBusy(null); } })();
   }, [place && place.chapter, place && place.step, Boolean(data)]);
 
   // A step opened with no snapshot of its start (progress from before snapshots): its start is now.

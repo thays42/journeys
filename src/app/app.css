@@ -741,3 +741,4 @@ html.has-coach .ja-toasts { left: calc((100% - var(--ja-coach-w)) / 2); }
 html.coach-lock .ja-app :is(button, a, input, select, textarea, summary, [role=button], [role=tab], label):not([data-coach-allow], [data-coach-allow] *, .ja-toasts *) {
   opacity: .4; cursor: not-allowed; }
 html.coach-lock .ja-app [data-coach-allow] { opacity: 1; }
+html.in-tutorial .ja-step-tools, html.in-tutorial .ja-ext-tools { opacity: 1; } /* the tutorial points at these: never hidden behind a hover */
