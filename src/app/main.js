@@ -18,6 +18,7 @@ import { People } from "./people.js";
 import { Project } from "./project.js";
 import { Guide } from "./guide.js";
 import { Empty } from "./ui.js";
+import { Coach } from "./coach.js";
 
 /** A lens that is not built yet: its name and an empty state. */
 const Placeholder = ({ lens }) => html`<section>
@@ -41,15 +42,17 @@ const LENSES = {
   uc: ({ route }) => html`<${UseCasePage} route=${route} tabs=${{ definition: Definition, walkthrough: Walkthrough, map: UseCaseMap }} />`,
 };
 
-function App() {
+function App({ tutorial }) {
   const route = useRoute();
   const Lens = LENSES[route.lens];
-  return html`<${Shell}>${Lens ? html`<${Lens} route=${route} />` : html`<${Placeholder} lens=${route.lens} />`}<//>`;
+  return html`<${Shell}>${Lens ? html`<${Lens} route=${route} />` : html`<${Placeholder} lens=${route.lens} />`}<//>
+    ${tutorial ? html`<${Coach} api=${tutorial} />` : null}`;
 }
 
-export function mount(root, { api, events, data, writable = false, base } = {}) {
+/** tutorial: the tutorial server's API path (`journeys tutorial`); the coach panel shows only then. */
+export function mount(root, { api, events, data, writable = false, base, tutorial } = {}) {
   const store = createStore({ api, events, data, writable, base });
   if (!location.hash || location.hash === "#" || location.hash === "#/") history.replaceState(null, "", "#/inbox");
-  render(html`<${StoreContext.Provider} value=${store}><${App} /><//>`, root);
+  render(html`<${StoreContext.Provider} value=${store}><${App} tutorial=${tutorial} /><//>`, root);
   return store;
 }

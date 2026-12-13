@@ -1,5 +1,9 @@
 # Tutorial: your first product model
 
+> **Prefer to learn by doing?** Run `node cli/journeys.mjs tutorial` and open http://127.0.0.1:4321/. The same ideas,
+> as an interactive tutorial inside the explorer: a coach panel points at each control, checks each step as you do it,
+> and quizzes you. Claude is scripted there, so it needs no Claude Code session. This page is the written version.
+
 Journeys keeps a model of your product in a folder of JSON files.
 The model holds goals, personas, use cases, screens, objects, conditions and rules.
 From the model, the tool derives questions that no use case answers yet. These are the open branches.

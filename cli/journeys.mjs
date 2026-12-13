@@ -14,6 +14,7 @@ import { legacyDoc, reachedStates } from "../src/product/legacy.js";
 import { numbers } from "../src/app/numbers.js";
 import { createAppServer } from "../src/product/app-server.js";
 import { buildPage } from "../src/product/build.js";
+import { createTutorialServer } from "../src/product/tutorial.js";
 import { validateProduct } from "../src/product/validate.js";
 import { readFiles, readHistory, ensureIgnore, toText } from "../src/product/workspace.js";
 import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
@@ -34,6 +35,7 @@ folder. export, drift, results and check run on each use case's main scenario.
   draft check <folder>                   Check a draft folder (.journeys/drafts/<id>/) before marking a request done
   queue    list|next|done|fail|ask ...   Requests to Claude: list them, claim the next, answer one (journeys queue --help)
   serve    [path] [--port 4321] [--host 127.0.0.1] [--root DIR]
+  tutorial [--port 4321] [--dir DIR] [--fresh]  The interactive tutorial, in the explorer, with a scripted Claude
   check    [path] [--use-case ID,...] [--shots DIR] [--timeout 1000] [--root DIR] [--json]
   build    [path] [-o journeys.html] [--theme theme.css] [--base-url URL]   One read-only HTML file of the explorer
   export   [path] --playwright [-o DIR] [--use-case ID,...] [--force] [--no-link] [--fixme]
@@ -106,6 +108,15 @@ stops it when done. Needs the playwright package in the project or globally.`,
       "--timeout MS": "How long to wait for a tap's anchor to appear. Default 1000.",
       "--root DIR": "Folder served at /data/ to the previews. Default: the current folder, or the .journeys folder's parent if it is outside it.",
       "--json": "Print the results as JSON." }],
+  tutorial: [["tutorial [--port 4321] [--host 127.0.0.1] [--dir DIR] [--fresh]"],
+    `Opens the interactive tutorial: the explorer on a sandbox model, with a coach panel that walks you through the
+interface, the concepts (you build a todo app from scratch) and the workflows (on the full todo example).
+Claude is scripted: requests from the explorer get canned drafts, replies and questions, so you need no Claude
+Code session and no network. Nothing in your folders changes. Stop and start again to go on where you were.`,
+    { "--port N": "Port. Default 4321.",
+      "--host HOST": "Address to listen on. Default 127.0.0.1.",
+      "--dir DIR": "The sandbox folder. Default: journeys-tutorial in the system's temp folder.",
+      "--fresh": "Start the tutorial over, from chapter 1." }],
   build: [["build [path] [-o journeys.html] [--theme theme.css] [--base-url URL]"],
     `Writes one self-contained HTML file of the explorer for the product model: the model, its drafts, requests,
 History and review comments as they are now, with the explorer's code and styles inlined. It opens from file://
@@ -708,6 +719,25 @@ async function serve() {
   return productServe(dir, { port, host, root: rootOpt });
 }
 
+async function tutorialCmd() {
+  const portOpt = opt("port", "p");
+  const port = portOpt === undefined ? 4321 : Number(portOpt);
+  const host = opt("host") || "127.0.0.1";
+  if (!Number.isInteger(port) || port < 0 || port > 65535) die("--port must be a number from 0 to 65535.");
+  const { tmpdir } = await import("node:os");
+  const work = resolve(opt("dir") || join(tmpdir(), "journeys-tutorial"));
+  const t = await createTutorialServer(work, { fresh: flag("fresh") });
+  const server = createServer(t.handle);
+  try {
+    await new Promise((ok, no) => { server.once("error", no); server.listen(port, host, ok); });
+  } catch (e) {
+    die(e.code === "EADDRINUSE" ? `Port ${port} on ${host} is in use. Pass --port.` : `Cannot listen on ${host}:${port}: ${e.message}`);
+  }
+  console.log(`Journeys tutorial: ${reachableUrl(host, server.address().port)}
+Open it in a browser. The coach panel on the right leads the way. Sandbox: ${work}
+Claude is scripted here: no Claude Code session is needed. Ctrl+C stops; run it again to go on where you were (--fresh starts over).`);
+}
+
 async function checkCmd() {
   const idsArg = idsOpt();
   const shotsOpt = opt("shots");
@@ -769,6 +799,7 @@ switch (cmd) {
   case "draft": await draftCmd(); break;
   case "queue": await queueCmd(); break;
   case "serve": await serve(); break;
+  case "tutorial": await tutorialCmd(); break;
   case "check": await checkCmd(); break;
   case "build": await build(); break;
   case "export": await exportCmd(); break;

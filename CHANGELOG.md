@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Interactive tutorial
+
+- **`journeys tutorial`** opens the explorer on a sandbox with a **coach panel**: 77 steps in three chapters. *The interface* covers the minimum to start a project; *The concepts* builds a todo app from an empty project, one concept and layer at a time; *The workflows* works on the full todo example, with Coverage, rules and Claude.
+- Steps finish by themselves when the model or the page shows them done; the coach outlines the control to use. Quizzes (some computed from the model) and exercises with hints check understanding.
+- **Scripted Claude.** A worker in the tutorial server works the request queue like a Claude session (heartbeat, claim, answer): canned drafts and a question for the todo example, generated drafts for any other open question, new use cases from a short description, and replies. No Claude Code session or network is needed.
+- Progress is kept in the sandbox (`--dir`, default in the temp folder); `--fresh` starts over. Each chapter can load its own starting point.
+- A browser test plays the whole tutorial, step by step, so a change to the explorer that breaks a step fails the tests.
+
 ### The product model (breaking)
 
 The model is no longer a flat list of journeys. It is a product model: `.journeys/project.json` and one file per use case in `.journeys/use-cases/`.

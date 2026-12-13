@@ -19,6 +19,22 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 
 *The Inbox, the use cases by goal, one use case's three tabs, then Coverage.*
 
+## New here? Take the tutorial
+
+```bash
+node cli/journeys.mjs tutorial
+```
+
+Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through three chapters, about an hour in all:
+
+1. **The interface**: the minimum to start a project (the start page, the rail, a use case page, editing, undo, Go to anything).
+2. **The concepts**: you build a todo app from an empty project: steps and responses, extensions, then each layer (screens, people and inputs, objects, conditions and rules) and the open questions it makes the model ask.
+3. **The workflows**: on the full todo example, how Journeys works: deciding at scale with Coverage and rules, and working with Claude through the Inbox (replies, questions, drafts, accept, reject, undo).
+
+Steps marked *Your turn* finish by themselves when you do them in the explorer; quizzes and exercises check what you learned.
+Claude is scripted in the tutorial: requests get canned drafts, replies and questions, so you need no Claude Code session and no network.
+Everything happens in a sandbox (in the system's temp folder; `--dir` picks another). Stop and start again to go on where you were; `--fresh` starts over.
+
 ## Install as a Claude Code plugin
 
 This repo is both the plugin and its marketplace.
@@ -381,7 +397,7 @@ On a screen with twice the pixel density, Live video is softer than Frames: Play
 
 ## The loop
 
-Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
+Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md), or interactively in the explorer: `journeys tutorial`.
 
 1. **Interview.** Notes go to `.journeys/notes/<date>-<subject>.md`; the interview ends with a draft of the model (`interview`, `author`).
 2. **Decide.** The Inbox and Coverage list the questions the model asks that no extension answers. Draft an extension, decide it, or close many with a rule.
@@ -396,7 +412,7 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md).
 For the product model (`.journeys/project.json` and `.journeys/use-cases/<id>.json`; `journeys init` writes a minimal one), `journeys serve` is where the owner edits and Claude proposes.
 
 - **Start and write by hand.** An empty model opens on **Start your model**: a persona, a goal and a first use case typed as one step per line. **New use case** and **New goal** on the Use cases page add more, and each step in Definition can move up or down, take a step after it, or be deleted. **Add extension** in Definition, and **Write it myself** on an open branch (in the Map, Coverage and the Inbox), write an extension: the step, when, its steps and how it ends. A written extension can change where it starts and how it ends, or be deleted. A step's **details** set who acts, its screen, what is entered and which object states it changes; these are what the model reads to ask its questions. A use case can move to another goal or be deleted; a goal nothing serves and a persona with no goal can be deleted. The rest is edited in its lens: **People** holds personas, their roles and actors; a step's **More details** set its screen state, where it leaves the person, the role it needs, the actors and limits it uses, what others see, and a use case it stands for; an extension's form sets how it runs and its condition; screens, objects, object states, conditions, limits and rules each have a delete control, objects take a **New transition**, and Coverage has a **Rules** tab where a rule's text, what it decides and its scope are changed. Surfaces (Screens), product areas (Use cases), a screen's surface, kind, route and preview, a condition's values, and a step's animation beats are edited the same way. An extension can cover a range of steps, start at any step or inside another extension, and continue in another use case. A removal that something still points to is refused, and the message names what points to it.
-- **Guide and Project.** **Guide** in the rail is the in-app tutorial: twelve steps, ticked from the model, each with a link to where it is done. **Project** holds the product's name and description, the running app's settings and the fixtures.
+- **Guide and Project.** **Guide** in the rail is a checklist of how a model grows: twelve steps, ticked from the model, each with a link to where it is done. (The guided tutorial is `journeys tutorial`.) **Project** holds the product's name and description, the running app's settings and the fixtures.
 - **Edit directly.** Titles, steps, reasons and decisions save from the explorer, one file per edit. A save whose target changed on disk since the page loaded is refused and shows both values. Every edit goes to History (`.journeys/history.jsonl`) and can be undone there.
 - **Ask Claude.** New use cases, extensions, answers to open branches and anything typed into Ask become requests in `.journeys/requests/`. In a Claude Code session, `/journeys:work` (the `work` skill) works the queue: `journeys queue next --wait --pid $PPID` claims the next request and keeps a heartbeat, so the explorer shows that Claude is listening; if that session closes, the request goes back to the queue.
 - **Drafts.** Claude answers with a draft in `.journeys/drafts/<id>/draft.json`: groups of changes addressed by id, each change carrying the value it expects to replace. `journeys draft check <folder>` checks it before `journeys queue done <id> --draft <folder> --pid $PPID` (`done`, `ask` and `fail` take the same `--pid` as `next`, the process that holds the claim). In the explorer, Accept applies it (or only the groups that still apply), Reject records a reason, and Undo reverses an accept. Claude never writes the model directly while working the queue, and nothing commits.

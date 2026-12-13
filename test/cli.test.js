@@ -33,7 +33,7 @@ async function withServe(args, cwd, fn) {
 const status = (url) => new Promise((ok) => { get(url, (res) => { res.resume(); ok(res.statusCode); }).on("error", (e) => ok(e.code)); });
 
 test("help: every command answers --help, -h and `help <command>` with its own usage", async () => {
-  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "check", "build", "export", "results", "comments", "drift"]) {
+  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "tutorial", "check", "build", "export", "results", "comments", "drift"]) {
     const r = await run([c, "--help"]);
     assert.equal(r.code, 0, c);
     assert.match(r.stdout, new RegExp(`^Usage: journeys ${c}\\b`), c);
