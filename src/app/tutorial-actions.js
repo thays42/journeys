@@ -112,7 +112,9 @@ export function findAll(target) {
  * Mark what the step allows (data-coach-allow) and turn the lock on or off. allow: a list of targets; null: no lock.
  * Returns how many elements are allowed now.
  */
+let current = null;
 export function markAllowed(allow) {
+  current = allow;
   const root = document.documentElement;
   for (const el of document.querySelectorAll("[data-coach-allow]")) el.removeAttribute("data-coach-allow");
   if (!allow) { root.classList.remove("coach-lock"); return 0; }
@@ -122,7 +124,9 @@ export function markAllowed(allow) {
   return n;
 }
 
-const allowedEl = (el) => !el || !el.closest || Boolean(el.closest(`${ALWAYS}, [data-coach-allow]`));
+const markedEl = (el) => !el || !el.closest || Boolean(el.closest(`${ALWAYS}, [data-coach-allow]`));
+/** Allowed now: marked, or marked once the step's targets are looked up again (an editor that just opened). */
+const allowedEl = (el) => markedEl(el) || (current && current.length ? (markAllowed(current), markedEl(el)) : false);
 /** Keys the explorer uses as shortcuts, blocked unless the step allows them. */
 const SHORTCUT = (e) => ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (!e.metaKey && !e.ctrlKey && !e.altKey && ["1", "2", "3", " "].includes(e.key));
 

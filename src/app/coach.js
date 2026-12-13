@@ -76,7 +76,7 @@ function Spotlight({ target, on }) {
             if (r0.top < 70 || r0.bottom > innerHeight - 20) el.scrollIntoView({ block: "center", behavior: "smooth" });
           }
           const r = el.getBoundingClientRect();
-          Object.assign(b.style, { display: "block", left: `${r.left - 5}px`, top: `${r.top - 5}px`, width: `${r.width + 10}px`, height: `${r.height + 10}px` });
+          Object.assign(b.style, { display: "block", left: `${r.left - 6}px`, top: `${r.top - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
         }
       }
       raf = requestAnimationFrame(draw);

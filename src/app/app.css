@@ -729,7 +729,7 @@ html.has-coach .ja-toasts { left: calc((100% - var(--ja-coach-w)) / 2); }
 .ja-coach-tab { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
   padding: 10px 14px; border: 2px solid var(--je-claude); border-radius: var(--je-radius); background: var(--je-surface); color: var(--je-text);
   font: inherit; font-weight: 700; cursor: pointer; box-shadow: var(--je-shadow); }
-.ja-spot { position: fixed; z-index: 45; pointer-events: none; border: 3px solid var(--je-claude); border-radius: 10px;
+.ja-spot { position: fixed; box-sizing: border-box; z-index: 45; pointer-events: none; border: 3px solid var(--je-claude); border-radius: 10px;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--je-claude) 25%, transparent); animation: ja-spot 1.4s ease-in-out infinite; }
 @keyframes ja-spot { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--je-claude) 10%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .ja-spot { animation: none; } .ja-coach-bar span { transition: none; } }
