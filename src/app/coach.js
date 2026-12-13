@@ -5,9 +5,9 @@ import { html, useEffect, useLayoutEffect, useRef, useState } from "../vendor/pr
 import { useStore } from "./store.js";
 import { CHAPTERS } from "./tutorial-script.js";
 import { findTarget, locate, makeCtx, move, passes, valueOf } from "./tutorial-engine.js";
+import { drive, installLock, makeApi, markAllowed } from "./tutorial-actions.js";
 
 const TICK_MS = 400;
-const ADVANCE_MS = 1100;
 
 // ---- text: paragraphs, "- " lists, **bold**, *italic*, `code`
 
@@ -29,13 +29,31 @@ function inline(s) {
 
 export function Text({ text }) {
   if (!text) return null;
-  const blocks = String(text).trim().split(/\n\s*\n/);
-  return blocks.map((b) => {
-    const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
-    if (lines.every((l) => l.startsWith("- "))) return html`<ul>${lines.map((l) => html`<li>${inline(l.slice(2))}</li>`)}</ul>`;
-    if (lines.every((l) => /^\d+\.\s/.test(l))) return html`<ol>${lines.map((l) => html`<li>${inline(l.replace(/^\d+\.\s/, ""))}</li>`)}</ol>`;
-    return html`<p>${inline(lines.join(" "))}</p>`;
-  });
+  // Blocks are split by blank lines. Inside a block, lines starting "- " or "1. " are list items (an indented line
+  // goes on the item before it); other lines are a paragraph.
+  const out = [];
+  for (const b of String(text).trim().split(/\n\s*\n/)) {
+    let para = [], list = null;
+    const flushPara = () => { if (para.length) out.push(html`<p>${inline(para.join(" "))}</p>`); para = []; };
+    const flushList = () => {
+      if (list) out.push(list.ordered ? html`<ol>${list.items.map((i) => html`<li>${inline(i)}</li>`)}</ol>` : html`<ul>${list.items.map((i) => html`<li>${inline(i)}</li>`)}</ul>`);
+      list = null;
+    };
+    for (const raw of b.split("\n")) {
+      const l = raw.trim();
+      if (!l) continue;
+      const bullet = /^- /.test(l), num = /^\d+\.\s/.test(l);
+      if (bullet || num) {
+        flushPara();
+        if (list && list.ordered !== num) flushList();
+        if (!list) list = { ordered: num, items: [] };
+        list.items.push(l.replace(/^(- |\d+\.\s)/, ""));
+      } else if (list && /^\s/.test(raw)) list.items[list.items.length - 1] += " " + l;
+      else { flushList(); para.push(l); }
+    }
+    flushPara(); flushList();
+  }
+  return out;
 }
 
 // ---- the highlight around the control a step points at
@@ -102,11 +120,13 @@ export function Coach({ api }) {
   const [menu, setMenu] = useState(false);
   const [picks, setPicks] = useState({});           // quiz picks by step id
   const [hint, setHint] = useState(0);              // hints shown for this step
-  const [spot, setSpot] = useState(true);
   const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const [blocked, setBlocked] = useState(0);        // when a click outside the step was stopped
   const [, tick] = useState(0);
-  const start = useRef({ key: null, data: null });
+  const start = useRef({ key: null, data: null, hash: "" });
   const body = useRef(null);
+  const keys = useRef([]);
 
   // Where the learner was.
   useEffect(() => {
@@ -122,23 +142,29 @@ export function Coach({ api }) {
 
   // Re-check the step a few times a second: the page (a tab, a dialog) changes without the model changing.
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), TICK_MS); return () => clearInterval(t); }, []);
-
+  useEffect(() => installLock({ keysAllowed: () => keys.current, onBlocked: () => setBlocked(Date.now()) }), []);
   useLayoutEffect(() => { document.documentElement.classList.toggle("has-coach", open); document.documentElement.classList.add("in-tutorial"); }, [open]);
 
   const { c, s, ch, st } = locate(CHAPTERS, (place || {}).chapter || 0, (place || {}).step || 0);
   const key = `${c}:${s}`;
-  if (start.current.key !== key && data) start.current = { key, data };
+  if (start.current.key !== key && data) start.current = { key, data, hash: location.hash };
   const ctx = makeCtx({ data, start: start.current.data, picks });
   // Until the model has loaded, nothing says the chapter's starting point is missing.
   const ready = !data || !ch.ready || (ch.readyBefore != null && s >= ch.readyBefore) || valueOf(ch.ready, ctx);
   const kind = st.kind || (st.check ? "do" : st.choices ? "quiz" : "read");
+  const acts = kind === "do" || kind === "exercise";
   const quizRight = kind === "quiz" && picks[st.id] != null && picks[st.id] === valueOf(st.answer, ctx);
   const ok = kind === "read" ? true : kind === "quiz" ? quizRight : passes(st, ctx);
-  const finished = done.includes(st.id);
+
+  // The lock: only what this step uses can be clicked or typed in. Hidden coach: no lock, explore freely.
+  const allow = !open || !place || !data ? null : !ready || menu || (acts && ok) ? [] : [].concat(valueOf(st.allow, ctx) || (acts ? [valueOf(st.target, ctx)] : [])).filter(Boolean);
+  keys.current = allow && allow.length ? [].concat(st.keys || []) : [];
+  useEffect(() => { markAllowed(allow); });
+  useEffect(() => () => markAllowed(null), []);
 
   const go = (next, doneList) => {
     if (!next) return;
-    setPlace(next); setHint(0); setSpot(true); setMenu(false);
+    setPlace(next); setHint(0); setMenu(false); setError(null);
     save(next, doneList);
     if (body.current) body.current.scrollTop = 0;
   };
@@ -148,18 +174,14 @@ export function Coach({ api }) {
     setDone(d);
     return d;
   };
-  const next = () => { const d = markDone(); const n = move(CHAPTERS, c, s, 1); if (n) go(n, d); else save(place, d); };
+  const next = () => {
+    const d = markDone(); const n = move(CHAPTERS, c, s, 1);
+    if (!n) { save(place, d); return; }
+    // A new chapter starts on its home page.
+    if (n.chapter !== c && CHAPTERS[n.chapter].home) location.hash = CHAPTERS[n.chapter].home;
+    go(n, d);
+  };
   const back = () => go(move(CHAPTERS, c, s, -1));
-
-  // A "do" step that passes goes on by itself after a moment, so the learner sees the tick.
-  const nextRef = useRef(next);
-  nextRef.current = next;
-  const auto = Boolean(place && ready && (kind === "do" || kind === "exercise") && ok && !st.stay);
-  useEffect(() => {
-    if (!auto) return undefined;
-    const t = setTimeout(() => nextRef.current(), ADVANCE_MS);
-    return () => clearTimeout(t);
-  }, [key, auto]);
 
   const reset = async (fixture) => {
     setBusy("Loading…");
@@ -168,29 +190,55 @@ export function Coach({ api }) {
       // The server swaps the sandbox; the page reconnects and loads the new model.
       await new Promise((r) => setTimeout(r, 600));
       await store.reload();
-      start.current = { key: null, data: null };
+      start.current = { key: null, data: null, hash: "" };
       if (ch.home) location.hash = ch.home;
     } finally { setBusy(null); }
   };
 
-  const total = CHAPTERS.reduce((n, x) => n + x.steps.length, 0);
-  const doneCount = CHAPTERS.reduce((n, x) => n + x.steps.filter((y) => done.includes(y.id)).length, 0);
-  const hints = [].concat(valueOf(st.hint, ctx) || []);
-  const target = valueOf(st.target, ctx);
-  const showSpot = spot && target && (kind === "do" || (kind === "exercise" && hint >= hints.length) || (kind === "read" && st.target));
+  /** Do the step: the same clicks and typing a learner would make. */
+  const doIt = async () => {
+    setBusy("Doing it…"); setError(null);
+    try { await drive(st.doIt, makeApi({ ctx: () => makeCtx({ data: store.state.data, start: start.current.data, picks }), store })); }
+    catch (e) { setError(`Could not do it: ${e.message}. Try it yourself, or Reset this step.`); }
+    finally { setBusy(null); }
+  };
+
+  /** Back to how the model and the page were when the step began: undo its changes, cancel its requests, reload. */
+  const resetStep = async () => {
+    setBusy("Resetting…"); setError(null);
+    try {
+      const before = new Set(((start.current.data && start.current.data.history) || []).map((e) => e.id));
+      const all = (store.state.data && store.state.data.history) || [];
+      const undone = new Set(all.filter((e) => e.type === "undo").map((e) => e.of));
+      // History is newest first: undo in that order.
+      for (const e of all) if (!before.has(e.id) && (e.type === "edit" || e.type === "accept") && !undone.has(e.id)) await store.undo(e.id);
+      const reqBefore = new Set(((start.current.data && start.current.data.requests) || []).map((r) => r.id));
+      for (const r of (store.state.data.requests || [])) if (!reqBefore.has(r.id) && ["queued", "working", "question"].includes(r.status)) await store.request("cancel", { id: r.id }).catch(() => {});
+      if (start.current.hash) location.hash = start.current.hash;
+      location.reload();
+    } catch (e) { setError(`Could not reset: ${e.message}`); setBusy(null); }
+  };
 
   if (!place) return null;
   if (!open) return html`<button type="button" class="ja-coach-tab" onClick=${() => setOpen(true)} aria-label="Open the tutorial">
     <span>Tutorial</span><span class="ja-muted">${ch.title} · ${s + 1}/${ch.steps.length}</span></button>`;
 
+  const total = CHAPTERS.reduce((n, x) => n + x.steps.length, 0);
+  const doneCount = CHAPTERS.reduce((n, x) => n + x.steps.filter((y) => done.includes(y.id)).length, 0);
+  const hints = [].concat(valueOf(st.hint, ctx) || []);
+  const target = valueOf(st.target, ctx);
+  const showSpot = target && ready && !menu && (kind === "read" || (kind === "do" && !ok) || (kind === "exercise" && !ok && hint >= hints.length));
+  const recent = Date.now() - blocked < 2500;
+  const changed = acts && data && (ctx.newHistory().length > 0 || (data.requests || []).length !== ((start.current.data && start.current.data.requests) || []).length);
+
   return html`<aside class="ja-coach" aria-label="Tutorial">
-    <${Spotlight} target=${target} on=${showSpot && (kind === "read" || !ok) && ready && !menu} />
+    <${Spotlight} target=${target} on=${showSpot} />
     <div class="ja-coach-head">
       <button type="button" class="ja-coach-chapter" onClick=${() => setMenu(!menu)} aria-expanded=${menu}>
         <span class="ja-cap">Chapter ${c + 1} of ${CHAPTERS.length}</span>
         <span class="ja-coach-title">${ch.title} ▾</span>
       </button>
-      <button type="button" class="ja-btn ja-btn-quiet" onClick=${() => setOpen(false)} title="Hide the tutorial">Hide</button>
+      <button type="button" class="ja-btn ja-btn-quiet" onClick=${() => setOpen(false)} title="Hide the tutorial and use the explorer freely">Hide</button>
     </div>
     <div class="ja-coach-bar" aria-hidden="true"><span style=${`width:${Math.round((doneCount / total) * 100)}%`}></span></div>
     ${menu ? html`<div class="ja-coach-menu">
@@ -208,7 +256,6 @@ export function Coach({ api }) {
       <div class="ja-coach-step">
         <span class="ja-coach-count">Step ${s + 1} of ${ch.steps.length}</span>
         ${KIND_LABEL[kind] ? html`<span class=${`ja-coach-kind is-${kind}`}>${KIND_LABEL[kind]}</span>` : null}
-        ${finished && kind !== "read" ? html`<span class="ja-coach-kind is-done">Done before</span>` : null}
       </div>
       <h2 class="ja-coach-h">${valueOf(st.title, ctx)}</h2>
       ${!ready ? html`<div class="ja-coach-ready">
@@ -217,24 +264,27 @@ export function Coach({ api }) {
       </div>` : null}
       <div class="ja-coach-text"><${Text} text=${valueOf(st.text, ctx)} /></div>
       ${kind === "quiz" && ready ? html`<${Quiz} step=${st} ctx=${ctx} picked=${picks[st.id]} onPick=${(i) => setPicks({ ...picks, [st.id]: i })} />` : null}
-      ${(kind === "do" || kind === "exercise") && ready ? html`<div class=${ok ? "ja-coach-task is-ok" : "ja-coach-task"} role="status">
+      ${acts && ready ? html`<div class=${`ja-coach-task${ok ? " is-ok" : ""}${recent && !ok ? " is-nudged" : ""}`} role="status">
         <span class="ja-coach-mark" aria-hidden="true">${ok ? "✓" : "○"}</span>
-        <span>${ok ? valueOf(st.success, ctx) || "Done." : valueOf(st.waiting, ctx) || "Waiting for you to do it in the explorer…"}</span>
+        <span>${ok ? `${valueOf(st.success, ctx) || "Done."} Press Next to go on.` : valueOf(st.waiting, ctx) || "Do this in the explorer. Next unlocks when it is done."}</span>
       </div>` : null}
-      ${(kind === "do" || kind === "exercise") && ok && st.after ? html`<div class="ja-coach-after"><${Text} text=${valueOf(st.after, ctx)} /></div>` : null}
+      ${recent && !ok && ready ? html`<p class="ja-coach-small ja-muted">That is not part of this step. Follow the panel, or press <strong>Hide</strong> to use the explorer freely.</p>` : null}
+      ${acts && ok && st.after ? html`<div class="ja-coach-after"><${Text} text=${valueOf(st.after, ctx)} /></div>` : null}
       ${!ok && hints.length && ready ? html`<div class="ja-coach-hints">
         ${hints.slice(0, hint).map((h, i) => html`<div class="ja-coach-hint" key=${i}><span class="ja-cap">Hint ${i + 1}</span><${Text} text=${h} /></div>`)}
         ${hint < hints.length ? html`<button type="button" class="ja-btn ja-btn-quiet" onClick=${() => setHint(hint + 1)}>${hint ? "Another hint" : "Show a hint"}</button>` : null}
       </div>` : null}
-      ${st.action && ready ? html`<p><button type="button" class="ja-btn" disabled=${!!busy} onClick=${async () => { setBusy("…"); try { await st.action({ store, reset, ctx }); } finally { setBusy(null); } }}>${st.actionLabel}</button></p>` : null}
+      ${acts && ready ? html`<div class="ja-coach-tools">
+        ${!ok && st.doIt ? html`<button type="button" class="ja-btn ja-btn-claude" disabled=${!!busy} onClick=${doIt}>${busy === "Doing it…" ? busy : "Do this step for me"}</button>` : null}
+        ${changed || ok ? html`<button type="button" class="ja-btn ja-btn-quiet" disabled=${!!busy} onClick=${resetStep} title="Undo what changed in this step and start it again">${busy === "Resetting…" ? busy : "Reset this step"}</button>` : null}
+      </div>` : null}
+      ${error ? html`<p class="ja-coach-bad" role="alert">${error}</p>` : null}
     </div>`}
     ${menu ? null : html`<div class="ja-coach-foot">
       <button type="button" class="ja-btn ja-btn-quiet" onClick=${back} disabled=${c === 0 && s === 0}>Back</button>
-      ${target && !ok && kind !== "quiz" && ready ? html`<button type="button" class="ja-btn ja-btn-quiet" onClick=${() => { setSpot(true); setHint(hints.length); }}>Show me</button>` : null}
       <span class="ja-coach-gap"></span>
-      ${ok || finished
-        ? html`<button type="button" class="ja-btn ja-btn-primary" onClick=${next}>${move(CHAPTERS, c, s, 1) ? (s + 1 === ch.steps.length ? "Next chapter" : "Next") : "Finish"}</button>`
-        : html`<button type="button" class="ja-btn ja-btn-quiet" onClick=${next} title="Go on without doing this step">Skip</button>`}
+      <button type="button" class="ja-btn ja-btn-primary" onClick=${next} disabled=${!ok || !ready || !!busy}
+        title=${ok ? "" : kind === "quiz" ? "Pick the right answer first" : "Do the step first"}>${move(CHAPTERS, c, s, 1) ? (s + 1 === ch.steps.length ? "Next chapter" : "Next") : "Finish"}</button>
     </div>`}
   </aside>`;
 }

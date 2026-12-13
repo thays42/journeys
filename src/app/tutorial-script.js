@@ -47,10 +47,12 @@ This tutorial has three chapters:
 3. **The workflows**: how Journeys works on a full model, with Claude.
 
 How this panel works:
-- A **blue outline** points at what to use next.
-- Steps marked **Your turn** finish by themselves when you do them in the explorer.
+- Each step tells you exactly what to do. A **blue outline** points at it.
+- Only the controls the step needs work. The rest are dimmed until you press **Next**.
+- **Next** unlocks when the step is done. Nothing moves on by itself.
+- **Do this step for me** does the step for you. **Reset this step** puts things back as they were when the step started.
 - **Check yourself** steps are short quizzes. **Exercises** give you less help.
-- **Back**, **Skip** and the chapter menu (click the chapter title) let you move around.
+- **Back** and the chapter menu (click the chapter title) let you move around. **Hide** closes this panel and turns every control back on.
 
 Everything happens in a sandbox copy. Claude is **scripted** here: you need no Claude session and nothing is sent anywhere.` },
     { id: "empty", section: "Your first sketch", title: "An empty project starts here", target: { sel: "h1", text: "Start your model" },
@@ -164,7 +166,7 @@ Next, chapter 2 builds the todo app from this sketch, one concept at a time. Cli
 // ---------------------------------------------------------------- chapter 2: the concepts
 
 const ch2 = {
-  id: "concepts", title: "The concepts", fixture: "concepts", home: ucLink("uc-stay-01"),
+  id: "concepts", title: "The concepts", fixture: "concepts", home: "#/use-cases",
   summary: "Build the todo app from scratch: steps and responses, extensions, then the layers (screens, people and inputs, objects, conditions and rules) and the questions each one makes the model ask.",
   ready: (ctx) => ctx.personas.length > 0 && ctx.ucs.some((u) => mainSteps(u).length >= 2),
   readyText: "This chapter starts from the sketch you made in chapter 1: Sam, a goal and the use case *Capture a task*. Load it to start here.",
@@ -178,13 +180,13 @@ const ch2 = {
 
 Each step has an **action** (what the person does) and a **response** (what the product does back). Your two steps have actions only.` },
     { id: "c-open", section: "A use case, closely", title: "Open your use case", kind: "do", target: { sel: "nav.ja-rail a", text: "Use cases" },
-      text: "Open **Capture a task** (from **Use cases**, or with Go to anything).",
+      text: "In the **Use cases** table, click **Capture a task**.",
       check: (ctx) => ctx.route.lens === "uc" && ctx.route.tab === "definition" },
     { id: "c-resp1", section: "A use case, closely", title: "Write a response", kind: "do", target: { sel: "button[aria-label='Edit step 1 response']" },
       text: "Under step 1, click the pencil next to *No response written*. Type `The add sheet slides up with the keyboard.` and press Enter.",
       check: (ctx) => mine(ctx) && String((mainSteps(mine(ctx))[0] || {}).response || "").trim() },
     { id: "c-resp2", section: "A use case, closely", title: "Exercise: the second response", kind: "exercise", target: { sel: "button[aria-label='Edit step 2 response']" },
-      text: "Write the response of step 2 yourself. What does the app do when Sam taps Save?",
+      text: "Write the response of step 2 yourself: what does the app do when Sam taps Save? Click its pencil, type your answer and press Enter.",
       hint: ["Something like `The sheet closes and the task is at the top of Today.`"],
       check: (ctx) => mine(ctx) && mainSteps(mine(ctx)).every((s) => String(s.response || "").trim()) },
     { id: "q-action", section: "A use case, closely", title: "Action or response?",
@@ -210,7 +212,7 @@ Extensions are numbered from their step: the first extension at step 2 is **2a**
 
 Then click **Save extension**.`,
       check: (ctx) => extsOf(mine(ctx)).length >= 1,
-      after: "It is listed as **1a**. Click the pencil under its step to give it a response too, if you like." },
+      after: "It is listed as **1a**: the first extension at step 1." },
     { id: "c-ext2", section: "Extensions", title: "Exercise: an extension that ends", kind: "exercise", target: { sel: "button", text: "Add extension" },
       text: "Sam added a task by mistake. Write that extension **at step 2**, ending with **the goal still reached** (nothing is added twice, nothing is lost).",
       hint: ["**When:** `Sam added it by mistake.` **Steps:** `Swipe the task left and tap Delete.`", "Under **How it ends**, choose *Ends: the goal is still reached*."],
@@ -317,8 +319,8 @@ Click **Objects**, then **+ Object**. Type \`Task\` and click **Add object**. Cl
       choices: ["When the answer is the same in every use case", "When the question is hard", "When Claude cannot draft it", "Never: rules are for tests only"], answer: 0,
       explain: "Write an extension when the use case needs its own steps. Write a rule when the answer is the same everywhere." },
 
-    { id: "c-walk", section: "See what you built", title: "Walk it through", kind: "do", target: { sel: "[role=tab]", text: "Walkthrough" },
-      text: "Open the **Walkthrough** tab of your use case (key `2`). Pick an entry under **Scenario** to see that path.",
+    { id: "c-walk", section: "See what you built", title: "Walk it through", kind: "do", target: { sel: "a.ja-tab", text: "Walkthrough" },
+      text: "Open your use case, **Capture a task** (from **Use cases**, or with Go to anything). Then click its **Walkthrough** tab (key `2`).",
       check: route("uc", "walkthrough"),
       after: "Without a preview page, each screen is a placeholder. In the full example (chapter 3), the Walkthrough plays each step on a drawing of the real screen." },
     { id: "q-count", section: "See what you built", title: "Read the model",
@@ -490,5 +492,319 @@ Next steps:
 The sandbox stays as you left it. \`journeys tutorial --fresh\` starts over.` },
   ],
 };
+
+
+// ---------------------------------------------------------------- what each step allows, and how the coach does it
+
+// While a step is open, only the controls in its allow list work (src/app/tutorial-actions.js, the lock); keys names
+// the shortcut keys it lets through. doIt(api) does the step the way a learner would, for "Do this step for me".
+const norm = (s) => String(s || "").trim().replace(/[‘’]/g, "'").replace(/\s+/g, " ").replace(/\.$/, "").toLowerCase();
+const same = (a, b) => norm(a) === norm(b);
+const RAIL = (t) => ({ sel: "nav.ja-rail a", text: t });
+const BTN = (t) => ({ sel: "button", text: t });
+const LINK = (t) => ({ sel: "main a", text: t });
+const GOTO = ["button.ja-goto", ".ja-palette"];
+const PEN = (label) => [`button[aria-label="${label}"]`, ".ja-field-editing"];
+const EXT = [BTN("Add extension"), "[role=group][aria-label='Write the extension']"];
+const DETAILS = (n) => [`button[aria-label='Details of step ${n}']`, `[role=group][aria-label='Details of step ${n}']`];
+const ANY_DETAILS = ["button[aria-label^='Details of step']", "[role=group][aria-label^='Details of step']"];
+const TO_UC = (title) => [RAIL("Use cases"), LINK(title), ...GOTO];
+const FILTER = "[role=group][aria-label='Filter the Inbox']";
+const ROW = (re) => ({ sel: "li.ja-inbox-row", text: re });
+const COV = (re) => ({ sel: "li.ja-cov-row", text: re });
+const TAB = (t) => ({ sel: "a.ja-tab", text: t });
+
+const T = {
+  goal: "Stay on top of what I've promised people", trigger: "Someone asks Sam for something in a meeting.",
+  outcome: "The task is on today's list.", resp1: "The add sheet slides up with the keyboard.",
+  resp2: "The sheet closes and the task is at the top of Today.",
+  offlineRule: "Offline, everything stays usable; changes are sent when the connection is back.",
+  editRule: "Edits are saved as you type; the newest edit wins.",
+};
+const ext1 = { at: "1 ", when: "The task belongs on another list.", steps: "Tap the list pill and pick Groceries.", end: "Goes on with the next step" };
+const ext2 = { at: "2 ", when: "Sam added it by mistake.", steps: "Swipe the task left and tap Delete.", end: "Ends: the goal is still reached" };
+const ext3 = { at: "1 ", when: "There are no tasks yet.", steps: "Look at the empty list and tap +.", end: "Goes on with the next step" };
+const hasExt = (u, e) => extsOf(u).some((x) => same(x.when, e.when) && same(((x.steps || [])[0] || {}).action, e.steps));
+
+const F = "[role=group][aria-label='Write the extension']";
+/** Fill and save the extension form (open: click Add extension first). */
+async function writeExt(api, e, open = true) {
+  if (open) await api.click(BTN("Add extension"));
+  if (e.at) await api.select(`${F} select`, e.at);
+  if (e.when) await api.fill(`${F} input[placeholder^='What is different']`, e.when);
+  await api.fill(`${F} textarea`, e.steps);
+  if (e.end) await api.select(`${F} select[id$='-end']`, e.end);
+  await api.click({ sel: `${F} button`, text: "Save extension" });
+  await api.sleep(300);
+}
+/** Open a step's details, run fn with the group's selector, click Done. */
+async function details(api, n, fn) {
+  await api.click(`button[aria-label='Details of step ${n}']`);
+  const g = `[role=group][aria-label='Details of step ${n}']`;
+  await api.waitFor(g);
+  await fn(g);
+  await api.click({ sel: `${g} button`, text: /^Done/ });
+  await api.sleep(300);
+}
+const openMine = (api) => api.go(ucLink(mine(api.ctx()).id));
+const goto = async (api, text) => {
+  await api.click("button.ja-goto");
+  await api.fill(".ja-palette input", text);
+  await api.press(".ja-palette input", "Enter");
+};
+/** Accept a draft (or one of its groups) inside an Inbox row: the first Accept opens the box, the second confirms. */
+async function acceptIn(api, re, first = /^Accept…?$/) {
+  (await api.inRow("li.ja-inbox-row", re, first, 15000)).click();
+  await api.sleep(350);
+  const row = api.rowOf("li.ja-inbox-row", re);
+  const confirm = [...row.querySelectorAll("button")].filter((b) => /^Accept$/.test(b.textContent.trim())).pop();
+  if (confirm) confirm.click();
+  await api.sleep(400);
+}
+
+const played = { on: false };
+const EXTRA = {
+  // chapter 1
+  "who-what": { allow: ["#ja-start-who", "input[placeholder^='A goal']"],
+    check: (ctx) => ctx.ucs.length > 0 || (same(inputVal(ctx, "#ja-start-who"), "Sam") && same(inputVal(ctx, "input[placeholder^='A goal']"), T.goal)),
+    waiting: "Type Sam and the goal exactly as shown. Next unlocks when both match.",
+    doIt: async (api) => { await api.fill("#ja-start-who", "Sam"); await api.fill("input[placeholder^='A goal']", T.goal); } },
+  create: { allow: ["input[placeholder^='What the person gets done']", "main textarea", BTN("Create")],
+    check: (ctx) => ctx.ucs.some((u) => same(u.title, "Capture a task") && mainSteps(u).length === 2
+      && same(mainSteps(u)[0].action, "Tap + and type the task.") && same(mainSteps(u)[1].action, "Tap Save.")),
+    waiting: "Type the title and the two steps exactly as shown, then click Create. If it does not match, press Reset this step.",
+    doIt: async (api) => {
+      await api.fill("input[placeholder^='What the person gets done']", "Capture a task");
+      await api.fill("main textarea", "Tap + and type the task.\nTap Save.");
+      await api.click(BTN("Create")); await api.sleep(600);
+    } },
+  trigger: { allow: PEN("Edit trigger"), check: (ctx) => mine(ctx) && same(ctx.triggerText(mine(ctx).trigger), T.trigger),
+    waiting: "Type the trigger exactly as shown and press Enter.", doIt: (api) => api.pen("Edit trigger", T.trigger) },
+  outcome: { allow: PEN("Edit outcome"), check: (ctx) => mine(ctx) && same(mine(ctx).outcome, T.outcome), doIt: (api) => api.pen("Edit outcome", T.outcome) },
+  inbox: { allow: [RAIL("Inbox")], doIt: (api) => api.click(RAIL("Inbox")) },
+  "use-cases": { allow: [RAIL("Use cases")], doIt: (api) => api.click(RAIL("Use cases")) },
+  history: { allow: [RAIL("History")], doIt: (api) => api.click(RAIL("History")) },
+  undo: { allow: [{ sel: "li.ja-hist-row:first-child button", text: /^Undo$/ }], target: { sel: "li.ja-hist-row:first-child button", text: /^Undo$/ },
+    doIt: (api) => api.click({ sel: "li.ja-hist-row:first-child button", text: /^Undo$/ }) },
+  goto: { allow: GOTO, keys: ["k"], doIt: (api) => goto(api, "capture") },
+  "outcome-again": { allow: PEN("Edit outcome"), check: (ctx) => mine(ctx) && same(mine(ctx).outcome, T.outcome), doIt: (api) => api.pen("Edit outcome", T.outcome) },
+
+  // chapter 2
+  "c-open": { allow: TO_UC("Capture a task"), keys: ["k"], target: LINK("Capture a task"), doIt: (api) => api.click(LINK("Capture a task")) },
+  "c-resp1": { allow: PEN("Edit step 1 response"), check: (ctx) => same((mainSteps(mine(ctx))[0] || {}).response, T.resp1),
+    waiting: "Type the response exactly as shown and press Enter.", doIt: (api) => api.pen("Edit step 1 response", T.resp1) },
+  "c-resp2": { allow: PEN("Edit step 2 response"), doIt: (api) => api.pen("Edit step 2 response", T.resp2) },
+  "c-ext1": { allow: EXT, check: (ctx) => hasExt(mine(ctx), ext1),
+    waiting: "Fill in the form exactly as shown and click Save extension.", doIt: (api) => writeExt(api, ext1) },
+  "c-ext2": { allow: EXT, doIt: (api) => writeExt(api, ext2) },
+  "c-surface": { allow: [RAIL("Screens"), "section[aria-labelledby='ja-surfaces-h']"],
+    check: (ctx) => Object.values(ctx.surfaces || {}).some((v) => same((v && v.label) || "", "Phone")),
+    doIt: async (api) => {
+      await api.click(RAIL("Screens"));
+      if (!document.querySelector("input[aria-label='New surface']")) await api.click(BTN("+ Surface"));
+      await api.fill("input[aria-label='New surface']", "Phone");
+      await api.click(BTN("Add surface"));
+    } },
+  "c-screens": { allow: [BTN("+ Screen"), "[role=group][aria-label='New screen']"],
+    check: (ctx) => ["Today", "Quick add"].every((n) => Object.entries(ctx.screens).some(([k, v]) => same((v && v.label) || k, n) && v && v.surface)),
+    waiting: "Add Today and Quick add, both on the surface Phone.",
+    doIt: async (api) => {
+      for (const n of ["Today", "Quick add"]) {
+        if (!document.querySelector("input[aria-label='New screen']")) await api.click(BTN("+ Screen"));
+        await api.fill("input[aria-label='New screen']", n);
+        await api.select("[role=group][aria-label='New screen'] select", "Phone");
+        await api.click(BTN("Add screen")); await api.sleep(400);
+      }
+    } },
+  "c-states": { allow: [LINK("Today"), "input[aria-label='New state']", BTN("Add state")],
+    check: (ctx) => { const sc = screenOf(ctx, /^today$/i); return sc && Object.values((sc[1] && sc[1].states) || {}).some((v) => same(v && v.label, "No tasks yet")); },
+    doIt: async (api) => {
+      if (api.ctx().route.lens !== "screen") await api.click(LINK("Today"));
+      await api.fill("input[aria-label='New state']", "No tasks yet");
+      await api.click(BTN("Add state"));
+    } },
+  "c-place": { allow: [...TO_UC("Capture a task"), ...DETAILS(1), ...DETAILS(2)], keys: ["k"],
+    check: (ctx) => { const st = mainSteps(mine(ctx)); const t = screenOf(ctx, /^today$/i), q = screenOf(ctx, /quick/i); return st.length >= 2 && t && q && st[0].screen === t[0] && st[1].screen === q[0]; },
+    waiting: "Put step 1 on Today and step 2 on Quick add.",
+    doIt: async (api) => {
+      await openMine(api);
+      await details(api, 1, (g) => api.select(`${g} select[aria-label^='Screen of step']`, "Today"));
+      await details(api, 2, (g) => api.select(`${g} select[aria-label^='Screen of step']`, "Quick add"));
+    } },
+  "c-screen-ext": { allow: [...TO_UC("Capture a task"), ...EXT, ...ANY_DETAILS], keys: ["k"],
+    doIt: async (api) => {
+      await openMine(api);
+      if (!hasExt(mine(api.ctx()), ext3)) await writeExt(api, ext3);
+      const labs = [...document.querySelectorAll("button[aria-label^='Details of step']")].map((b) => b.getAttribute("aria-label").replace("Details of step ", ""));
+      const lab = labs.filter((x) => /^1[a-z]\.1$/.test(x)).pop();
+      await details(api, lab, async (g) => {
+        await api.select(`${g} select[aria-label^='Screen of step']`, "Today");
+        if (!document.querySelector(`${g} select[aria-label^='Screen state of step']`)) await api.click({ sel: `${g} button`, text: "More details" });
+        await api.select(`${g} select[aria-label^='Screen state of step']`, "No tasks yet");
+      });
+    } },
+  "c-people": { allow: [...TO_UC("Capture a task"), ...DETAILS(1)], keys: ["k"],
+    check: (ctx) => { const st = mainSteps(mine(ctx))[0] || {}; return st.actor === "sam" && (st.inputs || []).some((i) => same(typeof i === "string" ? i : i && (i.name || i.id), "title")); },
+    waiting: "Choose Sam, add the input title, then click Done.",
+    doIt: async (api) => {
+      await openMine(api);
+      await details(api, 1, async (g) => {
+        await api.select(`${g} select[aria-label^='Who acts']`, "sam");
+        await api.fill(`${g} input[aria-label^='What step']`, "title");
+        await api.press(`${g} input[aria-label^='What step']`, "Enter");
+      });
+    } },
+  "c-coverage": { allow: [RAIL("Coverage")], doIt: (api) => api.click(RAIL("Coverage")) },
+  "c-na": { allow: [COV(/title empty/)],
+    doIt: async (api) => {
+      (await api.inRow("li.ja-cov-row", /title empty/, "Write it myself")).click(); await api.sleep(300);
+      await writeExt(api, { when: "Nothing is typed.", steps: "Tap Save with the field empty." }, false);
+    } },
+  "c-object": { allow: [RAIL("Objects"), BTN("+ Object"), "[role=group][aria-label='New object']", LINK("Task"), "input[aria-label='New state']", BTN("Add state")],
+    check: (ctx) => { const o = byLabel(ctx.objects, /^task$/i); const labels = Object.values((o && o[1] && o[1].states) || {}).map((v) => norm(v && v.label)); return labels.includes("open") && labels.includes("done"); },
+    waiting: "Add the object Task, then its states open and done.",
+    doIt: async (api) => {
+      if (!byLabel(api.ctx().objects, /^task$/i)) {
+        await api.click(RAIL("Objects"));
+        if (!document.querySelector("input[aria-label='New object']")) await api.click(BTN("+ Object"));
+        await api.fill("input[aria-label='New object']", "Task");
+        await api.click(BTN("Add object")); await api.sleep(400);
+      }
+      if (api.ctx().route.lens !== "object") await api.click(LINK("Task"));
+      for (const st of ["open", "done"]) { await api.fill("input[aria-label='New state']", st); await api.click(BTN("Add state")); await api.sleep(300); }
+    } },
+  "c-transition": { allow: ["[role=group][aria-label='New transition']"],
+    check: (ctx) => { const o = byLabel(ctx.objects, /^task$/i); const tr = (o && o[1] && o[1].transitions) || []; return tr.some((t) => t.from === "none" && t.to === "open") && tr.some((t) => t.from === "open" && t.to === "done"); },
+    waiting: "Add both transitions: Nothing to open, then open to done.",
+    doIt: async (api) => {
+      const g = "[role=group][aria-label='New transition']";
+      for (const [f, t] of [["Nothing", "open"], ["open", "done"]]) {
+        await api.select(`${g} select[aria-label='From']`, f); await api.select(`${g} select[aria-label='To']`, t);
+        await api.click({ sel: `${g} button`, text: "Add transition" }); await api.sleep(300);
+      }
+    } },
+  "c-change": { allow: [...TO_UC("Capture a task"), ...DETAILS(2)], keys: ["k"],
+    check: (ctx) => ((mainSteps(mine(ctx))[1] || {}).transitions || []).length > 0,
+    doIt: async (api) => {
+      await openMine(api);
+      await details(api, 2, async (g) => {
+        await api.select(`${g} select[aria-label='Object']`, "Task");
+        await api.select(`${g} select[aria-label='From']`, "It does not exist");
+        await api.select(`${g} select[aria-label='To']`, "open");
+        await api.click({ sel: `${g} button`, text: "Add change" });
+      });
+    } },
+  "q-object": { allow: [TAB("Map")], keys: ["3"] },
+  "c-map": { allow: [TAB("Map"), ".ja-lane-open"], keys: ["3"],
+    doIt: async (api) => {
+      await api.click(TAB("Map")); await api.sleep(300);
+      await api.click({ sel: ".ja-lane-open button", text: "Not applicable" });
+      await api.fill("input[placeholder='Why it does not apply']", "Ticking a task is its own use case.");
+      await api.click(BTN("Save decision"));
+    } },
+  "c-condition": { allow: [RAIL("Conditions"), BTN("+ Condition"), "[role=group][aria-label='New condition']", LINK("Offline"), BTN("Edit scope"), "[role=group][aria-label^='Scope of']"],
+    doIt: async (api) => {
+      if (!byLabel(api.ctx().conditions, /offline/i)) {
+        await api.click(RAIL("Conditions"));
+        if (!document.querySelector("input[aria-label='New condition']")) await api.click(BTN("+ Condition"));
+        await api.fill("input[aria-label='New condition']", "Offline");
+        await api.click(BTN("Add condition")); await api.sleep(400);
+      }
+      if (api.ctx().route.lens !== "condition") await api.click(LINK("Offline"));
+      if (!document.querySelector("[role=group][aria-label^='Scope of']")) await api.click(BTN("Edit scope"));
+      const box = [...document.querySelectorAll("[role=group][aria-label^='Scope of'] label")].find((l) => /phone/i.test(l.textContent));
+      const cb = box && (box.querySelector("input") || document.getElementById(box.htmlFor));
+      if (cb && !cb.checked) cb.click();
+      await api.click(BTN("Save scope"));
+    } },
+  "c-rule": { allow: [BTN("Make a rule"), "#ja-rule-text", BTN("Save rule")],
+    check: (ctx) => ctx.rules.some((r) => same(r && r.text, T.offlineRule)),
+    waiting: "Type the rule exactly as shown and click Save rule.",
+    doIt: async (api) => {
+      if (!document.querySelector("#ja-rule-text")) await api.click(BTN("Make a rule"));
+      await api.fill("#ja-rule-text", T.offlineRule); await api.click(BTN("Save rule"));
+    } },
+  "c-walk": { allow: [...TO_UC("Capture a task"), TAB("Walkthrough"), "[role=group][aria-label='Scenario']"], keys: ["k", "2"],
+    doIt: async (api) => { if (api.ctx().route.lens !== "uc") await openMine(api); await api.click(TAB("Walkthrough")); } },
+
+  // chapter 3
+  "w-capture": { allow: [...GOTO, TAB("Walkthrough"), BTN(/^(Play|Pause)/)], keys: ["k", "2", " "],
+    // Done once it has played: the Pause button shows while it plays.
+    check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" && ctx.route.tab === "walkthrough"
+      && (played.on = played.on || Boolean(ctx.findTarget(BTN(/^Pause/)))),
+    doIt: async (api) => {
+      if (api.ctx().route.id !== "uc-tasks-01") await goto(api, "capture");
+      await api.click(TAB("Walkthrough")); await api.sleep(300);
+      await api.click(BTN(/^Play/));
+    } },
+  "q-most": { allow: [RAIL("Use cases")] },
+  "w-coverage": { allow: [RAIL("Coverage")], doIt: (api) => api.click(RAIL("Coverage")) },
+  "w-na": { allow: [COV(/already there: already archived/)], target: COV(/already there: already archived/),
+    doIt: async (api) => {
+      (await api.inRow("li.ja-cov-row", /already there: already archived/, "Not applicable")).click(); await api.sleep(300);
+      const row = api.rowOf("li.ja-cov-row", /already there: already archived/);
+      await api.fill(row.querySelector("input[placeholder='Why it does not apply']"), "Archive is hidden once the list is archived.");
+      await api.click([...row.querySelectorAll("button")].find((b) => b.textContent.trim() === "Save decision"));
+    } },
+  "w-rule": { allow: [BTN("By question"), "input[aria-label^='Select edit:task in']", "section[aria-label='Selection']"],
+    doIt: async (api) => {
+      await api.click(BTN("By question")); await api.sleep(400);
+      for (const c of document.querySelectorAll("input[aria-label^='Select edit:task in']")) if (!c.checked) { c.click(); await api.sleep(60); }
+      await api.click({ sel: "section[aria-label='Selection'] button", text: "Make a rule" });
+      await api.fill("#ja-rule-text", T.editRule); await api.click(BTN("Save rule"));
+    } },
+  "w-write": { allow: [BTN("By use case"), BTN("By question"), "li.ja-cov-row"],
+    doIt: async (api) => {
+      await api.click(BTN("By use case")); await api.sleep(300);
+      await api.click(BTN("Write it myself")); await api.sleep(300);
+      await writeExt(api, { steps: "Show a message and let Sam try again." }, false);
+    } },
+  "w-inbox": { allow: [RAIL("Inbox")], doIt: (api) => api.click(RAIL("Inbox")) },
+  "w-reply": { allow: [FILTER, ROW(/It is a sketch: steps and one extension/)],
+    doIt: async (api) => (await api.inRow("li.ja-inbox-row", /It is a sketch: steps and one extension/, "Mark read")).click() },
+  "w-answer": { allow: [FILTER, ROW(/which wins/)],
+    doIt: async (api) => {
+      if (!document.querySelector("[aria-label='Your answer']")) (await api.inRow("li.ja-inbox-row", /which wins/, "Answer")).click();
+      await api.fill("[aria-label='Your answer']", "Alex's tick wins: Alex has the eggs in the basket.");
+      await api.click(BTN("Send answer"));
+    } },
+  "w-wait": { allow: [FILTER] },
+  "w-accept-group": { allow: [FILTER, ROW(/Sam deletes a task Alex was asked to do/)],
+    doIt: async (api) => {
+      await api.click({ sel: "button", text: /^Accept$/, near: "Extension deleted-first" }); await api.sleep(350);
+      await api.click({ sel: "button", text: /^Accept$/, near: "Extension deleted-first" }); await api.sleep(400);
+    } },
+  "w-reject": { allow: [FILTER, ROW(/Saving with nothing typed/)],
+    doIt: async (api) => {
+      (await api.inRow("li.ja-inbox-row", /Saving with nothing typed/, /^Reject$/)).click(); await api.sleep(300);
+      await api.fill("#ja-reject-why", "Add task should say why it is off.");
+      await api.click({ sel: "[role=group][aria-label='Reject this draft'] button", text: /^Reject$/ });
+    } },
+  "w-review-yours": { allow: [FILTER, ROW(/Sam unticks the task while Alex/)], doIt: (api) => acceptIn(api, /Sam unticks the task while Alex/) },
+  "w-ask-draft": { allow: [RAIL("Coverage"), { sel: "li.ja-cov-row button", text: "Draft an extension" }],
+    doIt: async (api) => { await api.click(RAIL("Coverage")); await api.sleep(300); await api.click({ sel: "li.ja-cov-row button", text: "Draft an extension" }); } },
+  "w-review": { allow: (ctx) => [RAIL("Inbox"), FILTER, ...(askedDraft(ctx) ? [ROW(askedDraft(ctx).summary)] : [])],
+    doIt: async (api) => { await api.click(RAIL("Inbox")); await api.sleep(400); const d = askedDraft(api.ctx()); if (d) await acceptIn(api, d.summary); } },
+  "w-new-uc": { allow: [RAIL("Use cases"), RAIL("Inbox"), BTN("New use case"), ".ja-new-uc-box", FILTER, ROW(/New use case: Clear the ticked/)],
+    doIt: async (api) => {
+      if (!api.ctx().data.drafts.some((d) => /Clear the ticked/.test(d.summary || ""))) {
+        await api.click(RAIL("Use cases"));
+        if (!document.querySelector(".ja-new-uc-box textarea.ja-ask-box")) await api.click(BTN("New use case"));
+        await api.fill(".ja-new-uc-box textarea.ja-ask-box", "Clear the ticked tasks from a list");
+        await api.click(BTN("Ask Claude to draft it"));
+      }
+      await api.click(RAIL("Inbox"));
+      await acceptIn(api, /New use case: Clear the ticked/);
+    } },
+  "w-history": { allow: [RAIL("History"), { sel: "li.ja-hist-row", text: "Accepted draft" }],
+    doIt: async (api) => {
+      await api.click(RAIL("History")); await api.sleep(300);
+      const rows = [...document.querySelectorAll("li.ja-hist-row")].filter((r) => /Accepted draft/.test(r.textContent));
+      const b = rows.map((r) => [...r.querySelectorAll("button")].find((x) => x.textContent.trim() === "Undo")).find(Boolean);
+      if (b) await api.click(b);
+    } },
+};
+
+for (const ch of [ch1, ch2, ch3]) for (const st of ch.steps) if (EXTRA[st.id]) Object.assign(st, EXTRA[st.id]);
 
 export const CHAPTERS = [ch1, ch2, ch3];

@@ -734,3 +734,10 @@ html.has-coach .ja-toasts { left: calc((100% - var(--ja-coach-w)) / 2); }
 @keyframes ja-spot { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--je-claude) 10%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .ja-spot { animation: none; } .ja-coach-bar span { transition: none; } }
 @media (max-width: 1099px) { :root { --ja-coach-w: 320px; } }
+.ja-coach-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ja-coach-task.is-nudged { animation: ja-nudge .4s ease-in-out 2; }
+@keyframes ja-nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+/* The lock: during a step, every control that is not part of it is dimmed and does nothing. */
+html.coach-lock .ja-app :is(button, a, input, select, textarea, summary, [role=button], [role=tab], label):not([data-coach-allow], [data-coach-allow] *, .ja-toasts *) {
+  opacity: .4; cursor: not-allowed; }
+html.coach-lock .ja-app [data-coach-allow] { opacity: 1; }

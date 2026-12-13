@@ -5,10 +5,10 @@
 ### Interactive tutorial
 
 - **`journeys tutorial`** opens the explorer on a sandbox with a **coach panel**: 77 steps in three chapters. *The interface* covers the minimum to start a project; *The concepts* builds a todo app from an empty project, one concept and layer at a time; *The workflows* works on the full todo example, with Coverage, rules and Claude.
-- Steps finish by themselves when the model or the page shows them done; the coach outlines the control to use. Quizzes (some computed from the model) and exercises with hints check understanding.
+- Each step says exactly what to do and outlines the control to use. While a step is open, every other control is off (dimmed, and clicks and shortcut keys are stopped); **Hide** turns them back on. **Next** unlocks only when the model shows the step done, with the exact text asked for; nothing moves on by itself. **Do this step for me** does the step with the same clicks and typing, and **Reset this step** undoes what the step changed. Quizzes (some computed from the model) and exercises with hints check understanding.
 - **Scripted Claude.** A worker in the tutorial server works the request queue like a Claude session (heartbeat, claim, answer): canned drafts and a question for the todo example, generated drafts for any other open question, new use cases from a short description, and replies. No Claude Code session or network is needed.
 - Progress is kept in the sandbox (`--dir`, default in the temp folder); `--fresh` starts over. Each chapter can load its own starting point.
-- A browser test plays the whole tutorial, step by step, so a change to the explorer that breaks a step fails the tests.
+- A browser test plays the whole tutorial with **Do this step for me**, so a change to the explorer that breaks a step fails the tests. Another checks the lock and the exact-text rule.
 
 ### The product model (breaking)
 
