@@ -3,6 +3,7 @@
 // Where you are is saved by the tutorial server (/__tutorial__), so a restart goes on from there.
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
+import { parseRoute } from "./router.js";
 import { CHAPTERS } from "./tutorial-script.js";
 import { findTarget, locate, makeCtx, move, passes, valueOf } from "./tutorial-engine.js";
 import { drive, installLock, makeApi, markAllowed } from "./tutorial-actions.js";
@@ -188,10 +189,21 @@ export function Coach({ api }) {
   const stepCtx = (startData) => makeCtx({ data: store.state.data, start: startData, picks: pickRef.current });
   const apiFor = (startData) => makeApi({ ctx: () => stepCtx(startData), store });
 
+  /** Run step st's doIt, from its page: the same clicks and typing a learner would make. */
+  async function runDoIt(st, startData) {
+    const api2 = apiFor(startData);
+    const page = valueOf(st.page, stepCtx(startData));
+    if (page) {
+      const a = parseRoute(location.hash), b = parseRoute(page);
+      if (a.lens !== b.lens || (b.id && a.id !== b.id) || (b.tab && a.tab !== b.tab)) { location.hash = page; await sleep(500); }
+    }
+    await drive(st.doIt, api2);
+  }
+
   /** Do step p's work in the explorer (its doIt), or wait for it to be done (a step Claude finishes). */
   async function finish(p, startData) {
     const x = locate(CHAPTERS, p.chapter, p.step);
-    if (x.st.doIt) await drive(x.st.doIt, apiFor(startData));
+    if (x.st.doIt) await runDoIt(x.st, startData);
     const kind = x.st.kind || (x.st.check ? "do" : x.st.choices ? "quiz" : "read");
     if (kind === "do" || kind === "exercise") {
       for (let i = 0; i < 100 && !passes(x.st, stepCtx(startData)); i++) { await sleep(250); await store.reload(); }
@@ -291,7 +303,7 @@ export function Coach({ api }) {
   /** Do the step: the same clicks and typing a learner would make. */
   const doIt = async () => {
     setBusy("Doing it…"); setError(null);
-    try { await drive(st.doIt, apiFor(start.current.data)); }
+    try { await runDoIt(st, start.current.data); }
     catch (e) { setError(`Could not do it: ${e.message}. Try it yourself, or Reset this step.`); }
     finally { setBusy(null); }
   };

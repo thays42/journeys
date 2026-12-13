@@ -569,11 +569,14 @@ const EXTRA = {
     check: (ctx) => ctx.ucs.length > 0 || (same(inputVal(ctx, "#ja-start-who"), "Sam") && same(inputVal(ctx, "input[placeholder^='A goal']"), T.goal)),
     waiting: "Type Sam and the goal exactly as shown. Next unlocks when both match.",
     doIt: async (api) => { await api.fill("#ja-start-who", "Sam"); await api.fill("input[placeholder^='A goal']", T.goal); } },
-  create: { allow: ["input[placeholder^='What the person gets done']", "main textarea", BTN("Create")],
+  create: { allow: ["#ja-start-who", "input[placeholder^='A goal']", "input[placeholder^='What the person gets done']", "main textarea", BTN("Create")],
     check: (ctx) => ctx.ucs.some((u) => same(u.title, "Capture a task") && mainSteps(u).length === 2
       && same(mainSteps(u)[0].action, "Tap + and type the task.") && same(mainSteps(u)[1].action, "Tap Save.")),
-    waiting: "Type the title and the two steps exactly as shown, then click Create. If it does not match, press Reset this step.",
+    waiting: "Type the title and the two steps exactly as shown, then click Create. (If the first two boxes are empty again, fill them in as in the last step.)",
     doIt: async (api) => {
+      // The boxes of the step before are not saved until Create: after a reload they are empty again.
+      if (!document.querySelector("#ja-start-who").value.trim()) await api.fill("#ja-start-who", "Sam");
+      if (!document.querySelector("input[placeholder^='A goal']").value.trim()) await api.fill("input[placeholder^='A goal']", T.goal);
       await api.fill("input[placeholder^='What the person gets done']", "Capture a task");
       await api.fill("main textarea", "Tap + and type the task.\nTap Save.");
       await api.click(BTN("Create")); await api.sleep(600);
@@ -721,7 +724,10 @@ const EXTRA = {
     check: (ctx) => ctx.rules.some((r) => same(r && r.text, T.offlineRule)),
     waiting: "Type the rule exactly as shown and click Save rule.",
     doIt: async (api) => {
-      if (!document.querySelector("#ja-rule-text")) await api.click(BTN("Make a rule"));
+      if (!document.querySelector("#ja-rule-text")) {
+        if (!(await api.waitFor(BTN("Make a rule"), 800).catch(() => null))) await api.click(LINK("Offline"));
+        await api.click(BTN("Make a rule"));
+      }
       await api.fill("#ja-rule-text", T.offlineRule); await api.click(BTN("Save rule"));
     } },
   "c-walk": { allow: [...TO_UC("Capture a task"), TAB("Walkthrough"), "[role=group][aria-label='Scenario']"], keys: ["k", "2"],
@@ -804,6 +810,20 @@ const EXTRA = {
       if (b) await api.click(b);
     } },
 };
+
+// The page each step's doIt starts from. "Do this step for me" goes there first, so it works from wherever the
+// learner is: after a reload, Back, Reset or a jump from the chapter menu.
+const UC_PAGE = (ctx) => (mine(ctx) ? ucLink(mine(ctx).id) : null);
+const PAGES = {
+  "who-what": "#/inbox", create: "#/inbox", trigger: UC_PAGE, outcome: UC_PAGE, "outcome-again": UC_PAGE, undo: "#/history",
+  "c-open": "#/use-cases", "c-resp1": UC_PAGE, "c-resp2": UC_PAGE, "c-ext1": UC_PAGE, "c-ext2": UC_PAGE,
+  "c-screens": "#/screens", "c-states": "#/screens", "c-na": "#/coverage", "c-map": UC_PAGE,
+  "c-transition": (ctx) => { const o = byLabel(ctx.objects, /^task$/i); return o ? `#/object/${encodeURIComponent(o[0])}` : "#/objects"; },
+  "c-rule": "#/conditions",
+  "w-na": "#/coverage", "w-rule": "#/coverage", "w-write": "#/coverage",
+  "w-reply": "#/inbox", "w-answer": "#/inbox", "w-accept-group": "#/inbox", "w-reject": "#/inbox", "w-review-yours": "#/inbox",
+};
+for (const [id, page] of Object.entries(PAGES)) EXTRA[id].page = page;
 
 for (const ch of [ch1, ch2, ch3]) for (const st of ch.steps) if (EXTRA[st.id]) Object.assign(st, EXTRA[st.id]);
 

@@ -40,7 +40,7 @@ async function open() {
   return { p, coach, errs, close, next: coach.locator(".ja-coach-foot .ja-btn-primary"), title: () => coach.locator(".ja-coach-h").innerText() };
 }
 
-test("the tutorial plays from the first step to the last", { skip, timeout: 300_000 }, async () => {
+test("the tutorial plays from the first step to the last, and each step from its start", { skip, timeout: 600_000 }, async () => {
   const { p, coach, errs, close, next, title } = await open();
   const byTitle = new Map(CHAPTERS.flatMap((c) => c.steps).map((s) => [s.title, s]));
   const seen = [];
@@ -70,6 +70,26 @@ test("the tutorial plays from the first step to the last", { skip, timeout: 300_
     }
     const all = CHAPTERS.flatMap((c) => c.steps.map((s) => s.title)).filter((x) => typeof x === "string");
     assert.deepEqual(seen, all, "every step, in order");
+
+    // Every step again, alone, from its saved start state, with the page opened somewhere else: what Back, Reset this
+    // step, the chapter menu and a restart give. Do this step for me must still finish it.
+    const post = (b) => p.evaluate(async (body) => (await fetch("/__tutorial__", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json(), b);
+    const failed = [];
+    for (const [ci, ch] of CHAPTERS.entries()) for (const [si, st] of ch.steps.entries()) {
+      if (!st.doIt) continue;
+      await post({ action: "progress", chapter: ci, step: si });
+      const r = await post({ action: "restore", key: `${ch.id}-${st.id}` });
+      if (!r.ok) { failed.push(`${st.id}: no snapshot of its start`); continue; }
+      await p.evaluate(() => { location.hash = "#/history"; });
+      await p.reload();
+      await coach.locator(".ja-coach-h").waitFor();
+      await p.waitForTimeout(800);
+      const doit = coach.getByRole("button", { name: "Do this step for me" });
+      if (await doit.count()) await doit.click();
+      await p.waitForFunction(() => !document.querySelector(".ja-coach-foot .ja-btn-primary").disabled, null, { timeout: 25_000 })
+        .catch(async () => failed.push(`${st.id}: ${(await coach.locator(".ja-coach-bad").allInnerTexts()).join(" ")}`));
+    }
+    assert.deepEqual(failed, [], "every step can be done from its start");
     assert.deepEqual(errs, []);
   } finally { await close(); }
 });
