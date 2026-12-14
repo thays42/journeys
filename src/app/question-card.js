@@ -36,7 +36,29 @@ export function explainQuestion(data, uc, c) {
   const objWhy = (t, f, s) => ({ text: `${labelOf(p.objects, t)} can go from ${f} to ${s}`, href: href("object", t) });
   let situation = null, why = null, m;
 
-  if (kind === "input" && (m = /^input:([^@]+)/.exec(key))) {
+  // Object questions carry their facts (gen, type, from, to, causes): read those, not the words.
+  const g = c.gen, T = c.type, F = c.from, S = c.to, CS = (c.causes || []).join("/");
+  if (g === "while-held") {
+    situation = [...after, `the ${obj(T)} is `, { b: F }, `. While this use case goes on, ${causeWords(CS || "derived")} can move it to `, { b: S }, ". What happens then?"];
+    why = objWhy(T, F, S);
+  } else if (g === "other-way-out") {
+    situation = [...at, `the ${obj(T)} leaves `, { b: F }, ". It can also go to ", { b: S }, " instead. What if it does?"];
+    why = objWhy(T, F, S);
+  } else if (g === "already-moved" || g === "not-yet") {
+    situation = [`This use case expects the ${obj(T)} to be `, { b: F }, " when it starts. It may ", g === "not-yet" ? "still" : "already", " be ", { b: S }, ". What then?"];
+    why = objWhy(T, g === "not-yet" ? S : F, g === "not-yet" ? F : S);
+  } else if (g === "already-exists") {
+    situation = [...(st ? [`Step ${i + 1} (`, { i: act }, `) makes a new ${obj(T)}. `] : []), "What if there already is one?"];
+    why = { text: `${labelOf(p.objects, T)} in Objects`, href: href("object", T) };
+  } else if (g === "there-is-none") {
+    situation = [`This use case needs a ${obj(T)} that already exists. What if there is none yet?`];
+    why = { text: `${labelOf(p.objects, T)} in Objects`, href: href("object", T) };
+  } else if (g === "already-there") {
+    situation = [...at, `${person} makes the ${obj(T)} `, { b: S }, ". What if it is already ", { b: S }, "?"];
+    why = { text: `${labelOf(p.objects, T)} in Objects`, href: href("object", T) };
+  } else if (g === "screen-state" && c.screen) {
+    situation = [{ b: c.screen }, " can show ", { b: c.state }, ". What happens here when it does?"];
+  } else if (kind === "input" && (m = /^input:([^@]+)/.exec(key))) {
     situation = [...at, `${person} enters the `, { b: m[1] }, ". What if it is empty, too long, or not valid?"];
   } else if (kind === "object" && (m = /^while held: (\S+) (\S+) -> (\S+) \(([^)]*)\)/.exec(q))) {
     const [, t, cur, s, cs] = m;
@@ -84,9 +106,13 @@ export function explainQuestion(data, uc, c) {
     const sc = (/^screen:([^:]+):/.exec(key) || [])[1] || m[1];
     situation = [{ b: m[1] }, " can show ", { b: m[2] }, ", and no step shows it yet. What does the person see and do then?"];
     why = { text: `${m[1]} has the state ${m[2]}, in Screens`, href: href("screen", sc) };
-  } else if (kind === "condition" && (m = /^condition:([^=]+)/.exec(key))) {
-    situation = /\?$/.test(q) ? [q] : ["While this use case runs, this can happen: ", { b: clean(q) }, ". What changes then?"];
-    why = { text: `${labelOf(p.conditions, m[1])} applies here, in Conditions`, href: href("conditions", null, null, { c: m[1] }) };
+  } else if (kind === "condition" && (m = /^condition:([^=@]+)(?:=([^@]+))?/.exec(key))) {
+    const cd = vals(p.conditions)[m[1]];
+    const name = isObj(cd) && cd.label ? (m[2] ? `${cd.label} is ${m[2]}` : cd.label) : null;
+    const what = name ? [{ b: name }, ...(isObj(cd) && cd.description && !m[2] ? [` (${clean(cd.description)})`] : [])] : [{ b: clean(q) }];
+    situation = /\?$/.test(q) && !name ? [q]
+      : [uc ? "While this use case runs, this can be true: " : "Anywhere in the product, this can be true: ", ...what, uc ? ". What changes then?" : ". What does the product do then?"];
+    why = { text: `${(isObj(cd) && cd.label) || m[1]}, in Conditions`, href: href("conditions", null, null, { c: m[1] }) };
   } else if (kind === "limit" && (m = /^limit:([^@]+)/.exec(key))) {
     situation = [...at, "the limit ", { b: labelOf(p.limits, m[1]) }, " can be reached. What then?"];
     why = { text: "Limits, in Conditions", href: href("conditions") };
@@ -136,7 +162,7 @@ function Parts({ parts }) {
  * The context of an open question: the situation sentence, where it is, why the model asks, then links.
  * uc: the use case (null for a product-wide question). showWhere: false where the page already says it (the Map).
  */
-export function QuestionContext({ data, uc, c, showWhere = true, showMap = true, showSit = true }) {
+export function QuestionContext({ data, uc, c, showWhere = true, showMap = true, showSit = true, showWhy = true }) {
   const [details, setDetails] = useState(false);
   const x = explainQuestion(data, uc, c);
   const sim = uc ? similarOf(data, uc.id, c.key) : { total: 0 };
@@ -144,7 +170,7 @@ export function QuestionContext({ data, uc, c, showWhere = true, showMap = true,
     ${showSit ? html`<p class="ja-qcard-sit"><${Parts} parts=${x.situation} /></p>` : null}
     ${showWhere && x.where ? html`<p class="ja-qcard-where"><span class="ja-cap">Where</span>
       <a href=${href("uc", uc.id, "definition")}>${uc.title || uc.id}</a>${x.where.n ? html` · step ${x.where.n}${x.where.screen ? `, on ${x.where.screen}` : ""}${x.where.actor ? `, ${x.where.actor}` : ""}` : ""}</p>` : null}
-    ${x.why ? html`<p class="ja-qcard-why"><span class="ja-cap">Why it asks</span> <a href=${x.why.href}>${x.why.text}</a></p>` : null}
+    ${showWhy && x.why ? html`<p class="ja-qcard-why"><span class="ja-cap">Why it asks</span> <a href=${x.why.href}>${x.why.text}</a></p>` : null}
     <p class="ja-qcard-more">
       ${showMap && x.map ? html`<a href=${x.map}>Show on the Map</a>` : null}
       ${sim.total ? html`<span class="ja-muted">${showMap && x.map ? " · " : ""}Same question in ${sim.total} other use case${sim.total === 1 ? "" : "s"}: ${Object.entries(sim.by).map(([s, n]) => `${n} ${STATUS_WORD[s] || s}`).join(", ")}</span>` : null}

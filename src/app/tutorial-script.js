@@ -409,6 +409,46 @@ The model is the plan. Coverage tells you how much of the plan is decided.` },
       answer: (ctx) => { const top = ctx.ucs.map((u) => [u, ctx.openOf(u.id).length]).sort((a, b) => b[1] - a[1] || a[0].id.localeCompare(b[0].id)); const list = top.slice(0, 4).map(([u]) => u.title).sort(); return list.indexOf(top[0][0].title); },
       explain: "The **Open questions** column of the Use cases table counts each use case's open questions. It tells you where the model is least decided." },
 
+    { id: "b-inbox", section: "Read before you decide", title: "Questions arrive in the Inbox", kind: "do",
+      target: { sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ },
+      text: `Before you decide anything in a model this big, read what it asks.
+
+Click **Inbox** in the rail, then the **Questions** filter at the top.`,
+      check: (ctx) => ctx.route.lens === "inbox" && Boolean(ctx.findTarget({ sel: "[aria-label='Filter the Inbox'] button[aria-pressed=true]", text: /^Questions/ })),
+      stay: true,
+      after: `Each open question is a card:
+- **The sentence** says the situation: which step, what is true, what can change, and what the model wants to know.
+- **Where** names the use case, step, screen and person.
+- **Why it asks** links to the one fact that made the question, such as an object's change of state.
+- **Show on the Map** and **Details** are one click away when you want more.` },
+    { id: "b-uc", section: "Read before you decide", title: "Read one use case first", kind: "do", target: "button.ja-goto",
+      text: "Open **Archive a finished list** (Go to anything: \`archive\`). Read its Definition.",
+      check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-lists-02",
+      after: `It is short:
+- **Who:** Sam. **Trigger:** the trip is over and the packing list is done.
+- **One step:** Sam opens the list and taps Archive. The list goes from **shared** to **archived** for both Sam and Alex.
+- **Outcome:** the list is out of the way but can still be found.` },
+    { id: "b-object", section: "Read before you decide", title: "The object behind the questions", kind: "do", target: { sel: "nav.ja-rail a", text: "Objects" },
+      text: "Click **Objects** in the rail, then **List**. Look at its states and the changes between them.",
+      check: (ctx) => ctx.route.lens === "object" && ctx.route.id === "list",
+      after: `A list can be **private**, **shared**, **archived** or **deleted**. Most changes are made by a person. One is not: **archived → deleted** is made by a **timer**, so archived lists go away after a while without anyone tapping anything.
+
+That timer is why *Archive a finished list* gets a question nobody wrote.` },
+    { id: "b-kinds", section: "Read before you decide", title: "Two new kinds of question",
+      text: `Chapter 2 showed questions about an input and a screen state. A big model adds two kinds about objects:
+- **While held:** after a step, an object is in some state, and something other than this person (a timer, an outside system, someone else) can change it while the use case is still going. *After step 1 (Open the finished list, tap Archive), the list is archived. While this use case goes on, a timer can move it to deleted. What happens then?*
+- **Afterwards:** when the use case ends, someone can later change the object again. *When this use case ends, the task is done. Later, someone can change it to open. Does this use case need to say what happens then?*
+
+You answer both the same way as before: an extension, Not applicable with a reason, Elsewhere, or a rule.` },
+    { id: "b-map", section: "Read before you decide", title: "Find it on the Map", kind: "do", target: { sel: "a.ja-tab", text: "Map" },
+      text: "Open **Archive a finished list** again and click its **Map** tab. Find the red dashed box that starts *After step 1*.",
+      check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-lists-02" && ctx.route.tab === "map",
+      after: "The box sits next to step 1, where the question is asked. Its title is the same sentence as the card in the Inbox." },
+    { id: "q-held", section: "Read before you decide", title: "What does it ask?",
+      text: "The question says: *the list is archived… a timer can move it to deleted. What happens then?* What is it really asking?",
+      choices: ["Whether Sam may delete the list", "What Sam and Alex see if the timer deletes the list while they still use it", "Whether archived lists should be kept forever", "How long the timer waits"], answer: 1,
+      explain: "It asks about the timing clash: the use case is still going when the timer acts. If the timer only runs long after, you can mark it **Not applicable** and say so. If it can clash, you write an extension that says what they see." },
+
     { id: "w-coverage", section: "Decide at scale", title: "Coverage on a big model", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
       text: "Open **Coverage**.",
       check: route("coverage"),
@@ -785,6 +825,13 @@ const EXTRA = {
       await api.click(BTN(/^Play/));
     } },
   "q-most": { allow: [RAIL("Use cases")] },
+  "b-inbox": { allow: [RAIL("Inbox"), FILTER],
+    doIt: async (api) => { await api.click(RAIL("Inbox")); await api.sleep(300); await api.click({ sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ }); } },
+  "b-uc": { allow: [...GOTO], doIt: (api) => goto(api, "archive") },
+  "b-object": { allow: [RAIL("Objects"), { sel: "a", text: /^List$/ }],
+    doIt: async (api) => { await api.click(RAIL("Objects")); await api.sleep(300); await api.go("#/object/list"); } },
+  "b-map": { allow: [...GOTO, TAB("Map")],
+    doIt: async (api) => { if (api.ctx().route.id !== "uc-lists-02") { await goto(api, "archive"); await api.sleep(400); } await api.click(TAB("Map")); } },
   "w-coverage": { allow: [RAIL("Coverage")], doIt: (api) => api.click(RAIL("Coverage")) },
   "w-na": { allow: [COV(/What if it is already archived/)], target: COV(/What if it is already archived/),
     doIt: async (api) => {
@@ -890,6 +937,9 @@ const TARGETS = {
   "c-map": toMine({ sel: ".ja-lane-open button", text: "Not applicable" }, "map"),
   "c-na": via("coverage", "Coverage", { sel: "button", text: "Write it myself", near: "enters the title" }),
   "w-capture": (ctx) => (ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" ? (ctx.route.tab === "walkthrough" ? BTN(/^Play/) : TAB("Walkthrough")) : "button.ja-goto"),
+  "b-inbox": via("inbox", "Inbox", { sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ }),
+  "b-object": (ctx) => (ctx.route.lens === "objects" ? { sel: "a", text: /^List$/ } : RAIL("Objects")),
+  "b-map": (ctx) => (ctx.route.lens === "uc" && ctx.route.id === "uc-lists-02" ? TAB("Map") : "button.ja-goto"),
   "w-na": via("coverage", "Coverage", COV(/What if it is already archived/)),
   "w-rule": via("coverage", "Coverage", BTN("By question")),
   "w-write": via("coverage", "Coverage", BTN("Write it myself")),

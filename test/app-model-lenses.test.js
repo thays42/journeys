@@ -37,7 +37,7 @@ test("Screens: unreached first with reached counts; an unreached state shows Unr
     await t.page.getByRole("heading", { name: "Session", level: 1 }).waitFor();
     const tile = t.page.locator('[data-state="paused"]');
     assert.match(await tile.innerText(), /Paused by the city[\s\S]*Unreached/);
-    assert.match(await tile.innerText(), /open screen question/i);
+    assert.match(await tile.innerText(), /can show Paused by the city, and no step shows it yet\. What does the person see and do then\?[\s\S]*Asked once for this screen/);
     // A reached state names the scenarios that reach it.
     assert.match(await t.page.locator('[data-state="running"]').innerText(), /Reached by/);
     await tile.getByRole("button", { name: "Mark as mode" }).click();

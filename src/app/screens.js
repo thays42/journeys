@@ -6,6 +6,8 @@
 // extension (pick the use case), Not applicable, Mark as mode. Preview page, route and anchors sit in their own card.
 import { html, useEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
+import { QuestionContext } from "./question-card.js";
+import { productQuestion } from "./coverage.js";
 import { href } from "./router.js";
 import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { scenarioList } from "./scenario-list.js";
@@ -349,6 +351,8 @@ function StateTile({ data, screen, def, k, v, fact, drawn, url, onStates, users 
       ${sq && sq !== "open" ? html`<${StatusWord} status=${sq} />` : null}
     </div>
     ${reached.length ? html`<p class="ja-tile-reach">Reached by ${[...byUc].map(([uc, rs], i) => html`${i ? "; " : ""}<span key=${uc}>${rs[0].title} ${rs.map((r, j) => html`${j ? ", " : ""}<a href=${scenarioLink(r)}>${r.code === "Main" ? "main" : r.code}</a>`)}</span>`)}</p>`
+      : open && v.ask !== false && !v.when ? html`<div class="ja-tile-q"><${QuestionContext} data=${data} uc=${null} c=${{ key: `screen:${screen}:${k}`, kind: "screen", question: productQuestion(p, `screen:${screen}:${k}`) }} showWhy=${false} />
+        <p class="ja-muted">Asked once for this screen, not in each of its ${plural(fact.mainUseCases.size, "use case")}.</p></div>`
       : html`<p class=${open || unreached ? "ja-tile-reach ja-open-text" : "ja-tile-reach ja-muted"}>${v.ask === false ? "A mode: not a question, so no scenario needs to show it." : v.when ? "No scenario shows it. The model asks about it as that fact's question, in the use cases that hold it." : "No scenario shows it."}${open ? html` <strong>· open screen question</strong>. Asked once for this screen, not in each of its ${plural(fact.mainUseCases.size, "use case")}.` : ""}</p>`}
     ${decision ? html`<p class="ja-muted">${decision.reason ? `“${decision.reason}”` : "Decided once for this screen."}
       ${store.state.writable ? html` <${Button} variant="quiet" onClick=${() => act(() => store.decide({ key: `screen:${screen}:${k}`, decision: null }), "Reopened", store.undo)}>Reopen<//>` : null}</p>` : null}

@@ -24,3 +24,10 @@ test("a question it cannot read falls back to the model's words", () => {
   const x = explainQuestion(data, uc, { key: "odd:thing", kind: "odd", question: "Something new?" });
   assert.deepEqual(x.situation, ["Something new?"]);
 });
+
+test("an object question reads its facts (gen, type, from, to, causes), not its words", () => {
+  const x = explainQuestion(data, uc, { key: "object:list:archived>deleted", kind: "object", anchor: "s1", question: "anything", gen: "while-held", type: "list", from: "archived", to: "deleted", causes: ["timer"] });
+  assert.equal(text(x.situation), "After step 1 (Open the list, tap Archive), the list is archived. While this use case goes on, a timer can move it to deleted. What happens then?");
+  const y = explainQuestion(data, uc, { key: "object:list:open", kind: "object", question: "x", gen: "not-yet", type: "list", from: "archived", to: "open" });
+  assert.equal(text(y.situation), "This use case expects the list to be archived when it starts. It may still be open. What then?");
+});

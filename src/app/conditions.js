@@ -4,6 +4,7 @@
 // Add, rename and change scope directly.
 import { html, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
+import { QuestionContext } from "./question-card.js";
 import { href } from "./router.js";
 import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { RuleForm } from "./rules.js";
@@ -119,7 +120,8 @@ function ProductAnswer({ data, k, status, several }) {
   const decideNa = (reason) => act(() => store.decide({ key: k, decision: "not-applicable", reason }), "Decided: not applicable", store.undo).then((r) => r && setMode(null));
   return html`<div class="ja-cond-answer" data-key=${k}>
     <div class="ja-row ja-wrap"><code class="ja-key">${k}</code><${StatusWord} status=${status} />
-      ${several ? html`<span>${productQuestion(p, k)}</span>` : null}</div>
+      ${several && status !== "open" ? html`<span>${productQuestion(p, k)}</span>` : null}</div>
+    ${status === "open" ? html`<${QuestionContext} data=${data} uc=${null} c=${{ key: k, kind: "condition", question: productQuestion(p, k) }} />` : null}
     ${rule ? html`<p>Rule: “${rule[1].text}” Applies to every use case in scope unless one says otherwise.</p>` : null}
     ${pw ? html`<p>Product-wide extension <strong>${pw.id}</strong>: ${pw.when || ""}</p>` : null}
     ${dec ? html`<p class="ja-muted">${dec.decision === "open" ? "You kept this open." : dec.reason ? `“${dec.reason}”` : "Decided for the product."}
