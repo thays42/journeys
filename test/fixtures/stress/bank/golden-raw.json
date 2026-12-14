@@ -352,14 +352,26 @@
      "status": "open"
     },
     {
-     "anchor": "trusted",
+     "anchor": "signin",
      "key": "object:device:blocked",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "trusted",
+     "anchor": "signin",
      "key": "object:device:expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "trusted",
+     "key": "object:device:pending>blocked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "trusted",
+     "key": "object:device:pending>expired",
      "kind": "object",
      "status": "handled"
     },
@@ -906,6 +918,24 @@
     },
     {
      "anchor": "freeze",
+     "key": "object:card:active>blocked",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "freeze",
+     "key": "object:card:active>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "freeze",
+     "key": "object:card:active>expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "freeze",
      "key": "object:card:blocked",
      "kind": "object",
      "status": "handled"
@@ -925,6 +955,12 @@
     {
      "anchor": "freeze",
      "key": "object:card:frozen",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "unfreeze",
+     "key": "object:card:frozen>cancelled",
      "kind": "object",
      "status": "handled"
     }
@@ -1078,6 +1114,24 @@
      "key": "input:last-four@arrive",
      "kind": "input",
      "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:active>blocked",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:active>expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:card:active>frozen",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "confirm",
@@ -1314,19 +1368,43 @@
      "status": "open"
     },
     {
-     "anchor": "review",
+     "anchor": "evidence",
      "key": "object:dispute:closed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "outcome",
-     "key": "object:dispute:more-info",
+     "key": "object:dispute:in-review>closed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "outcome",
+     "key": "object:dispute:in-review>more-info",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "outcome",
+     "key": "object:dispute:in-review>rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "evidence",
+     "key": "object:dispute:more-info",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "review",
+     "key": "object:dispute:open>closed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "evidence",
      "key": "object:dispute:rejected",
      "kind": "object",
      "status": "handled"
@@ -1526,8 +1604,20 @@
      "status": "open"
     },
     {
-     "anchor": "clear",
+     "anchor": "accept",
      "key": "object:deposit:bounced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "clear",
+     "key": "object:deposit:cleared>bounced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "clear",
+     "key": "object:deposit:held>bounced",
      "kind": "object",
      "status": "handled"
     },
@@ -1540,6 +1630,18 @@
     {
      "anchor": "accept",
      "key": "object:deposit:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:deposit:submitted>manual-review",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:deposit:submitted>rejected",
      "kind": "object",
      "status": "handled"
     }
@@ -1803,14 +1905,38 @@
      "status": "open"
     },
     {
-     "anchor": "yes",
-     "key": "object:alert:denied",
+     "anchor": "open",
+     "key": "object:alert:expired",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "yes",
-     "key": "object:alert:expired",
+     "key": "object:alert:sent>denied",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "yes",
+     "key": "object:alert:sent>expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:active>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:active>expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "flag",
+     "key": "object:card:active>frozen",
      "kind": "object",
      "status": "handled"
     },
@@ -1819,6 +1945,12 @@
      "key": "object:card:blocked",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "yes",
+     "key": "object:card:blocked>cancelled",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "flag",
@@ -2041,49 +2173,55 @@
     },
     {
      "anchor": "approve",
-     "key": "object:payment:cancelled",
+     "key": "object:payment:awaiting-approval>cancelled",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "approve",
+     "key": "object:payment:awaiting-approval>expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "request",
      "key": "object:payment:expired",
      "kind": "object",
      "status": "handled"
     },
     {
+     "anchor": "request",
+     "key": "object:payment:none>processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "request",
+     "key": "object:payment:none>scheduled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "send",
-     "key": "object:payment:failed",
+     "key": "object:payment:processing>failed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "send",
-     "key": "object:payment:held",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "request",
-     "key": "object:payment:processing",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "send",
-     "key": "object:payment:queued",
+     "key": "object:payment:processing>held",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "send",
-     "key": "object:payment:returned",
+     "key": "object:payment:processing>queued",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "request",
-     "key": "object:payment:scheduled",
+     "anchor": "send",
+     "key": "object:payment:sent>returned",
      "kind": "object",
      "status": "open"
     },
@@ -2258,19 +2396,19 @@
     },
     {
      "anchor": "agree",
-     "key": "object:request:declined",
+     "key": "object:request:pending>declined",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "agree",
-     "key": "object:request:expired",
+     "key": "object:request:pending>expired",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "agree",
-     "key": "object:request:withdrawn",
+     "key": "object:request:pending>withdrawn",
      "kind": "object",
      "status": "handled"
     },
@@ -2475,19 +2613,19 @@
     },
     {
      "anchor": "accept",
-     "key": "object:request:declined",
+     "key": "object:request:pending>declined",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "accept",
-     "key": "object:request:expired",
+     "key": "object:request:pending>expired",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "accept",
-     "key": "object:request:withdrawn",
+     "key": "object:request:pending>withdrawn",
      "kind": "object",
      "status": "handled"
     },
@@ -2677,7 +2815,7 @@
     },
     {
      "anchor": "match",
-     "key": "object:payee:established",
+     "key": "object:payee:new>established",
      "kind": "object",
      "status": "open"
     }
@@ -2949,43 +3087,49 @@
     },
     {
      "anchor": "saved",
-     "key": "object:payment:awaiting-approval",
+     "key": "object:payment:none>awaiting-approval",
      "kind": "object",
      "status": "open"
-    },
-    {
-     "anchor": "due",
-     "key": "object:payment:cancelled",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "due",
-     "key": "object:payment:failed",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "due",
-     "key": "object:payment:held",
-     "kind": "object",
-     "status": "handled"
     },
     {
      "anchor": "saved",
-     "key": "object:payment:processing",
+     "key": "object:payment:none>processing",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "due",
-     "key": "object:payment:queued",
+     "key": "object:payment:processing>failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:processing>held",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "due",
-     "key": "object:payment:returned",
+     "key": "object:payment:processing>queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:scheduled>cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:scheduled>failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "due",
+     "key": "object:payment:sent>returned",
      "kind": "object",
      "status": "open"
     }
@@ -3207,6 +3351,18 @@
     {
      "anchor": "cancel",
      "key": "object:payment:processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "cancel",
+     "key": "object:payment:scheduled>failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "cancel",
+     "key": "object:payment:scheduled>processing",
      "kind": "object",
      "status": "handled"
     },
@@ -3492,12 +3648,6 @@
     },
     {
      "anchor": "send",
-     "key": "object:payment:awaiting-approval",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "send",
      "key": "object:payment:failed",
      "kind": "object",
      "status": "handled"
@@ -3510,19 +3660,43 @@
     },
     {
      "anchor": "send",
+     "key": "object:payment:none>awaiting-approval",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:none>scheduled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:processing>failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:processing>held",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
+     "key": "object:payment:processing>queued",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "send",
      "key": "object:payment:queued",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "send",
-     "key": "object:payment:returned",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "send",
-     "key": "object:payment:scheduled",
+     "key": "object:payment:sent>returned",
      "kind": "object",
      "status": "handled"
     }
@@ -3799,19 +3973,25 @@
     },
     {
      "anchor": "person",
-     "key": "object:chat:ended",
+     "key": "object:chat:bot>ended",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "person",
-     "key": "object:chat:message",
+     "key": "object:chat:bot>message",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "join",
+     "key": "object:chat:queued>message",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "resolve",
-     "key": "object:chat:queued",
+     "key": "object:chat:with-adviser>queued",
      "kind": "object",
      "status": "handled"
     },

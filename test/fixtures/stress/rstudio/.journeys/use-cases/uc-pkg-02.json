@@ -360,7 +360,7 @@
       },
       "note": "Rejoins 5, but the outcome 'same numbers' is no longer promised. An extension that rejoins cannot change the outcome.",
       "answers": [
-        "object:library:restore-failed",
+        "object:library:restoring>restore-failed",
         "external:r@restored"
       ]
     },
@@ -510,7 +510,8 @@
       },
       "mode": "after",
       "answers": [
-        "object:library:out-of-sync"
+        "object:library:out-of-sync",
+        "object:library:restoring>out-of-sync"
       ]
     }
   ],

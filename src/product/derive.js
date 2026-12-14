@@ -24,7 +24,8 @@ export function derive(project, useCases, { raw = false } = {}) {
     const cands = candidates(m, u);
     const r = statusOf(m, u, cands, { raw, screenKeys, conditionKeys });
     out[u.id] = {
-      candidates: [...cands.values()].map(({ key, kind, anchor, question, status }) => ({ anchor, key, kind, question, status })).sort((a, b) => cmp(a.key, b.key)),
+      candidates: [...cands.values()].map(({ key, kind, anchor, question, status, gen, type, from, to, causes }) =>
+        ({ anchor, key, kind, question, status, ...Object.fromEntries(Object.entries({ gen, type, from, to, causes }).filter(([, v]) => v !== undefined)) })).sort((a, b) => cmp(a.key, b.key)),
       unpredicted: r.unpredicted.map((e) => e.id).sort(cmp),
       suggestions: r.suggestions,
       screenOnly: r.screenOnly,

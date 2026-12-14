@@ -215,7 +215,7 @@
     }
   ],
   "decisions": {
-    "object:slot:open": {
+    "object:slot:full>open": {
       "decision": "elsewhere",
       "useCase": "uc-booking-03",
       "by": "owner"

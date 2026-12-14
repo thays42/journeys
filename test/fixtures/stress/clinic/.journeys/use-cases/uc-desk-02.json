@@ -108,6 +108,11 @@
       "decision": "elsewhere",
       "useCase": "uc-booking-03",
       "by": "owner"
+    },
+    "object:appointment:within-24h>cancelled": {
+      "decision": "elsewhere",
+      "useCase": "uc-booking-03",
+      "by": "owner"
     }
   }
 }

@@ -386,6 +386,11 @@
       "decision": "not-applicable",
       "reason": "Only an accepted draft makes an unreviewed decision; the owner's own are never unreviewed.",
       "by": "owner"
+    },
+    "object:decision:none>unreviewed": {
+      "decision": "not-applicable",
+      "reason": "Only an accepted draft makes an unreviewed decision; the owner's own are never unreviewed.",
+      "by": "owner"
     }
   }
 }

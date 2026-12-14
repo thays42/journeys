@@ -450,7 +450,7 @@
         "text": "Refunded after 7 days."
       },
       "answers": [
-        "object:order:pickup-expired",
+        "object:order:ready-for-pickup>pickup-expired",
         "silent:jordan@arrive"
       ]
     },
@@ -631,19 +631,9 @@
       "reason": "A pick-up order has no shipping address and no parcels.",
       "by": "owner"
     },
-    "object:order:partially-shipped": {
-      "decision": "not-applicable",
-      "reason": "A pick-up order has no shipping address and no parcels.",
-      "by": "owner"
-    },
     "object:order:shipped": {
       "decision": "not-applicable",
       "reason": "A pick-up order has no shipping address and no parcels.",
-      "by": "owner"
-    },
-    "object:order:return-closed": {
-      "decision": "not-applicable",
-      "reason": "After this use case ends.",
       "by": "owner"
     },
     "screen:Email:back-in-stock": {
@@ -689,6 +679,21 @@
     "screen:Associate order lookup:not-found": {
       "decision": "open",
       "reason": "handheld-offline happens to show this state. A code for another store, or a cancelled order, is not answered.",
+      "by": "owner"
+    },
+    "object:order:processing>partially-shipped": {
+      "decision": "not-applicable",
+      "reason": "A pick-up order has no shipping address and no parcels.",
+      "by": "owner"
+    },
+    "object:order:processing>shipped": {
+      "decision": "not-applicable",
+      "reason": "A pick-up order has no shipping address and no parcels.",
+      "by": "owner"
+    },
+    "object:order:picked-up>return-closed": {
+      "decision": "not-applicable",
+      "reason": "After this use case ends.",
       "by": "owner"
     }
   }

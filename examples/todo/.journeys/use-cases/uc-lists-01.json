@@ -867,7 +867,22 @@
       "useCase": "uc-sharing-03",
       "by": "owner"
     },
-    "object:list:private": {
+    "object:list:private>archived": {
+      "decision": "elsewhere",
+      "useCase": "uc-lists-02",
+      "by": "owner"
+    },
+    "object:member:none>viewer": {
+      "decision": "not-applicable",
+      "reason": "Alex joins with the role the invite names and cannot pick another; inviting as a viewer is extension as-viewer.",
+      "by": "owner"
+    },
+    "object:member:editor>viewer": {
+      "decision": "not-applicable",
+      "reason": "Alex joins with the role the invite names and cannot pick another; inviting as a viewer is extension as-viewer.",
+      "by": "owner"
+    },
+    "object:list:shared>private": {
       "decision": "elsewhere",
       "useCase": "uc-sharing-03",
       "by": "owner"

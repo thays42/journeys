@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Simpler questions
+
+- **Object questions no longer share keys.** A move ("while the list is archived, it may become deleted") is `object:list:archived>deleted`; a start state ("it may already be archived") stays `object:list:archived`. Before, eight kinds of object question all used `object:<type>:<state>`: the first one found hid the rest, and one decision closed all of them. Models now show the questions that were hidden (the todo example has 121 questions, up from 104; open goes from 22 to 23).
+- **`journeys migrate`** rewrites older keys in decisions, extension answers, requests and drafts so every question keeps its status. Run it once on an existing model.
+- A rule that names a state (`object:task:done`) decides every move into it too. An extension that shows the object reaching a state answers every question about reaching it.
+- Object questions carry their facts (`gen`, `type`, `from`, `to`, `causes`) in `coverage --json` and the explorer, so the question card can say them in words without parsing the text.
+
 ### Interactive tutorial
 
 - **`journeys tutorial`** opens the explorer on a sandbox with a **coach panel**: 79 steps in three chapters. *The interface* covers the minimum to start a project; *The concepts* builds a todo app from an empty project, one concept and layer at a time; *The workflows* works on the full todo example, with Coverage, rules and Claude.

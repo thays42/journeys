@@ -5,7 +5,7 @@
     "useCase": "uc-lists-02",
     "step": "archive",
     "candidates": [
-      "object:list:deleted"
+      "object:list:archived>deleted"
     ]
   },
   "kind": "draft-extension",

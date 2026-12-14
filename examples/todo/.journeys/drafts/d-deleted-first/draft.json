@@ -4,6 +4,7 @@
   "summary": "Sam deletes a task Alex was asked to do: Alex's phone says so. And two questions decided as the same as elsewhere.",
   "answers": [
     "uc-together-02:object:task:deleted",
+    "uc-together-02:object:task:open>deleted",
     "uc-together-02:edit:task",
     "uc-together-04:after:task:deleted"
   ],

@@ -386,12 +386,17 @@
       "reason": "Ask Claude is disabled until there is text.",
       "by": "owner"
     },
-    "object:draft:discarded": {
+    "object:draft:stale": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "object:draft:none>discarded": {
       "decision": "not-applicable",
       "reason": "Only after Cancel; the cancel extension says the late draft is discarded.",
       "by": "owner"
     },
-    "object:draft:stale": {
+    "object:draft:ready>stale": {
       "decision": "elsewhere",
       "useCase": "uc-review-01",
       "by": "owner"

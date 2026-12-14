@@ -51,7 +51,7 @@ test("todo example: coverage counts, so a change to the rule shows up", async ()
   assert.equal(ucs.length, 17);
   const by = {};
   for (const u of ucs) for (const x of u.candidates) by[x.status] = (by[x.status] || 0) + 1;
-  assert.deepEqual(by, { open: 22, handled: 36, "not-applicable": 17, elsewhere: 8, rule: 21 });
+  assert.deepEqual(by, { open: 23, handled: 44, "not-applicable": 21, elsewhere: 12, rule: 21 });
   assert.equal(ucs.reduce((n, u) => n + u.extensions, 0), 44);
   assert.equal(ucs.reduce((n, u) => n + u.unpredicted.length, 0), 11);
   assert.deepEqual(c.screenQuestions, {
@@ -64,7 +64,8 @@ test("todo example: coverage counts, so a change to the rule shows up", async ()
   const open = (id) => c.useCases[id].candidates.filter((x) => x.status === "open").map((x) => x.key).sort();
   assert.deepEqual(open("uc-lists-01"), ["limit:list-people@send"]);
   assert.deepEqual(open("uc-together-01"), ["after:task:open", "silent:alex@tick"]);
-  assert.deepEqual(open("uc-together-02"), ["after:task:open", "edit:task", "object:task:deleted"]);
+  // "already exists" and "other way out" both used to be object:task:deleted; the second was hidden.
+  assert.deepEqual(open("uc-together-02"), ["after:task:open", "edit:task", "object:task:deleted", "object:task:open>deleted"]);
   assert.deepEqual(open("uc-sharing-01"), []);
   assert.deepEqual(c.useCases["uc-lists-03"].layers.includes("screens"), false, "uc-lists-03 is a sketch");
 });

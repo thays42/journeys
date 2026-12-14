@@ -216,11 +216,6 @@
       "by": "claude",
       "reviewed": false
     },
-    "object:request:done": {
-      "decision": "elsewhere",
-      "useCase": "uc-queue-01",
-      "by": "owner"
-    },
     "screen:Inbox:first-run": {
       "decision": "not-applicable",
       "reason": "A question cannot exist without a model.",
@@ -229,6 +224,11 @@
     "screen:Inbox:empty": {
       "decision": "not-applicable",
       "reason": "The question is in it.",
+      "by": "owner"
+    },
+    "object:request:working>done": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
       "by": "owner"
     }
   }

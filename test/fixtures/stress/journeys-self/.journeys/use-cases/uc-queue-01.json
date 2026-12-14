@@ -431,7 +431,12 @@
       "useCase": "uc-queue-02",
       "by": "owner"
     },
-    "object:request:cancelled": {
+    "object:request:queued>cancelled": {
+      "decision": "open",
+      "reason": "Cancel while a draft is half written needs a look: what does Claude's session do?",
+      "by": "owner"
+    },
+    "object:request:working>cancelled": {
       "decision": "open",
       "reason": "Cancel while a draft is half written needs a look: what does Claude's session do?",
       "by": "owner"

@@ -129,7 +129,7 @@ A product-wide extension (in `project.json` `extensions`, `at: "*"` with `applie
 
 ## Decisions and rules
 
-`journeys coverage <use case>` lists the open questions (candidates) for a use case. Each has a key such as `object:list:shared` or `input:title@type`. Close one by:
+`journeys coverage <use case>` lists the open questions (candidates) for a use case. Each has a key such as `object:list:private>shared` (a move: while the list is private, it may become shared), `object:list:shared` (a start state: it may already be shared) or `input:title@type`. Close one by:
 
 1. an **extension** that answers it (best: it is written behaviour);
 2. a **decision** in the use case's `decisions`:
@@ -145,7 +145,7 @@ A product-wide extension (in `project.json` `extensions`, `at: "*"` with `applie
    "r-archived": { "text": "An archived list is read-only; edits say \"Unarchive to edit\".",
                    "decides": "object:list:archived", "appliesTo": { "groups": ["lists"] } }
    ```
-   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). `appliesTo` limits it to some use cases (`groups`, `goals`, `useCases`, `surfaces`). A rule with no `decides` is an invariant.
+   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). A rule that names a state (`object:order:cancelled`) also decides every move into it (`object:order:paid>cancelled`). `appliesTo` limits it to some use cases (`groups`, `goals`, `useCases`, `surfaces`). A rule with no `decides` is an invariant.
 
 Product questions are asked once for the product. `journeys coverage` lists them under "Product questions open"; a draft names them `project:<key>`.
 - A condition (`condition:offline`) is answered by a decision in `project.json` `decisions`, a product-wide extension, or a rule with no `appliesTo`, such as `{ "text": "Offline, lists are read-only.", "decides": "condition:offline" }`. A rule with `appliesTo` does not answer it; `journeys validate` warns.

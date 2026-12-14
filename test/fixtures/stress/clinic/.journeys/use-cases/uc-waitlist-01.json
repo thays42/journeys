@@ -218,7 +218,9 @@
       "at": "accept",
       "when": "The time that opened is less than 24 hours away.",
       "answers": [
-        "object:appointment:within-24h"
+        "object:appointment:within-24h",
+        "object:appointment:none>within-24h",
+        "object:appointment:booked>within-24h"
       ],
       "steps": [
         {

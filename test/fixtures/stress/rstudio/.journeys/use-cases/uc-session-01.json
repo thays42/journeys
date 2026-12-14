@@ -198,7 +198,8 @@
       "mode": "after",
       "on": "condition:session-timeout",
       "answers": [
-        "object:session:suspended"
+        "object:session:suspended",
+        "object:session:idle>suspended"
       ]
     },
     {
@@ -307,7 +308,10 @@
         "text": "Results lost."
       },
       "answers": [
-        "object:session:ended"
+        "object:session:ended",
+        "object:session:idle>ended",
+        "object:session:busy>ended",
+        "object:session:disconnected>ended"
       ]
     },
     {
@@ -452,6 +456,57 @@
       "decision": "not-applicable",
       "reason": "Nobody is at the screen to see the dialog; see the open branch object:session:crashed.",
       "by": "owner"
+    },
+    "object:session:idle>starting": {
+      "decision": "not-applicable",
+      "reason": "Precondition.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "R waiting at a readline prompt when the timeout comes: the session is not suspended. Real, rare.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "R waiting at a readline prompt when the timeout comes: the session is not suspended. Real, rare.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>debugging": {
+      "decision": "not-applicable",
+      "reason": "As awaiting-input.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>crashed": {
+      "decision": "open",
+      "by": "owner",
+      "reason": "A crash while nobody is connected shows no dialog on return, only a fresh session (as in extension killed). The product-wide crash extension is wrong here."
+    },
+    "object:session:busy>crashed": {
+      "decision": "open",
+      "by": "owner",
+      "reason": "A crash while nobody is connected shows no dialog on return, only a fresh session (as in extension killed). The product-wide crash extension is wrong here."
+    },
+    "object:session:disconnected>crashed": {
+      "decision": "open",
+      "by": "owner",
+      "reason": "A crash while nobody is connected shows no dialog on return, only a fresh session (as in extension killed). The product-wide crash extension is wrong here."
+    },
+    "object:session:idle>disconnected": {
+      "decision": "not-applicable",
+      "reason": "This is what the use case is about; the main scenario takes it one step later, from busy.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>disconnected": {
+      "decision": "not-applicable",
+      "reason": "This is what the use case is about; the main scenario takes it one step later, from busy.",
+      "by": "claude",
+      "reviewed": false
     }
   },
   "start": {

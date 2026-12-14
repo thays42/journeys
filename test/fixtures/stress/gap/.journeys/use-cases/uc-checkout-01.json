@@ -669,11 +669,6 @@
     }
   ],
   "decisions": {
-    "object:order:processing": {
-      "decision": "not-applicable",
-      "reason": "Later in the order's life; not during checkout.",
-      "by": "owner"
-    },
     "screen:Email:pickup-reminder": {
       "decision": "not-applicable",
       "reason": "Later in the order's life; not during checkout.",
@@ -762,6 +757,16 @@
     "condition:account=member": {
       "decision": "elsewhere",
       "useCase": "uc-checkout-02",
+      "by": "owner"
+    },
+    "object:order:placed>processing": {
+      "decision": "not-applicable",
+      "reason": "Later in the order's life; not during checkout.",
+      "by": "owner"
+    },
+    "object:cart:active>abandoned": {
+      "decision": "not-applicable",
+      "reason": "Bag housekeeping; cannot arise between Checkout and Place order.",
       "by": "owner"
     }
   }

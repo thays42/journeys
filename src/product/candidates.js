@@ -18,6 +18,16 @@ export function objTransFrom(model, type, c) {
   });
 }
 
+/** Key of a move question: while the object is `from`, it may become `to`. */
+export const moveKey = (type, from, to) => `object:${type}:${from}>${to}`;
+/** The key any move into `to` matches: an extension that shows the object reaching `to` answers it. */
+export const anyMoveKey = (type, to) => `object:${type}:*>${to}`;
+/** For a move key, the key that matches any from-state; otherwise null. */
+export function wildMoveKey(key) {
+  const m = /^object:([^:]+):([^:>]+)>([^:>]+)$/.exec(key);
+  return m ? anyMoveKey(m[1], m[3]) : null;
+}
+
 /** Surfaces the main scenario runs on. */
 export function ucSurfaces(uc) {
   const s = new Set();
@@ -29,12 +39,18 @@ export function ucSurfaces(uc) {
 }
 
 /**
- * Map<key, { key, kind, anchor, question }>, made once per use case at its first anchor.
+ * Map<key, { key, kind, anchor, question, ...facts }>, made once per use case at its first anchor.
  * Screen questions are asked once per screen (questions.js) unless perUseCaseScreens is set.
+ *
+ * Object questions come in two families, with two key shapes:
+ * - a move: "while it is <from>, it may become <to>" (other way out, while held): object:<type>:<from>><to>
+ * - a start state: "at the start it may be <state>" (already moved, already exists, there is none,
+ *   not yet, already there, a bound screen state): object:<type>:<state>
+ * Object questions also carry facts for the question card: gen, type, from, to, causes.
  */
 export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
   const cands = new Map();
-  const add = (key, kind, anchor, question) => { if (!cands.has(key)) cands.set(key, { key, kind, anchor, question }); };
+  const add = (key, kind, anchor, question, facts) => { if (!cands.has(key)) cands.set(key, { key, kind, anchor, question, ...(facts || {}) }); };
   const steps = mainSteps(uc);
   const sids = steps.map((s) => s.id);
   const firstId = sids.length ? sids[0] : "uc";
@@ -81,7 +97,7 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
       if (s === to || s === f) continue;
       if (tr.surfaces && !overlaps(tr.surfaces, surfaces)) continue;
       if (isMode(type) && !hasAny(causesOf(tr), NON_ACTOR)) continue;
-      add(`object:${type}:${s}`, "object", sid, `other way out: ${type} ${f} -> ${s}`);
+      add(moveKey(type, f, s), "object", sid, `other way out: ${type} ${f} -> ${s}`, { gen: "other-way-out", type, from: f, to: s, causes: [...causesOf(tr)] });
     }
     if (to !== "none") held.push([inst, to, sid]);
   });
@@ -101,8 +117,8 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
       if (tr.surfaces && !overlaps(tr.surfaces, surfaces)) continue;
       const s = normState(tr.to);
       if (takenHere.has(tk(inst, c, s))) continue;
-      add(`object:${type}:${s}`, "object", anchor || firstTouch.get(inst) || firstId,
-        anchor !== null ? `while held: ${type} ${c} -> ${s} (${[...cs].join("/")})` : `already moved: ${type} may be ${s}, not ${c}, at the start`);
+      if (anchor !== null) add(moveKey(type, c, s), "object", anchor, `while held: ${type} ${c} -> ${s} (${[...cs].join("/")})`, { gen: "while-held", type, from: c, to: s, causes: [...cs] });
+      else add(`object:${type}:${s}`, "object", firstTouch.get(inst) || firstId, `already moved: ${type} may be ${s}, not ${c}, at the start`, { gen: "already-moved", type, from: c, to: s, causes: [...cs] });
     }
   }
 
@@ -117,18 +133,18 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
       if (created.has(inst)) continue;
       for (const tr of trs)
         if (normState(tr.from) === "none" && normState(tr.to) !== "none")
-          add(`object:${type}:${normState(tr.to)}`, "object", anchor, `already exists: there may already be a ${type}`);
+          add(`object:${type}:${normState(tr.to)}`, "object", anchor, `already exists: there may already be a ${type}`, { gen: "already-exists", type, from: "none", to: normState(tr.to) });
       continue;
     }
-    if (trs.some((tr) => normState(tr.from) === "none" && normState(tr.to) === c)) add(`object:${type}:none`, "object", anchor, `there is none: no ${type} yet`);
+    if (trs.some((tr) => normState(tr.from) === "none" && normState(tr.to) === c)) add(`object:${type}:none`, "object", anchor, `there is none: no ${type} yet`, { gen: "there-is-none", type, from: c, to: "none" });
     for (const tr of trs) {
       const f0 = normState(tr.from);
       const cs = causesOf(tr);
       if (normState(tr.to) === c && !["*", "none", c].includes(f0) && !cs.has("actor") && hasAny(cs, NON_ACTOR))
-        add(`object:${type}:${f0}`, "object", anchor, `not yet: ${type} may still be ${f0}, not ${c}`);
+        add(`object:${type}:${f0}`, "object", anchor, `not yet: ${type} may still be ${f0}, not ${c}`, { gen: "not-yet", type, from: c, to: f0, causes: [...cs] });
     }
     if (firstTrans.has(inst) && ![c, "none"].includes(firstTrans.get(inst)))
-      add(`object:${type}:${firstTrans.get(inst)}`, "object", anchor, `already there: already ${firstTrans.get(inst)}`);
+      add(`object:${type}:${firstTrans.get(inst)}`, "object", anchor, `already there: already ${firstTrans.get(inst)}`, { gen: "already-there", type, from: c, to: firstTrans.get(inst) });
   }
 
   // ---- take it back
@@ -138,7 +154,7 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
     if (isMode(type)) return;
     const later = new Set(mainTaken.slice(i + 1).map(([a, b, c]) => tk(a, b, c)));
     for (const tr of objTransFrom(model, type, to))
-      if (normState(tr.to) === f && causesOf(tr).has("actor") && !later.has(tk(inst, to, f)) && !cands.has(`object:${type}:${f}`))
+      if (normState(tr.to) === f && causesOf(tr).has("actor") && !later.has(tk(inst, to, f)) && !cands.has(moveKey(type, to, f)) && !cands.has(`object:${type}:${f}`))
         add(`reverse:${type}:${to}>${f}`, "reverse", sid, `they take it back: ${type} ${to} -> ${f}`);
   });
 
@@ -150,7 +166,7 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
     if (!mainTaken.some(([i2]) => i2 === inst)) continue;
     for (const tr of objTransFrom(model, type, c)) {
       const s2 = normState(tr.to);
-      if (causesOf(tr).has("actor") && s2 !== c && !cands.has(`object:${type}:${s2}`))
+      if (causesOf(tr).has("actor") && s2 !== c && !cands.has(moveKey(type, c, s2)) && !cands.has(`object:${type}:${s2}`))
         add(`after:${type}:${s2}`, "after", lastId, `afterwards they change it: ${type} ${c} -> ${s2}`);
     }
   }
@@ -245,7 +261,7 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
       if (v.when) {
         const i = v.when.indexOf(":");
         const [k2, rest] = i < 0 ? [v.when, ""] : [v.when.slice(0, i), v.when.slice(i + 1)];
-        if (k2 === "object" && touchedObjs.has(rest.split(":")[0])) add(v.when, "object", st.id, `${sc} shows ${k}`);
+        if (k2 === "object" && touchedObjs.has(rest.split(":")[0])) add(v.when, "object", st.id, `${sc} shows ${k}`, { gen: "screen-state", type: rest.split(":")[0], to: rest.split(":")[1], screen: sc, state: k });
         continue;
       }
       if (perUseCaseScreens) add(`screen:${sc}:${k}`, "screen", st.id, `${sc} shows ${k}`);
@@ -265,6 +281,7 @@ export function extAnswers(model, uc, ext) {
   const start = ext.start || {};
   for (const [o, sv] of Object.entries(start.objects || {})) {
     keys.add(`object:${objType(o)}:${normState(sv)}`);
+    keys.add(anyMoveKey(objType(o), normState(sv)));
     keys.add(`after:${objType(o)}:${normState(sv)}`);
   }
   const sc = start.conditions || [];
@@ -280,6 +297,7 @@ export function extAnswers(model, uc, ext) {
       const type = objType(t.object), to = normState(t.to);
       if (i > 0 && own.has(`${type}:${to}`)) continue;
       keys.add(`object:${type}:${to}`);
+      keys.add(anyMoveKey(type, to));
       keys.add(`after:${type}:${to}`);
       if (normState(t.from) === to) keys.add(`edit:${type}`);
       if ("from" in t) keys.add(`reverse:${type}:${normState(t.from)}>${to}`);
@@ -288,7 +306,7 @@ export function extAnswers(model, uc, ext) {
       if (!ss) continue;
       keys.add(`screen:${scr}:${ss}`);
       const w = (((model.screens[scr] || {}).states || {})[ss] || {}).when;
-      if (w) keys.add(w);
+      if (w) { keys.add(w); const m = /^object:([^:]+):([^:>]+)$/.exec(w); if (m) keys.add(anyMoveKey(m[1], m[2])); }
     }
   });
   return keys;

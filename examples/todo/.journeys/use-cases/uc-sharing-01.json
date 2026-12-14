@@ -160,6 +160,16 @@
       "decision": "elsewhere",
       "useCase": "uc-sharing-02",
       "by": "owner"
+    },
+    "object:member:viewer>none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-02",
+      "by": "owner"
+    },
+    "object:member:editor>none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-02",
+      "by": "owner"
     }
   }
 }

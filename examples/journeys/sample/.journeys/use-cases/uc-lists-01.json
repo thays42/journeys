@@ -227,6 +227,11 @@
       "reason": "The invite also shows in the app; push is a nicety.",
       "by": "claude",
       "reviewed": false
+    },
+    "object:list:private>archived": {
+      "decision": "elsewhere",
+      "useCase": "uc-lists-02",
+      "by": "owner"
     }
   }
 }

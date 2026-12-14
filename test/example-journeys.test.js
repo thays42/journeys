@@ -58,8 +58,8 @@ test("coverage --json: the counts", () => {
     unpredicted += u.unpredicted.length;
   }
   assert.equal(Object.keys(c.useCases).length, 15);
-  assert.deepEqual(status, { handled: 17, "not-applicable": 30, elsewhere: 16, open: 5 });
-  assert.deepEqual(kinds, { object: 32, after: 8, backout: 6, condition: 6, input: 4, silent: 4, agent: 3, reverse: 2, edit: 2, external: 1 });
+  assert.deepEqual(status, { handled: 24, "not-applicable": 31, elsewhere: 19, open: 6 });
+  assert.deepEqual(kinds, { object: 44, after: 8, backout: 6, condition: 6, input: 4, silent: 4, agent: 3, reverse: 2, edit: 2, external: 1 });
   assert.equal(unpredicted, 30);
   assert.deepEqual(Object.values(c.screenQuestions), Array(10).fill("handled"));
   assert.deepEqual(c.conditionQuestions, { "condition:read-only": "rule", "condition:serve-stopped": "handled" });
@@ -68,7 +68,7 @@ test("coverage --json: the counts", () => {
   const open = Object.entries(c.useCases).flatMap(([id, u]) => u.candidates.filter((x) => x.status === "open").map((x) => `${id} ${x.key}`));
   assert.deepEqual(open.sort(), [
     "uc-edit-01 input:text@save", "uc-edit-03 external:files@write", "uc-queue-01 after:request:read",
-    "uc-share-01 silent:reader@open", "uc-share-02 object:comment:resolved",
+    "uc-share-01 silent:reader@open", "uc-share-02 object:comment:open>resolved", "uc-share-02 object:comment:resolved",
   ]);
 });
 

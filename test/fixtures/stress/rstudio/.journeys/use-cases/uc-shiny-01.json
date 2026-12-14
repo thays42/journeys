@@ -255,7 +255,8 @@
         "rejoin": "edit"
       },
       "answers": [
-        "object:app:greyed"
+        "object:app:greyed",
+        "object:app:running>greyed"
       ]
     },
     {
@@ -343,7 +344,8 @@
         "rejoin": "use"
       },
       "answers": [
-        "object:session:debugging"
+        "object:session:debugging",
+        "object:session:busy>debugging"
       ]
     }
   ],

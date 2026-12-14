@@ -86,6 +86,11 @@
       "decision": "elsewhere",
       "useCase": "uc-queue-01",
       "by": "owner"
+    },
+    "object:worker:listening>working": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
     }
   }
 }

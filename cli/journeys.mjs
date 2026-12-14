@@ -18,6 +18,7 @@ import { createTutorialServer } from "../src/product/tutorial.js";
 import { validateProduct } from "../src/product/validate.js";
 import { readFiles, readHistory, ensureIgnore, toText } from "../src/product/workspace.js";
 import { readDraft, draftState, previewAccept } from "../src/product/drafts.js";
+import { migrateProduct } from "../src/product/migrate.js";
 import { listRequests, claimNext, finish, fail, ask, sweep, startHeartbeat } from "../src/product/queue.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,6 +31,7 @@ folder. export, drift, results and check run on each use case's main scenario.
   init     [dir] [--name NAME]           Create .journeys/project.json and use-cases/ (the product model)
   status   [path]                        Every use case with its layers, extensions and open questions
   validate [path]                        Check everything; errors name the file to fix
+  migrate  [path] [--dry-run]            Update stored question keys to the current shapes
   coverage [path] [use case] [--raw] [--json]  Open questions and unpredicted extensions (product model)
   history  [path] [--json] [-n N]        What changed: accepted and rejected drafts, edits, undos, replies
   draft check <folder>                   Check a draft folder (.journeys/drafts/<id>/) before marking a request done
@@ -83,6 +85,9 @@ and refuses a stale or invalid one. A request you no longer hold is refused and 
       "--dir PATH": "The product folder. Default: the current folder." }],
   validate: [["validate [path]"],
     "Checks project.json and every use case. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
+  migrate: [["migrate [path] [--dry-run]"],
+    "Rewrites decisions, extension answers, requests and drafts that use older question keys,\nso every question keeps its status. Safe to run more than once.",
+    { "--dry-run": "List the files it would change, and change nothing." }],
   serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--root DIR]"],
     `Starts the explorer for the product model (a .journeys folder with use-cases/) on a local server and prints its
 URL: the model's API (edits, drafts, requests to Claude, the Inbox) at /__product__, live updates, the explorer's
@@ -793,6 +798,12 @@ switch (cmd) {
     const dir = await productDir(args[0]);
     if (dir) process.exit((await productValidate(dir)) ? 0 : 1);
     const o = await open(args[0]); process.exit(report(o) ? 0 : 1);
+  }
+  case "migrate": {
+    const dir = await productDir(args.find((a) => !a.startsWith("--")));
+    const { changed } = await migrateProduct(dir, { dryRun: args.includes("--dry-run") });
+    console.log(changed.length ? `${args.includes("--dry-run") ? "Would change" : "Changed"} ${changed.length} file(s):\n${changed.map((f) => "  " + rel(f)).join("\n")}` : "Nothing to change.");
+    break;
   }
   case "coverage": await coverageCmd(); break;
   case "history": await historyCmd(); break;

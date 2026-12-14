@@ -52,19 +52,19 @@
      "status": "open"
     },
     {
-     "anchor": "bulk",
+     "anchor": "open",
      "key": "object:branch:elsewhere",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "bulk",
+     "anchor": "open",
      "key": "object:branch:gone",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "bulk",
+     "anchor": "open",
      "key": "object:branch:handled",
      "kind": "object",
      "status": "open"
@@ -83,7 +83,49 @@
     },
     {
      "anchor": "bulk",
+     "key": "object:branch:not-applicable>gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:open>elsewhere",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:open>gone",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:open>handled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "rule",
+     "key": "object:branch:open>not-applicable",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "bulk",
+     "key": "object:branch:open>rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
      "key": "object:branch:rule",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "keep",
+     "key": "object:branch:rule>gone",
      "kind": "object",
      "status": "open"
     },
@@ -107,6 +149,12 @@
     },
     {
      "anchor": "draft-all",
+     "key": "object:request:queued>working",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "keep",
      "key": "object:request:working",
      "kind": "object",
      "status": "open"
@@ -382,26 +430,38 @@
      "status": "handled"
     },
     {
-     "anchor": "work",
-     "key": "object:request:cancelled",
-     "kind": "object",
-     "status": "rule"
-    },
-    {
-     "anchor": "work",
-     "key": "object:request:failed",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "work",
+     "anchor": "row",
      "key": "object:request:question",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "work",
-     "key": "object:request:queued",
+     "key": "object:request:queued>cancelled",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:working>cancelled",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:working>failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:working>question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "work",
+     "key": "object:request:working>queued",
      "kind": "object",
      "status": "handled"
     },
@@ -538,7 +598,19 @@
     },
     {
      "anchor": "write",
-     "key": "object:draft:discarded",
+     "key": "object:draft:none>discarded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "write",
+     "key": "object:draft:ready>replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "write",
+     "key": "object:draft:ready>stale",
      "kind": "object",
      "status": "open"
     },
@@ -549,13 +621,7 @@
      "status": "open"
     },
     {
-     "anchor": "write",
-     "key": "object:draft:replaced",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "write",
+     "anchor": "accept",
      "key": "object:draft:stale",
      "kind": "object",
      "status": "open"
@@ -763,9 +829,21 @@
     },
     {
      "anchor": "draft",
-     "key": "object:draft:discarded",
+     "key": "object:draft:none>discarded",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:ready>replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:ready>stale",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "ask",
@@ -774,38 +852,50 @@
      "status": "open"
     },
     {
-     "anchor": "draft",
-     "key": "object:draft:replaced",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "draft",
+     "anchor": "ask",
      "key": "object:draft:stale",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "claim",
-     "key": "object:request:cancelled",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "draft",
+     "anchor": "ask",
      "key": "object:request:failed",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "draft",
+     "anchor": "ask",
      "key": "object:request:question",
      "kind": "object",
      "status": "handled"
     },
     {
+     "anchor": "claim",
+     "key": "object:request:queued>cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "draft",
-     "key": "object:request:queued",
+     "key": "object:request:working>cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:working>failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:working>question",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:working>queued",
      "kind": "object",
      "status": "handled"
     },
@@ -978,8 +1068,14 @@
      "status": "open"
     },
     {
-     "anchor": "save",
+     "anchor": "edit",
      "key": "object:draft:accepted",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:accepted>ready",
      "kind": "object",
      "status": "handled"
     },
@@ -990,19 +1086,37 @@
      "status": "open"
     },
     {
-     "anchor": "accept",
+     "anchor": "edit",
      "key": "object:draft:ready",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "save",
-     "key": "object:draft:rejected",
+     "key": "object:draft:ready>accepted",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "save",
+     "key": "object:draft:ready>rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "save",
+     "key": "object:draft:ready>replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "edit",
      "key": "object:draft:replaced",
      "kind": "object",
      "status": "open"
@@ -1012,6 +1126,24 @@
      "key": "object:draft:stale",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:stale>ready",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:stale>rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:draft:stale>replaced",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "edit",
@@ -1202,7 +1334,19 @@
     },
     {
      "anchor": "draft",
-     "key": "object:draft:discarded",
+     "key": "object:draft:none>discarded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:ready>replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:draft:ready>stale",
      "kind": "object",
      "status": "open"
     },
@@ -1213,13 +1357,7 @@
      "status": "open"
     },
     {
-     "anchor": "draft",
-     "key": "object:draft:replaced",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "draft",
+     "anchor": "claim",
      "key": "object:draft:stale",
      "kind": "object",
      "status": "open"
@@ -1232,25 +1370,61 @@
     },
     {
      "anchor": "ask",
-     "key": "object:request:done",
-     "kind": "object",
-     "status": "elsewhere"
-    },
-    {
-     "anchor": "ask",
      "key": "object:request:failed",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "draft",
+     "anchor": "ask",
      "key": "object:request:question",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "answer",
+     "key": "object:request:question>cancelled",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "ask",
      "key": "object:request:queued",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:queued>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:working>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:working>done",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:working>failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draft",
+     "key": "object:request:working>question",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ask",
+     "key": "object:request:working>queued",
      "kind": "object",
      "status": "open"
     },
@@ -1381,13 +1555,19 @@
     },
     {
      "anchor": "undo",
-     "key": "object:draft:rejected",
+     "key": "object:draft:ready>replaced",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "undo",
-     "key": "object:draft:replaced",
+     "key": "object:draft:ready>stale",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "undo",
+     "key": "object:draft:rejected",
      "kind": "object",
      "status": "open"
     },
@@ -1540,6 +1720,12 @@
      "status": "open"
     },
     {
+     "anchor": "accept",
+     "key": "object:draft:accepted>ready",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "play",
      "key": "object:draft:none",
      "kind": "object",
@@ -1547,24 +1733,36 @@
     },
     {
      "anchor": "accept",
-     "key": "object:draft:ready",
+     "key": "object:draft:ready>rejected",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "accept",
-     "key": "object:draft:rejected",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "accept",
-     "key": "object:draft:replaced",
+     "key": "object:draft:ready>replaced",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "accept",
+     "key": "object:draft:ready>stale",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "play",
+     "key": "object:draft:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "play",
+     "key": "object:draft:replaced",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "play",
      "key": "object:draft:stale",
      "kind": "object",
      "status": "handled"
@@ -1714,16 +1912,10 @@
      "status": "open"
     },
     {
-     "anchor": "claim",
+     "anchor": "notice",
      "key": "object:request:cancelled",
      "kind": "object",
      "status": "rule"
-    },
-    {
-     "anchor": "claim",
-     "key": "object:request:done",
-     "kind": "object",
-     "status": "open"
     },
     {
      "anchor": "claim",
@@ -1750,20 +1942,50 @@
      "status": "handled"
     },
     {
+     "anchor": "claim",
+     "key": "object:request:queued>cancelled",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
      "anchor": "notice",
      "key": "object:request:working",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "start",
-     "key": "object:worker:absent",
+     "anchor": "claim",
+     "key": "object:request:working>done",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:working>failed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:working>question",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "claim",
+     "key": "object:request:working>queued",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "notice",
      "key": "object:worker:listening",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:worker:listening>absent",
      "kind": "object",
      "status": "handled"
     }
@@ -2073,7 +2295,7 @@
     },
     {
      "anchor": "build",
-     "key": "object:screen:missing",
+     "key": "object:screen:built>missing",
      "kind": "object",
      "status": "open"
     },

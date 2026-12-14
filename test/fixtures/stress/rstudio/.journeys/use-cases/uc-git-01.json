@@ -333,7 +333,8 @@
         "rejoin": "push"
       },
       "answers": [
-        "object:repo:diverged",
+        "object:repo:ahead>diverged",
+        "object:repo:clean>diverged",
         "external:git-host@push"
       ]
     },

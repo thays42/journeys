@@ -140,6 +140,11 @@
       "decision": "not-applicable",
       "reason": "The old time is full because this appointment holds it; it cannot be open before the move.",
       "by": "owner"
+    },
+    "object:slot:full>open": {
+      "decision": "not-applicable",
+      "reason": "The old time is full because this appointment holds it; it cannot be open before the move.",
+      "by": "owner"
     }
   }
 }

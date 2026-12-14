@@ -21,9 +21,9 @@ const exists = async (p) => { try { await stat(p); return true; } catch { return
 
 /** The requests the todo example ships with, as committed (a local run of the example may have changed its copies). */
 const TODO_REQUESTS = [
-  { id: "rq-20261210-0001", created: "2026-12-10T09:30:00Z", scope: { useCase: "uc-lists-02", step: "archive", candidates: ["object:list:deleted"] },
+  { id: "rq-20261210-0001", created: "2026-12-10T09:30:00Z", scope: { useCase: "uc-lists-02", step: "archive", candidates: ["object:list:archived>deleted"] },
     kind: "draft-extension", text: "Draft an extension for: the archived list is deleted after 30 days. What does Alex see?", status: "queued", requeues: 0 },
-  { id: "rq-20261210-0002", created: "2026-12-10T09:40:00Z", scope: { useCase: "uc-together-05", step: "tick", candidates: ["object:task:open"] },
+  { id: "rq-20261210-0002", created: "2026-12-10T09:40:00Z", scope: { useCase: "uc-together-05", step: "tick", candidates: ["object:task:done>open"] },
     kind: "draft-extension", text: "Draft an extension for: Sam unticks a task at home while Alex, offline, has it ticked.", status: "question",
     question: "Sam unticks Eggs at home while Alex's phone, offline, still has Eggs ticked. When Alex is back online, which wins: Sam's untick (it came later) or Alex's tick (Alex has the eggs in the basket)?", requeues: 0 },
   { id: "rq-20261210-0003", created: "2026-12-10T09:50:00Z", scope: { useCase: "uc-lists-03" }, kind: "ask",

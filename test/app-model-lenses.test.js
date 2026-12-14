@@ -124,7 +124,7 @@ test("Conditions: changing a condition's scope writes project.json and the Cover
     const row = t.page.locator('tr[data-condition="offline"]');
     assert.match(await row.innerText(), /Text messages[\s\S]*Per use case/);
     const coverage = rail(t.page).getByRole("link", { name: /Coverage/ });
-    assert.match(await coverage.innerText(), /44 open/);
+    assert.match(await coverage.innerText(), /46 open/);
     await row.getByRole("link", { name: "No mobile data" }).click();
     await t.page.waitForURL(/#\/conditions\?c=offline$/);
     const detail = t.page.getByRole("region", { name: "No mobile data" });
@@ -137,13 +137,13 @@ test("Conditions: changing a condition's scope writes project.json and the Cover
     const p = await readProject(t.dir);
     assert.deepEqual(p.conditions.offline.surfaces, ["app"]);
     assert.equal(p.conditions.offline.ask, "per-use-case");
-    await t.page.waitForFunction(() => /46 open/.test(document.querySelector('nav[aria-label="Lenses"]').innerText));
+    await t.page.waitForFunction(() => /48 open/.test(document.querySelector('nav[aria-label="Lenses"]').innerText));
     // The use cases now in scope are listed with their status.
     assert.match(await detail.innerText(), /Use cases in scope[\s\S]*Open/i);
     await t.page.goto(t.url + "#/coverage");
     const nums = t.page.getByRole("region", { name: "Coverage numbers" });
     await nums.waitFor();
-    assert.match(await nums.innerText(), /46\s*Open/);
+    assert.match(await nums.innerText(), /48\s*Open/);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });
