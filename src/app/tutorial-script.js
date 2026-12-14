@@ -87,7 +87,7 @@ Write only what the person does, in order. Screens, other people and what can go
     { id: "definition", section: "A use case page", title: "The use case page", target: { sel: "[role=tablist], .ja-tabs" },
       text: `This is the **Definition** tab of your use case. It shows everything in its file: the goal, who it is for, the **trigger** (what starts it), the **outcome** (what is true when it ends), the **main scenario** (your two steps) and the **extensions** (none yet).
 
-Above it are two more tabs: **Walkthrough** plays the steps on the product's screens, and **Map** draws the steps and their branches. The keys \`1\`, \`2\` and \`3\` switch tabs. You will use all three later.` },
+Above it are two more tabs: **Walkthrough** plays the steps on the product's screens, and **Map** draws the steps with their extensions and open questions. The keys \`1\`, \`2\` and \`3\` switch tabs. You will use all three later.` },
     { id: "trigger", section: "A use case page", title: "Edit in place: the trigger", kind: "do", target: { sel: "button[aria-label='Edit trigger']" },
       text: `Every value with a **pencil** can be edited where it is. Click the pencil next to *No trigger written*, type
 
@@ -276,7 +276,7 @@ So the model asks. The row's buttons are the ways to answer it; you will use the
     { id: "q-why-screen", section: "Layer 1: screens", title: "Why a question appeared",
       text: (ctx) => `The model asks what Sam sees when **Today** shows *No tasks yet*. Why does it ask?`,
       choices: ["Every new screen gets one question", "Today can show *No tasks yet*, and no step shows it, so the model asks what happens then", "The screen has no preview page yet", "Claude added it"], answer: 1,
-      explain: "Step 1 happens on Today, which can also be *No tasks yet*. Nothing says what Sam sees then. That is an **open question**: a branch nobody has decided yet. Next you answer it." },
+      explain: "Step 1 happens on Today, which can also be *No tasks yet*. Nothing says what Sam sees then. That is an **open question**: something the model asks that nothing answers yet. Next you answer it." },
     { id: "c-screen-ext", section: "Layer 1: screens", title: "Exercise: answer it", kind: "exercise", target: { sel: "button", text: "Add extension" },
       text: `Answer the question with an extension. Click **Add extension** and fill in:
 - **At step:** *1 Tap + and type the task.*
@@ -332,15 +332,15 @@ Click **Objects**, then **+ Object**. Type \`Task\` and click **Add object**. Cl
       text: "Open your use case and the details of **step 2**. Under **Changes**, choose *Task*, then *It does not exist yet*, then *open*. Click **Add change**, then **Done**.",
       check: (ctx) => mainSteps(mine(ctx)).some((s) => (s.transitions || []).length) },
     { id: "q-object", section: "Layer 3: objects", title: "What objects make the model ask",
-      text: "Open the **Map** tab (key `3`) and look at the red dashed branches. What do the new questions ask about?",
+      text: "Open the **Map** tab (key `3`) and look at the red dashed boxes. What do the new questions ask about?",
       choices: ["How the task looks on screen", "What else can happen to the task, during or after the use case: here, it is ticked done afterwards", "Which database stores the task", "How fast the task is saved"], answer: 1,
       explain: "From the object's states and transitions, the model asks what else can happen to it during and after the use case. These are the questions people forget." },
     { id: "c-map", section: "Layer 3: objects", title: "Exercise: decide one on the Map", kind: "exercise", target: { sel: "button", text: "Not applicable" },
-      text: `Decide one open branch on the Map:
-1. Click the **Map** tab (key \`3\`). Each red dashed box is an open branch.
+      text: `Decide one open question on the Map:
+1. Click the **Map** tab (key \`3\`). Each red dashed box is an open question.
 2. On the first one, click **Not applicable…**.
 3. Type \`Ticking a task is its own use case.\` and click **Save decision**.`,
-      hint: ["**Write it myself** on a branch works too: any decision closes it."],
+      hint: ["**Write it myself** on an open question works too: any decision closes it."],
       check: (ctx) => ctx.openCount() < ctx.startOpen },
 
     { id: "c-condition", section: "Layer 4: conditions and rules", title: "A condition: offline", kind: "do",
