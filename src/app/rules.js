@@ -92,7 +92,7 @@ export function RuleForm({ label, decides, useCases = null, choice = false, plac
   return html`<div class="ja-rule-form" role="group" aria-label=${label}>
     <div class="ja-cap">${label}</div>
     <label class="ja-field-cap" for="ja-rule-text">Rule text</label>
-    <input id="ja-rule-text" class="ja-input" aria-label="Rule text" placeholder=${placeholder} value=${text}
+    <input autofocus id="ja-rule-text" class="ja-input" aria-label="Rule text" placeholder=${placeholder} value=${text}
       onInput=${(e) => setText(e.currentTarget.value)}
       onKeyDown=${(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") onDone && onDone(null); }} />
     <p class="ja-rule-line"><span class="ja-cap">Decides</span> <code class="ja-key">${keyWords(decides)}</code>

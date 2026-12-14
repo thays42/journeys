@@ -50,7 +50,23 @@ function App({ tutorial }) {
 }
 
 /** tutorial: the tutorial server's API path (`journeys tutorial`); the coach panel shows only then. */
+/**
+ * A box marked autofocus takes the focus when it appears, not only on page load: "+ Screen" then typing goes into the
+ * new box. (Browsers honour autofocus once per page; forms here open long after.)
+ */
+function focusNewBoxes(root) {
+  if (typeof MutationObserver === "undefined") return;
+  new MutationObserver((list) => {
+    for (const m of list) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      const el = n.matches("[autofocus]") ? n : n.querySelector("[autofocus]");
+      if (el && !el.disabled) { el.focus(); return; }
+    }
+  }).observe(root, { childList: true, subtree: true });
+}
+
 export function mount(root, { api, events, data, writable = false, base, tutorial } = {}) {
+  focusNewBoxes(root);
   const store = createStore({ api, events, data, writable, base });
   if (!location.hash || location.hash === "#" || location.hash === "#/") history.replaceState(null, "", "#/inbox");
   render(html`<${StoreContext.Provider} value=${store}><${App} tutorial=${tutorial} /><//>`, root);

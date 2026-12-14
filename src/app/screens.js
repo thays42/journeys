@@ -124,7 +124,7 @@ function AddScreen({ data, onDone }) {
     if (r) { setName(""); onDone(); }
   }
   return html`<div class="ja-add-form" role="group" aria-label="New screen">
-    <input class="ja-input" aria-label="New screen" placeholder="Screen name, as steps name it" value=${name}
+    <input autofocus class="ja-input" aria-label="New screen" placeholder="Screen name, as steps name it" value=${name}
       onInput=${(e) => setName(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") onDone(); }} />
     ${surfaces.length ? html`<select class="ja-input" aria-label="Surface" value=${surface} onChange=${(e) => setSurface(e.currentTarget.value)}>
       <option value="">No surface</option>${surfaces.map(([k, s]) => html`<option key=${k} value=${k}>${(isObj(s) && s.label) || k}</option>`)}
@@ -391,22 +391,22 @@ export function ScreenPage({ route }) {
       </section>
       <aside class="ja-scr-side">
         <${ScreenSettings} data=${data} name=${name} def=${def} />
-        <section class="ja-side-card" aria-labelledby="ja-scr-nav-h">
-          <h2 id="ja-scr-nav-h" class="ja-h3">Navigation</h2>
+        <section class="ja-side-card" aria-labelledby="ja-scr-nav-h"><details class="ja-side-fold" open>
+          <summary class="ja-side-sum"><h2 id="ja-scr-nav-h" class="ja-h3">Navigation</h2></summary><div class="ja-side-scroll">
           <div class="ja-cap">Comes from</div><p>${fact.from.size ? join([...fact.from]) : html`<span class="ja-muted">Where the use cases start</span>`}</p>
           <div class="ja-cap">Goes to</div><p>${fact.to.size ? join([...fact.to]) : html`<span class="ja-muted">Where the use cases end</span>`}</p>
-        </section>
-        <section class="ja-side-card" aria-labelledby="ja-scr-scn-h">
-          <h2 id="ja-scr-scn-h" class="ja-h3">Scenarios through it</h2>
+        </div></details></section>
+        <section class="ja-side-card" aria-labelledby="ja-scr-scn-h"><details class="ja-side-fold" open>
+          <summary class="ja-side-sum"><h2 id="ja-scr-scn-h" class="ja-h3">Scenarios through it</h2></summary><div class="ja-side-scroll">
           ${byUc.size ? html`<ul class="ja-plain-list">${[...byUc].map(([uc, m]) => html`<li key=${uc}><a href=${href("uc", uc, "map")}>${((data.useCases || []).find((u) => u.id === uc) || {}).title || uc}</a>:
             ${[...m.values()].map((r, i) => html`${i ? ", " : " "}<a href=${scenarioLink(r)}>${r.code === "Main" ? "main" : r.code}</a>`)}</li>`)}</ul>`
             : html`<p class="ja-muted">No scenario shows this screen.</p>`}
           <p class="ja-muted">${plural([...byUc.values()].reduce((n, m) => n + m.size, 0), "scenario")}${fact.rank ? ` · rank ${fact.rank} of ${missingTotal} to build` : ""}</p>
-        </section>
-        ${objects.size ? html`<section class="ja-side-card" aria-labelledby="ja-scr-obj-h">
-          <h2 id="ja-scr-obj-h" class="ja-h3">Objects shown</h2>
+        </div></details></section>
+        ${objects.size ? html`<section class="ja-side-card" aria-labelledby="ja-scr-obj-h"><details class="ja-side-fold" open>
+          <summary class="ja-side-sum"><h2 id="ja-scr-obj-h" class="ja-h3">Objects shown</h2></summary><div class="ja-side-scroll">
           <p>${[...objects].map(([o, ss], i) => html`${i ? " · " : ""}<a href=${href("object", o)}>${(isObj(p.objects) && isObj(p.objects[o]) && p.objects[o].label) || o}</a> (${ss.join(", ")})`)}</p>
-        </section>` : null}
+        </div></details></section>` : null}
       </aside>
     </div>
   </section>`;

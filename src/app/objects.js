@@ -69,7 +69,7 @@ function AddObject({ data, onDone }) {
     if (r) { setLabel(""); onDone(); }
   }
   return html`<div class="ja-add-form" role="group" aria-label="New object">
-    <input class="ja-input" aria-label="New object" placeholder="A thing the product keeps track of" value=${label}
+    <input autofocus class="ja-input" aria-label="New object" placeholder="A thing the product keeps track of" value=${label}
       onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") onDone(); }} />
     <${Button} variant="primary" onClick=${add} disabled=${!id || taken}>Add object<//>
     <${Button} variant="quiet" onClick=${onDone}>Cancel<//>

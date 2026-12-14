@@ -310,7 +310,7 @@ function Facts({ data, uc }) {
       : html`${area ? areaLabel(p, area) : html`<span class="ja-muted">None</span>`}${store.state.writable && areasOf(p).length ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the product area" title="Change the product area" onClick=${() => setAreaMoving(true)}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null}`}</dd></div>` : null}
     <div><dt>Layers</dt><dd><${LayerChips} layers=${d.layers || ["sketch"]} /></dd></div>
-    <div><dt>Open branches</dt><dd>${open ? html`<a href=${href("coverage", null, null, { uc: uc.id })}>${open} open</a>` : html`<span class="ja-muted">none open</span>`}</dd></div>
+    <div><dt>Open questions</dt><dd>${open ? html`<a href=${href("coverage", null, null, { uc: uc.id })}>${open} open</a>` : html`<span class="ja-muted">none open</span>`}</dd></div>
   </dl>`;
 }
 

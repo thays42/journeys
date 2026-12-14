@@ -166,7 +166,7 @@ function Table({ rows, fresh }) {
   return html`<div class="ja-table-wrap"><table class="ja-table">
     <thead><tr>
       <th scope="col" class="ja-col-uc">Use case</th><th scope="col">Status</th><th scope="col" class="ja-col-layers">Layers</th>
-      <th scope="col">Extensions</th><th scope="col">Open branches</th><th scope="col">Screens</th>
+      <th scope="col">Extensions</th><th scope="col">Open questions</th><th scope="col">Screens</th>
     </tr></thead>
     <tbody>${rows.map((r) => html`<tr key=${r.id} data-uc=${r.id} onClick=${(e) => { if (!e.target.closest("a,button")) navigate(href("uc", r.id, "definition")); }}>
       <th scope="row" class="ja-col-uc">

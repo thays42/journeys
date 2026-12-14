@@ -223,7 +223,7 @@ function Limits({ data }) {
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Limit<//>` : null}
     </div>
     ${adding ? html`<div class="ja-add-form">
-      <input class="ja-input" aria-label="New limit" placeholder="Most people on a list (20)" value=${label}
+      <input autofocus class="ja-input" aria-label="New limit" placeholder="Most people on a list (20)" value=${label}
         onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
       <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add limit<//>
       <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>
@@ -259,7 +259,7 @@ function AddCondition({ data, onDone }) {
     if (r) { setLabel(""); onDone(); }
   }
   return html`<div class="ja-add-form" role="group" aria-label="New condition">
-    <input class="ja-input" aria-label="New condition" placeholder="Offline, notifications off, first run…" value=${label}
+    <input autofocus class="ja-input" aria-label="New condition" placeholder="Offline, notifications off, first run…" value=${label}
       onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") onDone(); }} />
     <${Button} variant="primary" onClick=${add} disabled=${!id || taken}>Add condition<//>
     <${Button} variant="quiet" onClick=${onDone}>Cancel<//>

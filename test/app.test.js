@@ -109,7 +109,7 @@ test("disconnect makes the page read-only, and it recovers when serve is back", 
   } finally { await t.close(); }
 });
 
-test("the header and rail stay in place while the page scrolls", { skip }, async () => {
+test("the page does not scroll: the header and rail stay in place while the content scrolls", { skip }, async () => {
   const t = await start();
   try {
     await t.page.goto(t.url + "#/use-cases");
@@ -117,8 +117,10 @@ test("the header and rail stay in place while the page scrolls", { skip }, async
     await r.waitFor();
     await t.page.evaluate(() => { const d = document.createElement("div"); d.style.height = "3000px"; document.querySelector("main").append(d); });
     const before = await r.boundingBox(), head = await t.page.locator("header").boundingBox();
+    await t.page.mouse.move(700, 500);
     await t.page.mouse.wheel(0, 1500);
-    await t.page.waitForFunction(() => window.scrollY > 1000);
+    await t.page.waitForFunction(() => document.querySelector("main").scrollTop > 1000);
+    assert.equal(await t.page.evaluate(() => window.scrollY), 0, "the page itself stays put");
     assert.deepEqual(await r.boundingBox(), before);
     assert.deepEqual(await t.page.locator("header").boundingBox(), head);
   } finally { await t.close(); }
@@ -126,25 +128,27 @@ test("the header and rail stay in place while the page scrolls", { skip }, async
 
 test("opening another page starts at its top; a change of query on the same page keeps the scroll", { skip }, async () => {
   const t = await start();
+  const tall = () => t.page.evaluate(() => { const d = document.createElement("div"); d.style.height = "5000px"; document.querySelector("main").append(d); });
+  const top = () => t.page.evaluate(() => document.querySelector("main").scrollTop);
   try {
     await t.page.goto(t.url + "#/coverage");
     const link = t.page.locator('main a[href^="#/uc/"]').last();
     await link.waitFor();
-    await t.page.evaluate(() => { document.body.style.minHeight = "5000px"; });
+    await tall();
     await link.scrollIntoViewIfNeeded();
-    await t.page.evaluate(() => window.scrollBy(0, 400));
-    assert.ok(await t.page.evaluate(() => window.scrollY) > 300);
+    await t.page.evaluate(() => document.querySelector("main").scrollBy(0, 400));
+    assert.ok(await top() > 300);
     await link.click();
     await t.page.waitForURL(/#\/uc\//);
-    await t.page.waitForFunction(() => window.scrollY === 0);
-    assert.equal(await t.page.evaluate(() => window.scrollY), 0);
+    await t.page.waitForFunction(() => document.querySelector("main").scrollTop === 0);
     // Same lens, only the query changes (a filter, a scenario): the page stays where it was.
     await t.page.goto(t.url + "#/use-cases");
     await t.page.locator("tbody tr[data-uc]").first().waitFor();
-    await t.page.evaluate(() => { document.body.style.minHeight = "5000px"; window.scrollTo(0, 500); });
+    await tall();
+    await t.page.evaluate(() => document.querySelector("main").scrollTo(0, 500));
     await t.page.evaluate(() => { location.hash = "#/use-cases?q=x"; });
     await t.page.waitForTimeout(100);
-    assert.equal(await t.page.evaluate(() => window.scrollY), 500);
+    assert.equal(await top(), 500);
   } finally { await t.close(); }
 });
 

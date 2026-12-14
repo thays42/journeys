@@ -40,7 +40,7 @@ export function useRoute() {
     let path = pathOf(location.hash);
     const on = () => {
       const next = pathOf(location.hash);
-      if (next !== path) scrollTo(0, 0);
+      if (next !== path) { scrollTo(0, 0); const m = document.querySelector(".ja-main"); if (m) m.scrollTop = 0; }
       path = next;
       setHash(location.hash);
     };

@@ -183,7 +183,7 @@ export function DraftBox({ draft, useCase }) {
     </div>` : null}
     ${mode === "reject" ? html`<div class="ja-walk-confirm" role="group" aria-label="Reject this draft">
       <label class="ja-cap" for="ja-reject-why">Reason (optional)</label>
-      <input id="ja-reject-why" class="ja-input" value=${reason} onInput=${(e) => setReason(e.currentTarget.value)}
+      <input autofocus id="ja-reject-why" class="ja-input" value=${reason} onInput=${(e) => setReason(e.currentTarget.value)}
         onKeyDown=${(e) => { if (e.key === "Enter") reject(); if (e.key === "Escape") setMode(null); }} />
       <div class="ja-row"><${Button} onClick=${reject} disabled=${busy}>Reject<//><${Button} variant="quiet" onClick=${() => setMode(null)}>Cancel<//></div>
     </div>` : null}

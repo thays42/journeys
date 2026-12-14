@@ -742,3 +742,24 @@ html.coach-lock .ja-app :is(button, a, input, select, textarea, summary, [role=b
   opacity: .4; cursor: not-allowed; }
 html.coach-lock .ja-app [data-coach-allow] { opacity: 1; }
 html.in-tutorial .ja-step-tools, html.in-tutorial .ja-ext-tools { opacity: 1; } /* the tutorial points at these: never hidden behind a hover */
+/* Side cards fold (click the title) and scroll inside themselves. */
+.ja-side-fold > .ja-side-sum { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.ja-side-fold > .ja-side-sum::-webkit-details-marker { display: none; }
+.ja-side-fold > .ja-side-sum::before { content: "▸"; color: var(--je-muted); font-size: 12px; transition: transform .12s; }
+.ja-side-fold[open] > .ja-side-sum::before { transform: rotate(90deg); }
+.ja-side-fold > .ja-side-sum .ja-h3 { margin: 0; }
+.ja-side-fold[open] > .ja-side-sum { margin-bottom: 10px; }
+.ja-side-scroll { max-height: 40vh; overflow-y: auto; }
+
+/* Full-page layout on wide screens: the page does not scroll; the rail and the page's content scroll inside it. */
+@media (min-width: 900px) {
+  .ja-app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .ja-header, .ja-banner { flex: none; position: static; }
+  .ja-body { flex: 1; min-height: 0; flex-wrap: nowrap; }
+  .ja-rail { position: static; align-self: stretch; max-height: none; overflow-y: auto; }
+  .ja-main { overflow-y: auto; }
+  .ja-cov-sel { top: 8px; }
+}
+/* The Map's spine runs the full height of a row, so a step stays joined to the next one when its branches are taller. */
+.ja-map-row:not(:last-child)::after { content: ""; position: absolute; left: 149px; top: 0; bottom: 0; width: 2px; background: var(--je-border-strong); opacity: .5; }
+.ja-map-left { position: relative; z-index: 1; }

@@ -407,7 +407,7 @@ The model is the plan. Coverage tells you how much of the plan is decided.` },
       text: "Open **Use cases**. Which use case has the most open questions?",
       choices: (ctx) => ctx.ucs.map((u) => [u, ctx.openOf(u.id).length]).sort((a, b) => b[1] - a[1] || a[0].id.localeCompare(b[0].id)).slice(0, 4).map(([u]) => u.title).sort(),
       answer: (ctx) => { const top = ctx.ucs.map((u) => [u, ctx.openOf(u.id).length]).sort((a, b) => b[1] - a[1] || a[0].id.localeCompare(b[0].id)); const list = top.slice(0, 4).map(([u]) => u.title).sort(); return list.indexOf(top[0][0].title); },
-      explain: "The **Open** column of the Use cases table counts each use case's open questions. It tells you where the model is least decided." },
+      explain: "The **Open questions** column of the Use cases table counts each use case's open questions. It tells you where the model is least decided." },
 
     { id: "w-coverage", section: "Decide at scale", title: "Coverage on a big model", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
       text: "Open **Coverage**.",

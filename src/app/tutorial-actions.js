@@ -120,7 +120,12 @@ export function markAllowed(allow) {
   if (!allow) { root.classList.remove("coach-lock"); return 0; }
   root.classList.add("coach-lock");
   let n = 0;
-  for (const t of allow) for (const el of findAll(t)) { el.setAttribute("data-coach-allow", ""); n++; }
+  for (const t of allow) for (const el of findAll(t)) {
+    el.setAttribute("data-coach-allow", ""); n++;
+    // A link in a table row: the whole row opens it, so the whole row is allowed.
+    const row = el.closest(".ja-table tbody tr");
+    if (row) row.setAttribute("data-coach-allow", "");
+  }
   return n;
 }
 

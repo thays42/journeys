@@ -66,7 +66,7 @@ export function Surfaces({ data }) {
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Surface<//>` : null}
     </div>
     ${adding ? html`<div class="ja-add-form">
-      <input class="ja-input" aria-label="New surface" placeholder="Phone, watch, browser…" value=${label}
+      <input autofocus class="ja-input" aria-label="New surface" placeholder="Phone, watch, browser…" value=${label}
         onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
       <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add surface<//>
       <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>
@@ -92,8 +92,8 @@ export function ScreenSettings({ data, name, def }) {
   const roles = [...new Set(entries(p.personas).flatMap(([, v]) => (isObj(v) && Array.isArray(v.roles) ? v.roles : [])))];
   const set = (key, v, done) => { if ((v || undefined) !== def[key]) act(() => store.edit(setKey(file, `${path}/${key}`, def[key], v || undefined)), done, store.undo); };
   const text = (key) => (t) => store.edit(setKey(file, `${path}/${key}`, def[key], t.trim() || undefined));
-  return html`<section class="ja-side-card" aria-labelledby="ja-scr-set-h">
-    <h2 id="ja-scr-set-h" class="ja-h3">Settings</h2>
+  return html`<section class="ja-side-card" aria-labelledby="ja-scr-set-h"><details class="ja-side-fold" open>
+    <summary class="ja-side-sum"><h2 id="ja-scr-set-h" class="ja-h3">Settings</h2></summary><div class="ja-side-scroll">
     ${surfaces.length || def.surface ? html`<div class="ja-cap">Surface</div>
       <p>${wr ? html`<select class="ja-input" aria-label="Surface" value=${def.surface || ""} onChange=${(e) => { const v = e.currentTarget.value; set("surface", v, v ? `${name} is on ${(surfaces.find(([k]) => k === v) || [v, v])[1]}` : `${name} is on no surface`); }}>
         <option value="">None</option>
@@ -119,7 +119,7 @@ export function ScreenSettings({ data, name, def }) {
         act(() => store.edit(setKey(file, `${path}/external`, def.external, on || undefined)), on ? `${name} is not our page` : `${name} is our page`, store.undo); }} /> Not our page (external)</label>` : def.external ? "Not our page (external)" : "Our page"}
       <span class="ja-saves">An external page is one another product shows, such as a bank's sign-in. It needs no preview.</span></p>
     <${Anchors} data=${data} name=${name} def=${def} />
-  </section>`;
+  </div></details></section>`;
 }
 
 /** A screen's anchors: the named places a step's animation taps or types into, each a box in the preview's pixels. */
@@ -148,7 +148,7 @@ function Anchors({ data, name, def }) {
       <span class="ja-muted">${Array.isArray(b) ? `${b[0]}, ${b[1]} · ${b[2]} × ${b[3]}` : "as written"}</span><span class="ja-grow"></span>
       <${DeleteButton} icon file=${file} path=${`${path}/${esc(a)}`} base=${b} name=${`Delete the anchor ${a}`} done=${`Deleted the anchor ${a}`} /></li>`)}</ul>` : null}
     ${wr ? html`<div class="ja-anchor-add">
-      <input class="ja-input" aria-label="New anchor" placeholder="Name: send" value=${k} onInput=${(e) => setK(e.currentTarget.value)} />
+      <input autofocus class="ja-input" aria-label="New anchor" placeholder="Name: send" value=${k} onInput=${(e) => setK(e.currentTarget.value)} />
       ${["X", "Y", "Width", "Height"].map((n, i) => html`<input key=${n} class="ja-input ja-num" type="number" min="0" aria-label=${n} placeholder=${n} value=${box[i]}
         onInput=${(e) => { const v = e.currentTarget.value; setBox((b) => b.map((x, j) => (j === i ? v : x))); }} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />`)}
       <${Button} disabled=${!ok} onClick=${add}>Add anchor<//>
@@ -187,7 +187,7 @@ export function Areas({ data, areaOf }) {
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Area<//>` : null}
     </div>
     ${adding ? html`<div class="ja-add-form">
-      <input class="ja-input" aria-label="New area" placeholder="Lists, sharing, billing…" value=${label}
+      <input autofocus class="ja-input" aria-label="New area" placeholder="Lists, sharing, billing…" value=${label}
         onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
       <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add area<//>
       <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>
