@@ -13,6 +13,7 @@ import { ExtensionForm, DeleteButton } from "./authoring.js";
 import { RuleScope } from "./model-parts.js";
 import { ruleMatches, ruleApplies } from "../product/status.js";
 import { ucSurfaces } from "../product/candidates.js";
+import { QuestionContext } from "./question-card.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -169,8 +170,10 @@ function Row({ r, data, selected, onSelect, showUc }) {
       onChange=${(e) => onSelect(r.id, e.currentTarget.checked)} />` : html`<span></span>`}
     <span class="ja-chip ja-tone-muted ja-cov-kind">${kindWord(r.kind)}</span>
     <div class="ja-cov-body">
-      <div class="ja-cov-q">${r.question}</div>
-      <div class="ja-cov-meta"><code class="ja-key">${r.key}</code>${showUc ? html` · <a href=${r.uc === PROJECT ? href("coverage") : href("uc", r.uc, "map")}>${r.title}</a>` : null}</div>
+      ${r.status === "open"
+        ? html`<${QuestionContext} data=${data} uc=${own} c=${r} showWhere=${true} />`
+        : html`<div class="ja-cov-q">${r.question}</div>
+      <div class="ja-cov-meta"><code class="ja-key">${r.key}</code>${showUc ? html` · <a href=${r.uc === PROJECT ? href("coverage") : href("uc", r.uc, "map")}>${r.title}</a>` : null}</div>`}
       ${kept ? html`<p class="ja-muted">You kept this open${r.decision.reason ? `: ${r.decision.reason}` : "."}</p>` : null}
       ${r.decision && r.decision.decision !== "open" && r.decision.reason ? html`<p class="ja-muted">“${r.decision.reason}”</p>` : null}
       ${r.decision && r.decision.useCase ? html`<p class="ja-muted">Answered in <a href=${href("uc", r.decision.useCase, "map")}>${((data.useCases || []).find((x) => x.id === r.decision.useCase) || {}).title || r.decision.useCase}</a></p>` : null}

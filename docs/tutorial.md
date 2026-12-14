@@ -49,7 +49,7 @@ The header says *No Claude session* until Claude Code is listening (part 5).
 The buttons at the top filter it by kind:
 
 - **Drafts**: changes Claude proposes. **Requests**: what you asked Claude and it has not finished. **Replies**: Claude's questions to you.
-- **Branches**: use cases with open branches. A branch marked *Kept open* is one you chose to leave undecided for now.
+- **Questions**: use cases with open questions. A branch marked *Kept open* is one you chose to leave undecided for now.
 - **Unreviewed**: decisions in a use case that you have not confirmed yet. **Model checks**: gaps in the model itself, such as a use case with a layer not modelled. **Outside**: files changed outside Journeys.
 
 The **Later** button on an item sets it aside; the *Later* filter at the top shows what you set aside.

@@ -763,3 +763,15 @@ html.in-tutorial .ja-step-tools, html.in-tutorial .ja-ext-tools { opacity: 1; } 
 /* The Map's spine runs the full height of a row, so a step stays joined to the next one when its branches are taller. */
 .ja-map-row:not(:last-child)::after { content: ""; position: absolute; left: 149px; top: 0; bottom: 0; width: 2px; background: var(--je-border-strong); opacity: .5; }
 .ja-map-left { position: relative; z-index: 1; }
+/* The question card: what you must know to decide, with the rest one click away. */
+.ja-qcard { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.ja-qcard p { margin: 0; }
+.ja-qcard-sit { font-size: 15px; line-height: 1.45; }
+.ja-qcard-where, .ja-qcard-why, .ja-qcard-more { font-size: 13px; color: var(--je-muted, #666); }
+.ja-qcard .ja-cap { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
+.ja-qcard-more { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ja-qcard-details { font-size: 13px; }
+.ja-qcard-raw { font-size: 12px; }
+.ja-inbox-cards { display: flex; flex-direction: column; gap: 10px; margin: 6px 0; }
+.ja-inbox-q { border-left: 3px solid var(--je-accent); padding: 2px 0 2px 10px; }
+.ja-lane-hilite { outline: 3px solid var(--je-accent); outline-offset: 2px; transition: outline-color .6s; }

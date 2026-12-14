@@ -265,7 +265,7 @@ The model finds the questions; you answer them. That is the core idea of Journey
     { id: "c-see-q", section: "Layer 1: screens", title: "See what the model asks", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
       text: `An **open question** is something your model makes possible but does not answer yet. Journeys finds them for you. The rail counts them next to **Coverage**, and the **Inbox** lists the new ones.
 
-Click **Coverage** in the rail. You will see one row: *Today shows No tasks yet*.`,
+Click **Coverage** in the rail. You will see one row: *Today can show No tasks yet, and no step shows it yet. What does the person see and do then?*`,
       check: route("coverage"),
       after: `Here is why it appeared:
 - You gave the screen **Today** a second state, *No tasks yet*: the list can be empty.
@@ -274,7 +274,7 @@ Click **Coverage** in the rail. You will see one row: *Today shows No tasks yet*
 
 So the model asks. The row's buttons are the ways to answer it; you will use them in a moment.` },
     { id: "q-why-screen", section: "Layer 1: screens", title: "Why a question appeared",
-      text: (ctx) => `The model asks: *Today shows No tasks yet*. Why?`,
+      text: (ctx) => `The model asks what Sam sees when **Today** shows *No tasks yet*. Why does it ask?`,
       choices: ["Every new screen gets one question", "Today can show *No tasks yet*, and no step shows it, so the model asks what happens then", "The screen has no preview page yet", "Claude added it"], answer: 1,
       explain: "Step 1 happens on Today, which can also be *No tasks yet*. Nothing says what Sam sees then. That is an **open question**: a branch nobody has decided yet. Next you answer it." },
     { id: "c-screen-ext", section: "Layer 1: screens", title: "Exercise: answer it", kind: "exercise", target: { sel: "button", text: "Add extension" },
@@ -296,7 +296,7 @@ Click **Save extension**. Then put its step on the empty screen:
     { id: "c-people", section: "Layer 2: people and inputs", title: "Who acts, and what they type", kind: "do", target: { sel: "button[aria-label='Details of step 1']" },
       text: "Open the details of **step 1**. In **Who acts**, choose *Sam*. In **Enters**, type `title` and press Enter. Click **Done**.",
       check: (ctx) => { const s = mainSteps(mine(ctx))[0] || {}; return s.actor && (s.inputs || []).length > 0; },
-      after: "The model now asks: *title empty, out of range or malformed*. Every input gets that question." },
+      after: "The model now asks: *Sam enters the title. What if it is empty, too long, or not valid?* Every input gets that question." },
     { id: "c-coverage", section: "Layer 2: people and inputs", title: "Open Coverage", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
       text: "Click **Coverage** in the rail. It lists every open question, with the buttons that answer it.",
       check: route("coverage"),
@@ -306,7 +306,7 @@ Click **Save extension**. Then put its step on the empty screen:
 - **Elsewhere…**: another use case answers it.
 - **Draft an extension**: ask Claude.` },
     { id: "c-na", section: "Layer 2: people and inputs", title: "Exercise: close the input question", kind: "exercise", target: { sel: "button", text: "Write it myself" },
-      text: `Close the question *title empty, out of range or malformed*. On its row, click **Write it myself** and fill in:
+      text: `Close the question *…Sam enters the title. What if it is empty, too long, or not valid?* On its row, click **Write it myself** and fill in:
 - **When:** \`Nothing is typed.\`
 - **Steps:** \`Tap Save with the field empty.\`
 
@@ -420,7 +420,7 @@ The model is the plan. Coverage tells you how much of the plan is decided.` },
 
 The search box starts with \`decision:open\`. **By use case** and **By question** change the grouping.` },
     { id: "w-na", section: "Decide at scale", title: "Decide one", kind: "do", target: { sel: "button", text: "Not applicable" },
-      text: "Find **Archive a finished list**. On the row *already there: already archived*, click **Not applicable…**, type a reason (for example `Archive is hidden once the list is archived.`) and click **Save decision**.",
+      text: "Find **Archive a finished list**. On the row *…What if it is already archived?*, click **Not applicable…**, type a reason (for example `Archive is hidden once the list is archived.`) and click **Save decision**.",
       check: (ctx) => { const u = ctx.ucs.find((x) => x.id === "uc-lists-02"); return u && isObj(u.decisions) && Object.keys(u.decisions).some((k) => /archived/.test(k)); },
       after: "The decision and its reason are now in `use-cases/uc-lists-02.json`. The Open count dropped by one." },
     { id: "w-rule", section: "Decide at scale", title: "One answer for many: a rule", kind: "do", target: { sel: "button", text: "By question" },
@@ -451,7 +451,7 @@ Tick the box at the left of each of its rows, then click **Make a rule…**. Typ
 
 Here the same queue is worked by the scripted Claude. The header says *Claude listening*, and *Claude working on 1* while it thinks.` },
     { id: "w-inbox", section: "Work with Claude", title: "What waits for you", kind: "do", target: { sel: "nav.ja-rail a", text: "Inbox" },
-      text: "Open the **Inbox**. The buttons at the top filter it by kind: **Drafts**, **Requests**, **Replies**, **Branches** and more.",
+      text: "Open the **Inbox**. The buttons at the top filter it by kind: **Drafts**, **Requests**, **Replies**, **Questions** and more.",
       check: route("inbox"),
       after: "The example came with requests already sent. Claude has answered one with a new draft while you were reading, asked a question about another, and replied in words to a third." },
     { id: "w-reply", section: "Work with Claude", title: "Read Claude's reply", kind: "do", target: { sel: "button", text: "Mark read" },
@@ -477,7 +477,7 @@ Click **Accept** on the group *Extension deleted-first*. A box shows what it wri
     { id: "w-reject", section: "Work with Claude", title: "Reject with a reason", kind: "do", target: { sel: "button", text: /^Reject$/, near: "Saving with nothing typed" },
       text: "Find the draft *Saving with nothing typed*. Click **Reject**, type a reason such as `Add task should say why it is off.` (Claude reads it when it drafts again) and click **Reject** below the field.",
       check: (ctx) => ctx.newHistory("reject").length > 0,
-      after: "The draft left the Inbox, and its question is open again under **Branches**. History keeps the draft and your reason." },
+      after: "The draft left the Inbox, and its question is open again under **Questions**. History keeps the draft and your reason." },
     { id: "w-review-yours", section: "Work with Claude", title: "Exercise: review the draft from your answer", kind: "exercise",
       text: "Find the draft Claude wrote from your answer, *Sam unticks the task while Alex, offline, still has it ticked*. Read it. Then click **Accept…** on it, and **Accept** in the box. (Or **Reject** it with a reason, if it is not what you meant.)",
       hint: ["It is under **Drafts**: *Sam unticks the task while Alex, offline, still has it ticked*. Its group says *Extension untick-offline*."],
@@ -699,9 +699,9 @@ const EXTRA = {
       });
     } },
   "c-coverage": { allow: [RAIL("Coverage")], doIt: (api) => api.click(RAIL("Coverage")) },
-  "c-na": { allow: [COV(/title empty/)],
+  "c-na": { allow: [COV(/enters the title/)],
     doIt: async (api) => {
-      (await api.inRow("li.ja-cov-row", /title empty/, "Write it myself")).click(); await api.sleep(300);
+      (await api.inRow("li.ja-cov-row", /enters the title/, "Write it myself")).click(); await api.sleep(300);
       await writeExt(api, { when: "Nothing is typed.", steps: "Tap Save with the field empty." }, false);
     } },
   "c-object": { allow: [RAIL("Objects"), BTN("+ Object"), "[role=group][aria-label='New object']", LINK("Task"), "input[aria-label='New state']", BTN("Add state")],
@@ -786,10 +786,10 @@ const EXTRA = {
     } },
   "q-most": { allow: [RAIL("Use cases")] },
   "w-coverage": { allow: [RAIL("Coverage")], doIt: (api) => api.click(RAIL("Coverage")) },
-  "w-na": { allow: [COV(/already there: already archived/)], target: COV(/already there: already archived/),
+  "w-na": { allow: [COV(/What if it is already archived/)], target: COV(/What if it is already archived/),
     doIt: async (api) => {
-      (await api.inRow("li.ja-cov-row", /already there: already archived/, "Not applicable")).click(); await api.sleep(300);
-      const row = api.rowOf("li.ja-cov-row", /already there: already archived/);
+      (await api.inRow("li.ja-cov-row", /What if it is already archived/, "Not applicable")).click(); await api.sleep(300);
+      const row = api.rowOf("li.ja-cov-row", /What if it is already archived/);
       await api.fill(row.querySelector("input[placeholder='Why it does not apply']"), "Archive is hidden once the list is archived.");
       await api.click([...row.querySelectorAll("button")].find((b) => b.textContent.trim() === "Save decision"));
     } },
@@ -888,9 +888,9 @@ const TARGETS = {
   "c-change": toMine("button[aria-label='Details of step 2']"),
   "c-walk": toMine(null, "walkthrough"),
   "c-map": toMine({ sel: ".ja-lane-open button", text: "Not applicable" }, "map"),
-  "c-na": via("coverage", "Coverage", { sel: "button", text: "Write it myself", near: "title empty" }),
+  "c-na": via("coverage", "Coverage", { sel: "button", text: "Write it myself", near: "enters the title" }),
   "w-capture": (ctx) => (ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" ? (ctx.route.tab === "walkthrough" ? BTN(/^Play/) : TAB("Walkthrough")) : "button.ja-goto"),
-  "w-na": via("coverage", "Coverage", COV(/already there: already archived/)),
+  "w-na": via("coverage", "Coverage", COV(/What if it is already archived/)),
   "w-rule": via("coverage", "Coverage", BTN("By question")),
   "w-write": via("coverage", "Coverage", BTN("Write it myself")),
   "w-reply": via("inbox", "Inbox", { sel: "button", text: "Mark read", near: "It is a sketch" }),

@@ -5,9 +5,10 @@
 // past three at one step they start collapsed. Extensions at a range, a list or `*`, product-wide extensions and branches
 // asked of the whole use case sit in a band above step 1. Backward rejoins, retries and repeats are back arrows. An
 // include is one collapsed step linking to the sub-function. Every step and lane takes focus and has a pencil.
-import { html, useMemo, useState } from "../vendor/preact-htm.js";
+import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
-import { href } from "./router.js";
+import { href, parseRoute } from "./router.js";
+import { QuestionContext, QuestionSentence } from "./question-card.js";
 import { AskClaude, Button, EditField, ReasonForm, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { ExtensionForm } from "./authoring.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
@@ -205,11 +206,11 @@ function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
       <${Chevron} open=${open} label=${c.key} onClick=${onToggle} />
       <div class="ja-lane-title">
         <${StatusWord} status="open" />
-        <span class="ja-lane-q">${c.question || c.key}</span>
-        <code class="ja-key">${c.key}</code>
+        <span class="ja-lane-q"><${QuestionSentence} data=${data} uc=${uc} c=${c} /></span>
       </div>
     </div>
     ${open ? html`<div class="ja-lane-body">
+      <${QuestionContext} data=${data} uc=${uc} c=${c} showWhere=${false} showMap=${false} showSit=${false} />
       ${kept ? html`<p class="ja-muted">You kept this open${kept.reason ? `: ${kept.reason}` : "."}</p>` : html`<p class="ja-muted">No extension, decision or rule answers this yet.</p>`}
       ${writable && !mode ? html`<div class="ja-row ja-wrap">
         <${Button} onClick=${() => setMode("write")}>Write it myself<//>
@@ -336,6 +337,19 @@ export function UseCaseMap({ useCase: u }) {
     return v;
   }, [data, u]);
   const { nums, d, rows, band, pw } = view;
+  // "Show on the Map" (?q=<key>): open that question's lane, scroll to it and mark it for a moment.
+  const focusKey = (parseRoute(location.hash).params || {}).q || null;
+  useEffect(() => {
+    if (!focusKey) return;
+    const el = [...document.querySelectorAll(".ja-lane-open[data-open]")].find((x) => x.dataset.open === focusKey);
+    if (!el) return;
+    const chev = el.querySelector(".ja-chev[aria-expanded=false]");
+    if (chev) chev.click();
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("ja-lane-hilite");
+    const t = setTimeout(() => el.classList.remove("ja-lane-hilite"), 2400);
+    return () => clearTimeout(t);
+  }, [focusKey, u.id]);
   const main = mainOf(u);
   const open = (d.candidates || []).filter((c) => c.status === "open").length;
   const requests = (data.requests || []).filter((r) => isObj(r.scope) && r.scope.useCase === u.id && ACTIVE.has(r.status));
