@@ -67,12 +67,12 @@ const ch1 = {
 Click **Create**.`,
       check: (ctx) => ctx.ucs.some((u) => mainSteps(u).length >= 2),
       success: "Created. The explorer opened the new use case.",
-      after: "The model is a folder of JSON files, `.journeys/`, that you commit next to your code. This page shows the use case's file: its two steps are the **main scenario**, the path where all goes well." },
+      after: "The model is a folder of JSON files, `.journeys/`, that you commit next to your code. This page is the use case's **Definition** tab: its two steps are the **main scenario**, the path where all goes well." },
     { id: "c-resp1", section: "Sketch it", title: "What the app does back", kind: "do", target: { sel: "button[aria-label='Edit step 1 response']" },
       text: "Each step has an **action** (what Sam does) and a **response** (what the app does back). Under step 1, click the pencil next to *No response written*, type `The add sheet slides up with the keyboard.` and press **Enter**.",
       check: (ctx) => mine(ctx) && String((mainSteps(mine(ctx))[0] || {}).response || "").trim(),
       success: "Saved.",
-      after: "Every edit saves the moment you press Enter. The message at the bottom offers **Undo**, and **History** in the rail keeps every change." },
+      after: "Every edit saves the moment you press Enter. The message at the bottom offers **Undo**, and **History** in the **rail**, the menu on the left, keeps every change." },
     { id: "p-empty", section: "Let the model ask", title: "Predict: an empty list", kind: "predict",
       text: "Sam installs the app and opens it: the list is empty. Does your model say what Sam sees then?",
       choices: ["Yes: step 1 covers it", "No: nothing in the model knows the list can be empty", "Journeys fills it in by itself"], answer: 1,
@@ -81,7 +81,7 @@ Click **Create**.`,
       target: (ctx) => (ctx.route.lens === "screens" ? BTN("+ Screen") : RAIL("Screens")),
       text: "A **screen** is a place in the app where steps happen. Click **Screens** in the rail, then **+ Screen**, type `Today` and click **Add screen**.",
       check: (ctx) => Boolean(screenOf(ctx, /^today$/i)),
-      after: "Today is drawn for the surface **Phone**, the one device this project has. A surface is a device or window size." },
+      after: "Screens hold the places; next you say how Today can look." },
     { id: "c-states", section: "Let the model ask", title: "Today can be empty", kind: "do",
       target: (ctx) => (ctx.route.lens === "screen" ? { sel: "input[aria-label='New state']" } : { sel: "a, td", text: "Today" }),
       text: "A screen **state** is one way it can look: full, empty, offline. Click **Today** in the table, type `No tasks yet` in **New state** and click **Add state**.",
@@ -92,14 +92,12 @@ Click **Create**.`,
 2. To the right of step 1, click the **details** button (the sliders icon, *Details of step 1*).
 3. Under **Screen**, choose **Today** and click **Done**.`,
       check: (ctx) => { const st = mainSteps(mine(ctx))[0] || {}; const t = screenOf(ctx, /^today$/i); return Boolean(t && st.screen === t[0]); },
-      after: "Look at the rail: **Inbox** and **Coverage** have new numbers. The model has started to ask." },
+      after: "Look at the rail: **Inbox** (what is new and needs you) and **Coverage** (every open question) have new numbers. The model has started to ask." },
     { id: "c-see-q", section: "Let the model ask", title: "The model asks", kind: "do",
       target: (ctx) => (ctx.route.lens === "inbox" ? { sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ } : RAIL("Inbox")),
       text: "Click **Inbox** in the rail, then the **Questions** filter at the top.",
       check: (ctx) => ctx.route.lens === "inbox" && Boolean(ctx.findTarget({ sel: "[aria-label='Filter the Inbox'] button[aria-pressed=true]", text: /^Questions/ })),
-      after: `This is what you predicted the model could not answer. Step 1 happens on Today, Today can show *No tasks yet*, and no step says what Sam sees then.
-
-That is an **open question**: something your model makes possible but does not answer yet. Journeys finds them; you decide them.` },
+      after: "This is the question you predicted. It is an **open question**: something your model makes possible but does not answer yet. Journeys finds them; you decide them." },
     { id: "c-screen-ext", section: "Let the model ask", title: "Answer it with an extension", kind: "do", target: { sel: "button", text: "Add extension" },
       text: `An **extension** says what else can happen at a step. Open **Capture a task**, click **Add extension** and fill in:
 - **At step:** *1 Tap + and type the task.*
@@ -107,13 +105,17 @@ That is an **open question**: something your model makes possible but does not a
 - **Steps:** \`Look at the empty list and tap +.\`
 - **How it ends:** *Goes on with the next step*
 
-Click **Save extension**. Then click the details button of its step **1a.1**, choose **Screen** *Today*, click **More details**, choose **Screen state** *No tasks yet*, and click **Done**.`,
+Click **Save extension**.`,
+      check: (ctx) => hasExt(mine(ctx), ext3),
+      after: "It is **1a**, the first extension at step 1, and its own step is **1a.1**." },
+    { id: "c-screen-state", section: "Let the model ask", title: "Show it on the empty Today", kind: "do", target: { sel: "button[aria-label^='Details of step 1a']" },
+      text: "Click the details button of step **1a.1**. Choose **Screen** *Today*, click **More details**, choose **Screen state** *No tasks yet*, and click **Done**.",
       check: (ctx) => !screenOpen(ctx) && extsOf(mine(ctx)).some((e) => (e.steps || []).some((s) => s.screenState)),
-      after: "The question is closed: an extension now shows Today in the state *No tasks yet*. Extensions are numbered from their step: this one is **1a**." },
+      after: "The question is closed: a step now shows Today in the state *No tasks yet*." },
     { id: "q-why-screen", section: "Let the model ask", title: "Why did it ask?",
       text: "Why did the model ask what Sam sees on an empty Today?",
       choices: ["Every new screen gets one question", "Step 1 happens on Today, Today can be empty, and no step showed that", "Claude added the question", "Screens always need two states"], answer: 1,
-      wrong: { 0: "A screen with one state asks nothing. The question came from the second state.", 2: "No Claude was asked. The model found it from what you described.", 3: "Many screens have one state. The second state made the question." },
+      wrong: { 0: "A screen alone asks nothing. It took a step on Today, Today's empty state, and no step showing it.", 2: "No Claude was asked. The model found it from what you described.", 3: "Many screens have one state. It took a step on Today, Today's empty state, and no step showing it." },
       explain: "The model asks only about what you described: a place a step happens, and a way that place can look that no step shows." },
     { id: "ch1-done", section: "Let the model ask", title: "Chapter 1 done",
       text: "You sketched a use case, the model asked a question you had not written, and you answered it. That loop, **describe, let the model ask, decide**, is all of Journeys. Chapter 2 grows the model the same way, one kind of detail at a time." },
@@ -139,7 +141,7 @@ const ch2 = {
       wrong: { 0: "That is what the product does: a response.", 2: "A step says who does what, in a short sentence.", 3: "That is a response, or an outcome." },
       explain: "An action is what the person does, short and in the imperative. What the product does back is the response." },
     { id: "c-ext2", section: "The main scenario", title: "Exercise: an extension that ends", kind: "exercise", target: { sel: "button", text: "Add extension" },
-      text: "Sam can add a task by mistake. Write an extension **at step 2** for that, which **ends with the goal still reached**.",
+      text: "Sam can add a task by mistake. Write an extension **at step 2** for that, which **ends with the goal still reached**: deleting the mistake leaves Sam's real tasks as they were.",
       values: `Click **Add extension** and fill in:
 - **At step:** *2 Tap Save.*
 - **When:** \`Sam added it by mistake.\`
@@ -159,45 +161,46 @@ Click **Save extension**.`,
       choices: ["Nothing: typing is not a question", "What if the title is empty, too long, or not valid", "Which keyboard Sam uses"], answer: 1,
       reveal: "Add the input, then open Coverage to see." },
     { id: "c-people", section: "Inputs", title: "Who acts, and what they type", kind: "do", target: { sel: "button[aria-label='Details of step 1']" },
-      text: "Open the details of **step 1**. In **Who acts**, choose *Sam*. In **Enters**, type `title` and press **Enter**. Click **Done**.",
+      text: "Open the details of **step 1**. In **Who acts**, choose *Sam*: the model asks about people who act. In **Enters**, the step's **input** (what Sam types), type `title` and press **Enter**. Click **Done**.",
       check: (ctx) => { const s = mainSteps(mine(ctx))[0] || {}; return s.actor && (s.inputs || []).length > 0; } },
     { id: "c-coverage", section: "Inputs", title: "Open Coverage", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
       text: "Click **Coverage** in the rail. It lists every open question in the model.",
       check: route("coverage"),
-      after: `The new question: *Sam enters the title. What if it is empty, too long, or not valid?* Every input gets it. Each row has four answers:
-- **Write it myself**: write an extension here.
-- **Not applicable…**: say why it cannot happen. A reason is required.
-- **Elsewhere…**: another use case answers it.
-- **Draft an extension**: ask Claude.` },
+      after: `The new question: *Sam enters the title. What if it is empty, too long, or not valid?* Every input gets it. There are four kinds of answer:
+- an **extension**: **Write it myself**, or **Draft an extension** to ask Claude,
+- **Not applicable…**: say why it cannot happen,
+- **Elsewhere…**: another use case answers it,
+- a **rule**: one answer for many use cases (later in this chapter).` },
     { id: "c-na", section: "Inputs", title: "Exercise: close the input question", kind: "exercise", target: { sel: "button", text: "Write it myself" },
       text: "Close the title question with an extension that says what happens when nothing is typed.",
       values: `On its row, click **Write it myself** and fill in:
 - **When:** \`Nothing is typed.\`
 - **Steps:** \`Tap Save with the field empty.\`
 
-Leave **How it ends** as it is and click **Save extension**.`,
+Leave **How it ends** at *Goes on with the next step* and click **Save extension**.`,
       check: (ctx) => mine(ctx) && closedOrGone(ctx, mine(ctx).id, /^input:/) },
-    { id: "q-na", section: "Inputs", title: "Not applicable",
-      text: "What does Journeys require when you mark a question **Not applicable**?",
-      choices: ["Nothing", "A reason, kept in the use case file", "Claude's approval", "A second person to confirm"], answer: 1,
-      wrong: { 0: "Then nobody could check later why it was dropped.", 2: "Claude never decides for you.", 3: "Journeys has no review step; the reason is the record." },
+    { id: "q-na", section: "Inputs", title: "Why a reason?",
+      text: "Journeys requires a reason when you mark a question **Not applicable**. Why?",
+      choices: ["It does not; the reason is optional", "So anyone can check later why the question was dropped", "So Claude can approve it", "So Coverage can count words"], answer: 1,
+      wrong: { 0: "Not applicable… does not save without one.", 2: "Claude never decides for you.", 3: "Coverage counts questions, not words." },
       explain: "A decision without a reason is a guess nobody can check later. The reason is saved next to the decision, in the use case file." },
 
     { id: "c-object", section: "Objects", title: "Declare the Task object", kind: "do",
       target: (ctx) => (ctx.route.lens === "objects" ? { sel: "button", text: "+ Object" } : { sel: "nav.ja-rail a", text: "Objects" }),
-      text: "**Objects** are the things the app keeps, and their **states**. Click **Objects**, then **+ Object**, type `Task` and click **Add object**. Click **Task** and add the states `open` and `done` (type each in **New state**, click **Add state**).",
+      text: "**Objects** are the things the app keeps. Like screens, they have **states**, here the states of a task. Click **Objects**, then **+ Object**, type `Task` and click **Add object**. Click **Task** and add the states `open` and `done` (type each in **New state**, click **Add state**).",
       check: (ctx) => { const o = byLabel(ctx.objects, /task/i); return o && Object.keys((o[1] && o[1].states) || {}).length >= 2; } },
     { id: "c-transition", section: "Objects", title: "How a task changes", kind: "do", target: { sel: "button", text: "Add transition" },
       text: "A **transition** is a change of state. Under **New transition**, choose **From** *Nothing (it is created)* and **To** *open*, and click **Add transition**. Add one more: from *open* to *done*.",
       check: (ctx) => { const o = byLabel(ctx.objects, /task/i); return o && ((o[1] && o[1].transitions) || []).length >= 2; },
       after: "The rail says **Objects: 2 uncaused**: changes the object can make that no step makes yet." },
     { id: "p-object", section: "Objects", title: "Predict: after Save", kind: "predict",
-      text: "Next, step 2 will create the task as *open*. A task can also go from *open* to *done*. What will the model ask?",
+      text: "Next, step 2 will create the task as *open*. What will the model ask?",
       choices: ["Nothing new", "What if the task becomes done later, after this use case", "Where the task is stored"], answer: 1,
       reveal: "Make step 2 create the task, then look at the Map." },
     { id: "c-change", section: "Objects", title: "The step that creates it", kind: "do", target: { sel: "button[aria-label='Details of step 2']" },
-      text: "Open **Capture a task** and the details of **step 2**. Under **Changes**, choose *Task*, then *It does not exist yet*, then *open*. Click **Add change**, then **Done**.",
-      check: (ctx) => mainSteps(mine(ctx)).some((s) => (s.transitions || []).length) },
+      text: "Open **Capture a task** and the details of **step 2**. Under **Changes**, choose *Task*, then *It does not exist yet* (the step's word for *Nothing*), then *open*. Click **Add change**, then **Done**.",
+      check: (ctx) => mainSteps(mine(ctx)).some((s) => (s.transitions || []).length),
+      after: "The rail shows new open questions. Next you look at them on the Map." },
     { id: "q-object", section: "Objects", title: "What objects make the model ask",
       text: "Open the **Map** tab (key `3`). Each red dashed box is an open question. What do the new ones ask about?",
       choices: ["How the task looks on screen", "What else can happen to the task, during or after the use case", "Which database stores the task", "How fast the task is saved"], answer: 1,
@@ -216,29 +219,25 @@ Click **Create**.`,
       check: (ctx) => mine(ctx) && closedOrGone(ctx, mine(ctx).id, /^after:task:done|^object:task:open>done/) },
 
     { id: "p-rule", section: "Conditions and rules", title: "Predict: offline", kind: "predict",
-      text: "Next you add the condition **Offline** for the Phone. Your two use cases are both on the Phone. What will the model do?",
-      choices: ["Ask about offline once, for the whole app", "Ask about offline in each use case on the Phone", "Nothing until Claude is asked"], answer: 1,
+      text: "Next you add the condition **Offline** for the Phone, the device your screens are drawn for. What will the model do?",
+      choices: ["Ask about offline once, for the whole app", "Ask about offline in each use case, one by one", "Nothing until Claude is asked"], answer: 0,
       reveal: "Add the condition and see where it asks." },
     { id: "c-condition", section: "Conditions and rules", title: "A condition: offline", kind: "do",
       target: (ctx) => (ctx.route.lens === "conditions" ? { sel: "button", text: "+ Condition" } : { sel: "nav.ja-rail a", text: "Conditions" }),
-      text: "A **condition** is a circumstance such as offline. Click **Conditions**, then **+ Condition**, type `Offline` and click **Add condition**. Click **Offline**, then **Edit scope**, tick *Phone* and click **Save scope**.",
-      check: (ctx) => { const c = byLabel(ctx.conditions, /offline/i); return c && c[1] && (c[1].surfaces || c[1].concerns || c[1].everywhere); } },
+      text: "A **condition** is a circumstance such as offline. Phone is the **surface**: the device the screens are drawn for. Click **Conditions**, then **+ Condition**, type `Offline` and click **Add condition**. Click **Offline**, then **Edit scope**, tick *Phone* and click **Save scope**.",
+      check: (ctx) => { const c = byLabel(ctx.conditions, /offline/i); return c && c[1] && (c[1].surfaces || c[1].concerns || c[1].everywhere); },
+      after: "Offline is asked **once, for the whole app**: its answer is the same in every use case." },
     { id: "c-rule", section: "Conditions and rules", title: "Answer it once, with a rule", kind: "do", target: { sel: "button", text: "Make a rule" },
-      text: "Offline now asks in every use case on the Phone. A **rule** answers the same question everywhere. Under **Answer**, click **Make a rule…**, type `Offline, everything stays usable; changes are sent when the connection is back.` and click **Save rule**.",
+      text: "A **rule** is one answer that holds in every use case. On the **Offline** page, under **Answer**, click **Make a rule…**, type `Offline, everything stays usable; changes are sent when the connection is back.` and click **Save rule**.",
       check: (ctx) => ctx.rules.length > 0,
-      after: "One rule answered offline in both use cases, and it will answer it in every use case you add later." },
+      after: "The rule answers offline for both use cases, and for every use case you add later." },
     { id: "q-rule", section: "Conditions and rules", title: "Rule or extension?",
       text: "When is a rule better than an extension?",
       choices: ["When the answer is the same in every use case", "When the question is hard", "When Claude cannot draft it", "Never: rules are for tests only"], answer: 0,
       wrong: { 1: "Hard questions often need their own steps: an extension.", 2: "Claude can draft extensions and rules alike.", 3: "Rules decide questions in the model." },
       explain: "Write an extension when the use case needs its own steps. Write a rule when the answer is the same everywhere." },
 
-    { id: "c-walk", section: "See what you built", title: "Walk it through", kind: "do", target: { sel: "a.ja-tab", text: "Walkthrough" },
-      text: "Open **Capture a task** and click its **Walkthrough** tab (key `2`).",
-      check: route("uc", "walkthrough"),
-      after: "Each step plays on its screen. Without a preview page, a screen is a placeholder; chapter 4 shows real ones." },
-    { id: "ch2-done", section: "See what you built", title: "Chapter 2 done",
-      text: "Each kind of detail you added made the model ask something new, and you answered with an extension, **Not applicable**, **Elsewhere** and a **rule**. Chapter 3 hands some of the answering to Claude, on this same model." },
+    { id: "ch2-done", section: "Conditions and rules", title: "Chapter 2 done", text: "Each kind of detail you added made the model ask something new, and you answered with an extension, **Not applicable**, **Elsewhere** and a **rule**. Chapter 3 hands some of the answering to Claude, on this same model." },
   ],
 };
 
@@ -253,19 +252,19 @@ const ch3 = {
   steps: [
     { id: "c3-start", section: "More to ask", title: "Tick off a task, from open", kind: "do",
       target: (ctx) => (onTick(ctx) ? { sel: "select[aria-label='Task at the start']" } : ctx.route.lens === "use-cases" ? LINK("Tick off a task") : RAIL("Use cases")),
-      text: "Your model has no open questions left, but *Tick off a task* is still a sketch. Open it from **Use cases**. Under **Start**, set **Task at the start** to *open*.",
+      text: "Your model has no open questions left, but *Tick off a task* is still a sketch. Open it from **Use cases**. On its **Definition** tab, under **Start**, set **Task at the start** to *open*.",
       check: (ctx) => { const u = tick(ctx); return Boolean(u && u.start && u.start.objects && u.start.objects.task === "open"); } },
     { id: "c3-change", section: "More to ask", title: "Ticking makes it done", kind: "do", target: { sel: "button[aria-label='Details of step 2']" },
       text: "Open the details of **step 2**. Under **Changes**, choose *Task*, then *open*, then *done*. Click **Add change**, then **Done**.",
       check: (ctx) => ((mainSteps(tick(ctx))[1] || {}).transitions || []).length > 0,
-      after: "The rail shows new open questions: *What if the task is already done?* and *What if there is no task yet?* Next, Claude drafts answers." },
+      after: "The rail shows new open questions: *What if the task is already done?* and *What if there is none yet?* (the start says a task is open, but Sam's list could be empty). Next, Claude drafts answers." },
     { id: "w-claude", section: "Claude drafts, you decide", title: "How Claude fits in",
-      text: "You ask from the explorer, a Claude Code session running `/journeys:work` answers with a **draft**, and nothing changes the model until you accept it. **Blue dashes always mean Claude.** Here a scripted Claude answers in a few seconds." },
+      text: "You ask from this app, a Claude Code session running `/journeys:work` answers with a **draft**, and nothing changes the model until you accept it. **Blue dashes always mean Claude.** Here a scripted Claude answers in a few seconds." },
     { id: "w-ask-draft", section: "Claude drafts, you decide", title: "Ask for a draft", kind: "do", target: { sel: "button", text: "Draft an extension" },
       text: "In **Coverage**, on the first open question, click **Draft an extension**.",
       check: (ctx) => Boolean(askedDraft(ctx)),
       waiting: "Waiting for your request, then for Claude's draft…", success: "Claude's draft is in the Inbox.",
-      after: "The question in Coverage is still open: a draft changes nothing until you accept it." },
+      after: "The draft is in the **Inbox**, under **Drafts**. Its question stays open until you accept it." },
     { id: "w-review", section: "Claude drafts, you decide", title: "Accept it", kind: "do",
       text: (ctx) => `Open the **Inbox** and find the draft${askedDraft(ctx) ? ` *${askedDraft(ctx).summary}*` : ""}. Click **Accept…** on it, then **Accept** in the box.`,
       check: (ctx) => ctx.newHistory("accept").length > 0,
@@ -281,9 +280,9 @@ const ch3 = {
     { id: "w-reject", section: "Claude drafts, you decide", title: "Reject it with a reason", kind: "do",
       text: "In the **Inbox**, click **Reject** on the new draft, type `Say what Sam sees, not only what the app does.` and click **Reject** below the field.",
       check: (ctx) => ctx.newHistory("reject").length > 0,
-      after: "The draft left the Inbox, and its question is open again under **Questions**. History keeps the draft and your reason." },
+      after: "The draft left the Inbox, and its question is open again under **Questions**. History keeps your reason, and Claude reads it if you ask again." },
     { id: "w-history", section: "Claude drafts, you decide", title: "Undo the accepted draft", kind: "do", target: { sel: "nav.ja-rail a", text: "History" },
-      text: "Open **History**. Find the *Accepted draft* entry and click its **Undo**.",
+      text: "Say you change your mind about the draft you accepted. Open **History**, find the *Accepted draft* entry and click its **Undo**.",
       check: (ctx) => ctx.newHistory("undo").length > 0,
       after: "Accepting a draft is one entry, and one Undo takes it all back. Its question is open again." },
     { id: "q-git", section: "Claude drafts, you decide", title: "Who commits?",
@@ -306,24 +305,15 @@ const ch4 = {
   readyButton: "Load the full todo example",
   steps: [
     { id: "w-intro", section: "A bigger model", title: "The same app, weeks later",
-      text: "This is Todo with 17 use cases, three people (Sam, Alex, and Jo next door) and **previews**: drawings of each screen that the Walkthrough plays, with **beats**, small animations inside a step. Everything else is what you already used." },
-    { id: "w-capture", section: "A bigger model", title: "Play Capture a task", kind: "do", target: { sel: "button", text: "Play" },
-      text: "Open **Capture a task** (Go to anything, **Ctrl K**: `capture`), then the **Walkthrough** tab, and click **Play**.",
-      check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" && ctx.route.tab === "walkthrough",
-      stay: true, success: "Watch each step play on a drawing of the real screen.",
-      after: "The Walkthrough is how you, and the people you show it to, check that a use case makes sense before anything is built." },
+      text: "This is Todo after weeks of work: 17 use cases, three people (Sam, Alex, and Jo next door) and drawings of each screen. Everything in it is what you already used, so start by reading before deciding." },
     { id: "b-inbox", section: "Read before you decide", title: "Questions arrive in the Inbox", kind: "do",
       target: { sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ },
       text: "Click **Inbox** in the rail, then the **Questions** filter.",
       check: (ctx) => ctx.route.lens === "inbox" && Boolean(ctx.findTarget({ sel: "[aria-label='Filter the Inbox'] button[aria-pressed=true]", text: /^Questions/ })),
       stay: true,
-      after: `Each open question is a card:
-- **The sentence** says the situation and what the model wants to know.
-- **Where** names the use case, step, screen and person.
-- **Why it asks** links to the one fact that made the question.
-- **Show on the Map** and **Details** are one click away.` },
+      after: "Each card says the situation, **Where** it is, and **Why it asks**: the one fact behind it. Next you follow one card's facts before deciding it." },
     { id: "b-uc", section: "Read before you decide", title: "Read one use case first", kind: "do", target: "button.ja-goto",
-      text: "Open **Archive a finished list** (Go to anything: `archive`). Read its Definition.",
+      text: "Open **Archive a finished list** with **Go to anything** at the top (type `archive`, press **Enter**). It opens on its **Definition** tab.",
       check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-lists-02",
       after: "One step: Sam opens the finished list and taps Archive, and the list goes from **shared** to **archived** for both Sam and Alex." },
     { id: "b-object", section: "Read before you decide", title: "The object behind it", kind: "do", target: { sel: "nav.ja-rail a", text: "Objects" },
@@ -333,7 +323,7 @@ const ch4 = {
     { id: "b-map", section: "Read before you decide", title: "Find it on the Map", kind: "do", target: { sel: "a.ja-tab", text: "Map" },
       text: "Open **Archive a finished list** again and click its **Map** tab. Find the red dashed box that starts *After step 1*.",
       check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-lists-02" && ctx.route.tab === "map",
-      after: "It is a *while held* question, the kind you met on your Task: something other than Sam can change the list while the use case goes on." },
+      after: "It is a *while held* question, the kind you met on your Task: after step 1 the list is archived, and the timer could act before Sam and Alex are done with it." },
     { id: "q-held", section: "Read before you decide", title: "What does it ask?",
       text: "The question says: *the list is archived… a timer can move it to deleted. What happens then?* What is it really asking?",
       choices: ["Whether Sam may delete the list", "What Sam and Alex see if the timer deletes the list while they still use it", "Whether archived lists should be kept forever", "How long the timer waits"], answer: 1,
@@ -343,17 +333,17 @@ const ch4 = {
     { id: "w-coverage", section: "Decide at scale", title: "Coverage on a big model", kind: "do", target: { sel: "nav.ja-rail a", text: "Coverage" },
       text: "Open **Coverage**.",
       check: route("coverage"),
-      after: "**Open** counts the questions still to decide, and **Unpredicted** counts extensions no question foresaw. **By use case** and **By question** change the grouping." },
+      after: "**Open** at the top counts the questions still to decide. **By use case** and **By question** change the grouping." },
     { id: "p-many", section: "Decide at scale", title: "Predict: one rule, many places", kind: "predict",
-      text: "The question *they change the task again* is open in several use cases. You will answer it with one rule. What happens to its rows?",
-      choices: ["Only the row you start from closes", "Every row of that question closes, in every use case", "Each use case must accept the rule first"], answer: 1,
+      text: "In Coverage, the question *…What if they change it again, or two people change it at once?* is open in several use cases; **Open** at the top counts them all. You will answer it with one rule. What happens?",
+      choices: ["Only the row you start from closes", "Every row of that question closes, and Open drops by that many", "Each use case must accept the rule first"], answer: 1,
       reveal: "Make the rule and watch the Open count." },
     { id: "w-rule", section: "Decide at scale", title: "One answer for many: a rule", kind: "do", target: { sel: "button", text: "By question" },
       text: `Click **By question**. Tick the box at the left of each row of *they change the task again*, then click **Make a rule…**. Type \`Edits are saved as you type; the newest edit wins.\` and click **Save rule**.`,
       check: (ctx) => ctx.rules.length > ((ctx.start && Object.keys((ctx.start.project || {}).rules || {}).length) || 0),
       after: (ctx) => `One rule closed that question everywhere it was open. Open is now **${ctx.openCount()}**.` },
     { id: "w-answer", section: "Claude at scale", title: "Answer Claude's question", kind: "do", target: { sel: "button", text: "Answer" },
-      text: "Claude sometimes asks before it drafts. In the **Inbox**, find Claude's question *…which wins…*, click **Answer…**, type `Alex's tick wins: Alex has the eggs in the basket.` and click **Send answer**.",
+      text: "The example came with requests already sent to Claude, and Claude asks about one before it drafts. In the **Inbox**, find Claude's question *…which wins…*, click **Answer…**, type `Alex's tick wins: Alex ticked it last.` and click **Send answer**.",
       check: (ctx) => (ctx.data.requests || []).some((r) => r.id === "rq-20261210-0002" && (r.answers || []).length),
       after: "The request went back to the queue with your answer, and Claude drafts from it." },
     { id: "w-wait", section: "Claude at scale", title: "Claude drafts", kind: "do",
@@ -361,7 +351,7 @@ const ch4 = {
       check: (ctx) => (ctx.data.drafts || []).some((d) => d.id === "d-tut-20261210-0002") || ctx.newHistory("accept").length > 0,
       waiting: "Claude is thinking. The header says Claude working on 1…", success: "The draft arrived." },
     { id: "q-stale", section: "Claude at scale", title: "A stale draft",
-      text: "The draft *Say where Alex is when ticking…* is marked **Stale**. What does that mean?",
+      text: "A draft is made of **groups**, one change each, marked *Ready* when it can be applied. The draft *Say where Alex is when ticking…* is marked **Stale**. What does that mean?",
       choices: ["Claude is still working on it", "Something it changes was edited after Claude wrote it, so a group no longer applies", "It is older than a week", "It failed the tests"], answer: 1,
       wrong: { 0: "A draft in progress shows as a request, not a draft.", 2: "Age does not matter; changes do.", 3: "Drafts are not tested." },
       explain: "A draft records what it expects to find. When the model changed since, the group cannot apply safely. Accept the groups still *Ready*, or **Re-draft** it." },
@@ -440,7 +430,6 @@ async function acceptIn(api, re, first = /^Accept…?$/) {
   await api.sleep(400);
 }
 
-const played = { on: false };
 /** A scripted draft that came after the step started. */
 const newDraft = (ctx) => (ctx.data.drafts || []).find((d) => /^d-tut-/.test(d.id) && !(((ctx.start || {}).drafts) || []).some((x) => x.id === d.id));
 const NEW_UC = ".ja-new-uc-box [role=group]";
@@ -486,12 +475,12 @@ const EXTRA = {
     doIt: async (api) => { await openMine(api); await details(api, 1, (g) => api.select(`${g} select[aria-label^='Screen of step']`, "Today")); } },
   "c-see-q": { allow: [RAIL("Inbox"), FILTER],
     doIt: async (api) => { await api.click(RAIL("Inbox")); await api.sleep(300); await api.click({ sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ }); } },
-  "c-screen-ext": { allow: [...TO_UC("Capture a task"), ...EXT, ...ANY_DETAILS], keys: ["k"],
-    check: (ctx) => !screenOpen(ctx) && hasExt(mine(ctx), ext3),
-    waiting: "Write the extension exactly as shown, then put its step on Today, No tasks yet.",
+  "c-screen-ext": { allow: [...TO_UC("Capture a task"), ...EXT], keys: ["k"],
+    waiting: "Write the extension exactly as shown.",
+    doIt: async (api) => { await openMine(api); await writeExt(api, ext3); } },
+  "c-screen-state": { allow: [...TO_UC("Capture a task"), ...ANY_DETAILS], keys: ["k"],
     doIt: async (api) => {
       await openMine(api);
-      if (!hasExt(mine(api.ctx()), ext3)) await writeExt(api, ext3);
       const labs = [...document.querySelectorAll("button[aria-label^='Details of step']")].map((b) => b.getAttribute("aria-label").replace("Details of step ", ""));
       const lab = labs.filter((x) => /^1[a-z]\.1$/.test(x)).pop();
       await details(api, lab, async (g) => {
@@ -600,8 +589,6 @@ const EXTRA = {
       }
       await api.fill("#ja-rule-text", T.offlineRule); await api.click(BTN("Save rule"));
     } },
-  "c-walk": { allow: [...TO_UC("Capture a task"), TAB("Walkthrough"), "[role=group][aria-label='Scenario']"], keys: ["k", "2"],
-    doIt: async (api) => { if (api.ctx().route.lens !== "uc") await openMine(api); await api.click(TAB("Walkthrough")); } },
 
   // chapter 3
   "c3-start": { allow: [RAIL("Use cases"), LINK("Tick off a task"), "select[aria-label='Task at the start']"],
@@ -640,15 +627,6 @@ const EXTRA = {
     } },
 
   // chapter 4
-  "w-capture": { allow: [...GOTO, TAB("Walkthrough"), BTN(/^(Play|Pause)/)], keys: ["k", "2", " "],
-    // Done once it has played: the Pause button shows while it plays.
-    check: (ctx) => ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" && ctx.route.tab === "walkthrough"
-      && (played.on = played.on || Boolean(ctx.findTarget(BTN(/^Pause/)))),
-    doIt: async (api) => {
-      if (api.ctx().route.id !== "uc-tasks-01") await goto(api, "capture");
-      await api.click(TAB("Walkthrough")); await api.sleep(300);
-      await api.click(BTN(/^Play/));
-    } },
   "b-inbox": { allow: [RAIL("Inbox"), FILTER],
     doIt: async (api) => { await api.click(RAIL("Inbox")); await api.sleep(300); await api.click({ sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ }); } },
   "b-uc": { allow: [...GOTO], keys: ["k"], doIt: (api) => goto(api, "archive") },
@@ -667,7 +645,7 @@ const EXTRA = {
   "w-answer": { allow: [RAIL("Inbox"), FILTER, ROW(/which wins/)],
     doIt: async (api) => {
       if (!document.querySelector("[aria-label='Your answer']")) (await api.inRow("li.ja-inbox-row", /which wins/, "Answer")).click();
-      await api.fill("[aria-label='Your answer']", "Alex's tick wins: Alex has the eggs in the basket.");
+      await api.fill("[aria-label='Your answer']", "Alex's tick wins: Alex ticked it last.");
       await api.click(BTN("Send answer"));
     } },
   "w-wait": { allow: [RAIL("Inbox"), FILTER] },
@@ -706,10 +684,10 @@ const openGroup = (n) => Boolean(document.querySelector(`[role=group][aria-label
 const TARGETS = {
   "c3-change": (ctx) => (onTick(ctx) ? "button[aria-label='Details of step 2']" : ctx.route.lens === "use-cases" ? LINK("Tick off a task") : RAIL("Use cases")),
   "c-place": toMine(() => (openGroup(1) ? "[role=group][aria-label='Details of step 1'] select[aria-label^='Screen of step']" : "button[aria-label='Details of step 1']")),
-  "c-screen-ext": toMine((ctx) => (hasExt(mine(ctx), ext3) ? "button[aria-label^='Details of step 1a']" : BTN("Add extension"))),
+  "c-screen-ext": toMine(BTN("Add extension")),
+  "c-screen-state": toMine("button[aria-label^='Details of step 1a']"),
   "c-people": toMine("button[aria-label='Details of step 1']"),
   "c-change": toMine("button[aria-label='Details of step 2']"),
-  "c-walk": toMine(null, "walkthrough"),
   "c-na": via("coverage", "Coverage", { sel: "button", text: "Write it myself", near: "enters the title" }),
   "c-uc2": via("use-cases", "Use cases", () => (document.querySelector(`${NEW_UC} input`) ? { sel: `${NEW_UC} button`, text: "Create" } : BTN("New use case"))),
   "w-ask-draft": via("coverage", "Coverage", { sel: "li.ja-cov-row button", text: "Draft an extension" }),
@@ -717,7 +695,6 @@ const TARGETS = {
   "w-review": via("inbox", "Inbox", (ctx) => (askedDraft(ctx) ? { sel: "button", text: /^Accept/, near: askedDraft(ctx).summary } : null)),
   "w-reject": via("inbox", "Inbox", (ctx) => (askedDraft(ctx) ? { sel: "button", text: /^Reject$/, near: askedDraft(ctx).summary } : null)),
   "w-history": via("history", "History", { sel: "li.ja-hist-row button", text: /^Undo$/ }),
-  "w-capture": (ctx) => (ctx.route.lens === "uc" && ctx.route.id === "uc-tasks-01" ? (ctx.route.tab === "walkthrough" ? BTN(/^Play/) : TAB("Walkthrough")) : "button.ja-goto"),
   "b-inbox": via("inbox", "Inbox", { sel: "[aria-label='Filter the Inbox'] button", text: /^Questions/ }),
   "b-object": (ctx) => (ctx.route.lens === "objects" ? { sel: "a", text: /^List$/ } : RAIL("Objects")),
   "b-map": (ctx) => (ctx.route.lens === "uc" && ctx.route.id === "uc-lists-02" ? TAB("Map") : "button.ja-goto"),

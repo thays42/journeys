@@ -25,7 +25,7 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 node cli/journeys.mjs tutorial
 ```
 
-Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through one job, planning a small todo app, in four chapters (60 steps, about 45 minutes):
+Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through one job, planning a small todo app, in four chapters (59 steps, about 45 minutes):
 
 1. **Sketch it**: sketch the first use case, give one screen an empty state, and answer the first question the model asks (in about 5 minutes).
 2. **Grow the model**: add inputs, objects and conditions; each one makes the model ask, and you answer with an extension, Not applicable, Elsewhere or a rule.
