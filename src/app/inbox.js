@@ -75,7 +75,7 @@ function Branches({ data, it, title, tail }) {
     <div class="ja-inbox-actions">
       <a class="ja-btn ja-btn-primary" href=${href("coverage", null, null, { uc: it.useCase })}>Decide in Coverage</a>
       ${w ? html`<${Button} variant="claude" onClick=${() => ask(store, "draft-extension", { useCase: it.useCase, candidates: it.keys },
-        `Draft extensions for ${plural(it.keys.length, "open branch", "open branches")} in ${title}`)}>Ask Claude to draft them<//>` : null}
+        `Draft extensions for ${plural(it.keys.length, "open question")} in ${title}`)}>Ask Claude to draft them<//>` : null}
       ${w && cands.length && !writing ? html`<${Button} onClick=${() => setWriting(true)}>Write it myself<//>` : null}
       ${tail}
     </div>
@@ -86,7 +86,7 @@ function Branches({ data, it, title, tail }) {
     <div class="ja-inbox-actions">
       <a class="ja-btn ja-btn-primary" href=${href("coverage", null, null, it.useCase ? { uc: it.useCase } : { q: "decision:open uc:project" })}>Decide in Coverage</a>
       ${w ? html`<${Button} variant="claude" onClick=${() => ask(store, "draft-extension", it.useCase ? { useCase: it.useCase, candidates: it.keys } : { candidates: it.keys.map((k) => `${PROJECT}:${k}`) },
-        `Draft extensions for ${plural(it.keys.length, "open branch", "open branches")} in ${title}`)}>Ask Claude to draft them<//>` : null}
+        `Draft extensions for ${plural(it.keys.length, "open question")} in ${title}`)}>Ask Claude to draft them<//>` : null}
       ${w && cands.length && !writing ? html`<${Button} onClick=${() => setWriting(true)}>Write it myself<//>` : null}
       ${tail}
     </div>
@@ -103,7 +103,7 @@ function KeyRow({ data, it, tail }) {
     <div class="ja-inbox-detail">${ucs.map((u) => titles.get(u) || u).join(", ")}. One rule can decide it for all ${ucs.length}; each use case can still decide otherwise.</div>
     ${store.state.writable && !deciding ? html`<div class="ja-inbox-actions">
       <${Button} onClick=${() => setDeciding(true)} aria-expanded="false">Decide for all…<//>
-      <a class="ja-btn ja-btn-plain" href=${href("coverage", null, null, { q: `decision:open candidate:${k}`, by: "key" })}>Open each</a>
+      <a class="ja-btn ja-btn-plain" href=${href("coverage", null, null, { q: `decision:open question:${k}`, by: "key" })}>Open each</a>
       ${tail}
     </div>` : null}
     ${deciding ? html`<div class="ja-inbox-form"><${RuleForm} label="Decide for all" decides=${k} useCases=${ucs} onDone=${() => setDeciding(false)} /></div>` : null}`;
@@ -119,7 +119,7 @@ function RequestRow({ data, it, tail }) {
   const answerIt = () => text.trim() && run(() => store.request("answer", { id, text: text.trim() }), "Answer sent").then((ok) => ok && setMode(null));
   const decideIt = async (reason) => {
     const list = (it.keys || []).map((k) => ({ useCase: it.useCase, key: k, decision: "not-applicable", reason }));
-    if (await run(() => store.decideMany(list), `Decided ${plural(list.length, "branch", "branches")}: not applicable`)) setMode(null);
+    if (await run(() => store.decideMany(list), `Decided ${plural(list.length, "question")}: not applicable`)) setMode(null);
   };
   return html`
     ${it.status === "question" && r.text ? html`<div class="ja-inbox-detail">About: ${r.text}</div>` : null}
@@ -272,7 +272,7 @@ export function Inbox({ route }) {
     </div>
     ${list.length
       ? html`<ul class="ja-inbox-list">${list.map((it) => html`<${Row} key=${it.key} data=${data} it=${it} aside=${filter === "later"} />`)}</ul>`
-      : html`<${Empty} title=${filter === "later" ? "Nothing set aside" : "Nothing needs you"}>${filter === "later" ? "Items you set aside with Later wait here." : "Claude's drafts, questions and the model's open branches arrive here."}<//>`}
+      : html`<${Empty} title=${filter === "later" ? "Nothing set aside" : "Nothing needs you"}>${filter === "later" ? "Items you set aside with Later wait here." : "Claude's drafts and questions, and the model's open questions, arrive here."}<//>`}
     ${store.state.writable ? html`<div class="ja-inbox-ask"><h2 class="ja-h2">Ask Claude</h2>
       <${AskClaude} kind="ask" scope=${{}} label="Ask Claude about this product" placeholder="Why is something open? What is missing?" /></div>` : null}
   </section>`;

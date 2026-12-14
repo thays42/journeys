@@ -40,7 +40,7 @@ export function ucSurfaces(uc) {
 
 /**
  * Map<key, { key, kind, anchor, question, ...facts }>, made once per use case at its first anchor.
- * Screen questions are asked once per screen (questions.js) unless perUseCaseScreens is set.
+ * Screen questions are asked once per screen (questions.js).
  *
  * Object questions come in two families, with two key shapes:
  * - a move: "while it is <from>, it may become <to>" (other way out, while held): object:<type>:<from>><to>
@@ -48,7 +48,7 @@ export function ucSurfaces(uc) {
  *   not yet, already there, a bound screen state): object:<type>:<state>
  * Object questions also carry facts for the question card: gen, type, from, to, causes.
  */
-export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
+export function candidates(model, uc) {
   const cands = new Map();
   const add = (key, kind, anchor, question, facts) => { if (!cands.has(key)) cands.set(key, { key, kind, anchor, question, ...(facts || {}) }); };
   const steps = mainSteps(uc);
@@ -264,7 +264,6 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
         if (k2 === "object" && touchedObjs.has(rest.split(":")[0])) add(v.when, "object", st.id, `${sc} shows ${k}`, { gen: "screen-state", type: rest.split(":")[0], to: rest.split(":")[1], screen: sc, state: k });
         continue;
       }
-      if (perUseCaseScreens) add(`screen:${sc}:${k}`, "screen", st.id, `${sc} shows ${k}`);
     }
   }
   return cands;

@@ -316,7 +316,11 @@ export function UseCasesList({ route }) {
   const mode = by === "goal" && !hasGoals ? "area" : by;
   useEffect(() => { if (route.params.goal && by !== "goal" && hasGoals) setBy("goal"); }, [route.params.goal]);
 
-  const exts = all.reduce((n, r) => n + r.extensions, 0), open = all.reduce((n, r) => n + r.open, 0);
+  const exts = all.reduce((n, r) => n + r.extensions, 0);
+  // The same count as the rail's Coverage: the use cases' open questions and the product's (screens, conditions).
+  const dv = data.derived || {};
+  const open = all.reduce((n, r) => n + r.open, 0)
+    + [...Object.values(dv.screenQuestions || {}), ...Object.values(dv.conditionQuestions || {})].filter((v) => v === "open").length;
   const sketches = all.filter((r) => !r.modelled).map((r) => `"${r.title}"`);
   const filtering = Boolean(q.trim());
 
@@ -324,7 +328,7 @@ export function UseCasesList({ route }) {
   return html`<section class="ja-ucs">
     <h1 class="ja-h1">Use cases</h1>
     <p class="ja-lede">${[plural(Object.keys(isObj(p.personas) ? p.personas : {}).length, "persona"), plural(Object.keys(isObj(p.goals) ? p.goals : {}).length, "goal"),
-      plural(all.length, "use case"), plural(exts, "extension"), plural(open, "open branch", "open branches")].join(" · ")}</p>
+      plural(all.length, "use case"), plural(exts, "extension"), plural(open, "open question")].join(" · ")}</p>
     <p class="ja-note">Layers come from what each use case contains. An outlined layer is not modelled yet: it asks nothing and counts as unknown, not as zero.${
       sketches.length ? ` ${sketches.slice(0, 3).join(", ")}${sketches.length > 3 ? ` and ${sketches.length - 3} more` : ""} ${sketches.length === 1 ? "is" : "are"} still a sketch.` : ""}</p>
     <div class="ja-toolbar">

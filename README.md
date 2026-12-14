@@ -25,7 +25,7 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 node cli/journeys.mjs tutorial
 ```
 
-Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through three chapters, about an hour in all:
+Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through three chapters, about 45 minutes in all:
 
 1. **The interface**: the minimum to start a project (the start page, the rail, a use case page, editing, undo, Go to anything).
 2. **The concepts**: you build a todo app from an empty project: steps and responses, extensions, then each layer (screens, people and inputs, objects, conditions and rules) and the open questions it makes the model ask.
@@ -89,7 +89,7 @@ previews draw the app's own views. `validate`, `check` and `coverage` take the s
 ```bash
 node cli/journeys.mjs validate examples/todo    # errors and warnings
 node cli/journeys.mjs check examples/todo       # every preview loads and every tap lands
-node cli/journeys.mjs coverage examples/todo    # open branches and unpredicted extensions
+node cli/journeys.mjs coverage examples/todo    # open questions and unpredicted extensions
 ```
 
 ## Use it in another project
@@ -162,16 +162,42 @@ In short:
   Display labels (1a, 2a.1) are derived from position and never stored.
 - **Screens** have **states** (`"empty": { "label": "No tasks yet", "when": "condition:first-run" }`).
   **Objects** (List, Task) have states and transitions; **conditions** (offline) are facts about the world.
-- From the main scenario the model derives **candidates**: the questions it asks ("the list is archived meanwhile", "Alex never answers", "the push service fails").
-  An extension answers a candidate; otherwise the owner decides it (`not-applicable` with a reason, `elsewhere` with the use case that answers it, or `open`), or a **rule** in `project.json` closes it in many use cases at once.
+- From the main scenario the model derives **open questions** (`candidates` in the files and code): what it asks ("the list is archived meanwhile", "Alex never answers", "the push service fails").
+  An extension answers a question when its `answers` lists the key; otherwise the owner decides it (`not-applicable` with a reason, `elsewhere` with the use case that answers it, or `open`), or a **rule** in `project.json` closes it in many use cases at once.
   What is left is **open**.
 - A model starts light and gets heavier: actions alone are a sketch; screens, people and systems, objects, then conditions and rules each turn on more questions.
+
+### Glossary
+
+One word per idea, used the same way in the explorer, the docs and the skills.
+
+| Word | Means |
+|---|---|
+| Persona | A person the product serves. Has roles. |
+| Actor | Anything else that acts: an outside system, a timer, an agent. |
+| Goal | What a persona wants. Owns use cases. |
+| Use case | One goal's path: trigger, main scenario (steps), outcome. |
+| Step | One action and the product's response, on a surface and screen. |
+| Extension | What else can happen at a step: when, its steps, how it ends. |
+| Scenario | A derived path: the main scenario with one extension swapped in. |
+| Surface | A device or window size (phone, desk). |
+| Screen, screen state | A place a step happens, and how it looks (empty, offline). A state bound with `when` is an object state or condition seen there. |
+| Object, state, transition | A thing the product tracks, the states it moves through, and the moves. A move is caused by a step, a timer, an outside system or another fact. |
+| Condition | A fact about the world or account (offline, plan = free). |
+| Limit | A threshold the product enforces (at most 500 tasks). |
+| Open question | Something the model asks that no extension, decision or rule answers yet. Key: `object:list:archived>deleted`, `input:title@type`. |
+| Decision | The owner's answer to one question: not applicable, elsewhere, or keep it open. |
+| Rule | One sentence that decides a question everywhere it applies. |
+| Layer | How much a use case models: sketch (steps only), screens, people, objects, conditions. Each turns on more questions. |
+| Lens | A page in the rail (Inbox, Coverage, Use cases, …). |
+| Request, draft, reply | What you send Claude, and what comes back: proposed changes you accept or reject, or text. |
+| Preview | An HTML page that draws a screen state; a screen without one shows a placeholder. |
 
 `journeys validate` reports unknown references as errors, and as warnings decisions on keys that are no longer asked, unreached screen states, uncaused transitions and the like.
 
 ## The explorer
 
-The rail has two parts. **Work**: the Inbox (everything that needs the owner: drafts, requests, open branches,
+The rail has three parts. **Work**: the Inbox (everything that needs the owner: drafts, requests, open questions,
 unreviewed values, unreached states, uncaused transitions, comments), Coverage (the open questions, decided alone,
 together, or by a rule) and History (every accepted, rejected or undone draft and edit, with Undo).
 **Model**: Use cases (grouped by persona and goal), Screens (missing first, each screen's states as live tiles),
@@ -179,7 +205,7 @@ Objects (each lifecycle, with uncaused transitions marked) and Conditions. An em
 
 A use case has three tabs: **Definition** (everything in the file, every field editable in place), **Walkthrough**
 (the scenario switch, the step list and the stage that plays each step's beats on its preview) and **Map** (the main
-steps with each extension, open branch and draft as a lane beside the step where it starts).
+steps with each extension, open question and draft as a lane beside the step where it starts).
 Blue dashed always means Claude: drafts, requests, replies and values not yet reviewed. Red dashed means open.
 
 Routes are hash routes, so the built file works from `file://`: `#/inbox`, `#/coverage`, `#/use-cases`,
@@ -411,10 +437,10 @@ Step by step, with a toy app: [docs/tutorial.md](docs/tutorial.md), or interacti
 
 For the product model (`.journeys/project.json` and `.journeys/use-cases/<id>.json`; `journeys init` writes a minimal one), `journeys serve` is where the owner edits and Claude proposes.
 
-- **Start and write by hand.** An empty model opens on **Start your model**: a persona, a goal and a first use case typed as one step per line. **New use case** and **New goal** on the Use cases page add more, and each step in Definition can move up or down, take a step after it, or be deleted. **Add extension** in Definition, and **Write it myself** on an open branch (in the Map, Coverage and the Inbox), write an extension: the step, when, its steps and how it ends. A written extension can change where it starts and how it ends, or be deleted. A step's **details** set who acts, its screen, what is entered and which object states it changes; these are what the model reads to ask its questions. A use case can move to another goal or be deleted; a goal nothing serves and a persona with no goal can be deleted. The rest is edited in its lens: **People** holds personas, their roles and actors; a step's **More details** set its screen state, where it leaves the person, the role it needs, the actors and limits it uses, what others see, and a use case it stands for; an extension's form sets how it runs and its condition; screens, objects, object states, conditions, limits and rules each have a delete control, objects take a **New transition**, and Coverage has a **Rules** tab where a rule's text, what it decides and its scope are changed. Surfaces (Screens), product areas (Use cases), a screen's surface, kind, route and preview, a condition's values, and a step's animation beats are edited the same way. An extension can cover a range of steps, start at any step or inside another extension, and continue in another use case. A removal that something still points to is refused, and the message names what points to it.
+- **Start and write by hand.** An empty model opens on **Start your model**: a persona, a goal and a first use case typed as one step per line. **New use case** and **New goal** on the Use cases page add more, and each step in Definition can move up or down, take a step after it, or be deleted. **Add extension** in Definition, and **Write it myself** on an open question (in the Map, Coverage and the Inbox), write an extension: the step, when, its steps and how it ends. A written extension can change where it starts and how it ends, or be deleted. A step's **details** set who acts, its screen, what is entered and which object states it changes; these are what the model reads to ask its questions. A use case can move to another goal or be deleted; a goal nothing serves and a persona with no goal can be deleted. The rest is edited in its lens: **People** holds personas, their roles and actors; a step's **More details** set its screen state, where it leaves the person, the role it needs, the actors and limits it uses, what others see, and a use case it stands for; an extension's form sets how it runs and its condition; screens, objects, object states, conditions, limits and rules each have a delete control, objects take a **New transition**, and Coverage has a **Rules** tab where a rule's text, what it decides and its scope are changed. Surfaces (Screens), product areas (Use cases), a screen's surface, kind, route and preview, a condition's values, and a step's animation beats are edited the same way. An extension can cover a range of steps, start at any step or inside another extension, and continue in another use case. A removal that something still points to is refused, and the message names what points to it.
 - **Guide and Project.** **Guide** in the rail is a checklist of how a model grows: twelve steps, ticked from the model, each with a link to where it is done. (The guided tutorial is `journeys tutorial`.) **Project** holds the product's name and description, the running app's settings and the fixtures.
 - **Edit directly.** Titles, steps, reasons and decisions save from the explorer, one file per edit. A save whose target changed on disk since the page loaded is refused and shows both values. Every edit goes to History (`.journeys/history.jsonl`) and can be undone there.
-- **Ask Claude.** New use cases, extensions, answers to open branches and anything typed into Ask become requests in `.journeys/requests/`. In a Claude Code session, `/journeys:work` (the `work` skill) works the queue: `journeys queue next --wait --pid $PPID` claims the next request and keeps a heartbeat, so the explorer shows that Claude is listening; if that session closes, the request goes back to the queue.
+- **Ask Claude.** New use cases, extensions, answers to open questions and anything typed into Ask become requests in `.journeys/requests/`. In a Claude Code session, `/journeys:work` (the `work` skill) works the queue: `journeys queue next --wait --pid $PPID` claims the next request and keeps a heartbeat, so the explorer shows that Claude is listening; if that session closes, the request goes back to the queue.
 - **Drafts.** Claude answers with a draft in `.journeys/drafts/<id>/draft.json`: groups of changes addressed by id, each change carrying the value it expects to replace. `journeys draft check <folder>` checks it before `journeys queue done <id> --draft <folder> --pid $PPID` (`done`, `ask` and `fail` take the same `--pid` as `next`, the process that holds the claim). In the explorer, Accept applies it (or only the groups that still apply), Reject records a reason, and Undo reverses an accept. Claude never writes the model directly while working the queue, and nothing commits.
 - **History.** `journeys history` prints what changed, newest first.
 

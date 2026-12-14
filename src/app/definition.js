@@ -350,7 +350,7 @@ export function Definition({ useCase: uc }) {
 
     <${Part} title="Decisions" after=${html`<span class="ja-muted">${decisions.length ? `${decisions.length} answered` : "none"}</span>`}>
       ${decisions.length ? html`<ul class="ja-decisions">${decisions.map(([k, v]) => html`<${Decision} key=${k} data=${data} uc=${uc} file=${file} k=${k} dec=${v} question=${questions.get(k)} />`)}</ul>`
-        : html`<p class="ja-muted">No decision yet. Decide open branches in Coverage.</p>`}
+        : html`<p class="ja-muted">No decision yet. Decide open questions in Coverage.</p>`}
     <//>
 
     ${rest.length ? html`<${Part} title="More in the file">

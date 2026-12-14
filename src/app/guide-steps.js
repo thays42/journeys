@@ -38,7 +38,7 @@ export function guideSteps(data) {
       how: first ? "In Use cases, press New use case." : "On the start page, give it a title and type the steps, then press Create.",
       href: "#/use-cases", go: first ? "Use cases" : "the start page", done: ucs.length > 0 },
     { id: "extension", title: "Write one thing that can go differently",
-      why: "An extension is a branch off a step: an error, a refusal, another choice. This is what a sketch leaves out.",
+      why: "An extension is what else can happen at a step: an error, a refusal, another choice. This is what a sketch leaves out.",
       how: "Under Extensions, press Add extension. Pick the step, say when it happens, type its steps and how it ends.",
       href: def, go: where, done: ucs.some((u) => (u.extensions || []).length > 0) },
     { id: "screen", title: "Put steps on screens",

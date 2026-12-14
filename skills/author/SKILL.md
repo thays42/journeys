@@ -103,7 +103,7 @@ Step rules:
 
 ## Extensions
 
-An extension is a branch: at a step, under a condition, other steps that rejoin, end, or continue in another use case.
+An extension is what else can happen at a step: under a condition, other steps that rejoin, end, or continue in another use case.
 
 ```json
 { "id": "offline", "at": "open", "when": "There is no connection.",
@@ -160,7 +160,7 @@ Follow these rules at each fork.
 | Use case or extension | An extension shares the use case's goal and main actor. Another persona acting for their own goal is its own use case; the extension ends with `continues` into it. |
 | Object state, condition, variant or screen state | **Object state**: the object behaves differently and something causes the change. **Condition**: a fact about the world, device or account, not one object (offline, plan). **Variant**: data the user picks that changes the path. **Screen state**: only how one screen looks; bind it with `when` if it shows one of the others. |
 | A wait | If someone else must act next, make them the actor of the next step (another person with the same persona is `persona#name`). If time decides and something changes, use a `timer` transition. If time decides and nothing changes (a reminder), make the timer the actor of a step with the persona as `viewer`. |
-| A shared moment used by many use cases (a chat turn, a payment) | A sub-function, included. Its branches are asked and answered once, there. |
+| A shared moment used by many use cases (a chat turn, a payment) | A sub-function, included. Its questions are asked and answered once, there. |
 | Which conditions to consider | Once per product, decide each: offline per surface; signed out or session expired; the OS denies a permission; first run with no data; storage or quota full; another device or tab changes the same thing. |
 | Rescheduling, renaming, editing | A transition with `from` equal to `to` when the object matters to the path; otherwise none. |
 | A value the user enters | `inputs` when it can be empty, out of range or malformed. Not a pick from a fixed list. |

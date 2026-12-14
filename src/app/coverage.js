@@ -1,6 +1,6 @@
 // The Coverage lens (spec: "The explorer", "Coverage"; "Coverage numbers"): every question the model asks, open by
 // default, grouped by use case or by question; the four numbers side by side, never a ratio; rows selected and decided
-// together, or turned into a rule with a preview of its reach; Reopen on decided rows; keywords uc:, candidate:, kind:,
+// together, or turned into a rule with a preview of its reach; Reopen on decided rows; keywords uc:, question:, kind:,
 // layer:, decision:, by:, reviewed:; a second tab lists the Unpredicted extensions.
 import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
@@ -94,7 +94,8 @@ const KEYWORDS = ["uc", "candidate", "kind", "layer", "decision", "by", "reviewe
 const wild = (pattern, s) => ruleMatches({ decides: pattern }, s);
 const HIT = {
   uc: (r, v) => r.uc === v,
-  candidate: (r, v) => wild(v, r.key),
+  question: (r, v) => wild(v, r.key),
+  candidate: (r, v) => wild(v, r.key), // the old name of question:
   kind: (r, v) => r.kind === v,
   layer: (r, v) => r.layer === v,
   decision: (r, v) => (v === "draft" ? !!r.draft : r.status === v),
@@ -399,14 +400,14 @@ export function Coverage({ route }) {
     : tab === "unpredicted" ? html`<div role="tabpanel" aria-labelledby="ja-cov-tab-u"><${Unpredicted} data=${data} /></div>` : html`<div role="tabpanel" aria-labelledby="ja-cov-tab-q">
       <div class="ja-toolbar">
         <label class="ja-filter"><${Search} />
-          <input aria-label="Filter questions" placeholder="Words or keywords: uc:, candidate:, kind:, layer:, decision:, by:, reviewed:" value=${q}
+          <input aria-label="Filter questions" placeholder="Words or keywords: uc:, question:, kind:, layer:, decision:, by:, reviewed:" value=${q}
             onInput=${(e) => setQ(e.currentTarget.value)} />
         </label>
         <div role="group" aria-label="Group by" class="ja-seg">
           ${[["uc", "By use case"], ["key", "By question"]].map(([b, name]) => html`<button key=${b} type="button" class=${`ja-seg-btn${by === b ? " is-on" : ""}`} aria-pressed=${by === b} onClick=${() => choose(b)}>${name}</button>`)}
         </div>
       </div>
-      ${f.unknown.length ? html`<p class="ja-warn">Not a keyword here: ${f.unknown.join(", ")}. Try uc:, candidate:, kind:, layer:, decision:, by:, reviewed:.</p>` : null}
+      ${f.unknown.length ? html`<p class="ja-warn">Not a keyword here: ${f.unknown.join(", ")}. Try uc:, question:, kind:, layer:, decision:, by:, reviewed:.</p>` : null}
       ${kinds.length ? html`<div class="ja-row ja-wrap ja-cov-kinds"><span class="ja-cap">Kind</span>
         <div role="group" aria-label="Kind" class="ja-row ja-wrap">${kinds.map(([k, n]) => html`<button key=${k} type="button" class=${`ja-btn ja-btn-plain ja-cov-kindbtn${kindOn.has(k) ? " is-on" : ""}`}
           aria-pressed=${kindOn.has(k)} onClick=${() => setQ(toggleKind(q, k))}>${kindWord(k)} ${n}</button>`)}</div></div>` : null}

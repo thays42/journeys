@@ -83,7 +83,7 @@ export function RuleForm({ label, decides, useCases = null, choice = false, plac
     try {
       const r = await saveRule(store, data, rule);
       if (r.ok) {
-        showToast({ text: `Saved rule · closes ${plural(reach.closes.length, "branch", "branches")}`, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null });
+        showToast({ text: `Saved rule · closes ${plural(reach.closes.length, "question")}`, undo: r.history && r.history.id ? () => store.undo(r.history.id) : null });
         onDone && onDone(r);
       } else setError(r.error || (r.refused || []).join("; ") || "Not saved");
     } catch (e) { setError(e.message); } finally { setBusy(false); }
@@ -104,7 +104,7 @@ export function RuleForm({ label, decides, useCases = null, choice = false, plac
         : html`<span>${only && useCases ? useCases.map((u) => titles.get(u) || u).join(", ") : "every use case"}</span>`}
     </p>
     <p class="ja-rule-reach">${reach.closes.length
-      ? html`Would close <strong>${plural(reach.closes.length, "branch", "branches")} in ${plural(ucCount, "use case")}</strong>${product ? " and the product" : ""}.`
+      ? html`Would close <strong>${plural(reach.closes.length, "question")} in ${plural(ucCount, "use case")}</strong>${product ? " and the product" : ""}.`
       : "Would close nothing: an extension, a decision or another rule already answers each of these."}
       ${" "}Each use case can still decide otherwise.</p>
     ${error ? html`<p class="ja-error" role="alert">${error}</p>` : null}

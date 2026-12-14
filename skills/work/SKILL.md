@@ -6,7 +6,7 @@ argument-hint: "[--once]"
 
 # Work the request queue
 
-The owner asks for changes from the explorer (`journeys serve`): a new use case, an extension, answers to open branches, a fix, anything typed into Ask. Each ask is a request file in `.journeys/requests/`. This skill is the worker: it claims one request at a time, answers it with a **draft** (proposed changes the owner accepts or rejects) or a **reply** (text), and marks it done.
+The owner asks for changes from the explorer (`journeys serve`): a new use case, an extension, answers to open questions, a fix, anything typed into Ask. Each ask is a request file in `.journeys/requests/`. This skill is the worker: it claims one request at a time, answers it with a **draft** (proposed changes the owner accepts or rejects) or a **reply** (text), and marks it done.
 
 CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs"` (called `journeys` below). Run it from the project folder (the one that holds `.journeys/`), or pass `--dir PATH`.
 

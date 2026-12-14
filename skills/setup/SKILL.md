@@ -6,7 +6,7 @@ argument-hint: "[project name]"
 
 # Set up Journeys in a project
 
-Journeys models a product as use cases. A use case has a goal, a main scenario (ordered steps) and extensions (branches at a step). The explorer shows each use case as a definition, a map and a walkthrough on real screens, and lists the open questions.
+Journeys models a product as use cases. A use case has a goal, a main scenario (ordered steps) and extensions (what else can happen at a step). The explorer shows each use case as a definition, a map and a walkthrough on real screens, and lists the open questions.
 
 CLI: `node "${CLAUDE_PLUGIN_ROOT}/cli/journeys.mjs" <command>` (Node 18+). Below, `journeys` means that command.
 

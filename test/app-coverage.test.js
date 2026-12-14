@@ -93,7 +93,7 @@ test("Make a rule previews what it closes, and the count matches derive after sa
     const form = t.page.getByRole("group", { name: "New rule from the selection" });
     await form.getByRole("textbox", { name: "Rule text" }).fill("When the city is down, the session starts and is reported later.");
     assert.match(await form.innerText(), /external:city@\*/);
-    const said = /Would close (\d+) branch(?:es)? in (\d+) use cases?/.exec(await form.innerText());
+    const said = /Would close (\d+) questions? in (\d+) use cases?/.exec(await form.innerText());
     assert.ok(said, "the preview says what it closes");
     const before = openCount((await product(t)).derived);
     await form.getByRole("button", { name: "Save rule" }).click();

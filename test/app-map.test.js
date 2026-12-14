@@ -56,7 +56,7 @@ test("past three lanes at one step the group starts collapsed and expands", { sk
   const t = await startApp(browser);
   try {
     await t.page.goto(t.url + "#/uc/uc-pay-01/map");
-    const group = t.page.getByRole("group", { name: "Branches at step 2" });
+    const group = t.page.getByRole("group", { name: "At step 2" });
     await group.waitFor();
     const slowSteps = lane(t.page, "slow").locator(".ja-lane-steps");
     // Six lanes at step 2 (three extensions, three open branches): collapsed, headers only.
@@ -153,14 +153,14 @@ test("a draft lane sits at its step in blue with Accept, Revise and Reject; an o
     await d.waitFor();
     assert.equal(await row(t.page, "charge").locator('[data-ext="draft:d-wallet:wallet-expired"]').count(), 1);
     assert.match(await d.innerText(), /Claude's draft[\s\S]*The wallet has expired/);
-    await t.page.getByRole("group", { name: "Branches at step 2" }).getByRole("button", { name: /Expand all/ }).click();
+    await t.page.getByRole("group", { name: "At step 2" }).getByRole("button", { name: /Expand all/ }).click();
     const box = d.getByRole("group", { name: "Claude's draft" });
     for (const name of ["Accept…", "Revise", "Reject"]) assert.equal(await box.getByRole("button", { name }).count(), 1, name);
     assert.match(await d.getByRole("link", { name: /Play draft/ }).getAttribute("href"), /walkthrough\?s=draft/);
 
     // An open branch: Draft an extension sends a request scoped to the step and the key.
     const open = row(t.page, "review").locator('[data-open="backout@review"]');
-    await t.page.getByRole("group", { name: "Branches at step 1" }).getByRole("button", { name: /Expand all/ }).click();
+    await t.page.getByRole("group", { name: "At step 1" }).getByRole("button", { name: /Expand all/ }).click();
     await open.getByRole("button", { name: "Draft an extension" }).click();
     await t.page.getByText("Sent to Claude").waitFor();
     const { readdir } = await import("node:fs/promises");
