@@ -1,6 +1,7 @@
 // `journeys tutorial`: the explorer on a sandbox copy of a model, with the coach panel and the scripted Claude.
-// The sandbox is <work>/project/.journeys. Each chapter starts from a fixture: "empty" (a new project), "concepts"
-// (where chapter 1 ends) or "todo" (the full todo example). Resetting swaps the sandbox and the explorer reconnects.
+// The sandbox is <work>/project/.journeys. Each chapter starts from a fixture: "empty" (a new project with a Phone
+// surface), "concepts" (where chapter 1 ends), "claude" (where chapter 2 ends) or "todo" (the full todo example). The
+// two in between are folders under src/product/tutorial-fixtures/, saved from a play-through of the tutorial. Resetting swaps the sandbox and the explorer reconnects.
 import { cp, mkdir, readFile, rm, writeFile, readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,8 @@ import { SCHEMA_URLS } from "./index.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const TODO = resolve(ROOT, "examples/todo");
-export const FIXTURES = ["empty", "concepts", "todo"];
+export const FIXTURES = ["empty", "concepts", "claude", "todo"];
+const SAVED = resolve(ROOT, "src/product/tutorial-fixtures");
 const NAME = "Todo";
 const DESCRIPTION = "A todo app for two people who share lists. Built step by step in the Journeys tutorial.";
 
@@ -31,23 +33,11 @@ const TODO_REQUESTS = [
     reply: "It is a sketch: steps and one extension, but no screens, objects or roles yet, so the model has nothing to ask. Give its steps screens and objects and the questions start.", requeues: 0 },
 ];
 
-/** Where chapter 1 ends: the persona, the goal and a first use case with a trigger, made on the start page. */
-export const CONCEPTS = {
-  project: {
-    $schema: SCHEMA_URLS.project,
-    project: { name: NAME, description: DESCRIPTION },
-    personas: { sam: { label: "Sam" } },
-    goals: { "stay-on-top": { title: "Stay on top of what I've promised people", personas: ["sam"] } },
-  },
-  useCase: {
-    id: "uc-stay-01", title: "Capture a task", goal: "stay-on-top",
-    steps: [
-      { action: "Tap + and type the task.", id: "s1" },
-      { action: "Tap Save.", id: "s2" },
-    ],
-    trigger: "Someone asks Sam for something in a meeting.",
-    outcome: "The task is on today's list.",
-  },
+/** A new project: a name, a description and the surface the tutorial's screens are drawn for. */
+export const EMPTY = {
+  $schema: SCHEMA_URLS.project,
+  project: { name: NAME, description: DESCRIPTION },
+  surfaces: { phone: { label: "Phone", viewport: { width: 390, height: 844 } } },
 };
 
 /** Fill dir (a project folder) with a fixture. */
@@ -62,11 +52,10 @@ export async function writeFixture(dir, fixture) {
     for (const f of ["project.json", "use-cases", "drafts", "notes", "review"]) if (await exists(join(src, f))) await cp(join(src, f), join(j, f), { recursive: true });
     await mkdir(join(j, "requests"), { recursive: true });
     for (const r of TODO_REQUESTS) await writeFile(join(j, "requests", `${r.id}.json`), toText(r));
-  } else if (fixture === "concepts") {
-    await writeFile(join(j, "project.json"), toText(CONCEPTS.project));
-    await writeFile(join(j, "use-cases", `${CONCEPTS.useCase.id}.json`), toText(CONCEPTS.useCase));
+  } else if (fixture === "concepts" || fixture === "claude") {
+    await cp(join(SAVED, fixture), j, { recursive: true });
   } else {
-    await writeFile(join(j, "project.json"), toText({ $schema: SCHEMA_URLS.project, project: { name: NAME, description: DESCRIPTION } }));
+    await writeFile(join(j, "project.json"), toText(EMPTY));
   }
   await ensureIgnore(j);
 }

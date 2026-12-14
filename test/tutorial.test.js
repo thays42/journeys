@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 import { respond, startTutor, SCRIPTED } from "../src/product/tutor-claude.js";
-import { createTutorialServer, writeFixture, FIXTURES, CONCEPTS } from "../src/product/tutorial.js";
+import { createTutorialServer, writeFixture, FIXTURES } from "../src/product/tutorial.js";
 import { loadProduct, derive } from "../src/product/index.js";
 import { readFiles } from "../src/product/workspace.js";
 import { listRequests, createRequest } from "../src/product/queue.js";
@@ -100,7 +100,7 @@ test("startTutor works the queue like a Claude session: heartbeat, claim, draft,
   } finally { t.stop(); await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
 });
 
-test("fixtures: each one loads and validates; concepts is where chapter 1 ends", async () => {
+test("fixtures: each one loads and validates; concepts and claude are where chapters 1 and 2 end", async () => {
   for (const f of FIXTURES) {
     const root = await tmp();
     try {
@@ -109,14 +109,13 @@ test("fixtures: each one loads and validates; concepts is where chapter 1 ends",
       const v = validateProduct(project, useCases);
       assert.equal(v.errors.length, 0, `${f}: ${v.errors.join("; ")}`);
       const names = await readdir(join(root, ".journeys", "use-cases"));
-      assert.equal(names.length, { empty: 0, concepts: 1, todo: 17 }[f], f);
+      assert.equal(names.length, { empty: 0, concepts: 1, claude: 2, todo: 17 }[f], f);
       if (f === "todo") {
         assert.deepEqual((await readdir(join(root, ".journeys", "requests"))).sort(), ["rq-20261210-0001.json", "rq-20261210-0002.json", "rq-20261210-0003.json"]);
         assert.ok((await readdir(join(root, "screens"))).includes("app.html"), "the previews come along");
       }
     } finally { await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
   }
-  assert.equal(CONCEPTS.useCase.goal, Object.keys(CONCEPTS.project.goals)[0]);
 });
 
 test("tutorial server: page settings, progress saved, reset to a fixture, writes only from the page", async () => {
@@ -171,9 +170,19 @@ test("script: ids are unique, every step can be shown, quizzes have their answer
       assert.ok(s.title && s.text, s.id);
       if (s.kind === "do" || s.kind === "exercise") assert.equal(typeof s.check, "function", s.id);
       if (Array.isArray(s.choices) && typeof s.answer === "number") assert.ok(s.answer >= 0 && s.answer < s.choices.length, s.id);
-      if (s.choices) assert.ok(s.explain, s.id);
+      if (s.choices) assert.ok(s.kind === "predict" ? s.reveal : s.explain, s.id);
+      // A wrong quiz answer teaches: each one has its own line.
+      if (s.choices && s.kind !== "predict" && Array.isArray(s.choices)) for (let i = 0; i < s.choices.length; i++) if (i !== s.answer) assert.ok(s.wrong && s.wrong[i], `${s.id}: answer ${i} needs its own feedback`);
+      // A read step is short: at most three sentences.
+      if (!s.kind && !s.check && !s.choices && typeof s.text === "string") assert.ok((s.text.replace(/`[^`]*`/g, "x").match(/[.!?](\s|$)/g) || []).length <= 3, `${s.id}: a read step of more than three sentences`);
     }
+    // Each chapter makes the learner predict before a reveal (except the last, where the final task stands alone) and checks understanding.
+    assert.ok(c.steps.some((s) => s.kind === "predict"), `${c.id}: a prediction`);
+    assert.ok(c.steps.some((s) => s.choices && s.kind !== "predict"), `${c.id}: a quiz`);
   }
+  // The help fades: the last chapter ends on a task with no outline and no values.
+  const final = CHAPTERS[CHAPTERS.length - 1].steps.find((s) => s.id === "c-final");
+  assert.ok(final && final.kind === "exercise" && !final.target && !final.values && !final.hint);
 });
 
 test("script: each chapter is ready on its own fixture, and the computed quizzes answer on the todo example", async () => {
@@ -184,12 +193,10 @@ test("script: each chapter is ready on its own fixture, and the computed quizzes
   };
   for (const c of CHAPTERS) assert.equal(Boolean(c.ready(await ctxFor(c.fixture))), true, c.id);
   const todo = await ctxFor("todo");
-  const most = CHAPTERS[2].steps.find((s) => s.id === "q-most");
-  const choices = most.choices(todo);
-  assert.equal(choices.length, 4);
-  assert.ok(most.answer(todo) >= 0);
-  // A "do" step does not pass before it is done.
-  assert.equal(passes(CHAPTERS[2].steps.find((s) => s.id === "w-na"), todo), false);
+  // A "do" step does not pass before it is done, and the final task is open on the example.
+  const last = CHAPTERS[CHAPTERS.length - 1].steps;
+  assert.equal(passes(last.find((s) => s.id === "w-rule"), todo), false);
+  assert.equal(passes(last.find((s) => s.id === "c-final"), todo), false);
 });
 
 test("engine: moving between steps and chapters", () => {

@@ -80,7 +80,12 @@ function generic(c, model) {
     case "object": case "after": case "race": case "reverse": {
       const [type, st] = tail.split(":");
       const o = label(p.objects, type);
-      return { id: `${slug(type)}-${slug(st)}`, when: `${cap(c.question || `${o} is ${st}`)}.`,
+      const t = o.toLowerCase();
+      // Object questions carry their facts: say the situation in words, not the question's shorthand.
+      const WHEN = { "already-there": `The ${t} is already ${c.to}.`, "there-is-none": `There is no ${t} yet.`, "already-exists": `There already is a ${t}.`,
+        "already-moved": `The ${t} is already ${c.to}, not ${c.from}.`, "not-yet": `The ${t} is still ${c.to}, not ${c.from}.`,
+        "while-held": `While this goes on, the ${t} becomes ${c.to}.`, "other-way-out": `The ${t} goes to ${c.to} instead.` };
+      return { id: `${slug(type)}-${slug(st)}`, when: WHEN[c.gen] || `${cap(c.question || `${o} is ${st}`)}.`,
         steps: [{ action: "Carry on.", response: `The app says the ${o.toLowerCase()} is ${String(st).replace(">", " to ")} now and shows it as it is.` }],
         end: { outcome: "success", text: "Nobody is surprised." } };
     }
@@ -160,7 +165,9 @@ export function respond(request, model) {
         steps: body.steps.map((s, i) => ({ id: `${id}-${i + 1}`, ...s })),
         end: body.end,
       };
-      groups.push({ label: `Extension ${id}`, ops: [{ op: "add", file: fileOf(ucId), path: "/extensions/-", refs: [`#/steps/@${esc(ext.at)}`], value: ext }] });
+      // A use case without extensions gets the list, not an item of it.
+      const has = Array.isArray(uc.extensions);
+      groups.push({ label: `Extension ${id}`, ops: [{ op: "add", file: fileOf(ucId), path: has ? "/extensions/-" : "/extensions", refs: [`#/steps/@${esc(ext.at)}`], value: has ? ext : [ext] }] });
       keys.push(`${ucId}:${key}`);
     }
     const first = groups[0].ops[0].value;

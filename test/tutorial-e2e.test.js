@@ -1,4 +1,4 @@
-// The whole tutorial in a browser: every step of the three chapters, from an empty project to the full todo example,
+// The whole tutorial in a browser: every step of the four chapters, from an empty project to the full todo example,
 // with the scripted Claude. Each do step is checked to start with Next off, then done with "Do this step for me",
 // which works the explorer the way a learner does (the same clicks and typing). Quizzes try each answer until the
 // coach says it is right. It fails when a change to the explorer breaks a step, so the tutorial cannot drift from
@@ -103,7 +103,7 @@ test("the tutorial plays from the first step to the last, and each step from its
 test("a step locks the rest of the explorer and waits for the exact text", { skip, timeout: 60_000 }, async () => {
   const { p, coach, errs, close, next, title } = await open();
   try {
-    for (const want of ["An empty project starts here", "Say who and what"]) {
+    for (const want of ["Say who and what"]) {
       await next.click();
       await p.waitForFunction((w) => document.querySelector(".ja-coach-h")?.textContent === w, want, { timeout: 10_000 });
     }
@@ -144,19 +144,20 @@ test("Back shows the previous step done, Reset its start, and the menu fills in 
   const hash = () => p.evaluate(() => location.hash);
   try {
     await coach.locator(".ja-coach-chapter").click();
-    await coach.getByRole("button", { name: "Edit and undo" }).first().click();
+    await coach.getByRole("button", { name: "Let the model ask" }).first().click();
     await settle();
-    assert.equal(await title(), "Open History", "the jump replays the steps before it");
-    assert.equal(await next.isEnabled(), false);
+    assert.equal(await title(), "Predict: an empty list", "the jump replays the steps before it");
+    assert.equal(await next.isEnabled(), false, "a prediction waits for an answer");
+    const resp = () => p.locator("main").getByText("The add sheet slides up with the keyboard.").count();
     await coach.getByRole("button", { name: "Back" }).click();
     await settle();
-    assert.equal(await title(), "Open Use cases");
-    assert.equal(await hash(), "#/use-cases", "Back opens the previous step's end state");
+    assert.equal(await title(), "What the app does back");
+    assert.equal(await resp(), 1, "Back opens the previous step's end state");
     assert.equal(await next.isEnabled(), true);
     await coach.getByRole("button", { name: "Reset this step" }).click();
     await settle();
-    assert.equal(await title(), "Open Use cases");
-    assert.notEqual(await hash(), "#/use-cases", "Reset goes back to the step's start");
+    assert.equal(await title(), "What the app does back");
+    assert.equal(await resp(), 0, "Reset goes back to the step's start");
     assert.equal(await next.isEnabled(), false);
     await coach.getByRole("button", { name: "Do this step for me" }).click();
     await settle();

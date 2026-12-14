@@ -94,6 +94,14 @@ function Spotlight({ target, on }) {
 function Quiz({ step, ctx, picked, onPick }) {
   const choices = valueOf(step.choices, ctx) || [];
   const answer = valueOf(step.answer, ctx);
+  // A prediction: any answer goes on; the steps after it show what happens.
+  if (step.kind === "predict") return html`<div class="ja-quiz">
+    <div class="ja-quiz-choices" role="group" aria-label="Answers">
+      ${choices.map((c, i) => html`<button type="button" key=${i} class=${`ja-quiz-choice${i === picked ? " is-picked" : ""}`}
+        disabled=${picked != null} aria-pressed=${i === picked} onClick=${() => onPick(i)}>${inline(String(c))}</button>`)}
+    </div>
+    ${picked == null ? null : html`<div class="ja-coach-after" role="status"><strong>Noted.</strong> ${inline(String(valueOf(step.reveal, ctx) || "The next steps show what happens."))}</div>`}
+  </div>`;
   const right = picked === answer;
   return html`<div class="ja-quiz">
     <div class="ja-quiz-choices" role="group" aria-label="Answers">
@@ -111,7 +119,7 @@ function Quiz({ step, ctx, picked, onPick }) {
 
 // ---- the panel
 
-const KIND_LABEL = { read: "", do: "Your turn", quiz: "Check yourself", exercise: "Exercise" };
+const KIND_LABEL = { read: "", do: "Your turn", quiz: "Check yourself", exercise: "Exercise", predict: "Predict" };
 
 export function Coach({ api }) {
   const store = useStore();
@@ -123,6 +131,7 @@ export function Coach({ api }) {
   const [picks, setPicks] = useState({});           // quiz picks by step id
   const pickRef = useRef({}); pickRef.current = picks;
   const [hint, setHint] = useState(0);              // hints shown for this step
+  const [showValues, setShowValues] = useState(false); // an exercise's exact values, shown on request
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [blocked, setBlocked] = useState(0);        // when a click outside the step was stopped
@@ -150,6 +159,7 @@ export function Coach({ api }) {
 
   const { c, s, ch, st } = locate(CHAPTERS, (place || {}).chapter || 0, (place || {}).step || 0);
   const key = `${c}:${s}`;
+  useEffect(() => setShowValues(false), [key]);
   if (start.current.key !== key && data) start.current = { key, data, hash: location.hash };
   const ctx = makeCtx({ data, start: start.current.data, picks });
   // Until the model has loaded, nothing says the chapter's starting point is missing.
@@ -158,7 +168,7 @@ export function Coach({ api }) {
   const kind = st.kind || (st.check ? "do" : st.choices ? "quiz" : "read");
   const acts = kind === "do" || kind === "exercise";
   const quizRight = kind === "quiz" && picks[st.id] != null && picks[st.id] === valueOf(st.answer, ctx);
-  const ok = kind === "read" ? true : kind === "quiz" ? quizRight : passes(st, ctx);
+  const ok = kind === "read" ? true : kind === "quiz" ? quizRight : kind === "predict" ? picks[st.id] != null : passes(st, ctx);
 
   // The lock: only what this step uses can be clicked or typed in. Hidden coach: no lock, explore freely.
   const allow = !open || !place || !data ? null : !ready || menu || (acts && ok) ? [] : [].concat(valueOf(st.allow, ctx) || (acts ? [valueOf(st.target, ctx)] : [])).filter(Boolean);
@@ -382,13 +392,17 @@ export function Coach({ api }) {
         <button type="button" class="ja-btn ja-btn-primary" disabled=${!!busy} onClick=${() => loadFixture(ch.fixture)}>${busy || ch.readyButton || "Load the starting point"}</button>
       </div>` : null}
       <div class="ja-coach-text"><${Text} text=${valueOf(st.text, ctx)} /></div>
-      ${kind === "quiz" && ready ? html`<${Quiz} step=${st} ctx=${ctx} picked=${picks[st.id]} onPick=${(i) => setPicks({ ...picks, [st.id]: i })} />` : null}
+      ${(kind === "quiz" || kind === "predict") && ready ? html`<${Quiz} step=${st} ctx=${ctx} picked=${picks[st.id]} onPick=${(i) => setPicks({ ...picks, [st.id]: i })} />` : null}
       ${acts && ready ? html`<div class=${`ja-coach-task${ok ? " is-ok" : ""}${recent && !ok ? " is-nudged" : ""}`} role="status">
         <span class="ja-coach-mark" aria-hidden="true">${ok ? "✓" : "○"}</span>
         <span>${ok ? `${valueOf(st.success, ctx) || "Done."} Press Next to go on.` : valueOf(st.waiting, ctx) || "Do this in the explorer. Next unlocks when it is done."}</span>
       </div>` : null}
-      ${recent && !ok && ready ? html`<p class="ja-coach-small ja-muted">That is not part of this step. Follow the panel, or press <strong>Hide</strong> to use the explorer freely.</p>` : null}
+      ${recent && !ok && ready ? html`<p class="ja-coach-small ja-muted">Not now: this step is about <strong>${valueOf(st.title, ctx)}</strong>. Follow the panel, or press <strong>Hide</strong> to use the explorer freely.</p>` : null}
       ${acts && ok && st.after ? html`<div class="ja-coach-after"><${Text} text=${valueOf(st.after, ctx)} /></div>` : null}
+      ${!ok && st.values && ready ? html`<div class="ja-coach-hints">
+        ${showValues ? html`<div class="ja-coach-hint"><span class="ja-cap">The values</span><${Text} text=${valueOf(st.values, ctx)} /></div>`
+          : html`<button type="button" class="ja-btn ja-btn-quiet" onClick=${() => setShowValues(true)}>Show the values</button>`}
+      </div>` : null}
       ${!ok && hints.length && ready ? html`<div class="ja-coach-hints">
         ${hints.slice(0, hint).map((h, i) => html`<div class="ja-coach-hint" key=${i}><span class="ja-cap">Hint ${i + 1}</span><${Text} text=${h} /></div>`)}
         ${hint < hints.length ? html`<button type="button" class="ja-btn ja-btn-quiet" onClick=${() => setHint(hint + 1)}>${hint ? "Another hint" : "Show a hint"}</button>` : null}

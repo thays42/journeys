@@ -25,13 +25,14 @@ Zero dependencies. Node 18+ for the CLI; any modern browser for the app.
 node cli/journeys.mjs tutorial
 ```
 
-Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through three chapters, about 45 minutes in all:
+Open http://127.0.0.1:4321/. A coach panel on the right of the explorer walks you through one job, planning a small todo app, in four chapters (60 steps, about 45 minutes):
 
-1. **The interface**: the minimum to start a project (the start page, the rail, a use case page, editing, undo, Go to anything).
-2. **The concepts**: you build a todo app from an empty project: steps and responses, extensions, then each layer (screens, people and inputs, objects, conditions and rules) and the open questions it makes the model ask.
-3. **The workflows**: on the full todo example, how Journeys works: deciding at scale with Coverage and rules, and working with Claude through the Inbox (replies, questions, drafts, accept, reject, undo).
+1. **Sketch it**: sketch the first use case, give one screen an empty state, and answer the first question the model asks (in about 5 minutes).
+2. **Grow the model**: add inputs, objects and conditions; each one makes the model ask, and you answer with an extension, Not applicable, Elsewhere or a rule.
+3. **Work with Claude**: on your own model, ask for drafts, accept one, reject one with a reason, and undo it.
+4. **At scale**: on the full todo example, read a use case before deciding, close a question in many use cases with one rule, and finish with a task you do without help.
 
-Steps marked *Your turn* finish by themselves when you do them in the explorer; quizzes and exercises check what you learned.
+Steps marked *Your turn* finish when you do them in the explorer. *Predict* steps ask what will happen before you see it; quizzes check what you learned; exercises give the goal, with the exact values one click away.
 Claude is scripted in the tutorial: requests get canned drafts, replies and questions, so you need no Claude Code session and no network.
 Everything happens in a sandbox (in the system's temp folder; `--dir` picks another). Stop and start again to go on where you were; `--fresh` starts over.
 

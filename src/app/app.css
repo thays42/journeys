@@ -709,6 +709,8 @@ html.has-coach .ja-toasts { left: calc((100% - var(--ja-coach-w)) / 2); }
   color: inherit; font: inherit; cursor: pointer; }
 .ja-quiz-choice:hover:not(:disabled) { background: var(--je-selected); }
 .ja-quiz-choice.is-right { border: 2px solid var(--je-ok); background: var(--je-ok-bg); color: var(--je-ok); font-weight: 600; }
+.ja-quiz-choice.is-picked { border: 2px solid var(--je-accent); font-weight: 600; }
+.ja-quiz-choice:disabled:not(.is-picked):not(.is-right) { opacity: .6; }
 .ja-quiz-choice.is-wrong { border: 2px solid var(--je-open); background: var(--je-open-bg); color: var(--je-open); }
 .ja-quiz-choice:disabled { cursor: default; }
 .ja-coach-good, .ja-coach-bad { padding: 10px 12px; border-radius: var(--je-radius); }

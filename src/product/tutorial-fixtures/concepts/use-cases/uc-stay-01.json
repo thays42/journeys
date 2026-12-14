@@ -1,0 +1,35 @@
+{
+  "id": "uc-stay-01",
+  "title": "Capture a task",
+  "goal": "stay-on-top",
+  "steps": [
+    {
+      "action": "Tap + and type the task.",
+      "id": "s1",
+      "response": "The add sheet slides up with the keyboard.",
+      "screen": "Today"
+    },
+    {
+      "action": "Tap Save.",
+      "id": "s2"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "there-are-no",
+      "at": "s1",
+      "when": "There are no tasks yet.",
+      "steps": [
+        {
+          "action": "Look at the empty list and tap +.",
+          "id": "there-are-no.1",
+          "screen": "Today",
+          "screenState": "no-tasks-yet"
+        }
+      ],
+      "end": {
+        "rejoin": "next"
+      }
+    }
+  ]
+}
