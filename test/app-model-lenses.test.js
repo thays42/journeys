@@ -22,14 +22,14 @@ const withProject = (f) => async (root, dir) => {
   await writeFile(join(dir, "project.json"), JSON.stringify(p, null, 1));
 };
 
-test("Screens: missing first with reached counts; an unreached state shows Unreached and Mark as mode writes ask: false", { skip }, async () => {
+test("Screens: unreached first with reached counts; an unreached state shows Unreached and Mark as mode writes ask: false", { skip }, async () => {
   const t = await startApp(browser, { setup: withProject((p) => { p.screens.Session.states.paused = { label: "Paused by the city" }; }) });
   try {
     await t.page.goto(t.url + "#/screens");
     await t.page.getByRole("heading", { name: "Screens", level: 1 }).waitFor();
     const row = t.page.locator('tr[data-screen="Session"]');
-    assert.match(await row.innerText(), /Missing[\s\S]*5 of 6 reached[\s\S]*1 unreached/);
-    // External screens are never missing; the missing ones come first.
+    assert.match(await row.innerText(), /5 of 6 reached[\s\S]*1 unreached/);
+    // Screens with an unreached state come first.
     const names = await t.page.locator("tr[data-screen]").evaluateAll((rs) => rs.map((r) => r.dataset.screen));
     assert.ok(names.indexOf("Session") < names.indexOf("Bank check"));
     await row.getByRole("link", { name: "Session" }).click();
@@ -61,7 +61,7 @@ test("Screens: the header and the Unreached states filter count the same states;
     await t.page.getByRole("heading", { name: "Screens", level: 1 }).waitFor();
     assert.match(await t.page.locator(".ja-lede").innerText(), /2 states no scenario reaches/);
     assert.equal(await t.page.getByRole("button", { name: "Unreached states 2" }).count(), 1);
-    assert.match(await t.page.locator('tr[data-screen="Session"]').innerText(), /5 of 7 reached · 2 unreached · 1 mode/);
+    assert.match(await t.page.locator('tr[data-screen="Session"]').innerText(), /5 of 7 reached · 2 unreached · 2 from objects or conditions · 1 mode/);
     assert.doesNotMatch(await t.page.locator("tbody").innerText(), /never unreached/);
     await t.page.goto(t.url + "#/screen/Session");
     await t.page.getByRole("heading", { name: "Session", level: 1 }).waitFor();
