@@ -79,6 +79,52 @@ export async function openExplorer(name, data, extras, hash, init, base = "/") {
   return page;
 }
 
+test("explorer: the full beat reference wraps and the copy button uses the same text", { skip }, async () => {
+  const d = doc();
+  const label = "Save the draft after reviewing every change in the task details";
+  d.journeys[0].steps[0].beats = [{ hold: 200 }, { tap: "fab", label }];
+  const page = await openExplorer("beat-reference", d, {}, "#/j-add-01/phone/1");
+  try {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.locator('.je-beats [data-b="1"]').click();
+    const ref = page.getByLabel("Reference to this moment");
+    const display = await ref.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return { text: el.value ?? el.textContent, lines: range.getClientRects().length };
+    });
+    assert.ok(display.text.includes(label));
+    assert.ok(display.lines > 1, "the entire long reference should wrap across visible lines");
+    const copy = page.getByRole("button", { name: "Copy reference" });
+    const button = await copy.boundingBox();
+    const panel = await page.locator(".je-ref").boundingBox();
+    assert.equal(button.y, panel.y + 6, "the copy button aligns with the first line of the reference");
+    await copy.click();
+    await page.locator(".je-copied").getByText("Copied.", { exact: false }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), display.text);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("explorer: unlabelled hold beats are muted and remain seekable", { skip }, async () => {
+  const d = doc();
+  d.journeys[0].steps[0].beats = [{ hold: 200 }, { tap: "fab" }, { hold: 300, label: "Read the result" }];
+  const page = await openExplorer("pacing-beats", d, {}, "#/j-add-01/phone/1");
+  try {
+    const beats = page.locator(".je-beats [data-b]");
+    const colors = await beats.locator(".name").evaluateAll((labels) => labels.map((el) => getComputedStyle(el).color));
+    assert.notEqual(colors[0], colors[1], "a pacing hold should be visually quieter than a tap");
+    assert.equal(colors[2], colors[1], "a labelled hold should keep the regular style");
+    await beats.nth(0).click();
+    assert.equal(await beats.nth(0).getAttribute("aria-current"), "true");
+    assert.deepEqual(page.errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test("explorer: live mode shows captures for unchanged steps and the mock, labeled, for changed ones", { skip }, async () => {
   const d = doc();
   const j = d.journeys[0];

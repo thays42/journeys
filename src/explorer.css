@@ -174,10 +174,11 @@
 .je-beats button[aria-current="true"] { background: var(--je-selected); }
 .je-beats .n { width: 18px; flex: none; color: var(--je-muted); }
 .je-beats .name { flex: 1; min-width: 0; }
+.je-beats .pacing .name { color: var(--je-muted); }
 .je-beats .at { flex: none; color: var(--je-muted); }
-.je-ref { display: flex; gap: 6px; padding-top: 6px; }
+.je-ref { display: flex; align-items: flex-start; gap: 6px; padding-top: 6px; }
 .je-beats .je-ref .je-btn { flex: none; padding: 0; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-surface); align-items: center; justify-content: center; }
-.je-ref input { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--je-border-strong); border-radius: 6px; background: var(--je-surface); padding: 0 8px; font-size: 12px; }
+.je-ref-text { flex: 1; min-width: 0; min-height: 30px; border: 1px solid var(--je-border-strong); border-radius: 6px; background: var(--je-surface); padding: 6px 8px; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; user-select: text; }
 .je-device { position: relative; flex: none; overflow: hidden; border: 1px solid var(--je-border-strong); background: var(--je-surface); }
 .je-device.round { border-radius: var(--je-radius-device); }
 .je-device.flat { border-radius: var(--je-radius); }

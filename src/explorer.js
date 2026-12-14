@@ -649,8 +649,8 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       ${commentsSection(j, s)}
       ${LS ? evidenceSection(LS) : ""}
       ${tl.segments.length ? `<section class="je-beats" aria-label="Beats"><h2 class="je-kicker" style="padding-bottom:4px">Beats${kbd(",")}${kbd(".")}</h2>
-        ${tl.segments.map((g) => `<button data-act="beat" data-b="${g.i}"><span class="n">${g.i + 1}</span><span class="name">${esc(g.label)}</span><span class="at">${fmt(g.start)}</span></button>`).join("")}
-        <div class="je-ref"><input readonly aria-label="Reference to this moment"><button class="je-btn je-icon" data-act="copyRef" title="Copy this reference. Pause where the problem shows, copy, and paste it into your comment." aria-label="Copy reference">${ICON.copy}</button></div>
+        ${tl.segments.map((g) => `<button${g.verb === "hold" && !g.beat.label ? ' class="pacing"' : ""} data-act="beat" data-b="${g.i}"><span class="n">${g.i + 1}</span><span class="name">${esc(g.label)}</span><span class="at">${fmt(g.start)}</span></button>`).join("")}
+        <div class="je-ref"><div class="je-ref-text" role="group" aria-label="Reference to this moment" tabindex="0"></div><button class="je-btn je-icon" data-act="copyRef" title="Copy this reference. Pause where the problem shows, copy, and paste it into your comment." aria-label="Copy reference">${ICON.copy}</button></div>
         <p class="je-muted je-copied" role="status" style="font-size:12px;margin:0"></p></section>` : ""}` : `<p class="je-empty">No ${esc(D.surfaces[frame].label)} steps.</p>`;
 
     const srcBadge = !LS ? "" : LS.ok
@@ -774,7 +774,7 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     P.playing = false; P.jplay = false;
     S.draft = { journey: j.id, version: S.version, source: live ? "live" : "mock", frame: S.tab, step: s.n,
       beat: g && !(live && stage.videoEl) ? g.i : null, t: Math.round(P.t), point: [Math.round(x), Math.round(y)], element: el,
-      ref: $body.querySelector(".je-ref input") ? $body.querySelector(".je-ref input").value : `${j.id} · step ${s.n}`,
+      ref: $body.querySelector(".je-ref-text")?.textContent ?? `${j.id} · step ${s.n}`,
       desc: el ? [el.anchor, el.text && `“${el.text}”`].filter(Boolean).join(" ") || el.selector : "this point", cx: e.clientX, cy: e.clientY };
     S.commenting = false;
     render();
@@ -1047,8 +1047,11 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
     const info = stage.el.querySelector(".je-player .info");
     if (info) { info.querySelector(".cur").textContent = g ? `${g.i + 1}. ${g.label}` : ""; info.querySelector(".time").textContent = tl.segments.length ? `${fmt(P.t)} / ${fmt(tl.total)}` : ""; }
     $body.querySelectorAll(".je-beats [data-b]").forEach((el) => el.setAttribute("aria-current", String(+el.dataset.b === f.beat)));
-    const ref = $body.querySelector(".je-ref input");
-    if (ref && g) ref.value = `${j.id} · step ${s.n} · beat ${g.i + 1} of ${tl.segments.length} (${g.label}) · ${fmt(P.t)}`;
+    const ref = $body.querySelector(".je-ref-text");
+    if (ref && g) {
+      const text = `${j.id} · step ${s.n} · beat ${g.i + 1} of ${tl.segments.length} (${g.label}) · ${fmt(P.t)}`;
+      if (ref.textContent !== text) ref.textContent = text;
+    }
     const jb = stage.el.querySelector('[data-act="jplay"]');
     if (jb) { jb.firstElementChild.textContent = P.jplay ? "Stop journey" : "Play journey"; jb.setAttribute("aria-pressed", String(P.jplay)); }
   }
@@ -1200,9 +1203,17 @@ export function mount(root, { data, baseUrl = location.href, extras = {} } = {})
       case "jplay": toggleJourney(); break;
       case "speed": P.speed = +t.dataset.v; t.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === t))); break;
       case "beat": { const g = P.tl.segments[+t.dataset.b]; seek(g.start + (g.d ? Math.min(g.d - 1, Math.max(1, g.d * 0.5)) : 0)); break; }
-      case "copyRef": { const inp = $body.querySelector(".je-ref input"), note = $body.querySelector(".je-copied");
+      case "copyRef": { const ref = $body.querySelector(".je-ref-text"), note = $body.querySelector(".je-copied");
         const done = () => { t.innerHTML = ICON.check; setTimeout(() => { if (t.isConnected) t.innerHTML = ICON.copy; }, 1500); if (note) note.textContent = "Copied. Paste it into a comment."; };
-        (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(done, () => { inp.focus(); inp.select(); });
+        const selectReference = () => {
+          ref.focus();
+          const range = document.createRange();
+          range.selectNodeContents(ref);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        };
+        (navigator.clipboard ? navigator.clipboard.writeText(ref.textContent) : Promise.reject()).then(done, selectReference);
         break; }
       case "prevS": P.jplay = false; set({ step: Math.max(0, S.step - 1) }); break;
       case "nextS": P.jplay = false; set({ step: S.step + 1 }); break;
