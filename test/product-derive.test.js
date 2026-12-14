@@ -27,7 +27,7 @@ test("a layer-0 model derives with no candidates", () => {
 });
 
 test("layer 2 turns on with optional or checks", () => {
-  const d = derive({ personas: { a: {} } }, [{ id: "uc-a-01", steps: [{ action: "x", optional: true }] }, { id: "uc-a-02", steps: [{ action: "y", checks: ["max"] }] }]);
+  const d = derive({ personas: { a: {} } }, [{ id: "uc-a-01", steps: [{ action: "x", optional: true }] }, { id: "uc-a-02", steps: [{ action: "y", limits: ["max"] }] }]);
   assert.deepEqual(d.useCases["uc-a-01"].layers, ["sketch", "people"]);
   assert.deepEqual(d.useCases["uc-a-02"].layers, ["sketch", "people"]);
 });

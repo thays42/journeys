@@ -80,7 +80,7 @@ export function statusOf(model, uc, cands, { raw = false, screenKeys = new Set()
   for (const [k, c] of cands) {
     const d = dec[k];
     if (d && DECIDED.includes(d.decision)) {
-      c.status = d.decision; c.by = d.by; c.reviewed = d.reviewed ?? d.confirmed ?? true;
+      c.status = d.decision; c.by = d.by; c.reviewed = d.reviewed ?? true;
       continue;
     }
     if (handled.has(k)) { c.status = "handled"; c.ext = handled.get(k); continue; }

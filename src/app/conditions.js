@@ -211,7 +211,7 @@ function Limits({ data }) {
   const list = entries(p.limits).map(([k, v]) => [k, isObj(v) ? v : {}]);
   const k = slugOf(label);
   const taken = isObj(p.limits) && k in p.limits;
-  const uses = (id) => (data.useCases || []).filter((u) => allSteps(u).some((st) => Array.isArray(st.checks) && st.checks.includes(id)));
+  const uses = (id) => (data.useCases || []).filter((u) => allSteps(u).some((st) => Array.isArray(st.limits) && st.limits.includes(id)));
   async function add() {
     if (!k || taken) return;
     if (await act(() => store.edit(addToProject(data, "limits", k, { label: label.trim() })), `Added the limit ${label.trim()}`, store.undo)) { setLabel(""); setAdding(false); }

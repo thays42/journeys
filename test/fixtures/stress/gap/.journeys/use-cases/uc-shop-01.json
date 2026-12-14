@@ -13,7 +13,7 @@
   "frequency": {
     "cadence": "monthly",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "steps": [
     {

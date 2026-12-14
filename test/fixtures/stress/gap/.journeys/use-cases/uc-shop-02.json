@@ -13,7 +13,7 @@
   "frequency": {
     "cadence": "rarely",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "alert-set",

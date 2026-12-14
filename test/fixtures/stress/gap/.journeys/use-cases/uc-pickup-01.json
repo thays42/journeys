@@ -14,7 +14,7 @@
   "frequency": {
     "cadence": "monthly",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "member-empty-bag",

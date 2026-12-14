@@ -240,8 +240,7 @@ export function candidates(model, uc) {
     const extRun = scr.external && prev !== null && prev.screen === st.screen;
     if (k === "persona" && (st.optional || (scr.external && !extRun) || ["confirm", "prompt", "sign-in"].includes(scr.kind)))
       add(`backout@${sid}`, "backout", sid, "they back out or skip");
-    // checks also holds the step's test checks (objects, read by export, drift and check); only names are limits.
-    for (const lim of (st.checks || []).filter((c) => typeof c === "string"))
+    for (const lim of st.limits || [])
       add(`limit:${lim}@${sid}`, "limit", sid, `${((model.project.limits || {})[lim] || {}).label || lim} is reached`);
     for (const f of st.inputs || []) add(`input:${f}@${sid}`, "input", sid, `${f} empty, out of range or malformed`);
     prev = st;
@@ -275,10 +274,8 @@ export function candidates(model, uc) {
  */
 export function extAnswers(model, uc, ext) {
   const keys = new Set();
-  for (const k of ["answers", "candidates", "candidate"]) {
-    const v = ext[k];
-    for (const x of typeof v === "string" ? [v] : (v || [])) keys.add(x);
-  }
+  const v = ext.answers;
+  for (const x of typeof v === "string" ? [v] : (v || [])) keys.add(x);
   if (ext.on) keys.add(ext.on);
   const start = ext.start || {};
   for (const [o, sv] of Object.entries(start.objects || {})) {

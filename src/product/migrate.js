@@ -33,9 +33,36 @@ export function moveKeyMap(project, useCases) {
   return out;
 }
 
+/** Old field names: an extension's candidates/candidate are answers; confirmed is reviewed; limit ids in checks are limits. Returns the number of changes. */
+export function renameAliases(u) {
+  let n = 0;
+  for (const e of u.extensions || []) {
+    if (!isObj(e)) continue;
+    for (const k of ["candidates", "candidate"]) {
+      if (e[k] === undefined) continue;
+      const add = typeof e[k] === "string" ? [e[k]] : e[k] || [];
+      const cur = typeof e.answers === "string" ? [e.answers] : e.answers || [];
+      e.answers = [...new Set([...cur, ...add])];
+      delete e[k]; n++;
+    }
+  }
+  // A step's limit ids used to sit in checks beside its test checks; they are its limits now.
+  const steps = [...(u.steps || []), ...(u.extensions || []).filter(isObj).flatMap((e) => e.steps || [])].filter(isObj);
+  for (const st of steps) {
+    if (!Array.isArray(st.checks) || !st.checks.some((c) => typeof c === "string")) continue;
+    st.limits = [...new Set([...(st.limits || []), ...st.checks.filter((c) => typeof c === "string")])];
+    st.checks = st.checks.filter(isObj);
+    if (!st.checks.length) delete st.checks;
+    n++;
+  }
+  for (const x of [u.frequency, ...Object.values(isObj(u.decisions) ? u.decisions : {})])
+    if (isObj(x) && "confirmed" in x) { if (!("reviewed" in x)) x.reviewed = x.confirmed; delete x.confirmed; n++; }
+  return n;
+}
+
 /** Rewrite one use case in place. Returns the number of changes. */
 export function migrateUseCase(u, { map, keys }) {
-  let n = 0;
+  let n = renameAliases(u);
   if (isObj(u.decisions)) {
     for (const [k, d] of Object.entries({ ...u.decisions })) {
       const to = map.get(k);

@@ -153,7 +153,7 @@ A model starts light and gets heavier as the product settles, the way a program 
 |---|---|---|
 | 0. Sketch | use case title, `trigger`, `outcome`; steps with `action` (and `response`); extensions with `at`, `when`, steps and `end` | scenarios, the Map, a text Walkthrough, Unpredicted |
 | 1. Screens | `screen` on steps; screen states | previews, Live, missing screens, unreached states, screen questions |
-| 2. People and systems | more than one persona, actors, `uses`, `requires`, `inputs`, `optional`, `checks` | `silent:`, `agent:`, `external:`, `permission:`, `input:`, `limit:`, `backout` |
+| 2. People and systems | more than one persona, actors, `uses`, `requires`, `inputs`, `optional`, `limits` | `silent:`, `agent:`, `external:`, `permission:`, `input:`, `limit:`, `backout` |
 | 3. Objects | `transitions` on steps, `start.objects` | object questions, uncaused transitions, the Object lens |
 | 4. Conditions and rules | conditions, rules | condition questions; one decision closing many |
 
@@ -408,12 +408,12 @@ Walking the main scenario (states as above). Steps inside an `include` raise not
 | `external:<actor>@<step>` | Each step whose actor is external or that `uses` one: "it is slow, fails, or disagrees". `external:<actor>` once per use case for an `askOnce` actor. | that step; the first use |
 | `permission:<role>@<step>` | A step `requires` a role that one of the use case's or goal's personas lacks, and the step's screen does not itself require that role. | that step |
 | `input:<field>@<step>` | Each field in a step's `inputs`: "empty, out of range, or malformed". | that step |
-| `limit:<id>@<step>` | Each limit in a step's `checks` (see Limits): "the limit is reached". | that step |
+| `limit:<id>@<step>` | Each limit in a step's `limits` (see Limits): "the limit is reached". | that step |
 | `edit:<o>` | The path holds an object that has an `actor` self-transition (`active → active`, renew, change the time): "they change it again". | the step that holds it |
 
 A key is made once per use case (its first anchor). Object questions have two key shapes. A **move** (other ways out, while held) is `object:<o>:<c>><s>`: while the object is `c`, it may become `s`. A **start state** (already moved, not yet, there is none, already exists, a bound screen state) is `object:<o>:<s>`: at the start, or on that screen, the object may be `s`. Before 0.6 both shapes were `object:<o>:<s>`, so the first question found hid the others and one decision closed all of them; `journeys migrate` rewrites older keys in decisions, extension answers, requests and drafts. An extension whose `start` puts the object in `s` answers both shapes for `s`. A rule that names `object:<o>:<s>` decides every move into `s` as well. Rules and decisions can address a family with patterns (`silent:*`, `external:carrier@*`). Product-wide extensions are not candidates; they are handled where they apply. A transition whose `from` equals its `to` asks no `object:` question anywhere (other ways out, while held, already moved); it asks `edit:` instead.
 
-**Limits.** `project.json` may hold `"limits": { "max-stay": { "label": "Maximum stay in the zone", "about": "object:session" } }`. A step lists the limits it enforces in `checks`. Limits belong to layer 2. They hold numbers and thresholds that the model otherwise had no place for (maximum stay, daily transfer limit, loans per card); the value itself lives in the label or the product, not in the model.
+**Limits.** `project.json` may hold `"limits": { "max-stay": { "label": "Maximum stay in the zone", "about": "object:session" } }`. A step lists the limits it enforces in `limits` (until 0.6 they sat in `checks` beside test checks; `journeys migrate` moves them). Limits belong to layer 2. They hold numbers and thresholds that the model otherwise had no place for (maximum stay, daily transfer limit, loans per card); the value itself lives in the label or the product, not in the model.
 
 **Conditions are asked once per product.** "Offline", "signed out", "notifications denied" are asked as one question each: "How does the product behave offline?". It is answered, in this order, by a decision in `project.json`, a product-wide extension, or a rule with no `appliesTo`. An extension `on` it in one use case is an exception there, not the answer for the product. Choosing "It varies by use case" sets `"ask": "per-use-case"`, and the question is then asked in each use case in scope. In every test, conditions asked per use case were the noisiest layer; most were closed by one product rule.
 

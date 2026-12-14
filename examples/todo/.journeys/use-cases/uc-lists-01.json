@@ -106,9 +106,6 @@
         "email"
       ],
       "requires": "owner",
-      "checks": [
-        "list-people"
-      ],
       "uses": [
         "mail"
       ],
@@ -169,6 +166,9 @@
           },
           "label": "Alex is invited"
         }
+      ],
+      "limits": [
+        "list-people"
       ]
     },
     {

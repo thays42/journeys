@@ -13,7 +13,7 @@
   "frequency": {
     "cadence": "weekly",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "bag-5-days-old",

@@ -107,7 +107,7 @@ and press **Enter**.`,
 - **Model**: what you edit. **Use cases** first; **People**, **Screens**, **Objects** and **Conditions** appear once you have a use case.
 - **Setup**: **Project** (name and settings) and **Guide** (a checklist of how a model grows).
 
-The words next to a name are counts, such as *2 open* or *1 missing*.` },
+The words next to a name are counts, such as *2 open* next to Coverage, or how many screens there are next to Screens.` },
     { id: "inbox", section: "Find your way", title: "Open the Inbox", kind: "do", target: { sel: "nav.ja-rail a", text: "Inbox" },
       text: "Click **Inbox** in the rail.",
       check: route("inbox"),

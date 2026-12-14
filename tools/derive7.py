@@ -502,7 +502,7 @@ def candidates(m, u):
         ext_run = scr.get('external') and prev is not None and prev.get('screen') == st.get('screen')
         if k == 'persona' and (st.get('optional') or (scr.get('external') and not ext_run) or scr.get('kind') in ('confirm', 'prompt', 'sign-in')):
             add(f'backout@{sid}', 'backout', sid, 'they back out or skip')
-        for lim in st.get('checks', []) or []:
+        for lim in st.get('limits', []) or []:
             add(f'limit:{lim}@{sid}', 'limit', sid, f'{(m.p.get("limits") or {}).get(lim, {}).get("label", lim)} is reached')
         for f in st.get('inputs', []) or []:
             add(f'input:{f}@{sid}', 'input', sid, f'{f} empty, out of range or malformed')
@@ -782,7 +782,7 @@ def layers(m, u):
     L = ['sketch']
     if any(st.get('screen') for st in steps):
         L.append('screens')
-    if len(u.get('personas') or []) > 1 or any(m.kind(st.get('actor')) not in ('persona', 'system') or st.get('uses') or st.get('requires') or st.get('inputs') or st.get('optional') or st.get('checks') for st in steps):
+    if len(u.get('personas') or []) > 1 or any(m.kind(st.get('actor')) not in ('persona', 'system') or st.get('uses') or st.get('requires') or st.get('inputs') or st.get('optional') or st.get('limits') for st in steps):
         L.append('people')
     if any(st.get('transitions') for st in steps) or (u.get('start') or {}).get('objects'):
         L.append('objects')
