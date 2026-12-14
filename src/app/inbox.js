@@ -8,6 +8,7 @@ import { ExtensionForm, StartModel } from "./authoring.js";
 import { DraftBox } from "./walkthrough.js";
 import { RuleForm } from "./rules.js";
 import { productQuestion } from "./coverage.js";
+import { QuestionContext } from "./question-card.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -16,14 +17,14 @@ const PROJECT = "project";
 /** Filter buttons: a label and the item kinds it shows. */
 const FILTERS = [
   ["drafts", "Drafts", ["draft"]], ["requests", "Requests", ["request"]], ["replies", "Replies", ["reply"]],
-  ["branches", "Branches", ["branches", "key", "new"]], ["unreviewed", "Unreviewed", ["unreviewed"]],
+  ["branches", "Questions", ["branches", "key", "new"]], ["unreviewed", "Unreviewed", ["unreviewed"]],
   ["checks", "Model checks", ["layer", "goal", "scope", "state", "transition"]], ["outside", "Outside", ["outside"]],
 ];
 const FILTER_OF = Object.fromEntries(FILTERS.flatMap(([f, , kinds]) => kinds.map((k) => [k, f])));
 
 /** The kind word on a row; never colour alone. */
 const KIND_WORD = {
-  draft: ["Draft", "draft"], request: ["Request", "draft"], reply: ["Reply", "draft"], branches: ["Branches", "open"], key: ["Branches · one key", "open"],
+  draft: ["Draft", "draft"], request: ["Request", "draft"], reply: ["Reply", "draft"], branches: ["Open questions", "open"], key: ["Open questions · one key", "open"],
   new: ["New questions", "open"], unreviewed: ["Unreviewed", "draft"], layer: ["Missing layer", "muted"], goal: ["Model check", "muted"],
   scope: ["Model check", "muted"], state: ["Model check", "muted"], transition: ["Model check", "muted"], outside: ["Outside", "stale"],
 };
@@ -61,13 +62,31 @@ function Branches({ data, it, title, tail }) {
   const [writing, setWriting] = useState(false);
   const uc = it.useCase ? (data.useCases || []).find((u) => u.id === it.useCase) : null;
   const cands = uc ? ((((data.derived || {}).useCases || {})[uc.id] || {}).candidates || []).filter((c) => it.keys.includes(c.key)).map((c) => ({ key: c.key, question: c.question || c.key, anchor: c.anchor })) : [];
+  const full = uc ? ((((data.derived || {}).useCases || {})[uc.id] || {}).candidates || []).filter((c) => it.keys.includes(c.key)) : [];
+  const [more, setMore] = useState(false);
+  const shown = more ? full : full.slice(0, 3);
+  if (uc && full.length) return html`
+    <div class="ja-inbox-cards">${shown.map((c) => html`<div class="ja-inbox-q" key=${c.key}>
+      <${QuestionContext} data=${data} uc=${uc} c=${c} showWhere=${true} />
+      ${(it.reasons || {})[c.key] !== undefined ? html`<p class="ja-muted">Claude's draft was rejected${it.reasons[c.key] ? `: ${it.reasons[c.key]}` : ""}</p>` : null}
+    </div>`)}
+      ${full.length > 3 ? html`<button type="button" class="ja-linklike" onClick=${() => setMore(!more)}>${more ? "Show fewer" : `Show ${full.length - 3} more`}</button>` : null}
+      ${it.keptOpen ? html`<p class="ja-muted">${it.keptOpen} kept open by you, not counted</p>` : null}</div>
+    <div class="ja-inbox-actions">
+      <a class="ja-btn ja-btn-primary" href=${href("coverage", null, null, { uc: it.useCase })}>Decide in Coverage</a>
+      ${w ? html`<${Button} variant="claude" onClick=${() => ask(store, "draft-extension", { useCase: it.useCase, candidates: it.keys },
+        `Draft extensions for ${plural(it.keys.length, "open question")} in ${title}`)}>Ask Claude to draft them<//>` : null}
+      ${w && cands.length && !writing ? html`<${Button} onClick=${() => setWriting(true)}>Write it myself<//>` : null}
+      ${tail}
+    </div>
+    ${writing ? html`<div class="ja-inbox-form"><${ExtensionForm} uc=${uc} file=${(data.sources || {})[uc.id]} candidates=${cands} onDone=${() => setWriting(false)} /></div>` : null}`;
   return html`
     <div class="ja-inbox-detail">${qs.slice(0, 6).map(([k, q, why], i) => html`${i ? " · " : ""}<span title=${k}>${q}${why !== undefined ? html` <span class="ja-muted">(Claude's draft was rejected${why ? `: ${why}` : ""})</span>` : null}</span>`)}${qs.length > 6 ? ` · ${qs.length - 6} more` : ""}
       ${it.keptOpen ? html` <span class="ja-muted">· ${it.keptOpen} kept open by you, not counted</span>` : null}</div>
     <div class="ja-inbox-actions">
       <a class="ja-btn ja-btn-primary" href=${href("coverage", null, null, it.useCase ? { uc: it.useCase } : { q: "decision:open uc:project" })}>Decide in Coverage</a>
       ${w ? html`<${Button} variant="claude" onClick=${() => ask(store, "draft-extension", it.useCase ? { useCase: it.useCase, candidates: it.keys } : { candidates: it.keys.map((k) => `${PROJECT}:${k}`) },
-        `Draft extensions for ${plural(it.keys.length, "open branch", "open branches")} in ${title}`)}>Ask Claude to draft them<//>` : null}
+        `Draft extensions for ${plural(it.keys.length, "open question")} in ${title}`)}>Ask Claude to draft them<//>` : null}
       ${w && cands.length && !writing ? html`<${Button} onClick=${() => setWriting(true)}>Write it myself<//>` : null}
       ${tail}
     </div>
@@ -84,7 +103,7 @@ function KeyRow({ data, it, tail }) {
     <div class="ja-inbox-detail">${ucs.map((u) => titles.get(u) || u).join(", ")}. One rule can decide it for all ${ucs.length}; each use case can still decide otherwise.</div>
     ${store.state.writable && !deciding ? html`<div class="ja-inbox-actions">
       <${Button} onClick=${() => setDeciding(true)} aria-expanded="false">Decide for all…<//>
-      <a class="ja-btn ja-btn-plain" href=${href("coverage", null, null, { q: `decision:open candidate:${k}`, by: "key" })}>Open each</a>
+      <a class="ja-btn ja-btn-plain" href=${href("coverage", null, null, { q: `decision:open question:${k}`, by: "key" })}>Open each</a>
       ${tail}
     </div>` : null}
     ${deciding ? html`<div class="ja-inbox-form"><${RuleForm} label="Decide for all" decides=${k} useCases=${ucs} onDone=${() => setDeciding(false)} /></div>` : null}`;
@@ -100,7 +119,7 @@ function RequestRow({ data, it, tail }) {
   const answerIt = () => text.trim() && run(() => store.request("answer", { id, text: text.trim() }), "Answer sent").then((ok) => ok && setMode(null));
   const decideIt = async (reason) => {
     const list = (it.keys || []).map((k) => ({ useCase: it.useCase, key: k, decision: "not-applicable", reason }));
-    if (await run(() => store.decideMany(list), `Decided ${plural(list.length, "branch", "branches")}: not applicable`)) setMode(null);
+    if (await run(() => store.decideMany(list), `Decided ${plural(list.length, "question")}: not applicable`)) setMode(null);
   };
   return html`
     ${it.status === "question" && r.text ? html`<div class="ja-inbox-detail">About: ${r.text}</div>` : null}
@@ -137,7 +156,7 @@ function DraftRow({ data, it, tail }) {
     return ask(store, (req && req.kind) || "draft-extension", scope, `Re-draft: ${draft.summary || draft.id}`);
   };
   return html`
-    ${it.keys ? html`<div class="ja-inbox-detail">Answers ${plural(it.keys.length, "open branch", "open branches")}.</div>` : null}
+    ${it.keys ? html`<div class="ja-inbox-detail">Answers ${plural(it.keys.length, "open question")}.</div>` : null}
     ${draft.state === "invalid" ? null : html`<${DraftBox} draft=${draft} useCase=${it.useCase} />`}
     <div class="ja-inbox-actions">
       ${it.useCase ? html`<a class="ja-btn ja-btn-plain" href=${href("uc", it.useCase, "map")}>Review on the map</a>` : null}
@@ -253,7 +272,7 @@ export function Inbox({ route }) {
     </div>
     ${list.length
       ? html`<ul class="ja-inbox-list">${list.map((it) => html`<${Row} key=${it.key} data=${data} it=${it} aside=${filter === "later"} />`)}</ul>`
-      : html`<${Empty} title=${filter === "later" ? "Nothing set aside" : "Nothing needs you"}>${filter === "later" ? "Items you set aside with Later wait here." : "Claude's drafts, questions and the model's open branches arrive here."}<//>`}
+      : html`<${Empty} title=${filter === "later" ? "Nothing set aside" : "Nothing needs you"}>${filter === "later" ? "Items you set aside with Later wait here." : "Claude's drafts and questions, and the model's open questions, arrive here."}<//>`}
     ${store.state.writable ? html`<div class="ja-inbox-ask"><h2 class="ja-h2">Ask Claude</h2>
       <${AskClaude} kind="ask" scope=${{}} label="Ask Claude about this product" placeholder="Why is something open? What is missing?" /></div>` : null}
   </section>`;

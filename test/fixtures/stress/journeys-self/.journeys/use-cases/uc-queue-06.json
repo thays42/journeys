@@ -67,7 +67,10 @@
       "when": "Claude is alive but has not written a heartbeat for two minutes, because it is thinking.",
       "mode": "after",
       "answers": [
-        "agent:claude@claim"
+        "agent:claude@claim",
+        "object:request:queued",
+        "object:request:working>queued",
+        "object:worker:listening>absent"
       ],
       "steps": [
         {
@@ -112,7 +115,9 @@
       "when": "The same request kills every session that claims it.",
       "mode": "after",
       "answers": [
-        "object:request:queued"
+        "object:request:queued",
+        "object:request:working>queued",
+        "object:worker:listening>absent"
       ],
       "steps": [
         {
@@ -146,7 +151,8 @@
       "at": "start",
       "when": "A session is already listening in another terminal.",
       "answers": [
-        "second-worker"
+        "second-worker",
+        "object:worker:listening"
       ],
       "steps": [
         {

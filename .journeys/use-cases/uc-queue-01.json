@@ -214,7 +214,10 @@
       ],
       "end": {
         "rejoin": "claim"
-      }
+      },
+      "answers": [
+        "object:request:working>question"
+      ]
     },
     {
       "id": "failed",
@@ -266,7 +269,11 @@
       ],
       "end": {
         "rejoin": "claim"
-      }
+      },
+      "answers": [
+        "object:request:failed",
+        "object:request:working>failed"
+      ]
     },
     {
       "id": "reply",
@@ -334,7 +341,11 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing changes."
-      }
+      },
+      "answers": [
+        "object:request:queued>cancelled",
+        "object:request:working>cancelled"
+      ]
     },
     {
       "id": "stalled",
@@ -367,7 +378,13 @@
       ],
       "end": {
         "continues": "uc-queue-02"
-      }
+      },
+      "answers": [
+        "object:request:working>queued",
+        "object:worker:absent",
+        "object:worker:listening>absent",
+        "object:worker:working>absent"
+      ]
     }
   ],
   "decisions": {
@@ -386,12 +403,17 @@
       "reason": "Ask Claude is disabled until there is text.",
       "by": "owner"
     },
-    "object:draft:discarded": {
+    "object:draft:stale": {
+      "decision": "elsewhere",
+      "useCase": "uc-review-01",
+      "by": "owner"
+    },
+    "object:draft:none>discarded": {
       "decision": "not-applicable",
       "reason": "Only after Cancel; the cancel extension says the late draft is discarded.",
       "by": "owner"
     },
-    "object:draft:stale": {
+    "object:draft:ready>stale": {
       "decision": "elsewhere",
       "useCase": "uc-review-01",
       "by": "owner"

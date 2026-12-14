@@ -30,7 +30,7 @@ test("a key open in 3 use cases is one row; Decide for all writes a rule", { ski
     await row.getByRole("button", { name: "Decide for all…" }).click();
     const form = row.getByRole("group", { name: "Decide for all" });
     await form.getByRole("textbox", { name: "Rule text" }).fill("A running session cannot be changed again; the owner ends it and starts another.");
-    await form.getByText(/Would close 3 branches in 3 use cases/).waitFor();
+    await form.getByText(/Would close 3 questions in 3 use cases/).waitFor();
     await form.getByRole("button", { name: "Save rule" }).click();
     await t.page.getByRole("status").getByText(/Saved rule/).waitFor();
     const p = JSON.parse(await readFile(join(t.dir, "project.json"), "utf8"));
@@ -56,7 +56,7 @@ test("Later sets a row aside, the rail count drops, and Bring back returns it", 
     assert.equal(before, (await product(t)).inbox.items.length);
     // Filter buttons by kind with counts, plus Later.
     const filters = t.page.getByRole("group", { name: "Filter the Inbox" });
-    assert.match(await filters.innerText(), new RegExp(`All\\s+${before}[\\s\\S]*Branches\\s+\\d+[\\s\\S]*Later\\s+0`));
+    assert.match(await filters.innerText(), new RegExp(`All\\s+${before}[\\s\\S]*Questions\\s+\\d+[\\s\\S]*Later\\s+0`));
     await row.getByRole("button", { name: "Later" }).click();
     await row.waitFor({ state: "detached" });
     await t.page.waitForFunction((n) => {

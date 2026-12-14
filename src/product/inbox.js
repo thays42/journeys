@@ -142,7 +142,7 @@ export function inbox({ model, derived, drafts = [], requests = [], history = []
     if (!keys.length) continue;
     const why = Object.fromEntries(keys.filter((k) => `${id}:${k}` in reasons).map((k) => [k, reasons[`${id}:${k}`]]));
     items.push({
-      key: `branches:${id}`, kind: "branches", title: `${plural(keys.length, "open branch", "open branches")} in ${title(id)}`, useCase: id,
+      key: `branches:${id}`, kind: "branches", title: `${plural(keys.length, "open question")} in ${title(id)}`, useCase: id,
       count: keys.length, keptOpen: kept.length, keys, ...(Object.keys(why).length ? { reasons: why } : {}),
       actions: ["Decide", "Ask Claude to draft them", "Later"], sig: sigOf(keys),
     });

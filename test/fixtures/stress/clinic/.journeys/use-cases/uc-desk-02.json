@@ -67,7 +67,11 @@
       "end": {
         "outcome": "success",
         "text": "Recorded as attended instead."
-      }
+      },
+      "answers": [
+        "object:appointment:attended",
+        "object:appointment:within-24h>attended"
+      ]
     },
     {
       "id": "undo",
@@ -95,7 +99,11 @@
       ],
       "end": {
         "rejoin": "open"
-      }
+      },
+      "answers": [
+        "object:appointment:no-show",
+        "object:appointment:no-show>within-24h"
+      ]
     }
   ],
   "decisions": {
@@ -105,6 +113,11 @@
       "by": "owner"
     },
     "object:appointment:cancelled": {
+      "decision": "elsewhere",
+      "useCase": "uc-booking-03",
+      "by": "owner"
+    },
+    "object:appointment:within-24h>cancelled": {
       "decision": "elsewhere",
       "useCase": "uc-booking-03",
       "by": "owner"

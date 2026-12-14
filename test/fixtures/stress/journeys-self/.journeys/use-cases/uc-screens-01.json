@@ -153,7 +153,10 @@
       "end": {
         "outcome": "success",
         "text": "State cut."
-      }
+      },
+      "answers": [
+        "object:screen-state:none"
+      ]
     },
     {
       "id": "mode",

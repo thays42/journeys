@@ -13,7 +13,7 @@
   "frequency": {
     "cadence": "monthly",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "bag-2-lines",
@@ -294,7 +294,9 @@
         "rejoin": "pay"
       },
       "answers": [
-        "external:processor@authorise"
+        "external:processor@authorise",
+        "object:payment:declined",
+        "object:payment:pending>declined"
       ]
     },
     {
@@ -334,7 +336,11 @@
       "end": {
         "outcome": "failure",
         "text": "No order. The bag is kept."
-      }
+      },
+      "answers": [
+        "object:payment:declined",
+        "object:payment:pending>declined"
+      ]
     },
     {
       "id": "3ds",
@@ -396,7 +402,9 @@
         "rejoin": "authorise"
       },
       "answers": [
-        "external:processor@authorise"
+        "external:processor@authorise",
+        "object:payment:challenge",
+        "object:payment:pending>challenge"
       ]
     },
     {
@@ -427,7 +435,11 @@
       ],
       "end": {
         "rejoin": "pay"
-      }
+      },
+      "answers": [
+        "object:payment:declined",
+        "object:payment:pending>declined"
+      ]
     },
     {
       "id": "no-answer",
@@ -509,7 +521,10 @@
         "outcome": "success",
         "text": "Order placed, 4 minutes late."
       },
-      "mode": "after"
+      "mode": "after",
+      "answers": [
+        "object:cart:converted"
+      ]
     },
     {
       "id": "sold-out",
@@ -561,7 +576,10 @@
       ],
       "end": {
         "rejoin": "guest"
-      }
+      },
+      "answers": [
+        "object:line:unavailable"
+      ]
     },
     {
       "id": "fraud-hold",
@@ -628,7 +646,12 @@
       "end": {
         "outcome": "success",
         "text": "Order placed after review."
-      }
+      },
+      "answers": [
+        "after:order:in-review",
+        "object:cart:converted",
+        "object:order:in-review"
+      ]
     },
     {
       "id": "review-fails",
@@ -665,15 +688,15 @@
       "end": {
         "outcome": "failure",
         "text": "Order cancelled; the hold on the card drops in a few days."
-      }
+      },
+      "answers": [
+        "object:order:cancelled",
+        "object:order:placed>cancelled",
+        "object:payment:authorized>voided"
+      ]
     }
   ],
   "decisions": {
-    "object:order:processing": {
-      "decision": "not-applicable",
-      "reason": "Later in the order's life; not during checkout.",
-      "by": "owner"
-    },
     "screen:Email:pickup-reminder": {
       "decision": "not-applicable",
       "reason": "Later in the order's life; not during checkout.",
@@ -762,6 +785,16 @@
     "condition:account=member": {
       "decision": "elsewhere",
       "useCase": "uc-checkout-02",
+      "by": "owner"
+    },
+    "object:order:placed>processing": {
+      "decision": "not-applicable",
+      "reason": "Later in the order's life; not during checkout.",
+      "by": "owner"
+    },
+    "object:cart:active>abandoned": {
+      "decision": "not-applicable",
+      "reason": "Bag housekeeping; cannot arise between Checkout and Place order.",
       "by": "owner"
     }
   }

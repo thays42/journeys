@@ -198,7 +198,10 @@
       "mode": "after",
       "on": "condition:session-timeout",
       "answers": [
-        "object:session:suspended"
+        "object:session:suspended",
+        "object:session:idle>suspended",
+        "object:session:busy>idle",
+        "object:session:disconnected>idle"
       ]
     },
     {
@@ -265,7 +268,19 @@
       "end": {
         "outcome": "failure",
         "text": "Results lost."
-      }
+      },
+      "answers": [
+        "object:session:busy>ended",
+        "object:session:busy>idle",
+        "object:session:disconnected>ended",
+        "object:session:disconnected>idle",
+        "object:session:ended",
+        "object:session:idle>ended",
+        "object:session:idle>starting",
+        "object:session:idle>suspended",
+        "object:session:starting",
+        "object:session:suspended"
+      ]
     },
     {
       "id": "killed",
@@ -307,7 +322,14 @@
         "text": "Results lost."
       },
       "answers": [
-        "object:session:ended"
+        "object:session:ended",
+        "object:session:idle>ended",
+        "object:session:busy>ended",
+        "object:session:disconnected>ended",
+        "object:session:busy>idle",
+        "object:session:disconnected>idle",
+        "object:session:idle>starting",
+        "object:session:starting"
       ]
     },
     {
@@ -363,7 +385,8 @@
       },
       "on": "condition:same-project-twice",
       "answers": [
-        "screen:Reconnect overlay:opened-elsewhere"
+        "screen:Reconnect overlay:opened-elsewhere",
+        "object:session:busy"
       ]
     },
     {
@@ -396,7 +419,9 @@
       },
       "answers": [
         "screen:Console:error",
-        "external:r@done"
+        "external:r@done",
+        "object:session:busy>idle",
+        "object:session:disconnected>idle"
       ]
     }
   ],
@@ -452,6 +477,57 @@
       "decision": "not-applicable",
       "reason": "Nobody is at the screen to see the dialog; see the open branch object:session:crashed.",
       "by": "owner"
+    },
+    "object:session:idle>starting": {
+      "decision": "not-applicable",
+      "reason": "Precondition.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "R waiting at a readline prompt when the timeout comes: the session is not suspended. Real, rare.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "R waiting at a readline prompt when the timeout comes: the session is not suspended. Real, rare.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>debugging": {
+      "decision": "not-applicable",
+      "reason": "As awaiting-input.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>crashed": {
+      "decision": "open",
+      "by": "owner",
+      "reason": "A crash while nobody is connected shows no dialog on return, only a fresh session (as in extension killed). The product-wide crash extension is wrong here."
+    },
+    "object:session:busy>crashed": {
+      "decision": "open",
+      "by": "owner",
+      "reason": "A crash while nobody is connected shows no dialog on return, only a fresh session (as in extension killed). The product-wide crash extension is wrong here."
+    },
+    "object:session:disconnected>crashed": {
+      "decision": "open",
+      "by": "owner",
+      "reason": "A crash while nobody is connected shows no dialog on return, only a fresh session (as in extension killed). The product-wide crash extension is wrong here."
+    },
+    "object:session:idle>disconnected": {
+      "decision": "not-applicable",
+      "reason": "This is what the use case is about; the main scenario takes it one step later, from busy.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>disconnected": {
+      "decision": "not-applicable",
+      "reason": "This is what the use case is about; the main scenario takes it one step later, from busy.",
+      "by": "claude",
+      "reviewed": false
     }
   },
   "start": {

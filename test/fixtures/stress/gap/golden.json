@@ -72,6 +72,24 @@
     },
     {
      "anchor": "signin",
+     "key": "object:cart:active>abandoned",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:cart:active>converted",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "signin",
+     "key": "object:cart:active>empty",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "signin",
      "key": "object:cart:converted",
      "kind": "object",
      "status": "open"
@@ -89,10 +107,34 @@
      "status": "handled"
     },
     {
-     "anchor": "tidy",
-     "key": "object:line:in-bag",
+     "anchor": "open",
+     "key": "object:line:in-bag>price-changed",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:in-bag>quantity-reduced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:in-bag>removed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:in-bag>saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:line:in-bag>unavailable",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "open",
@@ -121,6 +163,12 @@
     {
      "anchor": "open",
      "key": "object:line:saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tidy",
+     "key": "object:line:saved-for-later>in-bag",
      "kind": "object",
      "status": "open"
     },
@@ -270,10 +318,28 @@
      "status": "open"
     },
     {
-     "anchor": "authorise",
+     "anchor": "guest",
      "key": "object:cart:abandoned",
      "kind": "object",
      "status": "not-applicable"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:cart:active>abandoned",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:cart:active>empty",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:cart:active>merged",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "guest",
@@ -282,13 +348,13 @@
      "status": "handled"
     },
     {
-     "anchor": "authorise",
+     "anchor": "guest",
      "key": "object:cart:empty",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "authorise",
+     "anchor": "guest",
      "key": "object:cart:merged",
      "kind": "object",
      "status": "open"
@@ -330,7 +396,7 @@
      "status": "handled"
     },
     {
-     "anchor": "authorise",
+     "anchor": "email",
      "key": "object:order:cancelled",
      "kind": "object",
      "status": "handled"
@@ -343,7 +409,13 @@
     },
     {
      "anchor": "authorise",
-     "key": "object:order:processing",
+     "key": "object:order:placed>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:order:placed>processing",
      "kind": "object",
      "status": "not-applicable"
     },
@@ -361,31 +433,43 @@
     },
     {
      "anchor": "authorise",
-     "key": "object:payment:captured",
+     "key": "object:payment:authorized>captured",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "authorise",
+     "key": "object:payment:authorized>partially-captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "authorise",
+     "key": "object:payment:authorized>voided",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "delivery",
      "key": "object:payment:challenge",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "authorise",
+     "anchor": "delivery",
      "key": "object:payment:declined",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "authorise",
-     "key": "object:payment:partially-captured",
+     "key": "object:payment:pending>challenge",
      "kind": "object",
-     "status": "open"
+     "status": "handled"
     },
     {
      "anchor": "authorise",
-     "key": "object:payment:voided",
+     "key": "object:payment:pending>declined",
      "kind": "object",
      "status": "handled"
     }
@@ -613,8 +697,26 @@
      "status": "open"
     },
     {
-     "anchor": "approve",
+     "anchor": "promo",
      "key": "object:cart:abandoned",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:cart:active>abandoned",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:cart:active>empty",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:cart:active>merged",
      "kind": "object",
      "status": "open"
     },
@@ -625,13 +727,13 @@
      "status": "handled"
     },
     {
-     "anchor": "approve",
+     "anchor": "promo",
      "key": "object:cart:empty",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "approve",
+     "anchor": "promo",
      "key": "object:cart:merged",
      "kind": "object",
      "status": "open"
@@ -673,7 +775,7 @@
      "status": "open"
     },
     {
-     "anchor": "approve",
+     "anchor": "email",
      "key": "object:order:cancelled",
      "kind": "object",
      "status": "open"
@@ -686,7 +788,13 @@
     },
     {
      "anchor": "approve",
-     "key": "object:order:processing",
+     "key": "object:order:placed>cancelled",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:order:placed>processing",
      "kind": "object",
      "status": "open"
     },
@@ -704,27 +812,33 @@
     },
     {
      "anchor": "approve",
-     "key": "object:payment:captured",
+     "key": "object:payment:authorized>captured",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "approve",
+     "key": "object:payment:authorized>partially-captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:authorized>voided",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "reward",
      "key": "object:payment:challenge",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "approve",
+     "anchor": "reward",
      "key": "object:payment:declined",
      "kind": "object",
      "status": "handled"
-    },
-    {
-     "anchor": "approve",
-     "key": "object:payment:partially-captured",
-     "kind": "object",
-     "status": "open"
     },
     {
      "anchor": "reward",
@@ -734,9 +848,15 @@
     },
     {
      "anchor": "approve",
-     "key": "object:payment:voided",
+     "key": "object:payment:pending>challenge",
      "kind": "object",
-     "status": "rule"
+     "status": "open"
+    },
+    {
+     "anchor": "approve",
+     "key": "object:payment:pending>declined",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "reward",
@@ -746,7 +866,13 @@
     },
     {
      "anchor": "approve",
-     "key": "object:reward:available",
+     "key": "object:reward:applied>available",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "reward",
+     "key": "object:reward:available>expired",
      "kind": "object",
      "status": "handled"
     },
@@ -763,8 +889,14 @@
      "status": "open"
     },
     {
+     "anchor": "email",
+     "key": "object:reward:pending>available",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "approve",
-     "key": "object:reward:reinstated",
+     "key": "object:reward:redeemed>reinstated",
      "kind": "object",
      "status": "rule"
     },
@@ -1042,6 +1174,12 @@
      "status": "handled"
     },
     {
+     "anchor": "deliver2",
+     "key": "object:order:delivered>return-closed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "ship1",
      "key": "object:order:partially-cancelled",
      "kind": "object",
@@ -1054,6 +1192,12 @@
      "status": "handled"
     },
     {
+     "anchor": "ship2",
+     "key": "object:order:partially-shipped>partially-cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "ship1",
      "key": "object:order:placed",
      "kind": "object",
@@ -1061,13 +1205,31 @@
     },
     {
      "anchor": "ship1",
-     "key": "object:order:ready-for-pickup",
+     "key": "object:order:processing>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:processing>partially-cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:processing>ready-for-pickup",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "deliver2",
-     "key": "object:order:return-closed",
+     "anchor": "ship1",
+     "key": "object:order:processing>shipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:order:ready-for-pickup",
      "kind": "object",
      "status": "open"
     },
@@ -1079,9 +1241,33 @@
     },
     {
      "anchor": "ship1",
+     "key": "object:payment:authorized>captured",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship1",
+     "key": "object:payment:authorized>voided",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "ship1",
      "key": "object:payment:captured",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "ship2",
+     "key": "object:payment:captured>partially-refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ship2",
+     "key": "object:payment:captured>refunded",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "ship1",
@@ -1096,20 +1282,8 @@
      "status": "open"
     },
     {
-     "anchor": "ship2",
-     "key": "object:payment:partially-refunded",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
      "anchor": "ship1",
      "key": "object:payment:pending",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "ship2",
-     "key": "object:payment:refunded",
      "kind": "object",
      "status": "open"
     },
@@ -1121,13 +1295,13 @@
     },
     {
      "anchor": "deliver1",
-     "key": "object:shipment:exception",
+     "key": "object:shipment:in-transit>exception",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "deliver1",
-     "key": "object:shipment:lost",
+     "key": "object:shipment:in-transit>lost",
      "kind": "object",
      "status": "handled"
     },
@@ -1322,7 +1496,7 @@
      "status": "open"
     },
     {
-     "anchor": "confirm",
+     "anchor": "open",
      "key": "object:order:in-review",
      "kind": "object",
      "status": "open"
@@ -1341,6 +1515,18 @@
     },
     {
      "anchor": "confirm",
+     "key": "object:order:placed>in-review",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:order:placed>processing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
      "key": "object:order:processing",
      "kind": "object",
      "status": "handled"
@@ -1354,6 +1540,18 @@
     {
      "anchor": "open",
      "key": "object:order:shipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:authorized>captured",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:payment:authorized>partially-captured",
      "kind": "object",
      "status": "open"
     },
@@ -1389,15 +1587,15 @@
     },
     {
      "anchor": "confirm",
-     "key": "object:reward:expired",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "confirm",
      "key": "object:reward:reinstated",
      "kind": "object",
      "status": "rule"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:reward:reinstated>expired",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "uc",
@@ -1549,28 +1747,10 @@
      "status": "open"
     },
     {
-     "anchor": "pick",
+     "anchor": "ready-email",
      "key": "object:order:cancelled",
      "kind": "object",
      "status": "handled"
-    },
-    {
-     "anchor": "pick",
-     "key": "object:order:in-review",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "pick",
-     "key": "object:order:partially-cancelled",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "pick",
-     "key": "object:order:partially-shipped",
-     "kind": "object",
-     "status": "not-applicable"
     },
     {
      "anchor": "handover",
@@ -1580,9 +1760,21 @@
     },
     {
      "anchor": "handover",
-     "key": "object:order:pickup-expired",
+     "key": "object:order:picked-up>return-closed",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:placed>cancelled",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:placed>in-review",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "handover",
@@ -1591,40 +1783,64 @@
      "status": "handled"
     },
     {
-     "anchor": "handover",
-     "key": "object:order:return-closed",
+     "anchor": "pick",
+     "key": "object:order:processing>cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:processing>partially-cancelled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:order:processing>partially-shipped",
      "kind": "object",
      "status": "not-applicable"
     },
     {
      "anchor": "pick",
+     "key": "object:order:processing>shipped",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
+     "anchor": "handover",
+     "key": "object:order:ready-for-pickup>pickup-expired",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "ready-email",
      "key": "object:order:shipped",
      "kind": "object",
      "status": "not-applicable"
     },
     {
      "anchor": "pick",
-     "key": "object:payment:partially-captured",
+     "key": "object:payment:authorized>partially-captured",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "pick",
-     "key": "object:payment:partially-refunded",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "pick",
-     "key": "object:payment:refunded",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "pick",
-     "key": "object:payment:voided",
+     "key": "object:payment:authorized>voided",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payment:captured>partially-refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "pick",
+     "key": "object:payment:captured>refunded",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "choose-store",
@@ -1939,9 +2155,21 @@
     },
     {
      "anchor": "check",
+     "key": "object:payment:captured>refunded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "check",
      "key": "object:payment:partially-refunded",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "check",
+     "key": "object:payment:partially-refunded>refunded",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "check",
@@ -1950,26 +2178,32 @@
      "status": "open"
     },
     {
-     "anchor": "choose",
+     "anchor": "drop-off",
      "key": "object:return:exchanged",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "drop-off",
-     "key": "object:return:expired",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "choose",
-     "key": "object:return:refunded",
+     "key": "object:return:label-issued>expired",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "check",
-     "key": "object:return:rejected",
+     "key": "object:return:received>rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "choose",
+     "key": "object:return:started>exchanged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "choose",
+     "key": "object:return:started>refunded",
      "kind": "object",
      "status": "handled"
     },
@@ -2156,14 +2390,20 @@
      "status": "open"
     },
     {
+     "anchor": "show",
+     "key": "object:return:refunded",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "confirm",
-     "key": "object:return:label-issued",
+     "key": "object:return:started>label-issued",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "confirm",
-     "key": "object:return:refunded",
+     "key": "object:return:started>refunded",
      "kind": "object",
      "status": "handled"
     },
@@ -2338,55 +2578,55 @@
     },
     {
      "anchor": "add",
-     "key": "object:cart:abandoned",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "add",
      "key": "object:cart:active",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:cart:converted",
+     "key": "object:cart:active>abandoned",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:cart:merged",
+     "key": "object:cart:active>converted",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:price-changed",
+     "key": "object:cart:active>merged",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:quantity-reduced",
+     "key": "object:line:in-bag>price-changed",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:removed",
+     "key": "object:line:in-bag>quantity-reduced",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:saved-for-later",
+     "key": "object:line:in-bag>removed",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:unavailable",
+     "key": "object:line:in-bag>saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:in-bag>unavailable",
      "kind": "object",
      "status": "open"
     },
@@ -2531,55 +2771,55 @@
     },
     {
      "anchor": "add",
-     "key": "object:cart:abandoned",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "add",
      "key": "object:cart:active",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:cart:converted",
+     "key": "object:cart:active>abandoned",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:cart:merged",
+     "key": "object:cart:active>converted",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:price-changed",
+     "key": "object:cart:active>merged",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:quantity-reduced",
+     "key": "object:line:in-bag>price-changed",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:removed",
+     "key": "object:line:in-bag>quantity-reduced",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:saved-for-later",
+     "key": "object:line:in-bag>removed",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "add",
-     "key": "object:line:unavailable",
+     "key": "object:line:in-bag>saved-for-later",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "add",
+     "key": "object:line:in-bag>unavailable",
      "kind": "object",
      "status": "open"
     },
@@ -2597,6 +2837,18 @@
     },
     {
      "anchor": "restock",
+     "key": "object:variant:in-stock>discontinued",
+     "kind": "object",
+     "status": "rule"
+    },
+    {
+     "anchor": "restock",
+     "key": "object:variant:in-stock>low-stock",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restock",
      "key": "object:variant:low-stock",
      "kind": "object",
      "status": "handled"
@@ -2606,6 +2858,12 @@
      "key": "object:variant:out-of-stock",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "restock",
+     "key": "object:variant:out-of-stock>discontinued",
+     "kind": "object",
+     "status": "rule"
     },
     {
      "anchor": "add",

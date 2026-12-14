@@ -65,7 +65,8 @@
       "at": "open",
       "when": "The owner is still looking at the toast.",
       "answers": [
-        "undo-from-toast"
+        "undo-from-toast",
+        "object:draft:ready"
       ],
       "steps": [
         {
@@ -112,7 +113,8 @@
       "at": "undo",
       "when": "A later accept built on this one: an extension nested inside the one being undone.",
       "answers": [
-        "undo-order"
+        "undo-order",
+        "object:draft:ready"
       ],
       "steps": [
         {
@@ -141,7 +143,8 @@
       "at": "undo",
       "when": "The entry is a rejection.",
       "answers": [
-        "undo-reject"
+        "undo-reject",
+        "object:draft:ready"
       ],
       "steps": [
         {
@@ -170,7 +173,8 @@
       "at": "undo",
       "when": "The entry is a direct edit or a bulk decision.",
       "answers": [
-        "undo-direct"
+        "undo-direct",
+        "object:branch:open"
       ],
       "steps": [
         {

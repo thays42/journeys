@@ -113,9 +113,27 @@
     },
     {
      "anchor": "edit",
+     "key": "object:script:saved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
      "key": "object:script:unsaved",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:unsaved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:unsaved>recovered",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "load-all",
@@ -131,12 +149,36 @@
     },
     {
      "anchor": "load-all",
-     "key": "object:session:crashed",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:busy>crashed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "load-all",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "edit",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "open"
@@ -152,6 +194,30 @@
      "key": "object:session:ended",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load-all",
+     "key": "object:session:idle>starting",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "load-all",
@@ -299,32 +365,56 @@
      "status": "open"
     },
     {
-     "anchor": "source",
-     "key": "object:breakpoint:cleared",
+     "anchor": "call",
+     "key": "object:breakpoint:armed>cleared",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "call",
-     "key": "object:breakpoint:deferred",
+     "key": "object:breakpoint:armed>deferred",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "fix",
-     "key": "object:breakpoint:hit",
+     "key": "object:breakpoint:armed>hit",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "fix",
+     "anchor": "source",
+     "key": "object:breakpoint:deferred>cleared",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:breakpoint:hit>cleared",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:breakpoint:hit>deferred",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "set-bp",
      "key": "object:script:changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "fix",
+     "anchor": "set-bp",
      "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:saved>changed-on-disk",
      "kind": "object",
      "status": "open"
     },
@@ -335,14 +425,56 @@
      "status": "handled"
     },
     {
+     "anchor": "fix",
+     "key": "object:script:unsaved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:unsaved>recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "source",
      "key": "object:session:awaiting-input",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "stop",
+     "anchor": "source",
      "key": "object:session:busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "call",
+     "key": "object:session:busy>idle",
      "kind": "object",
      "status": "handled"
     },
@@ -353,8 +485,14 @@
      "status": "handled"
     },
     {
-     "anchor": "source",
-     "key": "object:session:debugging",
+     "anchor": "stop",
+     "key": "object:session:debugging>busy",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:debugging>crashed",
      "kind": "object",
      "status": "handled"
     },
@@ -371,10 +509,28 @@
      "status": "open"
     },
     {
-     "anchor": "call",
-     "key": "object:session:idle",
+     "anchor": "source",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>crashed",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>starting",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "source",
@@ -489,13 +645,25 @@
      "status": "open"
     },
     {
-     "anchor": "html",
+     "anchor": "render",
      "key": "object:render:failed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "html",
+     "key": "object:render:running>failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "html",
+     "key": "object:render:running>stopped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "render",
      "key": "object:render:stopped",
      "kind": "object",
      "status": "handled"
@@ -538,6 +706,30 @@
     },
     {
      "anchor": "chunk",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "chunk",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
@@ -557,6 +749,30 @@
     {
      "anchor": "chunk",
      "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "chunk",
+     "key": "object:session:idle>starting",
      "kind": "object",
      "status": "open"
     },
@@ -752,6 +968,30 @@
     },
     {
      "anchor": "draw",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
@@ -771,6 +1011,30 @@
     {
      "anchor": "draw",
      "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "draw",
+     "key": "object:session:idle>starting",
      "kind": "object",
      "status": "open"
     },
@@ -895,10 +1159,22 @@
      "status": "open"
     },
     {
-     "anchor": "stage",
+     "anchor": "push",
+     "key": "object:repo:ahead>diverged",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "pane",
      "key": "object:repo:clean",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "push",
+     "key": "object:repo:clean>diverged",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "pane",
@@ -907,10 +1183,10 @@
      "status": "handled"
     },
     {
-     "anchor": "push",
-     "key": "object:repo:diverged",
+     "anchor": "stage",
+     "key": "object:repo:modified>clean",
      "kind": "object",
-     "status": "handled"
+     "status": "open"
     },
     {
      "anchor": "pane",
@@ -1057,31 +1333,49 @@
      "status": "handled"
     },
     {
-     "anchor": "unpack",
-     "key": "object:package:broken",
+     "anchor": "load",
+     "key": "object:package:installed>installing",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "load",
-     "key": "object:package:installed",
+     "key": "object:package:installed>outdated",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "load",
+     "anchor": "banner",
      "key": "object:package:installing",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "unpack",
-     "key": "object:package:not-installed",
+     "key": "object:package:installing>broken",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:package:installing>not-installed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "load",
+     "key": "object:package:loaded>installed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "load",
+     "key": "object:package:loaded>installing",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
      "key": "object:package:outdated",
      "kind": "object",
      "status": "open"
@@ -1117,13 +1411,37 @@
      "status": "handled"
     },
     {
+     "anchor": "unpack",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "unpack",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "install",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "unpack",
+     "anchor": "banner",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "open"
@@ -1137,6 +1455,30 @@
     {
      "anchor": "install",
      "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "install",
+     "key": "object:session:idle>starting",
      "kind": "object",
      "status": "open"
     },
@@ -1254,6 +1596,12 @@
   "uc-pkg-02": {
    "candidates": [
     {
+     "anchor": "run",
+     "key": "after:library:out-of-sync",
+     "kind": "after",
+     "status": "handled"
+    },
+    {
      "anchor": "confirm",
      "key": "external:cran@confirm",
      "kind": "external",
@@ -1296,8 +1644,8 @@
      "status": "handled"
     },
     {
-     "anchor": "restored",
-     "key": "object:library:restore-failed",
+     "anchor": "confirm",
+     "key": "object:library:out-of-sync>synced",
      "kind": "object",
      "status": "handled"
     },
@@ -1308,32 +1656,56 @@
      "status": "open"
     },
     {
-     "anchor": "confirm",
+     "anchor": "restored",
+     "key": "object:library:restoring>out-of-sync",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:library:restoring>restore-failed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
      "key": "object:library:synced",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "restored",
-     "key": "object:package:broken",
+     "key": "object:package:installed>installing",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "restored",
+     "key": "object:package:installed>loaded",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:package:installed>outdated",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "confirm",
      "key": "object:package:installing",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "restored",
-     "key": "object:package:loaded",
+     "key": "object:package:installing>broken",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "restored",
-     "key": "object:package:not-installed",
+     "key": "object:package:installing>not-installed",
      "kind": "object",
      "status": "handled"
     },
@@ -1350,10 +1722,46 @@
      "status": "handled"
     },
     {
-     "anchor": "open",
-     "key": "object:session:busy",
+     "anchor": "confirm",
+     "key": "object:session:awaiting-input>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:session:awaiting-input>idle",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restored",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:busy>debugging",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "restore",
+     "key": "object:session:busy>idle",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "open",
@@ -1362,7 +1770,7 @@
      "status": "handled"
     },
     {
-     "anchor": "restore",
+     "anchor": "open",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "open"
@@ -1380,14 +1788,44 @@
      "status": "open"
     },
     {
-     "anchor": "restore",
-     "key": "object:session:idle",
+     "anchor": "open",
+     "key": "object:session:idle>awaiting-input",
      "kind": "object",
      "status": "handled"
     },
     {
+     "anchor": "open",
+     "key": "object:session:idle>busy",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "restore",
+     "key": "object:session:idle>starting",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
      "key": "object:session:starting",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "open",
+     "key": "object:session:starting>crashed",
      "kind": "object",
      "status": "handled"
     },
@@ -1531,20 +1969,38 @@
      "status": "handled"
     },
     {
-     "anchor": "summarise",
+     "anchor": "read",
      "key": "object:script:changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "save",
+     "anchor": "read",
      "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "summarise",
+     "key": "object:script:saved>changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "read",
      "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "object:script:unsaved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "object:script:unsaved>recovered",
      "kind": "object",
      "status": "open"
     },
@@ -1559,6 +2015,30 @@
      "key": "object:session:busy",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "read",
@@ -1581,6 +2061,30 @@
     {
      "anchor": "read",
      "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "read",
+     "key": "object:session:idle>starting",
      "kind": "object",
      "status": "open"
     },
@@ -1722,20 +2226,38 @@
      "status": "handled"
     },
     {
-     "anchor": "fix",
+     "anchor": "source",
      "key": "object:script:changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "fix",
+     "anchor": "source",
      "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:saved>changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "source",
      "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:unsaved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "fix",
+     "key": "object:script:unsaved>recovered",
      "kind": "object",
      "status": "open"
     },
@@ -1752,13 +2274,37 @@
      "status": "handled"
     },
     {
+     "anchor": "stop",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "source",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "stop",
+     "anchor": "source",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "open"
@@ -1774,6 +2320,30 @@
      "key": "object:session:ended",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "source",
+     "key": "object:session:idle>starting",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "source",
@@ -1896,13 +2466,49 @@
      "status": "handled"
     },
     {
+     "anchor": "drop",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "drop",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "drop",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "done",
+     "key": "object:session:busy>disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "drop",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "drop",
+     "key": "object:session:busy>idle",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "start",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "drop",
+     "anchor": "start",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "open"
@@ -1914,14 +2520,62 @@
      "status": "open"
     },
     {
+     "anchor": "return",
+     "key": "object:session:disconnected>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "return",
+     "key": "object:session:disconnected>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "return",
+     "key": "object:session:disconnected>idle",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "start",
      "key": "object:session:ended",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "drop",
-     "key": "object:session:idle",
+     "anchor": "start",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:idle>disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:idle>starting",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "start",
+     "key": "object:session:idle>suspended",
      "kind": "object",
      "status": "handled"
     },
@@ -2097,7 +2751,37 @@
     },
     {
      "anchor": "save",
+     "key": "object:script:saved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "save",
+     "key": "object:script:saved>unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "recovered",
      "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:unsaved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:unsaved>saved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "recovered",
+     "key": "object:script:untitled>saved",
      "kind": "object",
      "status": "open"
     },
@@ -2114,7 +2798,37 @@
      "status": "handled"
     },
     {
-     "anchor": "new-session",
+     "anchor": "crash",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "rebuild",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "crash",
+     "key": "object:session:busy>idle",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "crash",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
@@ -2132,14 +2846,32 @@
      "status": "open"
     },
     {
-     "anchor": "crash",
-     "key": "object:session:idle",
+     "anchor": "rebuild",
+     "key": "object:session:idle>awaiting-input",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "rebuild",
-     "key": "object:session:starting",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "rebuild",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "rebuild",
+     "key": "object:session:idle>starting",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "new-session",
+     "key": "object:session:starting>crashed",
      "kind": "object",
      "status": "handled"
     },
@@ -2274,49 +3006,61 @@
      "status": "handled"
     },
     {
+     "anchor": "first-chunk",
+     "key": "object:package:installed>installing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:package:installed>outdated",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "site-install",
-     "key": "object:package:broken",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "first-chunk",
-     "key": "object:package:installed",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "first-chunk",
      "key": "object:package:installing",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "site-install",
-     "key": "object:package:not-installed",
+     "key": "object:package:installing>broken",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "site-install",
+     "key": "object:package:installing>not-installed",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "first-chunk",
-     "key": "object:package:outdated",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "clone",
-     "key": "object:repo:diverged",
-     "kind": "object",
-     "status": "open"
-    },
-    {
-     "anchor": "clone",
-     "key": "object:repo:modified",
+     "key": "object:package:loaded>installed",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "first-chunk",
+     "key": "object:package:loaded>installing",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:repo:clean>diverged",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:repo:clean>modified",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
      "key": "object:session:awaiting-input",
      "kind": "object",
      "status": "open"
@@ -2328,40 +3072,94 @@
      "status": "handled"
     },
     {
-     "anchor": "clone",
-     "key": "object:session:crashed",
+     "anchor": "first-chunk",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:busy>crashed",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "first-chunk",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:busy>disconnected",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "clone",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "first-chunk",
-     "key": "object:session:disconnected",
+     "key": "object:session:idle>awaiting-input",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "first-chunk",
-     "key": "object:session:ended",
+     "anchor": "clone",
+     "key": "object:session:idle>busy",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "first-chunk",
-     "key": "object:session:starting",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:idle>disconnected",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "first-chunk",
-     "key": "object:session:suspended",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:idle>starting",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "first-chunk",
+     "key": "object:session:idle>suspended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:session:starting",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "clone",
+     "key": "object:session:starting>crashed",
+     "kind": "object",
+     "status": "handled"
     },
     {
      "anchor": "students-clone",
@@ -2534,7 +3332,7 @@
      "status": "open"
     },
     {
-     "anchor": "reload",
+     "anchor": "run",
      "key": "object:app:greyed",
      "kind": "object",
      "status": "handled"
@@ -2546,20 +3344,44 @@
      "status": "handled"
     },
     {
-     "anchor": "edit",
+     "anchor": "reload",
+     "key": "object:app:running>greyed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
      "key": "object:script:changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
-     "anchor": "edit",
+     "anchor": "run",
      "key": "object:script:recovered",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:saved>changed-on-disk",
      "kind": "object",
      "status": "open"
     },
     {
      "anchor": "run",
      "key": "object:script:unsaved",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:unsaved>changed-on-disk",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "edit",
+     "key": "object:script:unsaved>recovered",
      "kind": "object",
      "status": "open"
     },
@@ -2576,13 +3398,37 @@
      "status": "handled"
     },
     {
+     "anchor": "stop",
+     "key": "object:session:busy>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy>debugging",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "stop",
+     "key": "object:session:busy>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "run",
      "key": "object:session:crashed",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "stop",
+     "anchor": "run",
      "key": "object:session:debugging",
      "kind": "object",
      "status": "handled"
@@ -2596,6 +3442,30 @@
     {
      "anchor": "run",
      "key": "object:session:ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:idle>awaiting-input",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:idle>crashed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:idle>ended",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "run",
+     "key": "object:session:idle>starting",
      "kind": "object",
      "status": "open"
     },

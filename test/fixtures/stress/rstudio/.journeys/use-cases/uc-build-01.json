@@ -219,7 +219,10 @@
         "rejoin": "try"
       },
       "answers": [
-        "object:package:loaded"
+        "object:package:loaded",
+        "object:package:installed",
+        "object:session:idle>starting",
+        "object:session:starting"
       ]
     },
     {
@@ -311,7 +314,8 @@
         "rejoin": "check"
       },
       "answers": [
-        "external:r@check"
+        "external:r@check",
+        "object:script:unsaved"
       ]
     }
   ],

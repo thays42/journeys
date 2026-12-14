@@ -213,7 +213,8 @@
       },
       "answers": [
         "screen:Console:error",
-        "external:r@read"
+        "external:r@read",
+        "object:session:busy"
       ]
     },
     {
@@ -328,6 +329,8 @@
       "answers": [
         "screen:Console:continuation",
         "object:session:awaiting-input",
+        "object:session:idle>awaiting-input",
+        "object:session:busy>awaiting-input",
         "input:expression@summarise"
       ]
     },
@@ -476,6 +479,46 @@
       "reason": "Belongs to uc-git-01; no question here.",
       "by": "claude",
       "reviewed": false
+    },
+    "object:session:idle>starting": {
+      "decision": "not-applicable",
+      "reason": "The use case starts with a session already idle. (No place to say that; see findings: preconditions.)",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>ended": {
+      "decision": "not-applicable",
+      "reason": "Same as crashed for this use case.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>ended": {
+      "decision": "not-applicable",
+      "reason": "Same as crashed for this use case.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:script:unsaved>recovered": {
+      "decision": "not-applicable",
+      "reason": "Recovered files behave as unsaved files.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>debugging": {
+      "decision": "elsewhere",
+      "useCase": "uc-debug-01",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
+    },
+    "object:session:busy>crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
     }
   },
   "start": {

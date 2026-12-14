@@ -33,7 +33,7 @@ async function withServe(args, cwd, fn) {
 const status = (url) => new Promise((ok) => { get(url, (res) => { res.resume(); ok(res.statusCode); }).on("error", (e) => ok(e.code)); });
 
 test("help: every command answers --help, -h and `help <command>` with its own usage", async () => {
-  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "check", "build", "export", "results", "comments", "drift"]) {
+  for (const c of ["init", "history", "status", "validate", "coverage", "serve", "tutorial", "check", "build", "export", "results", "comments", "drift"]) {
     const r = await run([c, "--help"]);
     assert.equal(r.code, 0, c);
     assert.match(r.stdout, new RegExp(`^Usage: journeys ${c}\\b`), c);
@@ -107,7 +107,7 @@ test("coverage --json --raw equals derive() and the golden file", async () => {
   const r = await run(["coverage", PARKING, "--json", "--raw"]);
   assert.equal(r.code, 0, r.stderr);
   const d = JSON.parse(r.stdout);
-  for (const u of Object.values(d.useCases)) { delete u.extensions; for (const c of u.candidates) delete c.question; }
+  for (const u of Object.values(d.useCases)) { delete u.extensions; for (const c of u.candidates) for (const f of ["question", "gen", "type", "from", "to", "causes"]) delete c[f]; }
   assert.deepEqual(d, await readGolden("parking", { raw: true }));
 });
 

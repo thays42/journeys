@@ -168,6 +168,11 @@
       "decision": "not-applicable",
       "reason": "A viewer leaves the same way: the same two taps.",
       "by": "owner"
+    },
+    "object:member:editor>viewer": {
+      "decision": "not-applicable",
+      "reason": "A viewer leaves the same way: the same two taps.",
+      "by": "owner"
     }
   }
 }

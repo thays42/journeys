@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { FIXTURES, readFixture, readGolden } from "./helpers/golden.js";
 import { derive, coverage } from "../src/product/index.js";
 
-const strip = ({ extensions, ...u }) => ({ ...u, candidates: u.candidates.map(({ question, ...c }) => c) });
+// question and the question-card facts (gen, type, from, to, causes) are not in the reference script's output.
+const strip = ({ extensions, ...u }) => ({ ...u, candidates: u.candidates.map(({ question, gen, type, from, to, causes, ...c }) => c) });
 
 test("derive deep-equals the golden files", async () => {
   for (const raw of [true, false]) for (const n of FIXTURES) {
@@ -26,7 +27,7 @@ test("a layer-0 model derives with no candidates", () => {
 });
 
 test("layer 2 turns on with optional or checks", () => {
-  const d = derive({ personas: { a: {} } }, [{ id: "uc-a-01", steps: [{ action: "x", optional: true }] }, { id: "uc-a-02", steps: [{ action: "y", checks: ["max"] }] }]);
+  const d = derive({ personas: { a: {} } }, [{ id: "uc-a-01", steps: [{ action: "x", optional: true }] }, { id: "uc-a-02", steps: [{ action: "y", limits: ["max"] }] }]);
   assert.deepEqual(d.useCases["uc-a-01"].layers, ["sketch", "people"]);
   assert.deepEqual(d.useCases["uc-a-02"].layers, ["sketch", "people"]);
 });

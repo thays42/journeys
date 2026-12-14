@@ -5,7 +5,7 @@
     "useCase": "uc-together-05",
     "step": "tick",
     "candidates": [
-      "object:task:open"
+      "object:task:done>open"
     ]
   },
   "kind": "draft-extension",

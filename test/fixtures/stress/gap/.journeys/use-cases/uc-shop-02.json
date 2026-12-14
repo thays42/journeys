@@ -13,7 +13,7 @@
   "frequency": {
     "cadence": "rarely",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "alert-set",
@@ -144,7 +144,12 @@
       "end": {
         "outcome": "failure",
         "text": "Not bought; the alert stays on."
-      }
+      },
+      "answers": [
+        "object:variant:in-stock>low-stock",
+        "object:variant:low-stock",
+        "object:variant:out-of-stock"
+      ]
     },
     {
       "id": "sale-over",
@@ -184,7 +189,10 @@
       "end": {
         "outcome": "success",
         "text": "Alert removed."
-      }
+      },
+      "answers": [
+        "object:variant:in-stock"
+      ]
     }
   ],
   "decisions": {

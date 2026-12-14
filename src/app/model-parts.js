@@ -66,7 +66,7 @@ export function Surfaces({ data }) {
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Surface<//>` : null}
     </div>
     ${adding ? html`<div class="ja-add-form">
-      <input class="ja-input" aria-label="New surface" placeholder="Phone, watch, browser…" value=${label}
+      <input autofocus class="ja-input" aria-label="New surface" placeholder="Phone, watch, browser…" value=${label}
         onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
       <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add surface<//>
       <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>
@@ -92,8 +92,8 @@ export function ScreenSettings({ data, name, def }) {
   const roles = [...new Set(entries(p.personas).flatMap(([, v]) => (isObj(v) && Array.isArray(v.roles) ? v.roles : [])))];
   const set = (key, v, done) => { if ((v || undefined) !== def[key]) act(() => store.edit(setKey(file, `${path}/${key}`, def[key], v || undefined)), done, store.undo); };
   const text = (key) => (t) => store.edit(setKey(file, `${path}/${key}`, def[key], t.trim() || undefined));
-  return html`<section class="ja-side-card" aria-labelledby="ja-scr-set-h">
-    <h2 id="ja-scr-set-h" class="ja-h3">Settings</h2>
+  return html`<section class="ja-side-card" aria-labelledby="ja-scr-set-h"><details class="ja-side-fold" open>
+    <summary class="ja-side-sum"><h2 id="ja-scr-set-h" class="ja-h3">Settings</h2></summary><div class="ja-side-scroll">
     ${surfaces.length || def.surface ? html`<div class="ja-cap">Surface</div>
       <p>${wr ? html`<select class="ja-input" aria-label="Surface" value=${def.surface || ""} onChange=${(e) => { const v = e.currentTarget.value; set("surface", v, v ? `${name} is on ${(surfaces.find(([k]) => k === v) || [v, v])[1]}` : `${name} is on no surface`); }}>
         <option value="">None</option>
@@ -104,10 +104,6 @@ export function ScreenSettings({ data, name, def }) {
     <p>${wr ? html`<select class="ja-input" aria-label="Kind" value=${def.kind || ""} onChange=${(e) => { const v = e.currentTarget.value; set("kind", v, `${name} is ${v === "confirm" ? "a confirm screen" : v === "prompt" ? "a prompt" : v === "sign-in" ? "a sign-in screen" : "an ordinary screen"}`); }}>
       ${KINDS.map(([k, w]) => html`<option key=${k} value=${k}>${w}</option>`)}</select>` : (KINDS.find(([k]) => k === (def.kind || "")) || KINDS[0])[1]}
       <span class="ja-saves">A confirm screen, a prompt or a sign-in is a gate: the model asks what happens when the person backs out.</span></p>
-    <div class="ja-cap">Route in the real app</div>
-    <p><${EditField} value=${def.route} file=${file} path=${`${path}/route`} label=${`Route of ${name}`} onSave=${text("route")} placeholder="None: /lists/:id" /></p>
-    <div class="ja-cap">Preview page</div>
-    <p><${EditField} value=${def.preview} file=${file} path=${`${path}/preview`} label=${`Preview of ${name}`} onSave=${text("preview")} placeholder="None: the screen counts as missing" /></p>
     <div class="ja-cap">Access</div>
     <p>${wr ? html`<select class="ja-input" aria-label="Role it needs" value=${def.requires || ""} onChange=${(e) => { const v = e.currentTarget.value; set("requires", v, v ? `${name} needs the role ${v}` : `${name} needs no role`); }}>
         <option value="">Anyone can open it</option>
@@ -118,8 +114,27 @@ export function ScreenSettings({ data, name, def }) {
     <p>${wr ? html`<label class="ja-check"><input type="checkbox" checked=${Boolean(def.external)} onChange=${(e) => { const on = e.currentTarget.checked;
         act(() => store.edit(setKey(file, `${path}/external`, def.external, on || undefined)), on ? `${name} is not our page` : `${name} is our page`, store.undo); }} /> Not our page (external)</label>` : def.external ? "Not our page (external)" : "Our page"}
       <span class="ja-saves">An external page is one another product shows, such as a bank's sign-in. It needs no preview.</span></p>
+  </div></details></section>`;
+}
+
+/**
+ * How the screen is drawn and tested, apart from what it means in the model: its preview page, its route in the
+ * real app, and the anchors a step's animation taps. None of it changes a question the model asks.
+ */
+export function PreviewSettings({ data, name, def }) {
+  const store = useStore();
+  const file = data.sources.project;
+  const path = `/screens/${esc(name)}`;
+  const text = (key) => (t) => store.edit(setKey(file, `${path}/${key}`, def[key], t.trim() || undefined));
+  return html`<section class="ja-side-card" aria-labelledby="ja-scr-prev-h"><details class="ja-side-fold" open>
+    <summary class="ja-side-sum"><h2 id="ja-scr-prev-h" class="ja-h3">Preview and tests</h2></summary><div class="ja-side-scroll">
+    <p class="ja-saves">How the Walkthrough draws this screen and how tests find it. None of this changes the questions the model asks.</p>
+    <div class="ja-cap">Preview page</div>
+    <p><${EditField} value=${def.preview} file=${file} path=${`${path}/preview`} label=${`Preview of ${name}`} onSave=${text("preview")} placeholder="None: the Walkthrough shows a placeholder" /></p>
+    <div class="ja-cap">Route in the real app</div>
+    <p><${EditField} value=${def.route} file=${file} path=${`${path}/route`} label=${`Route of ${name}`} onSave=${text("route")} placeholder="None: /lists/:id" /></p>
     <${Anchors} data=${data} name=${name} def=${def} />
-  </section>`;
+  </div></details></section>`;
 }
 
 /** A screen's anchors: the named places a step's animation taps or types into, each a box in the preview's pixels. */
@@ -187,7 +202,7 @@ export function Areas({ data, areaOf }) {
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Area<//>` : null}
     </div>
     ${adding ? html`<div class="ja-add-form">
-      <input class="ja-input" aria-label="New area" placeholder="Lists, sharing, billing…" value=${label}
+      <input autofocus class="ja-input" aria-label="New area" placeholder="Lists, sharing, billing…" value=${label}
         onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
       <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add area<//>
       <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>

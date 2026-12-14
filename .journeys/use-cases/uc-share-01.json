@@ -92,11 +92,6 @@
       "useCase": "uc-share-02",
       "by": "owner"
     },
-    "object:comment:addressed": {
-      "decision": "elsewhere",
-      "useCase": "uc-share-02",
-      "by": "owner"
-    },
     "backout@build": {
       "decision": "not-applicable",
       "reason": "Nothing is shared until the file is sent.",
@@ -115,6 +110,11 @@
     "silent:owner@import": {
       "decision": "not-applicable",
       "reason": "The comments stay in the reader's browser and can be copied again.",
+      "by": "owner"
+    },
+    "object:comment:open>addressed": {
+      "decision": "elsewhere",
+      "useCase": "uc-share-02",
       "by": "owner"
     }
   }

@@ -247,7 +247,14 @@
       "end": {
         "rejoin": "first-chunk"
       },
-      "on": "condition:low-memory"
+      "on": "condition:low-memory",
+      "answers": [
+        "object:session:busy",
+        "object:session:idle>busy",
+        "object:session:busy>crashed",
+        "object:session:idle>crashed",
+        "object:session:starting>crashed"
+      ]
     },
     {
       "id": "personal-copy",
@@ -300,7 +307,7 @@
         "rejoin": "first-chunk"
       },
       "answers": [
-        "object:package:outdated"
+        "object:package:installed>outdated"
       ]
     },
     {
@@ -336,8 +343,11 @@
         "rejoin": "first-chunk"
       },
       "answers": [
-        "object:session:ended",
-        "external:r@first-chunk"
+        "object:session:idle>ended",
+        "object:session:busy>ended",
+        "external:r@first-chunk",
+        "object:session:busy",
+        "object:session:idle>busy"
       ]
     }
   ],

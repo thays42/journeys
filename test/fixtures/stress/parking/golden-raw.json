@@ -216,6 +216,12 @@
      "status": "open"
     },
     {
+     "anchor": "started",
+     "key": "object:session:running>expired",
+     "kind": "object",
+     "status": "open"
+    },
+    {
      "anchor": "zone",
      "key": "object:zone:free",
      "kind": "object",
@@ -648,6 +654,12 @@
     },
     {
      "anchor": "refund",
+     "key": "object:payment:charged>disputed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "refund",
      "key": "object:payment:disputed",
      "kind": "object",
      "status": "open"
@@ -671,7 +683,7 @@
      "status": "handled"
     },
     {
-     "anchor": "confirm",
+     "anchor": "open",
      "key": "object:session:expired",
      "kind": "object",
      "status": "handled"
@@ -681,6 +693,12 @@
      "key": "object:session:none",
      "kind": "object",
      "status": "open"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:session:running>expired",
+     "kind": "object",
+     "status": "handled"
     }
    ],
    "layers": [
@@ -837,19 +855,19 @@
     },
     {
      "anchor": "charge",
-     "key": "object:payment:declined",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "charge",
-     "key": "object:payment:disputed",
+     "key": "object:payment:charged>disputed",
      "kind": "object",
      "status": "open"
     },
     {
+     "anchor": "charge",
+     "key": "object:payment:none>declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "reply",
-     "key": "object:session:expired",
+     "key": "object:session:running>expired",
      "kind": "object",
      "status": "open"
     },
@@ -1048,15 +1066,21 @@
     },
     {
      "anchor": "charge",
+     "key": "object:payment:charged>disputed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "review",
      "key": "object:payment:declined",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "charge",
-     "key": "object:payment:disputed",
+     "key": "object:payment:none>declined",
      "kind": "object",
-     "status": "open"
+     "status": "handled"
     }
    ],
    "layers": [

@@ -217,7 +217,8 @@
         "rejoin": "commit"
       },
       "answers": [
-        "object:script:unsaved"
+        "object:script:unsaved",
+        "object:repo:staged"
       ]
     },
     {
@@ -333,7 +334,8 @@
         "rejoin": "push"
       },
       "answers": [
-        "object:repo:diverged",
+        "object:repo:ahead>diverged",
+        "object:repo:clean>diverged",
         "external:git-host@push"
       ]
     },
@@ -415,7 +417,8 @@
         "rejoin": "commit"
       },
       "answers": [
-        "object:repo:conflicted"
+        "object:repo:conflicted",
+        "object:script:changed-on-disk"
       ]
     },
     {

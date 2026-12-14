@@ -74,7 +74,11 @@
       "end": {
         "outcome": "success",
         "text": "Fee lowered."
-      }
+      },
+      "answers": [
+        "object:fee:charged>reduced",
+        "object:fee:reduced"
+      ]
     },
     {
       "id": "no-reason",

@@ -317,16 +317,20 @@ export function createPlayer(el, opts = {}) {
   }
   const loop = () => { if (!P.raf) { P.last = 0; P.raf = requestAnimationFrame(tick); } };
 
-  /** Show step i from its start (or, with motion reduced, its last frame) and play its beats. */
+  /**
+   * Show step i. While running (Play or Space) it plays from its start; otherwise (or with motion reduced) it shows
+   * its last frame at once, so opening a walkthrough or picking a step does not start an animation.
+   */
   function show(i, keepRun = false) {
     P.i = Math.max(0, Math.min(i, P.steps.length - 1));
     const s = cur();
     P.key = s ? JSON.stringify(s) : null;
     P.tl = timeline(s);
-    P.t = reduced ? P.tl.total : 0;
+    if (!keepRun) P.run = false;
+    P.still = !P.run;
+    P.t = reduced || P.still ? P.tl.total : 0;
     P.endAt = 0; P.sent = null;
     P.playing = Boolean(s);
-    if (!keepRun) P.run = false;
     renderStage();
     loop();
   }
@@ -369,7 +373,7 @@ export function createPlayer(el, opts = {}) {
     const x = e.target.closest(".ja-beat[data-seg]");
     if (!x || !P.tl) return;
     const g = P.tl.segments[+x.dataset.seg], r = x.getBoundingClientRect();
-    P.playing = false; P.run = false; P.endAt = 0;
+    P.playing = false; P.run = false; P.endAt = 0; P.still = false;
     P.t = Math.max(0, Math.min(P.tl.total, g.start + g.d * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))));
     draw(); changed();
   };
@@ -399,7 +403,9 @@ export function createPlayer(el, opts = {}) {
     play() {
       if (!P.steps.length) return;
       P.run = true;
-      if (P.i >= P.steps.length - 1 && P.t >= P.tl.total) show(0, true);
+      // A step shown still plays from its own start.
+      if (P.still) { P.still = false; P.t = 0; P.endAt = 0; P.sent = null; P.playing = true; loop(); }
+      else if (P.i >= P.steps.length - 1 && P.t >= P.tl.total) show(0, true);
       else { if (P.t >= P.tl.total) P.endAt = 0; P.playing = true; loop(); }
       changed();
     },

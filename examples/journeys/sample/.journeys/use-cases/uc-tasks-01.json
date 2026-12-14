@@ -206,7 +206,10 @@
       "end": {
         "outcome": "success",
         "text": "Nothing added."
-      }
+      },
+      "answers": [
+        "after:task:deleted"
+      ]
     }
   ],
   "decisions": {}

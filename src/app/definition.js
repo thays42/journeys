@@ -50,8 +50,8 @@ function StepMeta({ data, st, prevActor }) {
   if (st.requires) bits.push(html`<span>needs ${st.requires}</span>`);
   if ((st.uses || []).length) bits.push(html`<span>uses ${st.uses.map((u) => actorLabel(p, u)).join(", ")}</span>`);
   if ((st.inputs || []).length) bits.push(html`<span>enters ${st.inputs.join(", ")}</span>`);
-  // checks: limit names (strings) and the step's test checks (objects, for export, drift and check).
-  const limits = (st.checks || []).filter((c) => typeof c === "string"), tests = (st.checks || []).filter(isObj).length;
+  // limits: the limits it enforces; checks: the step's test checks (for export, drift and check).
+  const limits = (st.limits || []).filter((c) => typeof c === "string"), tests = (st.checks || []).filter(isObj).length;
   if (limits.length) bits.push(html`<span>checks ${limits.join(", ")}</span>`);
   if (tests) bits.push(html`<span>${tests} test check${tests === 1 ? "" : "s"}</span>`);
   if (st.optional) bits.push(html`<span>optional</span>`);
@@ -310,7 +310,7 @@ function Facts({ data, uc }) {
       : html`${area ? areaLabel(p, area) : html`<span class="ja-muted">None</span>`}${store.state.writable && areasOf(p).length ? html` <button type="button" class="ja-pen ja-pen-move" aria-label="Change the product area" title="Change the product area" onClick=${() => setAreaMoving(true)}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" /></svg></button>` : null}`}</dd></div>` : null}
     <div><dt>Layers</dt><dd><${LayerChips} layers=${d.layers || ["sketch"]} /></dd></div>
-    <div><dt>Open branches</dt><dd>${open ? html`<a href=${href("coverage", null, null, { uc: uc.id })}>${open} open</a>` : html`<span class="ja-muted">none open</span>`}</dd></div>
+    <div><dt>Open questions</dt><dd>${open ? html`<a href=${href("coverage", null, null, { uc: uc.id })}>${open} open</a>` : html`<span class="ja-muted">none open</span>`}</dd></div>
   </dl>`;
 }
 
@@ -350,7 +350,7 @@ export function Definition({ useCase: uc }) {
 
     <${Part} title="Decisions" after=${html`<span class="ja-muted">${decisions.length ? `${decisions.length} answered` : "none"}</span>`}>
       ${decisions.length ? html`<ul class="ja-decisions">${decisions.map(([k, v]) => html`<${Decision} key=${k} data=${data} uc=${uc} file=${file} k=${k} dec=${v} question=${questions.get(k)} />`)}</ul>`
-        : html`<p class="ja-muted">No decision yet. Decide open branches in Coverage.</p>`}
+        : html`<p class="ja-muted">No decision yet. Decide open questions in Coverage.</p>`}
     <//>
 
     ${rest.length ? html`<${Part} title="More in the file">

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/thays42/journeys/main/schema/project.schema.json",
+  "project": {
+    "name": "Todo",
+    "description": "A todo app for two people who share lists. Built step by step in the Journeys tutorial."
+  },
+  "surfaces": {
+    "phone": {
+      "label": "Phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  },
+  "personas": {
+    "sam": {
+      "label": "Sam"
+    }
+  },
+  "goals": {
+    "stay-on-top": {
+      "title": "Stay on top of what I've promised people",
+      "personas": [
+        "sam"
+      ]
+    }
+  },
+  "screens": {
+    "Today": {
+      "surface": "phone",
+      "states": {
+        "default": {
+          "label": "Default",
+          "default": true
+        },
+        "no-tasks-yet": {
+          "label": "No tasks yet"
+        }
+      }
+    }
+  }
+}

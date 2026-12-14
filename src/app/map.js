@@ -5,9 +5,10 @@
 // past three at one step they start collapsed. Extensions at a range, a list or `*`, product-wide extensions and branches
 // asked of the whole use case sit in a band above step 1. Backward rejoins, retries and repeats are back arrows. An
 // include is one collapsed step linking to the sub-function. Every step and lane takes focus and has a pencil.
-import { html, useMemo, useState } from "../vendor/preact-htm.js";
+import { html, useEffect, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
-import { href } from "./router.js";
+import { href, parseRoute } from "./router.js";
+import { QuestionContext, QuestionSentence } from "./question-card.js";
 import { AskClaude, Button, EditField, ReasonForm, RequestList, StatusWord, esc, saveAt, showToast } from "./ui.js";
 import { ExtensionForm } from "./authoring.js";
 import { numbers, mainOf, extsOf, extStepsOf, stepId } from "./numbers.js";
@@ -187,7 +188,7 @@ function ExtLane({ data, uc, file, nums, e, open, onToggle, sugs }) {
   </div>`;
 }
 
-/** An open branch as a lane: its question and key; Draft an extension, Not applicable…, Elsewhere…. */
+/** An open question as a lane: its question and key; Draft an extension, Not applicable…, Elsewhere…. */
 function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
   const store = useStore();
   const [mode, setMode] = useState(null);   // null | "na" | "elsewhere" | "write"
@@ -205,11 +206,11 @@ function OpenLane({ data, uc, c, open, onToggle, stepRef }) {
       <${Chevron} open=${open} label=${c.key} onClick=${onToggle} />
       <div class="ja-lane-title">
         <${StatusWord} status="open" />
-        <span class="ja-lane-q">${c.question || c.key}</span>
-        <code class="ja-key">${c.key}</code>
+        <span class="ja-lane-q"><${QuestionSentence} data=${data} uc=${uc} c=${c} /></span>
       </div>
     </div>
     ${open ? html`<div class="ja-lane-body">
+      <${QuestionContext} data=${data} uc=${uc} c=${c} showWhere=${false} showMap=${false} showSit=${false} />
       ${kept ? html`<p class="ja-muted">You kept this open${kept.reason ? `: ${kept.reason}` : "."}</p>` : html`<p class="ja-muted">No extension, decision or rule answers this yet.</p>`}
       ${writable && !mode ? html`<div class="ja-row ja-wrap">
         <${Button} onClick=${() => setMode("write")}>Write it myself<//>
@@ -268,7 +269,7 @@ function Lanes({ name, lanes, render }) {
   const everyOpen = lanes.every((l) => isOpen(l.id));
   return html`<div class="ja-map-lanes" role="group" aria-label=${name}>
     ${many ? html`<div class="ja-map-lanes-bar">
-      <span class="ja-muted">${lanes.length} branches${everyOpen ? "" : ", collapsed"}</span>
+      <span class="ja-muted">${lanes.length} ${lanes.length === 1 ? "lane" : "lanes"}${everyOpen ? "" : ", collapsed"}</span>
       <${Button} variant="quiet" aria-expanded=${everyOpen ? "true" : "false"} onClick=${() => setEvery(!everyOpen)}>${everyOpen ? `Collapse all ${lanes.length}` : `Expand all ${lanes.length}`}<//>
     </div>` : null}
     ${lanes.map((l) => html`<div key=${l.id} class="ja-map-lane-slot">${render(l, isOpen(l.id), () => toggle(l.id))}</div>`)}
@@ -336,6 +337,19 @@ export function UseCaseMap({ useCase: u }) {
     return v;
   }, [data, u]);
   const { nums, d, rows, band, pw } = view;
+  // "Show on the Map" (?q=<key>): open that question's lane, scroll to it and mark it for a moment.
+  const focusKey = (parseRoute(location.hash).params || {}).q || null;
+  useEffect(() => {
+    if (!focusKey) return;
+    const el = [...document.querySelectorAll(".ja-lane-open[data-open]")].find((x) => x.dataset.open === focusKey);
+    if (!el) return;
+    const chev = el.querySelector(".ja-chev[aria-expanded=false]");
+    if (chev) chev.click();
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("ja-lane-hilite");
+    const t = setTimeout(() => el.classList.remove("ja-lane-hilite"), 2400);
+    return () => clearTimeout(t);
+  }, [focusKey, u.id]);
   const main = mainOf(u);
   const open = (d.candidates || []).filter((c) => c.status === "open").length;
   const requests = (data.requests || []).filter((r) => isObj(r.scope) && r.scope.useCase === u.id && ACTIVE.has(r.status));
@@ -360,12 +374,12 @@ export function UseCaseMap({ useCase: u }) {
     ${band.length || pw.length ? html`<section class="ja-map-band" aria-labelledby="ja-map-band-h">
       <h2 id="ja-map-band-h" class="ja-cap">At any step</h2>
       ${pw.map((e) => html`<${ProductWideLane} key=${e.id} data=${data} uc=${u} nums=${nums} e=${e} />`)}
-      ${band.length ? html`<${Lanes} name="Branches not at one step" lanes=${band} render=${(l, o, t) => html`
+      ${band.length ? html`<${Lanes} name="Not at one step" lanes=${band} render=${(l, o, t) => html`
         ${l.kind === "ext" ? html`<span class="ja-cap ja-map-at">${atWords(nums, l.e)}</span>` : null}${render(l, o, t)}`} />` : null}
     </section>` : null}
 
     <section class="ja-map-grid" aria-labelledby="ja-map-main-h">
-      <div class="ja-map-heads" aria-hidden="true"><span class="ja-cap">Main scenario</span><span class="ja-cap">Branches at that step</span></div>
+      <div class="ja-map-heads" aria-hidden="true"><span class="ja-cap">Main scenario</span><span class="ja-cap">Extensions and open questions at that step</span></div>
       <h2 id="ja-map-main-h" class="ja-sr">Main scenario</h2>
       ${main.map((st, i) => {
         const id = stepId(st, i);
@@ -376,7 +390,7 @@ export function UseCaseMap({ useCase: u }) {
             <${MainStep} data=${data} file=${file} st=${{ ...st, id }} n=${n} path=${`/steps/@${esc(id)}`} />
             ${reps.map((r, k) => html`<div key=${k} class="ja-map-repeat"><span class="ja-map-back">↶ Repeats from step ${nums.step.get(String(r.from)) || r.from}</span>${r.until ? html` <span class="ja-muted">until: ${r.until}</span>` : null}</div>`)}
           </div>
-          ${rows[i].length ? html`<${Lanes} name=${`Branches at step ${n}`} lanes=${rows[i]} render=${(l, o, t) => render(l, o, t, id)} />` : html`<div class="ja-map-lanes is-empty"></div>`}
+          ${rows[i].length ? html`<${Lanes} name=${`At step ${n}`} lanes=${rows[i]} render=${(l, o, t) => render(l, o, t, id)} />` : html`<div class="ja-map-lanes is-empty"></div>`}
         </div>`;
       })}
       <div class="ja-map-row">
@@ -390,7 +404,7 @@ export function UseCaseMap({ useCase: u }) {
     ${store.state.writable || requests.length ? html`<section class="ja-part ja-ask-part" aria-labelledby="ja-map-ask-h">
       <div class="ja-part-head"><h2 id="ja-map-ask-h" class="ja-h2">Ask Claude</h2></div>
       <${AskClaude} kind="ask" scope=${{ useCase: u.id }} label="Ask Claude about this use case"
-        placeholder="A change to this use case: a new extension, steps to reorder, a branch to draft" />
+        placeholder="A change to this use case: a new extension, steps to reorder, a question to draft" />
       <${RequestList} requests=${requests} />
     </section>` : null}
   </div>`;

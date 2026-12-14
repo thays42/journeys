@@ -190,6 +190,7 @@
       },
       "answers": [
         "object:render:failed",
+        "object:render:running>failed",
         "external:quarto@html",
         "external:quarto@pdf"
       ]
@@ -224,7 +225,9 @@
         "rejoin": "render"
       },
       "answers": [
-        "external:quarto@html"
+        "external:quarto@html",
+        "object:render:failed",
+        "object:render:running>failed"
       ]
     },
     {
@@ -264,7 +267,8 @@
         "text": "No output; the old HTML, if any, is still on disk and looks current."
       },
       "answers": [
-        "object:render:stopped"
+        "object:render:stopped",
+        "object:render:running>stopped"
       ]
     },
     {
@@ -308,7 +312,10 @@
         "rejoin": "render-pdf"
       },
       "note": "One browser step. It puts both browser-only conditions in scope for the whole use case.",
-      "on": "condition:client=browser"
+      "on": "condition:client=browser",
+      "answers": [
+        "object:render:succeeded"
+      ]
     },
     {
       "id": "no-latex",
@@ -347,7 +354,9 @@
         "rejoin": "render-pdf"
       },
       "answers": [
-        "external:quarto@pdf"
+        "external:quarto@pdf",
+        "object:render:failed",
+        "object:render:running>failed"
       ]
     },
     {
@@ -400,7 +409,9 @@
         "text": "HTML only."
       },
       "answers": [
-        "external:quarto@pdf"
+        "external:quarto@pdf",
+        "object:render:failed",
+        "object:render:running>failed"
       ]
     }
   ],
@@ -523,6 +534,52 @@
       "reason": "As shiny-running.",
       "by": "claude",
       "reviewed": false
+    },
+    "object:session:idle>starting": {
+      "decision": "not-applicable",
+      "reason": "Precondition: a session is idle.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>awaiting-input": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>ended": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>ended": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>debugging": {
+      "decision": "not-applicable",
+      "reason": "Not here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
+    },
+    "object:session:busy>crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
     }
   },
   "start": {

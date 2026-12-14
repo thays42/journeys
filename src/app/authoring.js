@@ -656,10 +656,10 @@ export function StepDetails({ file, path, st, n, useCase, onDone }) {
   const scrStates = (sc) => Object.entries(isObj(p.screens) && isObj(p.screens[sc]) && isObj(p.screens[sc].states) ? p.screens[sc].states : {}).map(([k, v]) => [k, (isObj(v) && v.label) || k]);
   const ends = isObj(st.ends) ? st.ends : {};
   const uses = Array.isArray(st.uses) ? st.uses : [];
-  const checks = Array.isArray(st.checks) ? st.checks : [];
+  const lims = Array.isArray(st.limits) ? st.limits : [];
   const views = (Array.isArray(st.views) ? st.views : []).filter(isObj);
   const others = (store.state.data.useCases || []).filter((u) => u.id !== useCase);
-  const [more, setMore] = useState(Boolean(st.screenState || st.ends || st.requires || uses.length || checks.some((c) => typeof c === "string") || views.length || st.include));
+  const [more, setMore] = useState(Boolean(st.screenState || st.ends || st.requires || uses.length || lims.length || views.length || st.include));
   const [viewer, setViewer] = useState("");
   const [vScreen, setVScreen] = useState("");
   const stateWord = (sc, k) => (scrStates(sc).find(([x]) => x === k) || [k, k])[1];
@@ -750,8 +750,8 @@ export function StepDetails({ file, path, st, n, useCase, onDone }) {
           onChange=${(e) => toggle("uses", uses, k, e.currentTarget.checked, `Step ${n} uses ${whoWord(k)}`, `Step ${n} no longer uses ${whoWord(k)}`)} /> ${whoWord(k)}</label>`)
         : html`<span class="ja-saves">No actor is declared yet. <a href=${href("people")}>Add one in People</a></span>`}</div>
       <span class="ja-field-cap">Checks the limit</span>
-      <div class="ja-detail-checks">${Object.keys(limits).length ? Object.keys(limits).map((k) => html`<label key=${k} class="ja-check"><input type="checkbox" aria-label=${`Step ${n} checks ${labelOf(limits, k)}`} checked=${checks.includes(k)}
-          onChange=${(e) => toggle("checks", checks, k, e.currentTarget.checked, `Step ${n} checks ${labelOf(limits, k)}`, `Step ${n} no longer checks ${labelOf(limits, k)}`)} /> ${labelOf(limits, k)}</label>`)
+      <div class="ja-detail-checks">${Object.keys(limits).length ? Object.keys(limits).map((k) => html`<label key=${k} class="ja-check"><input type="checkbox" aria-label=${`Step ${n} checks ${labelOf(limits, k)}`} checked=${lims.includes(k)}
+          onChange=${(e) => toggle("limits", lims, k, e.currentTarget.checked, `Step ${n} checks ${labelOf(limits, k)}`, `Step ${n} no longer checks ${labelOf(limits, k)}`)} /> ${labelOf(limits, k)}</label>`)
         : html`<span class="ja-saves">No limit is declared yet. <a href=${href("conditions")}>Add one in Conditions</a></span>`}</div>
       <span class="ja-field-cap">Others see</span>
       <div class="ja-detail-changes">

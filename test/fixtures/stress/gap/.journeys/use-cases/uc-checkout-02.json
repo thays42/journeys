@@ -13,7 +13,7 @@
   "frequency": {
     "cadence": "monthly",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "member-bag-4-lines",
@@ -327,7 +327,11 @@
       ],
       "end": {
         "rejoin": "choose"
-      }
+      },
+      "answers": [
+        "object:reward:available>expired",
+        "object:reward:expired"
+      ]
     },
     {
       "id": "reward-covers-all",
@@ -361,7 +365,10 @@
       "end": {
         "outcome": "success",
         "text": "Order placed with nothing to pay; no payment step."
-      }
+      },
+      "answers": [
+        "object:reward:applied"
+      ]
     },
     {
       "id": "under-minimum",
@@ -382,7 +389,10 @@
         "continues": "uc-checkout-01",
         "outcome": "failure",
         "text": "Not placed this way. Jordan pays by card: uc-checkout-01, from its pay step."
-      }
+      },
+      "answers": [
+        "object:reward:applied"
+      ]
     },
     {
       "id": "apple-pay",
@@ -423,7 +433,9 @@
       },
       "note": "An alternative way to do step 4 and 5, not something going wrong. It skips step 5's transitions (order placed, reward redeemed, cart converted), so they had to be left out or repeated here.",
       "answers": [
-        "variant:pay-with:apple-pay"
+        "variant:pay-with:apple-pay",
+        "object:payment:pending",
+        "object:reward:applied"
       ]
     },
     {
@@ -447,7 +459,10 @@
       ],
       "end": {
         "rejoin": "choose"
-      }
+      },
+      "answers": [
+        "object:reward:applied"
+      ]
     },
     {
       "id": "sale-ended",
@@ -481,7 +496,11 @@
       "end": {
         "rejoin": "checkout"
       },
-      "on": "condition:sale-boundary"
+      "on": "condition:sale-boundary",
+      "answers": [
+        "object:line:price-changed",
+        "object:reward:applied"
+      ]
     },
     {
       "id": "bnpl-declined",
@@ -515,7 +534,9 @@
         "rejoin": "choose"
       },
       "answers": [
-        "external:afterpay@approve"
+        "external:afterpay@approve",
+        "object:payment:declined",
+        "object:payment:pending>declined"
       ]
     },
     {
@@ -546,7 +567,11 @@
         "outcome": "failure",
         "text": "No order. The payment stays pending at our end until Afterpay's session expires."
       },
-      "note": "A transition caused by a timer. Written as a system step with no surface so it is not 'uncaused'."
+      "note": "A transition caused by a timer. Written as a system step with no surface so it is not 'uncaused'.",
+      "answers": [
+        "object:reward:applied>available",
+        "object:reward:pending>available"
+      ]
     },
     {
       "id": "no-redirect",
@@ -598,7 +623,8 @@
       },
       "answers": [
         "condition:slow-network",
-        "external:afterpay@approve"
+        "external:afterpay@approve",
+        "object:cart:converted"
       ]
     },
     {

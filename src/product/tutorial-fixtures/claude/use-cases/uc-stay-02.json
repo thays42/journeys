@@ -1,0 +1,15 @@
+{
+  "id": "uc-stay-02",
+  "title": "Tick off a task",
+  "goal": "stay-on-top",
+  "steps": [
+    {
+      "action": "Open Today.",
+      "id": "s1"
+    },
+    {
+      "action": "Tick the task.",
+      "id": "s2"
+    }
+  ]
+}

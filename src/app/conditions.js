@@ -4,6 +4,7 @@
 // Add, rename and change scope directly.
 import { html, useMemo, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
+import { QuestionContext } from "./question-card.js";
 import { href } from "./router.js";
 import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveAt, slugOf } from "./ui.js";
 import { RuleForm } from "./rules.js";
@@ -119,7 +120,8 @@ function ProductAnswer({ data, k, status, several }) {
   const decideNa = (reason) => act(() => store.decide({ key: k, decision: "not-applicable", reason }), "Decided: not applicable", store.undo).then((r) => r && setMode(null));
   return html`<div class="ja-cond-answer" data-key=${k}>
     <div class="ja-row ja-wrap"><code class="ja-key">${k}</code><${StatusWord} status=${status} />
-      ${several ? html`<span>${productQuestion(p, k)}</span>` : null}</div>
+      ${several && status !== "open" ? html`<span>${productQuestion(p, k)}</span>` : null}</div>
+    ${status === "open" ? html`<${QuestionContext} data=${data} uc=${null} c=${{ key: k, kind: "condition", question: productQuestion(p, k) }} />` : null}
     ${rule ? html`<p>Rule: “${rule[1].text}” Applies to every use case in scope unless one says otherwise.</p>` : null}
     ${pw ? html`<p>Product-wide extension <strong>${pw.id}</strong>: ${pw.when || ""}</p>` : null}
     ${dec ? html`<p class="ja-muted">${dec.decision === "open" ? "You kept this open." : dec.reason ? `“${dec.reason}”` : "Decided for the product."}
@@ -211,7 +213,7 @@ function Limits({ data }) {
   const list = entries(p.limits).map(([k, v]) => [k, isObj(v) ? v : {}]);
   const k = slugOf(label);
   const taken = isObj(p.limits) && k in p.limits;
-  const uses = (id) => (data.useCases || []).filter((u) => allSteps(u).some((st) => Array.isArray(st.checks) && st.checks.includes(id)));
+  const uses = (id) => (data.useCases || []).filter((u) => allSteps(u).some((st) => Array.isArray(st.limits) && st.limits.includes(id)));
   async function add() {
     if (!k || taken) return;
     if (await act(() => store.edit(addToProject(data, "limits", k, { label: label.trim() })), `Added the limit ${label.trim()}`, store.undo)) { setLabel(""); setAdding(false); }
@@ -223,7 +225,7 @@ function Limits({ data }) {
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Limit<//>` : null}
     </div>
     ${adding ? html`<div class="ja-add-form">
-      <input class="ja-input" aria-label="New limit" placeholder="Most people on a list (20)" value=${label}
+      <input autofocus class="ja-input" aria-label="New limit" placeholder="Most people on a list (20)" value=${label}
         onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); }} />
       <${Button} variant="primary" onClick=${add} disabled=${!k || taken}>Add limit<//>
       <${Button} variant="quiet" onClick=${() => { setAdding(false); setLabel(""); }}>Cancel<//>
@@ -259,7 +261,7 @@ function AddCondition({ data, onDone }) {
     if (r) { setLabel(""); onDone(); }
   }
   return html`<div class="ja-add-form" role="group" aria-label="New condition">
-    <input class="ja-input" aria-label="New condition" placeholder="Offline, notifications off, first run…" value=${label}
+    <input autofocus class="ja-input" aria-label="New condition" placeholder="Offline, notifications off, first run…" value=${label}
       onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") onDone(); }} />
     <${Button} variant="primary" onClick=${add} disabled=${!id || taken}>Add condition<//>
     <${Button} variant="quiet" onClick=${onDone}>Cancel<//>

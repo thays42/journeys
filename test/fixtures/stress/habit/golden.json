@@ -68,7 +68,13 @@
     },
     {
      "anchor": "remind",
-     "key": "object:reminder:off",
+     "key": "object:reminder:none>off",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "remind",
+     "key": "object:reminder:on>off",
      "kind": "object",
      "status": "handled"
     },
@@ -252,6 +258,18 @@
      "key": "object:day:missed",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:pending>missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:pending>skipped",
+     "kind": "object",
+     "status": "open"
     },
     {
      "anchor": "tick",
@@ -468,6 +486,18 @@
     {
      "anchor": "skip",
      "key": "object:day:missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "skip",
+     "key": "object:day:pending>missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "skip",
+     "key": "object:day:pending>ticked",
      "kind": "object",
      "status": "handled"
     },
@@ -743,6 +773,18 @@
     },
     {
      "anchor": "done",
+     "key": "object:day:pending>missed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
+     "key": "object:day:pending>skipped",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "done",
      "key": "object:day:skipped",
      "kind": "object",
      "status": "handled"
@@ -972,6 +1014,18 @@
     },
     {
      "anchor": "tick",
+     "key": "object:day:pending>missed",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:day:pending>skipped",
+     "kind": "object",
+     "status": "open"
+    },
+    {
+     "anchor": "tick",
      "key": "object:day:skipped",
      "kind": "object",
      "status": "open"
@@ -1001,7 +1055,7 @@
      "status": "open"
     },
     {
-     "anchor": "tick",
+     "anchor": "signin",
      "key": "object:sync:failed",
      "kind": "object",
      "status": "handled"
@@ -1009,6 +1063,12 @@
     {
      "anchor": "signin",
      "key": "object:sync:pending",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "tick",
+     "key": "object:sync:pending>failed",
      "kind": "object",
      "status": "handled"
     },

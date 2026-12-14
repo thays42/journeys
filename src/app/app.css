@@ -669,3 +669,111 @@ a.ja-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ja-facts dd > select + .ja-pen, .ja-facts dd > select { margin-right: 10px; }
 .ja-start-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .ja-start-row .ja-input { min-width: 120px; }
+
+/* ---- the tutorial's coach panel (journeys tutorial) */
+:root { --ja-coach-w: 380px; }
+html.has-coach .ja-app { margin-right: var(--ja-coach-w); }
+html.has-coach .ja-toasts { left: calc((100% - var(--ja-coach-w)) / 2); }
+.ja-coach { position: fixed; top: 0; right: 0; bottom: 0; width: var(--ja-coach-w); z-index: 40; display: flex; flex-direction: column;
+  background: var(--je-surface); border-left: 2px solid var(--je-claude); box-shadow: var(--je-shadow); font-size: 14px; line-height: 1.5; }
+.ja-coach-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; }
+.ja-coach-chapter { flex: 1; display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; padding: 4px 6px;
+  border-radius: var(--je-radius); cursor: pointer; color: inherit; font: inherit; text-align: left; }
+.ja-coach-chapter:hover { background: var(--je-selected); }
+.ja-coach-title { font-weight: 700; font-size: 16px; }
+.ja-coach-bar { height: 4px; background: var(--je-claude-bg); }
+.ja-coach-bar span { display: block; height: 100%; background: var(--je-claude); transition: width .4s; }
+.ja-coach-body, .ja-coach-menu { flex: 1; overflow-y: auto; padding: 16px 20px 20px; }
+.ja-coach-section { color: var(--je-claude-text); margin-bottom: 6px; }
+.ja-coach-step { display: flex; gap: 8px; align-items: center; color: var(--je-muted); font-size: 12px; }
+.ja-coach-kind { padding: 1px 8px; border-radius: 99px; font-weight: 600; background: var(--je-selected); color: var(--je-text); }
+.ja-coach-kind.is-do { background: var(--je-claude-bg); color: var(--je-claude-text); }
+.ja-coach-kind.is-exercise { background: var(--je-rust-bg); color: var(--je-rust); }
+.ja-coach-kind.is-quiz { background: var(--je-stale-bg); color: var(--je-stale); }
+.ja-coach-kind.is-done { background: var(--je-ok-bg); color: var(--je-ok); }
+.ja-coach-h { font-size: 19px; line-height: 1.3; margin: 8px 0 10px; }
+.ja-coach-text p, .ja-coach-after p, .ja-coach-hint p, .ja-coach-ready p { margin: 0 0 10px; }
+.ja-coach-text ul, .ja-coach-text ol { margin: 0 0 10px; padding-left: 20px; }
+.ja-coach-text li { margin-bottom: 4px; }
+.ja-coach code { font-family: var(--je-font-mono); font-size: 12.5px; background: var(--je-selected); padding: 1px 4px; border-radius: 4px; }
+.ja-coach-task { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; padding: 10px 12px; border: 2px dashed var(--je-claude);
+  border-radius: var(--je-radius); background: var(--je-claude-bg); color: var(--je-claude-text); font-weight: 600; }
+.ja-coach-task.is-ok { border-style: solid; border-color: var(--je-ok); background: var(--je-ok-bg); color: var(--je-ok); }
+.ja-coach-mark { font-size: 16px; line-height: 1.3; }
+.ja-coach-after { padding: 10px 12px; border-left: 3px solid var(--je-ok); background: var(--je-bg); border-radius: 0 var(--je-radius) var(--je-radius) 0; }
+.ja-coach-hints { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ja-coach-hint { padding: 8px 12px; background: var(--je-stale-bg); border-radius: var(--je-radius); width: 100%; box-sizing: border-box; }
+.ja-coach-ready { margin: 10px 0 14px; padding: 12px; border: 2px dashed var(--je-stale); border-radius: var(--je-radius); background: var(--je-stale-bg); }
+.ja-quiz-choices { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.ja-quiz-choice { text-align: left; padding: 10px 12px; border: 1px solid var(--je-border-strong); border-radius: var(--je-radius); background: var(--je-bg);
+  color: inherit; font: inherit; cursor: pointer; }
+.ja-quiz-choice:hover:not(:disabled) { background: var(--je-selected); }
+.ja-quiz-choice.is-right { border: 2px solid var(--je-ok); background: var(--je-ok-bg); color: var(--je-ok); font-weight: 600; }
+.ja-quiz-choice.is-picked { border: 2px solid var(--je-accent); font-weight: 600; }
+.ja-quiz-choice:disabled:not(.is-picked):not(.is-right) { opacity: .6; }
+.ja-quiz-choice.is-wrong { border: 2px solid var(--je-open); background: var(--je-open-bg); color: var(--je-open); }
+.ja-quiz-choice:disabled { cursor: default; }
+.ja-coach-good, .ja-coach-bad { padding: 10px 12px; border-radius: var(--je-radius); }
+.ja-coach-good { background: var(--je-ok-bg); }
+.ja-coach-good p { display: inline; margin: 0; }
+.ja-coach-good p + p { display: block; margin-top: 8px; }
+.ja-coach-bad { background: var(--je-open-bg); color: var(--je-open); }
+.ja-coach-foot { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--je-border); }
+.ja-coach-gap { flex: 1; }
+.ja-coach-menu-ch { margin-bottom: 18px; }
+.ja-coach-menu-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; background: none; border: none; padding: 0; font: inherit; font-weight: 700;
+  font-size: 15px; color: inherit; cursor: pointer; text-align: left; }
+.ja-coach-menu-ch p { margin: 4px 0 6px; }
+.ja-coach-sections { margin: 0; padding-left: 20px; }
+.ja-linklike { background: none; border: none; padding: 2px 0; font: inherit; color: var(--je-accent); cursor: pointer; text-align: left; }
+.ja-linklike:hover { text-decoration: underline; }
+.ja-coach-small { font-size: 12px; }
+.ja-coach-tab { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 14px; border: 2px solid var(--je-claude); border-radius: var(--je-radius); background: var(--je-surface); color: var(--je-text);
+  font: inherit; font-weight: 700; cursor: pointer; box-shadow: var(--je-shadow); }
+.ja-spot { position: fixed; box-sizing: border-box; z-index: 45; pointer-events: none; border: 3px solid var(--je-claude); border-radius: 10px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--je-claude) 25%, transparent); animation: ja-spot 1.4s ease-in-out infinite; }
+@keyframes ja-spot { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--je-claude) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .ja-spot { animation: none; } .ja-coach-bar span { transition: none; } }
+@media (max-width: 1099px) { :root { --ja-coach-w: 320px; } }
+.ja-coach-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ja-coach-task.is-nudged { animation: ja-nudge .4s ease-in-out 2; }
+@keyframes ja-nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+/* The lock: during a step, every control that is not part of it is dimmed and does nothing. */
+html.coach-lock .ja-app :is(button, a, input, select, textarea, summary, [role=button], [role=tab], label):not([data-coach-allow], [data-coach-allow] *, .ja-toasts *) {
+  opacity: .4; cursor: not-allowed; }
+html.coach-lock .ja-app [data-coach-allow] { opacity: 1; }
+html.in-tutorial .ja-step-tools, html.in-tutorial .ja-ext-tools { opacity: 1; } /* the tutorial points at these: never hidden behind a hover */
+/* Side cards fold (click the title) and scroll inside themselves. */
+.ja-side-fold > .ja-side-sum { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.ja-side-fold > .ja-side-sum::-webkit-details-marker { display: none; }
+.ja-side-fold > .ja-side-sum::before { content: "▸"; color: var(--je-muted); font-size: 12px; transition: transform .12s; }
+.ja-side-fold[open] > .ja-side-sum::before { transform: rotate(90deg); }
+.ja-side-fold > .ja-side-sum .ja-h3 { margin: 0; }
+.ja-side-fold[open] > .ja-side-sum { margin-bottom: 10px; }
+.ja-side-scroll { max-height: 40vh; overflow-y: auto; }
+
+/* Full-page layout on wide screens: the page does not scroll; the rail and the page's content scroll inside it. */
+@media (min-width: 900px) {
+  .ja-app { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .ja-header, .ja-banner { flex: none; position: static; }
+  .ja-body { flex: 1; min-height: 0; flex-wrap: nowrap; }
+  .ja-rail { position: static; align-self: stretch; max-height: none; overflow-y: auto; }
+  .ja-main { overflow-y: auto; }
+  .ja-cov-sel { top: 8px; }
+}
+/* The Map's spine runs the full height of a row, so a step stays joined to the next one when its branches are taller. */
+.ja-map-row:not(:last-child)::after { content: ""; position: absolute; left: 149px; top: 0; bottom: 0; width: 2px; background: var(--je-border-strong); opacity: .5; }
+.ja-map-left { position: relative; z-index: 1; }
+/* The question card: what you must know to decide, with the rest one click away. */
+.ja-qcard { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; }
+.ja-qcard p { margin: 0; }
+.ja-qcard-sit { font-size: 15px; line-height: 1.45; }
+.ja-qcard-where, .ja-qcard-why, .ja-qcard-more { font-size: 13px; color: var(--je-muted, #666); }
+.ja-qcard .ja-cap { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
+.ja-qcard-more { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ja-qcard-details { font-size: 13px; }
+.ja-qcard-raw { font-size: 12px; }
+.ja-inbox-cards { display: flex; flex-direction: column; gap: 10px; margin: 6px 0; }
+.ja-inbox-q { border-left: 3px solid var(--je-accent); padding: 2px 0 2px 10px; }
+.ja-lane-hilite { outline: 3px solid var(--je-accent); outline-offset: 2px; transition: outline-color .6s; }

@@ -22,14 +22,14 @@ const withProject = (f) => async (root, dir) => {
   await writeFile(join(dir, "project.json"), JSON.stringify(p, null, 1));
 };
 
-test("Screens: missing first with reached counts; an unreached state shows Unreached and Mark as mode writes ask: false", { skip }, async () => {
+test("Screens: unreached first with reached counts; an unreached state shows Unreached and Mark as mode writes ask: false", { skip }, async () => {
   const t = await startApp(browser, { setup: withProject((p) => { p.screens.Session.states.paused = { label: "Paused by the city" }; }) });
   try {
     await t.page.goto(t.url + "#/screens");
     await t.page.getByRole("heading", { name: "Screens", level: 1 }).waitFor();
     const row = t.page.locator('tr[data-screen="Session"]');
-    assert.match(await row.innerText(), /Missing[\s\S]*5 of 6 reached[\s\S]*1 unreached/);
-    // External screens are never missing; the missing ones come first.
+    assert.match(await row.innerText(), /5 of 6 reached[\s\S]*1 unreached/);
+    // Screens with an unreached state come first.
     const names = await t.page.locator("tr[data-screen]").evaluateAll((rs) => rs.map((r) => r.dataset.screen));
     assert.ok(names.indexOf("Session") < names.indexOf("Bank check"));
     await row.getByRole("link", { name: "Session" }).click();
@@ -37,7 +37,7 @@ test("Screens: missing first with reached counts; an unreached state shows Unrea
     await t.page.getByRole("heading", { name: "Session", level: 1 }).waitFor();
     const tile = t.page.locator('[data-state="paused"]');
     assert.match(await tile.innerText(), /Paused by the city[\s\S]*Unreached/);
-    assert.match(await tile.innerText(), /open screen question/i);
+    assert.match(await tile.innerText(), /can show Paused by the city, and no step shows it yet\. What does the person see and do then\?[\s\S]*Asked once for this screen/);
     // A reached state names the scenarios that reach it.
     assert.match(await t.page.locator('[data-state="running"]').innerText(), /Reached by/);
     await tile.getByRole("button", { name: "Mark as mode" }).click();
@@ -61,7 +61,7 @@ test("Screens: the header and the Unreached states filter count the same states;
     await t.page.getByRole("heading", { name: "Screens", level: 1 }).waitFor();
     assert.match(await t.page.locator(".ja-lede").innerText(), /2 states no scenario reaches/);
     assert.equal(await t.page.getByRole("button", { name: "Unreached states 2" }).count(), 1);
-    assert.match(await t.page.locator('tr[data-screen="Session"]').innerText(), /5 of 7 reached · 2 unreached · 1 mode/);
+    assert.match(await t.page.locator('tr[data-screen="Session"]').innerText(), /5 of 7 reached · 2 unreached · 2 from objects or conditions · 1 mode/);
     assert.doesNotMatch(await t.page.locator("tbody").innerText(), /never unreached/);
     await t.page.goto(t.url + "#/screen/Session");
     await t.page.getByRole("heading", { name: "Session", level: 1 }).waitFor();
@@ -124,7 +124,7 @@ test("Conditions: changing a condition's scope writes project.json and the Cover
     const row = t.page.locator('tr[data-condition="offline"]');
     assert.match(await row.innerText(), /Text messages[\s\S]*Per use case/);
     const coverage = rail(t.page).getByRole("link", { name: /Coverage/ });
-    assert.match(await coverage.innerText(), /44 open/);
+    assert.match(await coverage.innerText(), /46 open/);
     await row.getByRole("link", { name: "No mobile data" }).click();
     await t.page.waitForURL(/#\/conditions\?c=offline$/);
     const detail = t.page.getByRole("region", { name: "No mobile data" });
@@ -137,13 +137,13 @@ test("Conditions: changing a condition's scope writes project.json and the Cover
     const p = await readProject(t.dir);
     assert.deepEqual(p.conditions.offline.surfaces, ["app"]);
     assert.equal(p.conditions.offline.ask, "per-use-case");
-    await t.page.waitForFunction(() => /46 open/.test(document.querySelector('nav[aria-label="Lenses"]').innerText));
+    await t.page.waitForFunction(() => /48 open/.test(document.querySelector('nav[aria-label="Lenses"]').innerText));
     // The use cases now in scope are listed with their status.
     assert.match(await detail.innerText(), /Use cases in scope[\s\S]*Open/i);
     await t.page.goto(t.url + "#/coverage");
     const nums = t.page.getByRole("region", { name: "Coverage numbers" });
     await nums.waitFor();
-    assert.match(await nums.innerText(), /46\s*Open/);
+    assert.match(await nums.innerText(), /48\s*Open/);
     assert.deepEqual(t.errors, []);
   } finally { await t.close(); }
 });

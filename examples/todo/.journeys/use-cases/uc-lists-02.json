@@ -72,6 +72,11 @@
       "decision": "not-applicable",
       "reason": "Stopping sharing is its own choice, in the share sheet; archiving does not offer it.",
       "by": "owner"
+    },
+    "object:list:shared>private": {
+      "decision": "not-applicable",
+      "reason": "Stopping sharing is its own choice, in the share sheet; archiving does not offer it.",
+      "by": "owner"
     }
   }
 }

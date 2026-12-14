@@ -340,7 +340,7 @@ def candidates(m, u):
                 continue
             if is_mode and not (causes(tr) & {'timer', 'external', 'derived'}):
                 continue
-            add(f'object:{typ}:{s}', 'object', sid, f'other way out: {typ} {f} -> {s}')
+            add(f'object:{typ}:{f}>{s}', 'object', sid, f'other way out: {typ} {f} -> {s}')
         if to != 'none':
             held.append((inst, to, sid))
     for st in steps:
@@ -364,7 +364,10 @@ def candidates(m, u):
             s = norm_state(tr.get('to'))
             if s == c or (inst, c, s) in taken_here:
                 continue
-            add(f'object:{typ}:{s}', 'object', anchor or first_touch.get(inst) or (sids[0] if sids else 'uc'), (f'while held: {typ} {c} -> {s} ({"/".join(causes(tr))})' if anchor is not None else f'already moved: {typ} may be {s}, not {c}, at the start'))
+            if anchor is not None:
+                add(f'object:{typ}:{c}>{s}', 'object', anchor, f'while held: {typ} {c} -> {s} ({"/".join(causes(tr))})')
+            else:
+                add(f'object:{typ}:{s}', 'object', first_touch.get(inst) or (sids[0] if sids else 'uc'), f'already moved: {typ} may be {s}, not {c}, at the start')
     # already there
     created = {i for i, f0, t0 in taken_here if f0 == 'none'}
     for inst, c in start_objs.items():
@@ -400,7 +403,7 @@ def candidates(m, u):
             continue
         later = {(a, b, c) for a, b, c, _ in main_taken[i + 1:]}
         for tr in obj_trans_from(m, typ, to):
-            if norm_state(tr.get('to')) == f and 'actor' in causes(tr) and (inst, to, f) not in later and f'object:{typ}:{f}' not in cands:
+            if norm_state(tr.get('to')) == f and 'actor' in causes(tr) and (inst, to, f) not in later and f'object:{typ}:{to}>{f}' not in cands and f'object:{typ}:{f}' not in cands:
                 add(f'reverse:{typ}:{to}>{f}', 'reverse', sid, f'they take it back: {typ} {to} -> {f}')
     end_states = walk(m, u, steps)
     for inst, c in end_states.items():
@@ -411,7 +414,7 @@ def candidates(m, u):
             continue
         for tr in obj_trans_from(m, typ, c):
             s2 = norm_state(tr.get('to'))
-            if 'actor' in causes(tr) and s2 != c and f'object:{typ}:{s2}' not in cands:
+            if 'actor' in causes(tr) and s2 != c and f'object:{typ}:{c}>{s2}' not in cands and f'object:{typ}:{s2}' not in cands:
                 add(f'after:{typ}:{s2}', 'after', sids[-1] if sids else 'uc', f'afterwards they change it: {typ} {c} -> {s2}')
 
     # ---- conditions, values
@@ -499,7 +502,7 @@ def candidates(m, u):
         ext_run = scr.get('external') and prev is not None and prev.get('screen') == st.get('screen')
         if k == 'persona' and (st.get('optional') or (scr.get('external') and not ext_run) or scr.get('kind') in ('confirm', 'prompt', 'sign-in')):
             add(f'backout@{sid}', 'backout', sid, 'they back out or skip')
-        for lim in st.get('checks', []) or []:
+        for lim in st.get('limits', []) or []:
             add(f'limit:{lim}@{sid}', 'limit', sid, f'{(m.p.get("limits") or {}).get(lim, {}).get("label", lim)} is reached')
         for f in st.get('inputs', []) or []:
             add(f'input:{f}@{sid}', 'input', sid, f'{f} empty, out of range or malformed')
@@ -553,7 +556,18 @@ def rule_applies(r, u, surfaces):
 def rule_matches(r, key):
     d = r.get('decides')
     pats = d if isinstance(d, list) else [d]
+    # A rule that names an object state (object:<t>:<s>) decides that state however it is reached: every move into it too.
+    pats = [x for p in pats for x in ([p, re.sub(r'^(object:[^:]+:)([^:>*]+)$', r'\1*>\2', p)] if p and re.match(r'^object:[^:]+:[^:>*]+$', p) else [p])]
     return any(p and fnmatch.fnmatchcase(key, p) for p in pats)
+
+def keys_in(answers, cands):
+    """Candidate keys an answer set closes: exact keys, and object:<t>:*><to> for every move into <to>."""
+    out = set()
+    for k in cands:
+        mm = re.match(r'^object:([^:]+):([^:>]+)>([^:>]+)$', k)
+        if k in answers or (mm and f'object:{mm.group(1)}:*>{mm.group(3)}' in answers):
+            out.add(k)
+    return out
 
 def ext_answers(m, u, e):
     keys = set()
@@ -566,10 +580,16 @@ def ext_answers(m, u, e):
         keys.add(e['on'])
     for o, sv in ((e.get('start') or {}).get('objects') or {}).items():
         keys.add(f'object:{obj_type(o)}:{norm_state(sv)}')
+        keys.add(f'object:{obj_type(o)}:*>{norm_state(sv)}')
         keys.add(f'after:{obj_type(o)}:{norm_state(sv)}')
     sc_ = (e.get('start') or {}).get('conditions') or []
     for c in (sc_.items() if isinstance(sc_, dict) else [(x, None) for x in sc_]):
         keys.add(f'condition:{c[0]}' + (f'={c[1]}' if c[1] not in (None, True) else ''))
+    return keys
+
+def shown_keys(m, u, e):
+    """Keys the first step shows: suggestions only, never counted."""
+    keys = set()
     es = ext_steps(e)
     fs = es[:1]
     if es and (m.screens.get((es[0].get('ends') or {}).get('screen') or es[0].get('screen')) or {}).get('kind') in ('confirm', 'prompt'):
@@ -584,6 +604,7 @@ def ext_answers(m, u, e):
             if i > 0 and (obj_type(t.get('object')), norm_state(t.get('to'))) in own:
                 continue
             keys.add(f'object:{obj_type(t.get("object"))}:{norm_state(t.get("to"))}')
+            keys.add(f'object:{obj_type(t.get("object"))}:*>{norm_state(t.get("to"))}')
             keys.add(f'after:{obj_type(t.get("object"))}:{norm_state(t.get("to"))}')
             if norm_state(t.get('from')) == norm_state(t.get('to')):
                 keys.add(f'edit:{obj_type(t.get("object"))}')
@@ -596,6 +617,9 @@ def ext_answers(m, u, e):
                 w = (((m.screens.get(sc) or {}).get('states') or {}).get(ss) or {}).get('when')
                 if w:
                     keys.add(w)
+                    mw = re.match(r'^object:([^:]+):([^:>]+)$', w)
+                    if mw:
+                        keys.add(f'object:{mw.group(1)}:*>{mw.group(2)}')
     return keys
 
 def status(m, u, cands):
@@ -605,25 +629,27 @@ def status(m, u, cands):
     unpredicted = []
     for e in pw_for(m, u):
         if True:
-            for k in ext_answers(m, u, e) & set(cands):
+            for k in keys_in(ext_answers(m, u, e), cands):
                 handled.setdefault(k, []).append(e['id'])
     STEPK = ('silent:', 'external:', 'agent:', 'input:', 'backout@', 'permission:', 'limit:', 'race:')
     for e in u.get('extensions', []) or []:
-        ks = ext_answers(m, u, e) & set(cands)
+        ks = keys_in(ext_answers(m, u, e), cands)
+        shown = shown_keys(m, u, e)
+        sug = keys_in(shown, cands) - ks
         if not ks:
             ats = e.get('at') if isinstance(e.get('at'), list) else [e.get('at')]
-            sug = {k for k, c in cands.items() if k.startswith(STEPK) and c.get('anchor') in ats}
-            if sug:
-                e['_linked'] = sorted(sug)
+            sug |= {k for k, c in cands.items() if k.startswith(STEPK) and c.get('anchor') in ats}
+        if sug:
+            e['_linked'] = sorted(sug)
         for k in ks:
             handled.setdefault(k, []).append(e['id'])
         for k in set([e['answers']] if isinstance(e.get('answers'), str) else (e.get('answers') or [])) - set(cands) - m.cq_keys - m.sq_keys:
             m.warn.append(f'{u["id"]} {e.get("id")}: answers {k}, which is not asked here')
-        if not ks and (ext_answers(m, u, e) & m.cq_keys):
+        if not ks and ((ext_answers(m, u, e) | shown) & m.cq_keys):
             continue
         if not ks:
             unpredicted.append(e)
-            if ext_answers(m, u, e) & m.sq_keys:
+            if (ext_answers(m, u, e) | shown) & m.sq_keys:
                 e['_screen_only'] = True
     for k, c in cands.items():
         d = dec.get(k)
@@ -756,7 +782,7 @@ def layers(m, u):
     L = ['sketch']
     if any(st.get('screen') for st in steps):
         L.append('screens')
-    if len(u.get('personas') or []) > 1 or any(m.kind(st.get('actor')) not in ('persona', 'system') or st.get('uses') or st.get('requires') or st.get('inputs') or st.get('optional') or st.get('checks') for st in steps):
+    if len(u.get('personas') or []) > 1 or any(m.kind(st.get('actor')) not in ('persona', 'system') or st.get('uses') or st.get('requires') or st.get('inputs') or st.get('optional') or st.get('limits') for st in steps):
         L.append('people')
     if any(st.get('transitions') for st in steps) or (u.get('start') or {}).get('objects'):
         L.append('objects')

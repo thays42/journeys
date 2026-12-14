@@ -8,8 +8,8 @@ import { schemaErrors } from "./schema-check.js";
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 /** A not-applicable decision with no reason (spec: "Decisions": not-applicable, with reason). */
 const noReason = (dec) => isObj(dec) && dec.decision === "not-applicable" && !(typeof dec.reason === "string" && dec.reason.trim());
-/** "limit <id> unknown" for each limit id in a step's checks that project.json limits does not declare (spec: "Limits"). */
-const unknownLimits = (m, st) => (Array.isArray(st.checks) ? st.checks : []).filter((c) => typeof c === "string" && !(isObj(m.project.limits) && c in m.project.limits))
+/** "limit <id> unknown" for each limit id in a step's limits that project.json limits does not declare (spec: "Limits"). */
+const unknownLimits = (m, st) => (Array.isArray(st.limits) ? st.limits : []).filter((c) => typeof c === "string" && !(isObj(m.project.limits) && c in m.project.limits))
   .map((c) => `limit ${c} unknown (declare it in project.json limits)`);
 const indexIn = (uc, id) => mainSteps(uc).findIndex((s) => s.id === id);
 

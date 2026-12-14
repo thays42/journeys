@@ -35,14 +35,15 @@ async function sendFile(res, base, rel) {
 
 /**
  * { handle(req, res), close, ready } for the .journeys folder dir. handle answers every path (404 for unknown ones).
- * opts.root: the project folder served under /files/ (default: the folder that holds dir).
+ * opts.root: the project folder served under /files/ (default: the folder that holds dir). opts.settings: more page
+ * settings (the tutorial sets { tutorial: "/__tutorial__" }).
  */
 export function createAppServer(dir, opts = {}) {
-  const { root: rootOpt, ...rest } = opts;
+  const { root: rootOpt, settings: extra, ...rest } = opts;
   const root = resolve(rootOpt || dirname(resolve(dir)));
   const inRoot = relative(root, resolve(dir));
   const base = inRoot.startsWith("..") ? null : `/files/${inRoot.split(sep).filter(Boolean).map(encodeURIComponent).join("/")}${inRoot ? "/" : ""}`;
-  const settings = { api: "/__product__", events: "/__events__", writable: true, ...(base ? { base } : {}) };
+  const settings = { api: "/__product__", events: "/__events__", writable: true, ...(base ? { base } : {}), ...(extra || {}) };
   const product = createProductHandler(dir, { ...rest, page: () => appPage(settings) });
   async function handle(req, res) {
     try {

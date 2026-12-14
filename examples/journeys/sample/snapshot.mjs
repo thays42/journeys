@@ -94,7 +94,7 @@ function decideAll(files, derived) {
 // ---- the variants: name -> { change(dir), worker, outside }
 // worker: the Claude session as the header shows it (the heartbeat is not part of the sample): "listening" or "absent".
 
-const DECIDE_ONE = { useCase: "uc-lists-01", key: "object:person:none", reason: "Sam can only pick people already on Todo; others get a link." };
+const DECIDE_ONE = { useCase: "uc-lists-01", key: "object:person:invited>none", reason: "Sam can only pick people already on Todo; others get a link." };
 const EDIT_ONE = { file: "use-cases/uc-tasks-03.json", path: "/steps/@tick/action", base: "Tick off each task as it gets done.", value: "Tick off each task as soon as it is done." };
 
 export const VARIANTS = {

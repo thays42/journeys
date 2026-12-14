@@ -168,7 +168,11 @@
       ],
       "end": {
         "rejoin": "next"
-      }
+      },
+      "answers": [
+        "object:plot:drawing>stalled",
+        "object:plot:stalled"
+      ]
     },
     {
       "id": "taken-letter",

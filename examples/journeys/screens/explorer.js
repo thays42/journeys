@@ -92,7 +92,7 @@ async function dataFor(plan) {
 
 // ---- what each screen state shows: a route and the clicks that open it
 
-const DECIDE = "uc-lists-01:object:person:none";   // the branch uc-decide-01 decides (snapshot.mjs: DECIDE_ONE)
+const DECIDE = "uc-lists-01:object:person:invited>none";   // the branch uc-decide-01 decides (snapshot.mjs: DECIDE_ONE)
 const q = (params) => { const s = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== "")).toString(); return s ? `?${s}` : ""; };
 const ucRoute = (uc, tab, params = {}) => `#/uc/${encodeURIComponent(uc)}/${tab}${q(params)}`;
 const row = (id) => `[data-cand="${CSS.escape(id)}"]`;
@@ -190,7 +190,7 @@ const SCREENS = {
     p.route = ucRoute(uc, "map");
     if (ss === "draft-lane" || ss === "stale-lane") p.actions.push({ scroll: ".ja-lane-draft" });
     if (ss === "open-branch") {
-      const lane = `[data-open="${CSS.escape(st.key || "object:person:none")}"]`;
+      const lane = `[data-open="${CSS.escape(st.key || "object:person:invited>none")}"]`;
       p.actions.push({ scroll: lane }, { click: `${lane} .ja-chev` });
       if (st.form === "na") { p.actions.push({ click: `${lane} button`, text: "Not applicable" }); p.typed = { into: `${lane} input.ja-input`, text: st.typed ?? "" }; }
     }

@@ -69,7 +69,7 @@ function AddObject({ data, onDone }) {
     if (r) { setLabel(""); onDone(); }
   }
   return html`<div class="ja-add-form" role="group" aria-label="New object">
-    <input class="ja-input" aria-label="New object" placeholder="A thing the product keeps track of" value=${label}
+    <input autofocus class="ja-input" aria-label="New object" placeholder="A thing the product keeps track of" value=${label}
       onInput=${(e) => setLabel(e.currentTarget.value)} onKeyDown=${(e) => { if (e.key === "Enter") add(); if (e.key === "Escape") onDone(); }} />
     <${Button} variant="primary" onClick=${add} disabled=${!id || taken}>Add object<//>
     <${Button} variant="quiet" onClick=${onDone}>Cancel<//>
@@ -96,7 +96,7 @@ export function ObjectsList() {
     <div class="ja-lens-head">
       <div>
         <h1 class="ja-h1">Objects</h1>
-        <p class="ja-lede">The things the product keeps track of, with the states they move through. A transition no use case causes is where missing branches hide.</p>
+        <p class="ja-lede">The things the product keeps track of, with the states they move through. A transition no use case takes is behaviour nobody has described yet.</p>
       </div>
       ${store.state.writable && !adding ? html`<div class="ja-row ja-wrap"><${Button} onClick=${() => setAdding(true)}>+ Object<//>
         <${Button} variant="claude" onClick=${findObjects}>Find objects in the use cases<//></div>` : null}

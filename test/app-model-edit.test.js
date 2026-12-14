@@ -113,7 +113,7 @@ test("Definition: more details of a step set its screen state, where it leaves, 
     assert.deepEqual(st.ends, { screen: "List" });
     assert.equal(st.requires, "owner");
     assert.deepEqual(st.uses, ["catalog"]);
-    assert.deepEqual(st.checks, ["max-books"]);
+    assert.deepEqual(st.limits, ["max-books"]);
     assert.deepEqual(st.views, [{ viewer: "kim", screen: "List" }]);
     const keys = (await (await fetch(t.url + "__product__")).json()).derived.useCases["uc-keep-01"].candidates.map((c) => c.key);
     assert.ok(keys.includes("limit:max-books@s2"), JSON.stringify(keys));
