@@ -225,7 +225,9 @@
         "rejoin": "render"
       },
       "answers": [
-        "external:quarto@html"
+        "external:quarto@html",
+        "object:render:failed",
+        "object:render:running>failed"
       ]
     },
     {
@@ -310,7 +312,10 @@
         "rejoin": "render-pdf"
       },
       "note": "One browser step. It puts both browser-only conditions in scope for the whole use case.",
-      "on": "condition:client=browser"
+      "on": "condition:client=browser",
+      "answers": [
+        "object:render:succeeded"
+      ]
     },
     {
       "id": "no-latex",
@@ -349,7 +354,9 @@
         "rejoin": "render-pdf"
       },
       "answers": [
-        "external:quarto@pdf"
+        "external:quarto@pdf",
+        "object:render:failed",
+        "object:render:running>failed"
       ]
     },
     {
@@ -402,7 +409,9 @@
         "text": "HTML only."
       },
       "answers": [
-        "external:quarto@pdf"
+        "external:quarto@pdf",
+        "object:render:failed",
+        "object:render:running>failed"
       ]
     }
   ],

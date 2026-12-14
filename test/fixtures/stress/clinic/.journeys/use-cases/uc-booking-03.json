@@ -96,7 +96,11 @@
       "end": {
         "outcome": "success",
         "text": "Cancelled, with a $40 fee."
-      }
+      },
+      "answers": [
+        "object:appointment:booked>within-24h",
+        "object:appointment:within-24h"
+      ]
     },
     {
       "id": "keep",
@@ -118,7 +122,11 @@
       "end": {
         "outcome": "failure",
         "text": "Not cancelled."
-      }
+      },
+      "answers": [
+        "object:appointment:booked>within-24h",
+        "object:appointment:within-24h"
+      ]
     },
     {
       "id": "waive",

@@ -1252,7 +1252,16 @@
         "outcome": "failure",
         "text": "What was in memory is lost."
       },
-      "note": "Was rule r-crash, whose text ended \"See uc-session-02\"."
+      "note": "Was rule r-crash, whose text ended \"See uc-session-02\".",
+      "answers": [
+        "object:session:awaiting-input>crashed",
+        "object:session:busy>crashed",
+        "object:session:crashed",
+        "object:session:debugging>crashed",
+        "object:session:disconnected>crashed",
+        "object:session:idle>crashed",
+        "object:session:starting>crashed"
+      ]
     }
   ]
 }

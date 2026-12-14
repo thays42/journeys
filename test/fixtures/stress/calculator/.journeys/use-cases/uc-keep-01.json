@@ -211,7 +211,10 @@
       ],
       "end": {
         "rejoin": "next"
-      }
+      },
+      "answers": [
+        "after:graph:changed"
+      ]
     },
     {
       "id": "expired",

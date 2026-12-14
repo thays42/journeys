@@ -231,7 +231,8 @@
         "object:session:ended",
         "object:session:idle>ended",
         "object:session:busy>ended",
-        "external:r@stop"
+        "external:r@stop",
+        "object:session:busy"
       ]
     },
     {
@@ -315,7 +316,10 @@
       ],
       "end": {
         "rejoin": "done"
-      }
+      },
+      "answers": [
+        "object:session:busy"
+      ]
     }
   ],
   "decisions": {},

@@ -296,7 +296,10 @@
       "end": {
         "rejoin": "ship2"
       },
-      "on": "condition:account=member"
+      "on": "condition:account=member",
+      "answers": [
+        "object:order:partially-shipped"
+      ]
     },
     {
       "id": "ran-out",
@@ -335,7 +338,14 @@
       },
       "note": "The order is now partly shipped and partly cancelled. One state field cannot hold both, and step 6's shipped → delivered no longer applies. The email state 'order-cancelled' is wrong for one line.",
       "answers": [
-        "external:warehouse@ship2"
+        "external:warehouse@ship2",
+        "object:order:cancelled",
+        "object:order:processing>cancelled",
+        "object:order:partially-cancelled",
+        "object:order:processing>partially-cancelled",
+        "object:order:partially-shipped>partially-cancelled",
+        "object:payment:authorized>captured",
+        "object:payment:captured"
       ]
     },
     {
@@ -387,7 +397,8 @@
         "rejoin": "deliver1"
       },
       "answers": [
-        "external:carrier@deliver1"
+        "external:carrier@deliver1",
+        "object:shipment:in-transit>exception"
       ]
     },
     {
@@ -425,7 +436,10 @@
       "end": {
         "outcome": "failure",
         "text": "Two items refunded."
-      }
+      },
+      "answers": [
+        "object:payment:captured>partially-refunded"
+      ]
     },
     {
       "id": "not-there",
@@ -489,7 +503,10 @@
         "rejoin": "deliver1"
       },
       "answers": [
-        "external:carrier@deliver1"
+        "external:carrier@deliver1",
+        "object:order:processing>shipped",
+        "object:order:shipped",
+        "object:shipment:in-transit>lost"
       ]
     },
     {

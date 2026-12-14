@@ -91,7 +91,10 @@
       "at": "save",
       "when": "The owner heeds the warning.",
       "answers": [
-        "warning-heeded"
+        "warning-heeded",
+        "object:draft:accepted>ready",
+        "object:draft:ready",
+        "object:draft:stale>ready"
       ],
       "steps": [
         {
@@ -116,7 +119,10 @@
       "at": "edit",
       "when": "The change was another draft being accepted, with an op on the same step.",
       "answers": [
-        "other-draft-accepted"
+        "other-draft-accepted",
+        "object:draft:accepted",
+        "object:draft:ready>accepted",
+        "object:draft:stale"
       ],
       "steps": [
         {
@@ -149,7 +155,8 @@
       "at": "edit",
       "when": "The change was made in an editor.",
       "answers": [
-        "extension:outside"
+        "extension:outside",
+        "object:draft:stale"
       ],
       "steps": [
         {
@@ -201,7 +208,12 @@
       ],
       "end": {
         "continues": "uc-queue-05"
-      }
+      },
+      "answers": [
+        "object:draft:accepted>ready",
+        "object:draft:ready",
+        "object:draft:stale>ready"
+      ]
     },
     {
       "id": "redraft",
@@ -257,7 +269,11 @@
       ],
       "end": {
         "continues": "uc-queue-05"
-      }
+      },
+      "answers": [
+        "object:draft:stale",
+        "object:request:queued"
+      ]
     },
     {
       "id": "reject",
@@ -283,14 +299,23 @@
       "end": {
         "outcome": "failure",
         "text": "Draft rejected."
-      }
+      },
+      "answers": [
+        "object:draft:ready>rejected",
+        "object:draft:rejected",
+        "object:draft:stale>rejected",
+        "object:draft:stale"
+      ]
     },
     {
       "id": "orphans",
       "at": "accept",
       "when": "The ops that apply only make sense with the one that does not.",
       "answers": [
-        "ops-depend"
+        "ops-depend",
+        "object:draft:accepted",
+        "object:draft:ready>accepted",
+        "object:draft:stale"
       ],
       "steps": [
         {
@@ -319,7 +344,8 @@
       "at": "rest",
       "when": "No op applies any more.",
       "answers": [
-        "ops-none"
+        "ops-none",
+        "object:draft:stale"
       ],
       "steps": [
         {

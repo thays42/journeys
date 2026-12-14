@@ -214,7 +214,13 @@
         "outcome": "failure",
         "text": "Not restored."
       },
-      "on": "condition:offline"
+      "on": "condition:offline",
+      "answers": [
+        "object:session:awaiting-input>idle",
+        "object:session:busy>idle",
+        "object:session:idle>starting",
+        "object:session:starting"
+      ]
     },
     {
       "id": "r-version",
@@ -253,7 +259,13 @@
       "end": {
         "rejoin": "restore"
       },
-      "on": "condition:r-version-mismatch"
+      "on": "condition:r-version-mismatch",
+      "answers": [
+        "object:session:awaiting-input>idle",
+        "object:session:busy>idle",
+        "object:session:idle>starting",
+        "object:session:starting"
+      ]
     },
     {
       "id": "declines",
@@ -288,7 +300,12 @@
         "text": "Not restored."
       },
       "answers": [
-        "variant:proceed:n"
+        "variant:proceed:n",
+        "object:session:awaiting-input",
+        "object:session:idle>awaiting-input",
+        "object:session:busy>awaiting-input",
+        "object:session:awaiting-input>idle",
+        "object:session:busy>idle"
       ]
     },
     {
@@ -361,7 +378,10 @@
       "note": "Rejoins 5, but the outcome 'same numbers' is no longer promised. An extension that rejoins cannot change the outcome.",
       "answers": [
         "object:library:restoring>restore-failed",
-        "external:r@restored"
+        "external:r@restored",
+        "object:package:installing>not-installed",
+        "object:session:awaiting-input>idle",
+        "object:session:busy>idle"
       ]
     },
     {
@@ -449,7 +469,10 @@
         "rejoin": "restore"
       },
       "answers": [
-        "external:r@restored"
+        "external:r@restored",
+        "object:library:restoring>restore-failed",
+        "object:session:awaiting-input>idle",
+        "object:session:busy>idle"
       ]
     },
     {
@@ -511,7 +534,10 @@
       "mode": "after",
       "answers": [
         "object:library:out-of-sync",
-        "object:library:restoring>out-of-sync"
+        "object:library:restoring>out-of-sync",
+        "after:library:out-of-sync",
+        "object:library:out-of-sync>synced",
+        "object:library:synced"
       ]
     }
   ],

@@ -270,7 +270,10 @@ export function candidates(model, uc, { perUseCaseScreens = false } = {}) {
   return cands;
 }
 
-/** Keys an extension answers: answers, on, start, and what its first step shows (spec: "Status", rule 2). */
+/**
+ * Keys an extension answers: what it says, never a guess. Its `answers`, its `on` condition, and its `start`
+ * (an extension that starts with the object in a state answers every question about the object being in it).
+ */
 export function extAnswers(model, uc, ext) {
   const keys = new Set();
   for (const k of ["answers", "candidates", "candidate"]) {
@@ -287,6 +290,17 @@ export function extAnswers(model, uc, ext) {
   const sc = start.conditions || [];
   for (const [c, v] of isObj(sc) ? Object.entries(sc) : sc.map((x) => [x, null]))
     keys.add(`condition:${c}` + (v !== null && v !== undefined && v !== true ? `=${v}` : ""));
+  return keys;
+}
+
+/**
+ * Keys an extension's first step shows (the object state it ends in, the screen state it shows; a confirm or
+ * prompt screen looks one step further). Offered as suggestions ("Does 2a answer …?"), never counted:
+ * an extension answers a question only when its `answers` says so. Also what `journeys migrate` wrote into
+ * `answers` when it stopped being counted.
+ */
+export function shownKeys(model, uc, ext) {
+  const keys = new Set();
   const es = extSteps(ext);
   let fs = es.slice(0, 1);
   if (es.length && ["confirm", "prompt"].includes((model.screens[(es[0].ends || {}).screen || es[0].screen] || {}).kind)) fs = es.slice(0, 2);

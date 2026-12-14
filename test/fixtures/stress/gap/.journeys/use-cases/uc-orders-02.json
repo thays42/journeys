@@ -119,7 +119,11 @@
         "outcome": "failure",
         "text": "Not cancelled. Days later Jordan returns it."
       },
-      "note": "Screen state 'processing' is shown for both order states placed and processing; the difference is one button."
+      "note": "Screen state 'processing' is shown for both order states placed and processing; the difference is one button.",
+      "answers": [
+        "object:order:placed>processing",
+        "object:order:processing"
+      ]
     },
     {
       "id": "change-size",
@@ -232,7 +236,9 @@
         "text": "Cancelled; the two systems disagree for a day."
       },
       "answers": [
-        "variant:paid-with:afterpay"
+        "variant:paid-with:afterpay",
+        "object:order:cancelled",
+        "object:payment:voided"
       ]
     },
     {
@@ -268,7 +274,10 @@
       "end": {
         "outcome": "success",
         "text": "Partly cancelled."
-      }
+      },
+      "answers": [
+        "object:order:partially-shipped"
+      ]
     },
     {
       "id": "no-account",

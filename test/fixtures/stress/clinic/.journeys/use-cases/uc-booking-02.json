@@ -107,7 +107,10 @@
       "end": {
         "continues": "uc-waitlist-01",
         "text": "Pat keeps the appointment and waits for the fuller time."
-      }
+      },
+      "answers": [
+        "object:slot:full"
+      ]
     },
     {
       "id": "taken",
@@ -127,7 +130,10 @@
       ],
       "end": {
         "rejoin": "pick"
-      }
+      },
+      "answers": [
+        "object:slot:full"
+      ]
     }
   ],
   "decisions": {

@@ -181,7 +181,8 @@
       },
       "answers": [
         "screen:Console:error",
-        "external:r@run"
+        "external:r@run",
+        "object:session:busy"
       ]
     },
     {
@@ -218,7 +219,8 @@
         "text": "App running; console free."
       },
       "answers": [
-        "variant:run-in:background-job"
+        "variant:run-in:background-job",
+        "object:app:running"
       ]
     },
     {
@@ -256,7 +258,8 @@
       },
       "answers": [
         "object:app:greyed",
-        "object:app:running>greyed"
+        "object:app:running>greyed",
+        "object:app:running"
       ]
     },
     {
@@ -345,7 +348,8 @@
       },
       "answers": [
         "object:session:debugging",
-        "object:session:busy>debugging"
+        "object:session:busy>debugging",
+        "object:app:running"
       ]
     }
   ],

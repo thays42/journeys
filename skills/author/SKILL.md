@@ -122,7 +122,7 @@ An extension is a branch: at a step, under a condition, other steps that rejoin,
   - `{ "continues": "<use case id>" }`, with an optional `outcome`: the path goes on in another use case.
 - `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in.
 - `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds". It answers the condition in this use case only when the condition has `"ask": "per-use-case"`. Otherwise the condition is asked once for the product: answer it with a decision in `project.json` `decisions`, a product-wide extension, or a rule with no `appliesTo`. A rule with `appliesTo` does not answer it.
-- `answers`: only for keys the first step cannot show (`input:`, `external:`, `silent:`, `agent:`, `permission:`, `limit:`, `race:`, `backout`, `variant:`). Let the first step show the rest: the object state it ends in, the screen state it shows.
+- `answers`: every key the extension answers. An extension answers a question only when `answers` (or `on`, or `start`) says so; what its first step shows is offered to the owner as a suggestion, never counted. Copy the keys from the request's `scope.candidates` or from `journeys coverage`.
 - `frequency`, `status`: as on a use case.
 
 A product-wide extension (in `project.json` `extensions`, `at: "*"` with `appliesTo`) is behaviour with steps that can happen at any step (a crash and restore). When it interrupts a step, end it with `{ "rejoin": "retry" }`: `next` skips the step it replaced.
@@ -170,7 +170,7 @@ Follow these rules at each fork.
 | An outside system answering inside a step | Name it in `uses`. Make it the actor of its own step only when its answer is a separate moment the person sees. |
 | A shared tail of several use cases | A sub-function, included with `from` and `to`. |
 | Something that can happen at any step | One sentence decides it: a rule with a pattern. Steps to show: a product-wide extension with `appliesTo`. |
-| Marking an extension as the answer | Let its first step show it (the state it ends in, the screen it ends on). Use `on` for a condition. Use `answers` only for keys a step cannot show. |
+| Marking an extension as the answer | List the keys in `answers`. Use `on` for a condition. |
 | One use case continues another | `continues`, also for the same persona, when the rest is already a full use case; add `outcome` when this path is finished either way. |
 | A screen state that is a mode (searching, selecting) | `"ask": false`. |
 
@@ -199,7 +199,7 @@ It prints each group as `ready` or `stale` with reasons, the items it closes and
 
 ## Worked example
 
-The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:task`: once the task is saved, Sam may change it again. The draft adds a second extension at step 2 (`save`), shown as 2b. Its first step moves the task from open to open, so it answers the key without `answers`.
+The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:task`: once the task is saved, Sam may change it again. The draft adds a second extension at step 2 (`save`), shown as 2b. Its `answers` lists the key; its first step (the task goes from open to open) shows it.
 
 `.journeys/drafts/fix-typo/draft.json`:
 
@@ -222,6 +222,7 @@ The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:
             "at": "save",
             "mode": "after",
             "when": "Sam sees a typo in the new task.",
+            "answers": ["edit:task"],
             "steps": [
               {
                 "action": "Tap the task and fix the title.",

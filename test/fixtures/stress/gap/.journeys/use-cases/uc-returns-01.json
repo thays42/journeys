@@ -325,7 +325,10 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing returned."
-      }
+      },
+      "answers": [
+        "object:return:label-issued>expired"
+      ]
     },
     {
       "id": "worn",
@@ -370,7 +373,10 @@
       },
       "note": "The return is rejected for one item and refunded for the other. One state.",
       "answers": [
-        "external:warehouse@check"
+        "external:warehouse@check",
+        "object:payment:partially-refunded",
+        "object:return:received>rejected",
+        "object:return:started>refunded"
       ]
     },
     {
@@ -420,7 +426,9 @@
         "rejoin": "open"
       },
       "answers": [
-        "variant:paid-with:reward-and-afterpay"
+        "variant:paid-with:reward-and-afterpay",
+        "object:payment:partially-refunded",
+        "object:return:started>refunded"
       ]
     },
     {
@@ -460,7 +468,8 @@
         "text": "Refunded as a gift card."
       },
       "answers": [
-        "external:processor@check"
+        "external:processor@check",
+        "object:return:started>refunded"
       ]
     }
   ],

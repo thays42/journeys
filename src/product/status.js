@@ -1,5 +1,5 @@
 // Status of each candidate: decision, then handled, then rule, then open (spec: "Status").
-import { extAnswers, ucSurfaces, wildMoveKey } from "./candidates.js";
+import { extAnswers, shownKeys, ucSurfaces, wildMoveKey } from "./candidates.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 /** Step keys an extension at their step may answer: shown as suggestions, never counted. */
@@ -61,18 +61,21 @@ export function statusOf(model, uc, cands, { raw = false, screenKeys = new Set()
     if (!isObj(e)) continue;
     const answers = extAnswers(model, uc, e);
     const ks = keysIn(answers, cands);
+    const shown = shownKeys(model, uc, e);
+    // Suggestions, never counted: what the first step shows, and (with no answers) the step questions at its step.
+    const sug = new Set(keysIn(shown, cands).filter((k) => !ks.includes(k)));
     if (!ks.length) {
       const ats = Array.isArray(e.at) ? e.at : [e.at];
-      const sug = [...cands.values()].filter((c) => STEP_KEYS.some((p) => c.key.startsWith(p)) && ats.includes(c.anchor)).map((c) => c.key).sort();
-      if (sug.length) suggestions[e.id] = sug;
+      for (const c of cands.values()) if (STEP_KEYS.some((p) => c.key.startsWith(p)) && ats.includes(c.anchor)) sug.add(c.key);
     }
+    if (sug.size) suggestions[e.id] = [...sug].sort();
     for (const k of ks) handle(k, e.id);
     for (const k of new Set(answersList(e)))
       if (!cands.has(k) && !conditionKeys.has(k) && !screenKeys.has(k)) model.warnings.push(`${uc.id} ${e.id}: answers ${k}, which is not asked here`);
     if (ks.length) continue;
-    if ([...answers].some((k) => conditionKeys.has(k))) continue;
+    if ([...answers, ...shown].some((k) => conditionKeys.has(k))) continue;
     unpredicted.push(e);
-    if ([...answers].some((k) => screenKeys.has(k))) screenOnly.push(e.id);
+    if ([...answers, ...shown].some((k) => screenKeys.has(k))) screenOnly.push(e.id);
   }
   for (const [k, c] of cands) {
     const d = dec[k];

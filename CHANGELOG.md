@@ -5,8 +5,9 @@
 ### Simpler questions
 
 - **Object questions no longer share keys.** A move ("while the list is archived, it may become deleted") is `object:list:archived>deleted`; a start state ("it may already be archived") stays `object:list:archived`. Before, eight kinds of object question all used `object:<type>:<state>`: the first one found hid the rest, and one decision closed all of them. Models now show the questions that were hidden (the todo example has 121 questions, up from 104; open goes from 22 to 23).
-- **`journeys migrate`** rewrites older keys in decisions, extension answers, requests and drafts so every question keeps its status. Run it once on an existing model.
-- A rule that names a state (`object:task:done`) decides every move into it too. An extension that shows the object reaching a state answers every question about reaching it.
+- **`journeys migrate`** rewrites older keys in decisions, extension answers, requests and drafts, and writes the answers below, so every question keeps its status. Run it once on an existing model.
+- A rule that names a state (`object:task:done`) decides every move into it too.
+- **An extension answers only what it says.** It counts as answering a question when its `answers` lists the key (or `on`, or `start`). What its first step shows (the state it ends in, the screen state) used to count silently; now it is a suggestion beside the extension on the Map ("Does 2a answer …?" Yes / No). `journeys migrate` writes the keys that used to count into `answers`, so statuses stay the same. The explorer and the scripted Claude already write `answers` when an extension comes from a question.
 - Object questions carry their facts (`gen`, `type`, `from`, `to`, `causes`) in `coverage --json` and the explorer, so the question card can say them in words without parsing the text.
 
 ### Interactive tutorial

@@ -85,7 +85,10 @@
       ],
       "end": {
         "rejoin": "ext"
-      }
+      },
+      "answers": [
+        "object:screen:missing"
+      ]
     },
     {
       "id": "not-drawn",

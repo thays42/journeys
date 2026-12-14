@@ -268,7 +268,10 @@
         "conditions": {
           "account-type": "joint"
         }
-      }
+      },
+      "answers": [
+        "object:payment:none>awaiting-approval"
+      ]
     },
     {
       "id": "held",
@@ -300,7 +303,11 @@
       "end": {
         "continues": "uc-fraud-01"
       },
-      "layer": 0
+      "layer": 0,
+      "answers": [
+        "object:payment:held",
+        "object:payment:processing>held"
+      ]
     },
     {
       "id": "net-down",
@@ -345,7 +352,11 @@
         "outcome": "success",
         "text": "Sent when the network is back; notified."
       },
-      "layer": 0
+      "layer": 0,
+      "answers": [
+        "object:payment:processing>queued",
+        "object:payment:queued"
+      ]
     },
     {
       "id": "unknown-result",
@@ -405,7 +416,10 @@
         "outcome": "failure",
         "text": "Not paid."
       },
-      "layer": 0
+      "layer": 0,
+      "answers": [
+        "object:payment:sent>returned"
+      ]
     },
     {
       "id": "wrong-person",
@@ -462,7 +476,11 @@
         "outcome": "failure",
         "text": "Not sent."
       },
-      "layer": 3
+      "layer": 3,
+      "answers": [
+        "object:payment:failed",
+        "object:payment:processing>failed"
+      ]
     },
     {
       "id": "later",

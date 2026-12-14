@@ -111,7 +111,11 @@
       "end": {
         "outcome": "failure",
         "text": "Not booked; the time went to someone else."
-      }
+      },
+      "answers": [
+        "object:waitlist-entry:expired",
+        "object:waitlist-entry:offered>expired"
+      ]
     },
     {
       "id": "declines",
@@ -139,7 +143,10 @@
       "end": {
         "outcome": "failure",
         "text": "Not booked, by choice."
-      }
+      },
+      "answers": [
+        "object:waitlist-entry:offered>declined"
+      ]
     },
     {
       "id": "leaves",
@@ -164,7 +171,10 @@
       "end": {
         "outcome": "failure",
         "text": "Not booked, by choice."
-      }
+      },
+      "answers": [
+        "object:waitlist-entry:waiting>left"
+      ]
     },
     {
       "id": "nobody-cancels",
@@ -191,7 +201,10 @@
       "end": {
         "outcome": "failure",
         "text": "Not booked."
-      }
+      },
+      "answers": [
+        "object:waitlist-entry:waiting>lapsed"
+      ]
     },
     {
       "id": "behind",
@@ -262,7 +275,8 @@
       "at": "opens",
       "when": "The offer SMS cannot be delivered.",
       "answers": [
-        "external:sms@opens"
+        "external:sms@opens",
+        "object:slot:open"
       ],
       "steps": [
         {

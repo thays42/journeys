@@ -73,7 +73,10 @@
       "end": {
         "outcome": "failure",
         "text": "Requests wait in the queue."
-      }
+      },
+      "answers": [
+        "object:worker:listening>absent"
+      ]
     }
   ],
   "decisions": {

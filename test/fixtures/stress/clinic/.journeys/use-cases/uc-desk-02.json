@@ -67,7 +67,11 @@
       "end": {
         "outcome": "success",
         "text": "Recorded as attended instead."
-      }
+      },
+      "answers": [
+        "object:appointment:attended",
+        "object:appointment:within-24h>attended"
+      ]
     },
     {
       "id": "undo",
@@ -95,7 +99,11 @@
       ],
       "end": {
         "rejoin": "open"
-      }
+      },
+      "answers": [
+        "object:appointment:no-show",
+        "object:appointment:no-show>within-24h"
+      ]
     }
   ],
   "decisions": {

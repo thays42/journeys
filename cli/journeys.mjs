@@ -86,7 +86,7 @@ and refuses a stale or invalid one. A request you no longer hold is refused and 
   validate: [["validate [path]"],
     "Checks project.json and every use case. Errors name the file to fix and exit 1; warnings do not.\nIt reads files only: to check that previews render and taps have their anchors, use journeys check.", {}],
   migrate: [["migrate [path] [--dry-run]"],
-    "Rewrites decisions, extension answers, requests and drafts that use older question keys,\nso every question keeps its status. Safe to run more than once.",
+    "Rewrites decisions, extension answers, requests and drafts that use older question keys, and writes\ninto each extension's answers what its first step used to answer silently, so every question keeps its status. Safe to run more than once.",
     { "--dry-run": "List the files it would change, and change nothing." }],
   serve: [["serve [path] [--port 4321] [--host 127.0.0.1] [--root DIR]"],
     `Starts the explorer for the product model (a .journeys folder with use-cases/) on a local server and prints its

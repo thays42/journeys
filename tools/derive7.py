@@ -585,6 +585,11 @@ def ext_answers(m, u, e):
     sc_ = (e.get('start') or {}).get('conditions') or []
     for c in (sc_.items() if isinstance(sc_, dict) else [(x, None) for x in sc_]):
         keys.add(f'condition:{c[0]}' + (f'={c[1]}' if c[1] not in (None, True) else ''))
+    return keys
+
+def shown_keys(m, u, e):
+    """Keys the first step shows: suggestions only, never counted."""
+    keys = set()
     es = ext_steps(e)
     fs = es[:1]
     if es and (m.screens.get((es[0].get('ends') or {}).get('screen') or es[0].get('screen')) or {}).get('kind') in ('confirm', 'prompt'):
@@ -629,20 +634,22 @@ def status(m, u, cands):
     STEPK = ('silent:', 'external:', 'agent:', 'input:', 'backout@', 'permission:', 'limit:', 'race:')
     for e in u.get('extensions', []) or []:
         ks = keys_in(ext_answers(m, u, e), cands)
+        shown = shown_keys(m, u, e)
+        sug = keys_in(shown, cands) - ks
         if not ks:
             ats = e.get('at') if isinstance(e.get('at'), list) else [e.get('at')]
-            sug = {k for k, c in cands.items() if k.startswith(STEPK) and c.get('anchor') in ats}
-            if sug:
-                e['_linked'] = sorted(sug)
+            sug |= {k for k, c in cands.items() if k.startswith(STEPK) and c.get('anchor') in ats}
+        if sug:
+            e['_linked'] = sorted(sug)
         for k in ks:
             handled.setdefault(k, []).append(e['id'])
         for k in set([e['answers']] if isinstance(e.get('answers'), str) else (e.get('answers') or [])) - set(cands) - m.cq_keys - m.sq_keys:
             m.warn.append(f'{u["id"]} {e.get("id")}: answers {k}, which is not asked here')
-        if not ks and (ext_answers(m, u, e) & m.cq_keys):
+        if not ks and ((ext_answers(m, u, e) | shown) & m.cq_keys):
             continue
         if not ks:
             unpredicted.append(e)
-            if ext_answers(m, u, e) & m.sq_keys:
+            if (ext_answers(m, u, e) | shown) & m.sq_keys:
                 e['_screen_only'] = True
     for k, c in cands.items():
         d = dec.get(k)

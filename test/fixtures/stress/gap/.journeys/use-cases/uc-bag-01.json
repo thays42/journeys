@@ -214,7 +214,10 @@
       ],
       "end": {
         "rejoin": "tidy"
-      }
+      },
+      "answers": [
+        "object:cart:merged"
+      ]
     },
     {
       "id": "old-bag",
@@ -243,7 +246,11 @@
       ],
       "end": {
         "rejoin": "checkout"
-      }
+      },
+      "answers": [
+        "object:cart:abandoned",
+        "object:cart:active>abandoned"
+      ]
     },
     {
       "id": "all-sold-out",
@@ -273,7 +280,11 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing to buy."
-      }
+      },
+      "answers": [
+        "object:line:in-bag>unavailable",
+        "object:line:unavailable"
+      ]
     },
     {
       "id": "fewer-left",
@@ -302,7 +313,13 @@
       ],
       "end": {
         "rejoin": "tidy"
-      }
+      },
+      "answers": [
+        "object:line:in-bag>quantity-reduced",
+        "object:line:in-bag>unavailable",
+        "object:line:quantity-reduced",
+        "object:line:unavailable"
+      ]
     },
     {
       "id": "notify-me",
@@ -346,7 +363,11 @@
         "text": "She starts again or gives up."
       },
       "note": "A different persona and a different start, not a branch at step 1.",
-      "on": "condition:account=guest"
+      "on": "condition:account=guest",
+      "answers": [
+        "object:cart:active>empty",
+        "object:cart:empty"
+      ]
     }
   ],
   "decisions": {}

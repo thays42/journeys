@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FIXTURES, readFixture, readGolden } from "./helpers/golden.js";
 import { createModel } from "../src/product/model.js";
-import { candidates, extAnswers } from "../src/product/candidates.js";
+import { candidates, extAnswers, shownKeys } from "../src/product/candidates.js";
 import { layersOf } from "../src/product/reach.js";
 
 const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
@@ -51,13 +51,16 @@ test("limits: test checks (objects) in a step's checks are no limits", () => {
   assert.ok(!layersOf(only, only.ucs.get("uc-p-02")).includes("people"));
 });
 
-test("extAnswers reads every transition of the first step, on, start and answers", () => {
+test("extAnswers reads on, start and answers; what the first step shows is only a suggestion (shownKeys)", () => {
   const m = createModel(loanProject, [{ id: "uc-l-01", steps: [{ id: "s1", action: "Borrow.", transitions: [{ object: "loan", to: "active" }] }] }]);
   const u = m.ucs.get("uc-l-01");
-  const keys = extAnswers(m, u, { id: "x", on: "condition:offline", answers: ["input:a@s1"], start: { conditions: { plan: "free" } },
-    steps: [{ action: "a", transitions: [{ object: "loan", from: "none", to: "active" }, { object: "loan", from: "active", to: "returned" }] }] });
-  for (const k of ["condition:offline", "input:a@s1", "condition:plan=free", "object:loan:active", "object:loan:returned", "reverse:loan:active>returned"])
-    assert.ok(keys.has(k), k);
+  const ext = { id: "x", on: "condition:offline", answers: ["input:a@s1"], start: { conditions: { plan: "free" } },
+    steps: [{ action: "a", transitions: [{ object: "loan", from: "none", to: "active" }, { object: "loan", from: "active", to: "returned" }] }] };
+  const keys = extAnswers(m, u, ext);
+  for (const k of ["condition:offline", "input:a@s1", "condition:plan=free"]) assert.ok(keys.has(k), k);
+  for (const k of ["object:loan:active", "object:loan:returned", "reverse:loan:active>returned"]) assert.ok(!keys.has(k), k);
+  const shown = shownKeys(m, u, ext);
+  for (const k of ["object:loan:active", "object:loan:returned", "object:loan:*>returned", "reverse:loan:active>returned"]) assert.ok(shown.has(k), k);
 });
 
 test("layers: a condition asked per use case gives the conditions layer only to a use case that uses a condition", () => {

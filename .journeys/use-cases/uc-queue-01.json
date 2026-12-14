@@ -214,7 +214,10 @@
       ],
       "end": {
         "rejoin": "claim"
-      }
+      },
+      "answers": [
+        "object:request:working>question"
+      ]
     },
     {
       "id": "failed",
@@ -266,7 +269,11 @@
       ],
       "end": {
         "rejoin": "claim"
-      }
+      },
+      "answers": [
+        "object:request:failed",
+        "object:request:working>failed"
+      ]
     },
     {
       "id": "reply",
@@ -334,7 +341,11 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing changes."
-      }
+      },
+      "answers": [
+        "object:request:queued>cancelled",
+        "object:request:working>cancelled"
+      ]
     },
     {
       "id": "stalled",
@@ -367,7 +378,13 @@
       ],
       "end": {
         "continues": "uc-queue-02"
-      }
+      },
+      "answers": [
+        "object:request:working>queued",
+        "object:worker:absent",
+        "object:worker:listening>absent",
+        "object:worker:working>absent"
+      ]
     }
   ],
   "decisions": {

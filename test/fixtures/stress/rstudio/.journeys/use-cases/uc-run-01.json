@@ -213,7 +213,8 @@
       },
       "answers": [
         "screen:Console:error",
-        "external:r@read"
+        "external:r@read",
+        "object:session:busy"
       ]
     },
     {

@@ -9,7 +9,8 @@ import { readFile, writeFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { loadProduct } from "./load.js";
 import { createModel } from "./model.js";
-import { candidates } from "./candidates.js";
+import { candidates, extAnswers, shownKeys, ucSurfaces, wildMoveKey } from "./candidates.js";
+import { ruleApplies } from "./status.js";
 
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
 const OLD = /^object:([^:]+):([^:>*]+)$/;
@@ -58,6 +59,51 @@ export function migrateUseCase(u, { map, keys }) {
   return n;
 }
 
+const keysIn = (answers, keys) => [...keys].filter((k) => answers.has(k) || answers.has(wildMoveKey(k)));
+
+/**
+ * The keys each extension answered by what its first step showed and does not list: { ucId: { extId: [keys] } },
+ * and for product-wide extensions { "*": { extId: [keys] } } over every use case they apply to.
+ */
+export function shownAnswers(project, useCases) {
+  const m = createModel(project, useCases);
+  const out = { "*": {} };
+  const pw = new Map(); // product-wide: ext id -> { shown: Map<key, n>, asked: Map<key, n> }
+  for (const u of m.ucs.values()) {
+    const keys = new Set(candidates(m, u).keys());
+    const surfaces = ucSurfaces(u);
+    for (const e of (u.extensions || []).filter(isObj)) {
+      const has = new Set(keysIn(extAnswers(m, u, e), keys));
+      const add = keysIn(shownKeys(m, u, e), keys).filter((k) => !has.has(k));
+      if (add.length) (out[u.id] ||= {})[e.id] = add.sort();
+    }
+    for (const e of m.productExtensions.filter((e) => isObj(e) && ruleApplies(e, u, surfaces))) {
+      const t = pw.get(e.id) || { shown: new Map(), asked: new Map() };
+      pw.set(e.id, t);
+      const inc = (mp, k) => mp.set(k, (mp.get(k) || 0) + 1);
+      for (const k of keys) inc(t.asked, k);
+      for (const k of keysIn(shownKeys(m, u, e), keys)) inc(t.shown, k);
+    }
+  }
+  // A product-wide extension's answers hold for every use case it applies to: list a key only where it was
+  // shown in every use case that asks it.
+  for (const [id, t] of pw) {
+    const ks = [...t.shown].filter(([k, n]) => t.asked.get(k) === n).map(([k]) => k).sort();
+    if (ks.length) out["*"][id] = ks;
+  }
+  return out;
+}
+
+/** Append keys to an extension's answers. Returns true when it changed. */
+function addAnswers(e, keys) {
+  if (!keys || !keys.length) return false;
+  const cur = typeof e.answers === "string" ? [e.answers] : (e.answers || []);
+  const next = [...new Set([...cur, ...keys])];
+  if (next.length === cur.length) return false;
+  e.answers = next;
+  return true;
+}
+
 /** A "<use case>:<key>" reference, rewritten. */
 function migrateRef(ref, byUc) {
   const i = String(ref).indexOf(":");
@@ -80,10 +126,23 @@ export async function migrateProduct(dir, { dryRun = false } = {}) {
   const changed = [];
   const save = async (file, value) => { changed.push(file); if (!dryRun) await writeJson(file, value); };
 
+  // Keys first, against the files as they are; then answers, against the migrated model.
+  const migrated = [];
   for (const u0 of useCases) {
     const file = sources[u0.id];
     const raw = await readJson(file);
-    if (migrateUseCase(raw, byUc.get(u0.id) || { map: new Map(), keys: new Set() })) await save(file, raw);
+    const n = migrateUseCase(raw, byUc.get(u0.id) || { map: new Map(), keys: new Set() });
+    migrated.push({ file, raw, n });
+  }
+  const pj = await readJson(sources.project);
+  const shown = shownAnswers(pj, migrated.map((x) => x.raw));
+  let pn = 0;
+  for (const e of pj.extensions || []) if (isObj(e) && addAnswers(e, shown["*"][e.id])) pn++;
+  if (pn) await save(sources.project, pj);
+  for (const { file, raw, n } of migrated) {
+    let a = 0;
+    for (const e of raw.extensions || []) if (isObj(e) && addAnswers(e, (shown[raw.id] || {})[e.id])) a++;
+    if (n || a) await save(file, raw);
   }
 
   for (const f of (await list(join(dir, "requests"))).filter((x) => x.endsWith(".json"))) {
@@ -114,9 +173,16 @@ export async function migrateProduct(dir, { dryRun = false } = {}) {
         const to = e.map.get(pm[1].replace(/~1/g, "/").replace(/~0/g, "~"));
         if (to && to.length) { op.path = `/decisions/${to[0]}`; n++; }
       }
-      if (isObj(op.value) && op.value.answers !== undefined && /^\/extensions\//.test(op.path || "")) {
-        const fake = { extensions: [op.value] };
-        if (migrateUseCase(fake, e)) n++;
+      if (isObj(op.value) && /^\/extensions\//.test(op.path || "") && op.value.id) {
+        if (op.value.answers !== undefined && migrateUseCase({ extensions: [op.value] }, e)) n++;
+        // What its first step shows, as the use case would be with the extension added.
+        const base = migrated.find((x) => x.raw.id === mm[1]);
+        if (base) {
+          const u = structuredClone(base.raw);
+          u.extensions = [...(u.extensions || []).filter((x) => !isObj(x) || x.id !== op.value.id), structuredClone(op.value)];
+          const sh = shownAnswers(pj, migrated.map((x) => (x === base ? u : x.raw)));
+          if (addAnswers(op.value, (sh[u.id] || {})[op.value.id])) n++;
+        }
       }
     }
     if (n) await save(file, dr);

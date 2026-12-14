@@ -199,7 +199,9 @@
       "on": "condition:session-timeout",
       "answers": [
         "object:session:suspended",
-        "object:session:idle>suspended"
+        "object:session:idle>suspended",
+        "object:session:busy>idle",
+        "object:session:disconnected>idle"
       ]
     },
     {
@@ -266,7 +268,19 @@
       "end": {
         "outcome": "failure",
         "text": "Results lost."
-      }
+      },
+      "answers": [
+        "object:session:busy>ended",
+        "object:session:busy>idle",
+        "object:session:disconnected>ended",
+        "object:session:disconnected>idle",
+        "object:session:ended",
+        "object:session:idle>ended",
+        "object:session:idle>starting",
+        "object:session:idle>suspended",
+        "object:session:starting",
+        "object:session:suspended"
+      ]
     },
     {
       "id": "killed",
@@ -311,7 +325,11 @@
         "object:session:ended",
         "object:session:idle>ended",
         "object:session:busy>ended",
-        "object:session:disconnected>ended"
+        "object:session:disconnected>ended",
+        "object:session:busy>idle",
+        "object:session:disconnected>idle",
+        "object:session:idle>starting",
+        "object:session:starting"
       ]
     },
     {
@@ -367,7 +385,8 @@
       },
       "on": "condition:same-project-twice",
       "answers": [
-        "screen:Reconnect overlay:opened-elsewhere"
+        "screen:Reconnect overlay:opened-elsewhere",
+        "object:session:busy"
       ]
     },
     {
@@ -400,7 +419,9 @@
       },
       "answers": [
         "screen:Console:error",
-        "external:r@done"
+        "external:r@done",
+        "object:session:busy>idle",
+        "object:session:disconnected>idle"
       ]
     }
   ],

@@ -155,7 +155,10 @@
       "end": {
         "rejoin": "guide"
       },
-      "note": "Filter and product page disagree: the filter works per style, stock is per variant."
+      "note": "Filter and product page disagree: the filter works per style, stock is per variant.",
+      "answers": [
+        "object:variant:out-of-stock"
+      ]
     },
     {
       "id": "low-stock",
@@ -181,7 +184,10 @@
       ],
       "end": {
         "rejoin": "guide"
-      }
+      },
+      "answers": [
+        "object:variant:low-stock"
+      ]
     },
     {
       "id": "no-size",
@@ -241,7 +247,10 @@
         "continues": "uc-shop-02",
         "outcome": "failure",
         "text": "Nothing in the bag; an alert is set."
-      }
+      },
+      "answers": [
+        "object:variant:out-of-stock"
+      ]
     },
     {
       "id": "bad-email",
@@ -306,7 +315,11 @@
       "end": {
         "rejoin": "out-of-stock_2"
       },
-      "note": "Rejoins a step of another extension, which revision 2 allows ('any step id')."
+      "note": "Rejoins a step of another extension, which revision 2 allows ('any step id').",
+      "answers": [
+        "object:variant:low-stock",
+        "object:variant:out-of-stock"
+      ]
     }
   ],
   "decisions": {},

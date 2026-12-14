@@ -363,7 +363,10 @@
         "text": "Refunded at the till."
       },
       "answers": [
-        "variant:wants:refund"
+        "variant:wants:refund",
+        "object:payment:partially-refunded",
+        "object:return:refunded",
+        "object:return:started>refunded"
       ]
     },
     {
@@ -407,7 +410,10 @@
         "text": "Refunded through Afterpay."
       },
       "answers": [
-        "variant:paid-with:afterpay"
+        "variant:paid-with:afterpay",
+        "object:payment:partially-refunded",
+        "object:return:refunded",
+        "object:return:started>refunded"
       ]
     },
     {

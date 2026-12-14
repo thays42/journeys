@@ -97,7 +97,10 @@
       ],
       "end": {
         "rejoin": "draft"
-      }
+      },
+      "answers": [
+        "object:comment:addressed>open"
+      ]
     }
   ],
   "decisions": {

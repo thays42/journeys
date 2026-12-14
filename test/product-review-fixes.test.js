@@ -44,7 +44,7 @@ test("a use case file that is not an object, or has no id, is a problem and is s
 
 const crashProject = { personas: { a: {} }, objects: { list: { states: { a: {}, b: {}, gone: {} }, transitions: [
   { from: "a", to: "b" }, { from: "*", to: "gone" }] } },
-  extensions: [{ id: "crash", at: "*", steps: [{ id: "c1", actor: "system", response: "Gone.", transitions: [{ object: "list", to: "gone" }] }], end: { outcome: "failure" } }] };
+  extensions: [{ id: "crash", at: "*", answers: ["object:list:gone"], steps: [{ id: "c1", actor: "system", response: "Gone.", transitions: [{ object: "list", to: "gone" }] }], end: { outcome: "failure" } }] };
 
 test("a not-applicable decision on extension:<id> turns a product-wide extension off in that use case", () => {
   const u = { id: "uc-a-01", start: { objects: { list: "a" } }, steps: [{ id: "s1", action: "x", transitions: [{ object: "list", from: "a", to: "b" }] }] };

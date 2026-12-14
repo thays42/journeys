@@ -567,7 +567,9 @@
       "mode": "after",
       "when": "The email bounces.",
       "answers": [
-        "external:mail@send"
+        "external:mail@send",
+        "object:invite:bounced",
+        "object:invite:pending>bounced"
       ],
       "steps": [
         {
@@ -700,7 +702,11 @@
       "end": {
         "outcome": "failure",
         "text": "Not shared."
-      }
+      },
+      "answers": [
+        "object:invite:cancelled",
+        "object:invite:pending>cancelled"
+      ]
     },
     {
       "id": "expired",
@@ -790,7 +796,8 @@
       "at": "accept",
       "when": "Alex doesn't want the list.",
       "answers": [
-        "backout@accept"
+        "backout@accept",
+        "object:invite:pending>declined"
       ],
       "steps": [
         {

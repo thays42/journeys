@@ -72,7 +72,11 @@
             "end": {
               "outcome": "success",
               "text": "Nothing left for Alex to do."
-            }
+            },
+            "answers": [
+              "object:task:deleted",
+              "object:task:open>deleted"
+            ]
           }
         }
       ]

@@ -71,7 +71,11 @@
       ],
       "end": {
         "continues": "uc-decide-01"
-      }
+      },
+      "answers": [
+        "object:decision:none",
+        "object:decision:unreviewed>none"
+      ]
     },
     {
       "id": "later",

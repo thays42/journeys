@@ -140,7 +140,10 @@
       ],
       "end": {
         "continues": "uc-queue-06"
-      }
+      },
+      "answers": [
+        "object:request:working>queued"
+      ]
     },
     {
       "id": "cancel",
@@ -165,7 +168,11 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing drafted."
-      }
+      },
+      "answers": [
+        "object:request:queued>cancelled",
+        "object:request:working>cancelled"
+      ]
     },
     {
       "id": "late",
@@ -193,7 +200,10 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing drafted."
-      }
+      },
+      "answers": [
+        "object:draft:none>discarded"
+      ]
     },
     {
       "id": "fails",
@@ -201,7 +211,9 @@
       "when": "Claude cannot do it.",
       "mode": "after",
       "answers": [
-        "agent:claude@claim"
+        "agent:claude@claim",
+        "object:request:failed",
+        "object:request:working>failed"
       ],
       "steps": [
         {
@@ -246,7 +258,9 @@
       "when": "Claude needs an answer before it can draft.",
       "mode": "after",
       "answers": [
-        "agent:claude@claim"
+        "agent:claude@claim",
+        "object:request:question",
+        "object:request:working>question"
       ],
       "steps": [
         {
@@ -276,7 +290,9 @@
       "when": "The session dies after claiming the request.",
       "mode": "after",
       "answers": [
-        "agent:claude@claim"
+        "agent:claude@claim",
+        "object:request:working>queued",
+        "object:worker:absent"
       ],
       "steps": [
         {
@@ -349,7 +365,8 @@
       "when": "The draft answers the wrong thing, or only part of it.",
       "mode": "after",
       "answers": [
-        "agent:claude@claim"
+        "agent:claude@claim",
+        "object:request:working>queued"
       ],
       "steps": [
         {

@@ -152,7 +152,8 @@
       "at": "done",
       "when": "Alex doesn't get to it.",
       "answers": [
-        "silent:alex@done"
+        "silent:alex@done",
+        "object:assignment:assigned>none"
       ],
       "steps": [
         {
