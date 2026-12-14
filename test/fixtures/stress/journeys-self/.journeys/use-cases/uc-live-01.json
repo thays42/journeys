@@ -149,7 +149,8 @@
       "at": "fix",
       "when": "The spec is wrong, not the app.",
       "answers": [
-        "other-intent"
+        "other-intent",
+        "object:request:working>queued"
       ],
       "steps": [
         {

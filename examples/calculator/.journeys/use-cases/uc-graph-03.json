@@ -52,9 +52,6 @@
         "end",
         "step"
       ],
-      "checks": [
-        "rows"
-      ],
       "state": {
         "table": {
           "line": 0
@@ -77,6 +74,9 @@
           },
           "label": "step 0.5: the rows refill"
         }
+      ],
+      "limits": [
+        "rows"
       ]
     },
     {

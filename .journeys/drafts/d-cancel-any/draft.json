@@ -12,12 +12,18 @@
           "op": "add",
           "file": "use-cases/uc-queue-01.json",
           "path": "/extensions/-",
-          "refs": ["#/steps/@draft"],
+          "refs": [
+            "#/steps/@draft"
+          ],
           "value": {
             "id": "cancel-question",
             "at": "draft",
             "when": "Claude asked a question, and the owner would rather drop the request.",
-            "start": { "objects": { "request": "question" } },
+            "start": {
+              "objects": {
+                "request": "question"
+              }
+            },
             "steps": [
               {
                 "id": "cq1",
@@ -26,10 +32,23 @@
                 "response": "Cancelled; the question leaves the Inbox and the lane is open again.",
                 "screen": "Inbox",
                 "screenState": "question",
-                "transitions": [{ "object": "request", "from": "question", "to": "cancelled" }]
+                "transitions": [
+                  {
+                    "object": "request",
+                    "from": "question",
+                    "to": "cancelled"
+                  }
+                ]
               }
             ],
-            "end": { "outcome": "failure", "text": "Nothing changes." }
+            "end": {
+              "outcome": "failure",
+              "text": "Nothing changes."
+            },
+            "answers": [
+              "object:request:queued>cancelled",
+              "object:request:working>cancelled"
+            ]
           }
         }
       ]
@@ -41,12 +60,18 @@
           "op": "add",
           "file": "use-cases/uc-queue-01.json",
           "path": "/extensions/-",
-          "refs": ["#/steps/@draft"],
+          "refs": [
+            "#/steps/@draft"
+          ],
           "value": {
             "id": "cancel-failed",
             "at": "draft",
             "when": "Claude failed it, and the owner lets it go instead of Retry.",
-            "start": { "objects": { "request": "failed" } },
+            "start": {
+              "objects": {
+                "request": "failed"
+              }
+            },
             "steps": [
               {
                 "id": "cf1",
@@ -55,10 +80,23 @@
                 "response": "Cancelled; the row leaves the Inbox.",
                 "screen": "Inbox",
                 "screenState": "rows",
-                "transitions": [{ "object": "request", "from": "failed", "to": "cancelled" }]
+                "transitions": [
+                  {
+                    "object": "request",
+                    "from": "failed",
+                    "to": "cancelled"
+                  }
+                ]
               }
             ],
-            "end": { "outcome": "failure", "text": "Nothing changes." }
+            "end": {
+              "outcome": "failure",
+              "text": "Nothing changes."
+            },
+            "answers": [
+              "object:request:queued>cancelled",
+              "object:request:working>cancelled"
+            ]
           }
         }
       ]

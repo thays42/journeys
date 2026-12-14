@@ -14,7 +14,7 @@
   "frequency": {
     "cadence": "monthly",
     "by": "claude",
-    "confirmed": false
+    "reviewed": false
   },
   "start": {
     "seed": "member-empty-bag",
@@ -289,7 +289,14 @@
       "end": {
         "outcome": "failure",
         "text": "No shirt for tonight."
-      }
+      },
+      "answers": [
+        "object:order:cancelled",
+        "object:order:placed>cancelled",
+        "object:order:processing>cancelled",
+        "object:order:processing",
+        "object:payment:authorized>voided"
+      ]
     },
     {
       "id": "one-missing",
@@ -334,7 +341,12 @@
       "end": {
         "rejoin": "ready-email"
       },
-      "note": "After this the order is both partially-cancelled and ready-for-pickup. Step 6's transition from ready-for-pickup no longer matches."
+      "note": "After this the order is both partially-cancelled and ready-for-pickup. Step 6's transition from ready-for-pickup no longer matches.",
+      "answers": [
+        "object:order:processing",
+        "object:order:processing>partially-cancelled",
+        "object:payment:authorized>partially-captured"
+      ]
     },
     {
       "id": "not-picked",
@@ -450,7 +462,7 @@
         "text": "Refunded after 7 days."
       },
       "answers": [
-        "object:order:pickup-expired",
+        "object:order:ready-for-pickup>pickup-expired",
         "silent:jordan@arrive"
       ]
     },
@@ -506,7 +518,10 @@
       "end": {
         "outcome": "failure",
         "text": "Nothing to hand over."
-      }
+      },
+      "answers": [
+        "object:order:picked-up"
+      ]
     },
     {
       "id": "handheld-offline",
@@ -562,7 +577,10 @@
         "continues": "uc-returns-02",
         "outcome": "success",
         "text": "Picked up; the swap is its own use case."
-      }
+      },
+      "answers": [
+        "object:order:picked-up"
+      ]
     }
   ],
   "decisions": {
@@ -631,19 +649,9 @@
       "reason": "A pick-up order has no shipping address and no parcels.",
       "by": "owner"
     },
-    "object:order:partially-shipped": {
-      "decision": "not-applicable",
-      "reason": "A pick-up order has no shipping address and no parcels.",
-      "by": "owner"
-    },
     "object:order:shipped": {
       "decision": "not-applicable",
       "reason": "A pick-up order has no shipping address and no parcels.",
-      "by": "owner"
-    },
-    "object:order:return-closed": {
-      "decision": "not-applicable",
-      "reason": "After this use case ends.",
       "by": "owner"
     },
     "screen:Email:back-in-stock": {
@@ -689,6 +697,21 @@
     "screen:Associate order lookup:not-found": {
       "decision": "open",
       "reason": "handheld-offline happens to show this state. A code for another store, or a cancelled order, is not answered.",
+      "by": "owner"
+    },
+    "object:order:processing>partially-shipped": {
+      "decision": "not-applicable",
+      "reason": "A pick-up order has no shipping address and no parcels.",
+      "by": "owner"
+    },
+    "object:order:processing>shipped": {
+      "decision": "not-applicable",
+      "reason": "A pick-up order has no shipping address and no parcels.",
+      "by": "owner"
+    },
+    "object:order:picked-up>return-closed": {
+      "decision": "not-applicable",
+      "reason": "After this use case ends.",
       "by": "owner"
     }
   }

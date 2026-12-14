@@ -73,7 +73,10 @@
       "end": {
         "outcome": "failure",
         "text": "Requests wait in the queue."
-      }
+      },
+      "answers": [
+        "object:worker:listening>absent"
+      ]
     }
   ],
   "decisions": {
@@ -83,6 +86,11 @@
       "by": "owner"
     },
     "object:worker:working": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
+      "by": "owner"
+    },
+    "object:worker:listening>working": {
       "decision": "elsewhere",
       "useCase": "uc-queue-01",
       "by": "owner"

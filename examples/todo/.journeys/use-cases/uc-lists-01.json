@@ -106,9 +106,6 @@
         "email"
       ],
       "requires": "owner",
-      "checks": [
-        "list-people"
-      ],
       "uses": [
         "mail"
       ],
@@ -169,6 +166,9 @@
           },
           "label": "Alex is invited"
         }
+      ],
+      "limits": [
+        "list-people"
       ]
     },
     {
@@ -567,7 +567,9 @@
       "mode": "after",
       "when": "The email bounces.",
       "answers": [
-        "external:mail@send"
+        "external:mail@send",
+        "object:invite:bounced",
+        "object:invite:pending>bounced"
       ],
       "steps": [
         {
@@ -700,7 +702,11 @@
       "end": {
         "outcome": "failure",
         "text": "Not shared."
-      }
+      },
+      "answers": [
+        "object:invite:cancelled",
+        "object:invite:pending>cancelled"
+      ]
     },
     {
       "id": "expired",
@@ -790,7 +796,8 @@
       "at": "accept",
       "when": "Alex doesn't want the list.",
       "answers": [
-        "backout@accept"
+        "backout@accept",
+        "object:invite:pending>declined"
       ],
       "steps": [
         {
@@ -867,7 +874,22 @@
       "useCase": "uc-sharing-03",
       "by": "owner"
     },
-    "object:list:private": {
+    "object:list:private>archived": {
+      "decision": "elsewhere",
+      "useCase": "uc-lists-02",
+      "by": "owner"
+    },
+    "object:member:none>viewer": {
+      "decision": "not-applicable",
+      "reason": "Alex joins with the role the invite names and cannot pick another; inviting as a viewer is extension as-viewer.",
+      "by": "owner"
+    },
+    "object:member:editor>viewer": {
+      "decision": "not-applicable",
+      "reason": "Alex joins with the role the invite names and cannot pick another; inviting as a viewer is extension as-viewer.",
+      "by": "owner"
+    },
+    "object:list:shared>private": {
       "decision": "elsewhere",
       "useCase": "uc-sharing-03",
       "by": "owner"

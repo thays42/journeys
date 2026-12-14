@@ -143,7 +143,7 @@
       "reason": "Both add Bread within a minute: do we merge the two? Not decided; ask Alex, who does most of the adding.",
       "by": "owner"
     },
-    "object:task:done": {
+    "object:task:open>done": {
       "decision": "not-applicable",
       "reason": "If Alex ticks Bread before Sam looks, Activity lists the tick too; nothing else changes.",
       "by": "owner"

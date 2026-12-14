@@ -63,7 +63,7 @@ test("coverage: each use case's questions by status, and its unpredicted extensi
     "uc-keep-02": { layers: "sketch+screens+people", handled: ["external:clipboard@copy"], "not-applicable": ["silent:student#friend@open"],
       unpredicted: ["bad-link", "edited-since"], screenOnly: ["bad-link"] },
     "uc-keep-03": { layers: "sketch+screens+objects", handled: ["backout@confirm", "object:graph:none"], elsewhere: ["edit:graph"],
-      open: ["object:graph:changed"], rule: ["object:graph:deleted"], unpredicted: [], screenOnly: [] },
+      open: ["object:graph:changed", "object:graph:saved>changed"], rule: ["object:graph:deleted"], unpredicted: [], screenOnly: [] },
   });
   // A position suggestion is offered, not counted: the owner says Yes or No.
   assert.deepEqual(c.useCases["uc-graph-01"].suggestions, { "undefined-points": ["input:expression@type"] });

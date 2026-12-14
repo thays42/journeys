@@ -93,7 +93,10 @@
       "end": {
         "outcome": "success",
         "text": "Done from the watch."
-      }
+      },
+      "answers": [
+        "object:task:done"
+      ]
     },
     {
       "id": "notif-off",

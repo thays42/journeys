@@ -123,14 +123,14 @@
       "reason": "History offers Undo only on changes that are applied.",
       "by": "owner"
     },
-    "object:draft:stale": {
-      "decision": "not-applicable",
-      "reason": "Undo checks the targets; the refused extension is that case.",
-      "by": "owner"
-    },
     "condition:file-changed": {
       "decision": "not-applicable",
       "reason": "Undo checks its targets; the refused extension is that case.",
+      "by": "owner"
+    },
+    "object:draft:ready>stale": {
+      "decision": "not-applicable",
+      "reason": "Undo checks the targets; the refused extension is that case.",
       "by": "owner"
     }
   }

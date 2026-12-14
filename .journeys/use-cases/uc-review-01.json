@@ -283,7 +283,10 @@
       "end": {
         "outcome": "success",
         "text": "Part of the draft is in the spec; the rest waits as a draft."
-      }
+      },
+      "answers": [
+        "object:draft:accepted>ready"
+      ]
     },
     {
       "id": "reject",
@@ -318,7 +321,12 @@
       "end": {
         "outcome": "failure",
         "text": "Rejected, with the reason."
-      }
+      },
+      "answers": [
+        "object:draft:accepted>ready",
+        "object:draft:ready>rejected",
+        "object:draft:rejected"
+      ]
     },
     {
       "id": "revise",
@@ -352,7 +360,10 @@
       ],
       "end": {
         "continues": "uc-queue-01"
-      }
+      },
+      "answers": [
+        "object:draft:accepted>ready"
+      ]
     },
     {
       "id": "refused",
@@ -407,7 +418,10 @@
       "end": {
         "outcome": "failure",
         "text": "The draft waits again."
-      }
+      },
+      "answers": [
+        "object:draft:accepted>ready"
+      ]
     }
   ],
   "decisions": {

@@ -6,7 +6,7 @@
 
 Journeys keeps a model of your product in a folder of JSON files.
 The model holds goals, personas, use cases, screens, objects, conditions and rules.
-From the model, the tool derives questions that no use case answers yet. These are the open branches.
+From the model, the tool derives questions that no use case answers yet. These are the open questions.
 You edit and decide in a browser app, the explorer. Claude proposes drafts, and a draft changes nothing until you accept it.
 
 This tutorial takes about 45 minutes. Parts 1 to 3 use an example. Part 4 builds your own model in the explorer. Parts 5 and 6 go back to the example.
@@ -20,7 +20,7 @@ Four words are used throughout:
 
 - **Use case**: one goal's path through the product. It has a trigger, an outcome and a main scenario of steps.
 - **Extension**: what else can happen at a step. It has a `when`, its own steps and an end.
-- **Open branch**: a question that the model asks and that nothing answers yet.
+- **Open question**: something the model asks that nothing answers yet.
 - **Draft**: a change that Claude proposes. It waits in the Inbox until you accept or reject it.
 
 ## 1. Look around
@@ -49,7 +49,7 @@ The header says *No Claude session* until Claude Code is listening (part 5).
 The buttons at the top filter it by kind:
 
 - **Drafts**: changes Claude proposes. **Requests**: what you asked Claude and it has not finished. **Replies**: Claude's questions to you.
-- **Questions**: use cases with open questions. A branch marked *Kept open* is one you chose to leave undecided for now.
+- **Questions**: use cases with open questions. A question marked *Kept open* is one you chose to leave undecided for now.
 - **Unreviewed**: decisions in a use case that you have not confirmed yet. **Model checks**: gaps in the model itself, such as a use case with a layer not modelled. **Outside**: files changed outside Journeys.
 
 The **Later** button on an item sets it aside; the *Later* filter at the top shows what you set aside.
@@ -63,8 +63,8 @@ The table's *Layers* column says how much of each use case is described: a *sket
 - **Walkthrough** plays a scenario on the screens. Click **Play**.
   The list under **Scenario** holds the main scenario and one entry for each extension. Click *2a* to see that path.
   The entry *\*crash* is an extension written once for the whole product, so it appears in every use case.
-- **Map** shows the main scenario on the left and the branches of each step beside it.
-  An extension is a branch. An open branch is in red dashes, marked **Open** or **Kept open**.
+- **Map** shows the main scenario on the left and, beside each step, its extensions and open questions.
+  An open question is in red dashes, marked **Open** or **Kept open**.
 
 The keys `1`, `2` and `3` switch between the tabs.
 
@@ -72,14 +72,14 @@ The keys `1`, `2` and `3` switch between the tabs.
 *Extensions* counts the extensions written. *Open* counts the questions still to decide.
 *Dismissed* counts the questions closed as not applicable, as answered elsewhere, or by a rule.
 *Unpredicted* counts the extensions that no question foresaw.
-The search box starts with `decision:open`, so the list shows only open branches.
+The search box starts with `decision:open`, so the list shows only open questions.
 **By use case** and **By question** change the grouping.
 
 ## 2. Decide, edit, undo
 
-### Decide an open branch
+### Decide an open question
 
-An extension, a decision or a rule closes an open branch. Here you decide one.
+An extension, a decision or a rule closes an open question. Here you decide one.
 
 1. In **Coverage**, find *Archive a finished list*.
 2. On the row *already there: already archived*, click **Not applicable…**.
@@ -91,8 +91,8 @@ The decision is now in `use-cases/uc-lists-02.json`, with your reason.
 The other buttons on a row are **Write it myself** (you write the extension, see part 4), **Elsewhere…** (another use case
 answers it) and **Draft an extension** (a request to Claude, see part 5).
 
-The rail's count is two higher than the count on the Use cases page. The rail also counts the questions asked once for
-the whole product; the Use cases page counts only the open branches of use cases.
+The rail's count includes the questions asked once for the whole product (a screen state, a condition); the Use cases
+page shows the same number.
 
 ### Edit a field in place
 
@@ -127,7 +127,7 @@ A draft has one or more groups. Each group is one independent change, and you ac
 4. Click **Accept** in the box.
 
 The group is marked *Accepted*. The other two groups stay a draft.
-The Coverage count drops by one, because the new extension answers an open branch.
+The Coverage count drops by one, because the new extension answers an open question.
 **Accept all…** accepts every group that is left. **Revise** asks Claude for a new version of the draft.
 
 ### Reject with a reason
@@ -137,7 +137,7 @@ The Coverage count drops by one, because the new extension answers an open branc
 3. Type a reason in the *Reason (optional)* field. Claude reads it when it drafts again.
 4. Click **Reject** below the field.
 
-The draft leaves the Inbox. Its branch was open all along; it loses its *Draft* tag and goes back to the Inbox's Branches.
+The draft leaves the Inbox. Its question was open all along; it loses its *Draft* tag and goes back to the Inbox's Questions.
 History lists the rejected draft with your reason.
 
 The third draft is marked *Stale*: a step changed after Claude wrote the draft, so one group no longer applies.
@@ -202,7 +202,7 @@ $J coverage
 
 `validate` prints `1 use case, 0 errors, 0 warnings`.
 `status` lists each use case by goal: `uc-remember-01  wanted  sketch  ext 1  open 0  unpredicted 1`.
-`coverage` lists the open branches. A sketch has none, so it lists only your extension, under `Unpredicted:`.
+`coverage` lists the open questions. A sketch has none, so it lists only your extension, under `Unpredicted:`.
 This is layer 0, a sketch. It is enough for a first interview.
 
 ### Layer 1: screens
@@ -241,18 +241,18 @@ A screen can also have a preview, an HTML page that draws it. You need such a fi
 4. Open the details of step 2. In **Enters**, type `title` and press Enter.
 5. Click **More details**. Under **Depends on**, tick *Book catalogue*. Click **Done**.
 
-`$J status` now shows `screens+people` and `open 2`. `$J coverage` lists the two open branches:
+`$J status` now shows `screens+people` and `open 2`. `$J coverage` lists the two open questions:
 
 ```
 uc-remember-01  s2         external:book-catalogue@s2  book-catalogue slow, fails or disagrees
 uc-remember-01  s2         input:title@s2  title empty, out of range or malformed
 ```
 
-Answer both yourself. An open branch of a use case has **Write it myself** in **Coverage**, in the **Map** and in the **Inbox**.
+Answer both yourself. An open question of a use case has **Write it myself** in **Coverage**, in the **Map** and in the **Inbox**.
 
 6. Click **Coverage**. On the row *title empty, out of range or malformed*, click **Write it myself**. The form is the extension form without **At step**.
    Type the **When** `The title is empty.` and the step `Tap Save with no title.` Choose *Tries the step again*. Click **Save extension**.
-7. Open the use case and click **Map**. Under step 2, the branch *book-catalogue slow, fails or disagrees* is marked **Open**. Click its **Write it myself**.
+7. Open the use case and click **Map**. Under step 2, the question *book-catalogue slow, fails or disagrees* is marked **Open**. Click its **Write it myself**.
    Type the **When** `The catalogue does not answer.` and the step `Wait, then tap Save again.` Choose *Ends: the goal is still reached*. Click **Save extension**.
 
 `$J status` shows `ext 4  open 0`. The Map also asks *Does 2a answer …?* for extensions that no question foresaw; **Yes** links them, **No** dismisses the suggestion.
@@ -276,7 +276,7 @@ warning  project: transition book:wanted>reading is uncaused
 
 Each warning is a use case you did not write yet. The rail shows them as *1 uncaused* beside Objects.
 `$J status` shows `screens+people+objects` and `open 1`: the model also asks what happens when the book goes from wanted to reading afterwards.
-Leave that branch open, or close it as in layer 2.
+Leave that question open, or close it as in layer 2.
 
 ### Layer 4: conditions and a rule
 
@@ -394,14 +394,14 @@ Start the explorer with `$J serve examples/todo`.
 Install the plugin first: see the README section "Install as a Claude Code plugin".
 
 **An interview.** In Claude Code, in your project folder, run `/journeys:interview`.
-Claude asks one question at a time: first the main scenarios, then the open branches of each use case.
+Claude asks one question at a time: first the main scenarios, then the open questions of each use case.
 It keeps notes in `.journeys/notes/` and ends with one draft for you to review.
 
 **Requests from the explorer.** You ask in the explorer, and Claude answers in the Inbox.
 
 - **Ask Claude**, a text box at the foot of the Inbox and of each use case. Type a question or a change, then press Ctrl+Enter (⌘+Enter on a Mac).
-- **Draft an extension**, on an open branch in Coverage.
-- **Ask Claude to draft them**, on a Branches item in the Inbox.
+- **Draft an extension**, on an open question in Coverage.
+- **Ask Claude to draft them**, on a Questions item in the Inbox.
 - **New use case**, on the Use cases page. Under *Or ask Claude*, describe the use case, then click **Ask Claude to draft it**.
 
 Each request waits in a queue. A message says *Sent to Claude*, and the Inbox shows the request as *Request · queued*.

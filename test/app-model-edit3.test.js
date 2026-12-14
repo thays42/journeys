@@ -80,9 +80,10 @@ test("Screens: a surface is added, sized, set dark and deleted; one a screen is 
     await toast(t, /List is on Phone/);
     await set.getByRole("combobox", { name: "Kind" }).selectOption("confirm");
     await toast(t, /List is a confirm screen/);
-    await retype(set, "Route of List", "/lists/:id");
-    await retype(set, "Preview of List", "../app/list.html");
-    await set.getByText("../app/list.html").waitFor();
+    const prev = t.page.getByRole("region", { name: "Preview and tests" });
+    await retype(prev, "Route of List", "/lists/:id");
+    await retype(prev, "Preview of List", "../app/list.html");
+    await prev.getByText("../app/list.html").waitFor();
     assert.deepEqual((await P(t)).screens.List, { surface: "phone", kind: "confirm", route: "/lists/:id", preview: "../app/list.html" });
 
     await t.page.goto(t.url + "#/screens");

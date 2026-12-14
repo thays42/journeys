@@ -160,7 +160,8 @@
       },
       "on": "condition:offline",
       "answers": [
-        "external:cran@install"
+        "external:cran@install",
+        "object:package:installing>not-installed"
       ]
     },
     {
@@ -241,7 +242,8 @@
         "rejoin": "unpack"
       },
       "answers": [
-        "object:package:loaded"
+        "object:package:loaded",
+        "object:package:installing>not-installed"
       ]
     },
     {
@@ -300,7 +302,13 @@
       "end": {
         "outcome": "failure",
         "text": "Installed on disk, unusable until R restarts."
-      }
+      },
+      "answers": [
+        "object:package:installed>installing",
+        "object:package:installing",
+        "object:package:loaded>installing",
+        "object:session:busy"
+      ]
     },
     {
       "id": "no-binary",
@@ -356,7 +364,10 @@
       },
       "answers": [
         "screen:Install packages dialog:compile-prompt",
-        "external:cran@unpack"
+        "external:cran@unpack",
+        "object:session:awaiting-input",
+        "object:session:idle>awaiting-input",
+        "object:session:busy>awaiting-input"
       ]
     },
     {
@@ -392,7 +403,10 @@
         "outcome": "failure",
         "text": "Not installed; Ana needs Rtools."
       },
-      "on": "condition:no-build-tools"
+      "on": "condition:no-build-tools",
+      "answers": [
+        "object:package:installing>not-installed"
+      ]
     },
     {
       "id": "not-writable",
@@ -467,7 +481,7 @@
         "text": "Not installed until Ana deletes the lock folder, outside the IDE or in Files."
       },
       "answers": [
-        "object:package:broken",
+        "object:package:installing>broken",
         "external:r@unpack"
       ]
     }
@@ -579,6 +593,40 @@
       "useCase": "uc-pkg-02",
       "by": "claude",
       "reviewed": false
+    },
+    "object:session:idle>starting": {
+      "decision": "not-applicable",
+      "reason": "Opening the IDE on this script is the same as step 1.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>debugging": {
+      "decision": "not-applicable",
+      "reason": "Install typed at a Browse prompt runs in the frame; nobody does it.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>ended": {
+      "decision": "not-applicable",
+      "reason": "Not reachable here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:busy>ended": {
+      "decision": "not-applicable",
+      "reason": "Not reachable here.",
+      "by": "claude",
+      "reviewed": false
+    },
+    "object:session:idle>crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
+    },
+    "object:session:busy>crashed": {
+      "decision": "elsewhere",
+      "useCase": "uc-session-02",
+      "by": "owner"
     }
   },
   "start": {

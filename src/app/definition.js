@@ -50,8 +50,8 @@ function StepMeta({ data, st, prevActor }) {
   if (st.requires) bits.push(html`<span>needs ${st.requires}</span>`);
   if ((st.uses || []).length) bits.push(html`<span>uses ${st.uses.map((u) => actorLabel(p, u)).join(", ")}</span>`);
   if ((st.inputs || []).length) bits.push(html`<span>enters ${st.inputs.join(", ")}</span>`);
-  // checks: limit names (strings) and the step's test checks (objects, for export, drift and check).
-  const limits = (st.checks || []).filter((c) => typeof c === "string"), tests = (st.checks || []).filter(isObj).length;
+  // limits: the limits it enforces; checks: the step's test checks (for export, drift and check).
+  const limits = (st.limits || []).filter((c) => typeof c === "string"), tests = (st.checks || []).filter(isObj).length;
   if (limits.length) bits.push(html`<span>checks ${limits.join(", ")}</span>`);
   if (tests) bits.push(html`<span>${tests} test check${tests === 1 ? "" : "s"}</span>`);
   if (st.optional) bits.push(html`<span>optional</span>`);
@@ -350,7 +350,7 @@ export function Definition({ useCase: uc }) {
 
     <${Part} title="Decisions" after=${html`<span class="ja-muted">${decisions.length ? `${decisions.length} answered` : "none"}</span>`}>
       ${decisions.length ? html`<ul class="ja-decisions">${decisions.map(([k, v]) => html`<${Decision} key=${k} data=${data} uc=${uc} file=${file} k=${k} dec=${v} question=${questions.get(k)} />`)}</ul>`
-        : html`<p class="ja-muted">No decision yet. Decide open branches in Coverage.</p>`}
+        : html`<p class="ja-muted">No decision yet. Decide open questions in Coverage.</p>`}
     <//>
 
     ${rest.length ? html`<${Part} title="More in the file">

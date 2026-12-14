@@ -5,7 +5,8 @@
     "useCase": "uc-keep-03",
     "step": "confirm",
     "candidates": [
-      "object:graph:changed"
+      "object:graph:changed",
+      "object:graph:saved>changed"
     ]
   },
   "kind": "draft-extension",

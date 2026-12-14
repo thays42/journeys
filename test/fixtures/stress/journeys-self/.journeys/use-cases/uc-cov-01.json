@@ -116,7 +116,9 @@
       "at": "bulk",
       "when": "One of the ticked rows already has a draft or a running request.",
       "answers": [
-        "decided-with-draft"
+        "decided-with-draft",
+        "object:branch:not-applicable",
+        "object:branch:open>not-applicable"
       ],
       "steps": [
         {
@@ -164,7 +166,9 @@
       "when": "One of the four was a mistake.",
       "mode": "after",
       "answers": [
-        "reopen"
+        "reopen",
+        "after:branch:open",
+        "reverse:branch:not-applicable>open"
       ],
       "steps": [
         {

@@ -137,7 +137,11 @@
       ],
       "end": {
         "rejoin": "retry"
-      }
+      },
+      "answers": [
+        "after:task:open",
+        "reverse:task:done>open"
+      ]
     },
     {
       "id": "not-needed",
@@ -162,7 +166,11 @@
       "end": {
         "outcome": "success",
         "text": "One less to do."
-      }
+      },
+      "answers": [
+        "object:task:deleted",
+        "object:task:open>deleted"
+      ]
     }
   ],
   "decisions": {

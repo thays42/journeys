@@ -317,7 +317,11 @@
       ],
       "end": {
         "rejoin": "next"
-      }
+      },
+      "answers": [
+        "after:graph:changed",
+        "object:graph:changed"
+      ]
     },
     {
       "id": "other-browser",

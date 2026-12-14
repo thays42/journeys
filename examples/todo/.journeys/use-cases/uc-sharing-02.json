@@ -236,6 +236,11 @@
       "decision": "elsewhere",
       "useCase": "uc-sharing-01",
       "by": "owner"
+    },
+    "object:member:editor>viewer": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-01",
+      "by": "owner"
     }
   }
 }

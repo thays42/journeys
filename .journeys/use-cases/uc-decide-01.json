@@ -333,7 +333,11 @@
       ],
       "end": {
         "rejoin": "retry"
-      }
+      },
+      "answers": [
+        "after:decision:none",
+        "reverse:decision:made>none"
+      ]
     },
     {
       "id": "conflict",
@@ -383,6 +387,11 @@
   ],
   "decisions": {
     "object:decision:unreviewed": {
+      "decision": "not-applicable",
+      "reason": "Only an accepted draft makes an unreviewed decision; the owner's own are never unreviewed.",
+      "by": "owner"
+    },
+    "object:decision:none>unreviewed": {
       "decision": "not-applicable",
       "reason": "Only an accepted draft makes an unreviewed decision; the owner's own are never unreviewed.",
       "by": "owner"

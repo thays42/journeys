@@ -92,7 +92,7 @@ Propose the next layer in a draft when the text supports it: a noun in three use
 - `objects`, `transitions` (`{ "object", "from", "to" }`), `uses`, `inputs`, `requires`, `optional`, `checks`, `include` (a sub-function id, with `from` and `to`).
 - `state`, `beats`, `highlight`, `note`, `ext`: for previews (see the `beats` and `screens` skills).
 
-**Limits.** A number or threshold the product enforces (maximum stay, daily transfer limit, loans per card) is declared once in `project.json` `limits`, by id, with `label` and optional `about`: `{ "max-stay": { "label": "Maximum stay in the zone", "about": "object:session" } }`. The value lives in the label or the product, not in the model. A step that enforces it names the id in `checks`: `"checks": ["max-stay"]`. That asks `limit:<id>@<step>` ("the limit is reached"); answer it with an extension at that step that lists the key in `answers`, or a decision. `checks` also holds test checks (objects such as `{ "visible": "Saved" }`); only strings are limits. A new limit goes into the same draft, as an `add` to `project.json`; an id in `checks` that `limits` does not declare is a `validate` error.
+**Limits.** A number or threshold the product enforces (maximum stay, daily transfer limit, loans per card) is declared once in `project.json` `limits`, by id, with `label` and optional `about`: `{ "max-stay": { "label": "Maximum stay in the zone", "about": "object:session" } }`. The value lives in the label or the product, not in the model. A step that enforces it names the id in `limits`: `"limits": ["max-stay"]`. That asks `limit:<id>@<step>` ("the limit is reached"); answer it with an extension at that step that lists the key in `answers`, or a decision. (`checks` holds only test checks, objects such as `{ "visible": "Saved" }`.) A new limit goes into the same draft, as an `add` to `project.json`; an id in a step's `limits` that `project.json` `limits` does not declare is a `validate` error.
 
 Step rules:
 - A step is one of two things: the person acts and the product responds (`action` plus `response`), or the product does something the person did not ask for (actor `system`, a timer, an outside actor).
@@ -103,7 +103,7 @@ Step rules:
 
 ## Extensions
 
-An extension is a branch: at a step, under a condition, other steps that rejoin, end, or continue in another use case.
+An extension is what else can happen at a step: under a condition, other steps that rejoin, end, or continue in another use case.
 
 ```json
 { "id": "offline", "at": "open", "when": "There is no connection.",
@@ -122,14 +122,14 @@ An extension is a branch: at a step, under a condition, other steps that rejoin,
   - `{ "continues": "<use case id>" }`, with an optional `outcome`: the path goes on in another use case.
 - `start`: `{ "objects": …, "conditions": … }` when the extension begins from a state the main path is not in.
 - `on`: a condition key (`"condition:offline"`) when the extension is "when this condition holds". It answers the condition in this use case only when the condition has `"ask": "per-use-case"`. Otherwise the condition is asked once for the product: answer it with a decision in `project.json` `decisions`, a product-wide extension, or a rule with no `appliesTo`. A rule with `appliesTo` does not answer it.
-- `answers`: only for keys the first step cannot show (`input:`, `external:`, `silent:`, `agent:`, `permission:`, `limit:`, `race:`, `backout`, `variant:`). Let the first step show the rest: the object state it ends in, the screen state it shows.
+- `answers`: every key the extension answers. An extension answers a question only when `answers` (or `on`, or `start`) says so; what its first step shows is offered to the owner as a suggestion, never counted. Copy the keys from the request's `scope.candidates` or from `journeys coverage`.
 - `frequency`, `status`: as on a use case.
 
 A product-wide extension (in `project.json` `extensions`, `at: "*"` with `appliesTo`) is behaviour with steps that can happen at any step (a crash and restore). When it interrupts a step, end it with `{ "rejoin": "retry" }`: `next` skips the step it replaced.
 
 ## Decisions and rules
 
-`journeys coverage <use case>` lists the open questions (candidates) for a use case. Each has a key such as `object:list:shared` or `input:title@type`. Close one by:
+`journeys coverage <use case>` lists the open questions (candidates) for a use case. Each has a key such as `object:list:private>shared` (a move: while the list is private, it may become shared), `object:list:shared` (a start state: it may already be shared) or `input:title@type`. Close one by:
 
 1. an **extension** that answers it (best: it is written behaviour);
 2. a **decision** in the use case's `decisions`:
@@ -145,7 +145,7 @@ A product-wide extension (in `project.json` `extensions`, `at: "*"` with `applie
    "r-archived": { "text": "An archived list is read-only; edits say \"Unarchive to edit\".",
                    "decides": "object:list:archived", "appliesTo": { "groups": ["lists"] } }
    ```
-   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). `appliesTo` limits it to some use cases (`groups`, `goals`, `useCases`, `surfaces`). A rule with no `decides` is an invariant.
+   `decides` is a key or a pattern (`object:order:*`, `external:carrier@*`). A rule that names a state (`object:order:cancelled`) also decides every move into it (`object:order:paid>cancelled`). `appliesTo` limits it to some use cases (`groups`, `goals`, `useCases`, `surfaces`). A rule with no `decides` is an invariant.
 
 Product questions are asked once for the product. `journeys coverage` lists them under "Product questions open"; a draft names them `project:<key>`.
 - A condition (`condition:offline`) is answered by a decision in `project.json` `decisions`, a product-wide extension, or a rule with no `appliesTo`, such as `{ "text": "Offline, lists are read-only.", "decides": "condition:offline" }`. A rule with `appliesTo` does not answer it; `journeys validate` warns.
@@ -160,7 +160,7 @@ Follow these rules at each fork.
 | Use case or extension | An extension shares the use case's goal and main actor. Another persona acting for their own goal is its own use case; the extension ends with `continues` into it. |
 | Object state, condition, variant or screen state | **Object state**: the object behaves differently and something causes the change. **Condition**: a fact about the world, device or account, not one object (offline, plan). **Variant**: data the user picks that changes the path. **Screen state**: only how one screen looks; bind it with `when` if it shows one of the others. |
 | A wait | If someone else must act next, make them the actor of the next step (another person with the same persona is `persona#name`). If time decides and something changes, use a `timer` transition. If time decides and nothing changes (a reminder), make the timer the actor of a step with the persona as `viewer`. |
-| A shared moment used by many use cases (a chat turn, a payment) | A sub-function, included. Its branches are asked and answered once, there. |
+| A shared moment used by many use cases (a chat turn, a payment) | A sub-function, included. Its questions are asked and answered once, there. |
 | Which conditions to consider | Once per product, decide each: offline per surface; signed out or session expired; the OS denies a permission; first run with no data; storage or quota full; another device or tab changes the same thing. |
 | Rescheduling, renaming, editing | A transition with `from` equal to `to` when the object matters to the path; otherwise none. |
 | A value the user enters | `inputs` when it can be empty, out of range or malformed. Not a pick from a fixed list. |
@@ -170,7 +170,7 @@ Follow these rules at each fork.
 | An outside system answering inside a step | Name it in `uses`. Make it the actor of its own step only when its answer is a separate moment the person sees. |
 | A shared tail of several use cases | A sub-function, included with `from` and `to`. |
 | Something that can happen at any step | One sentence decides it: a rule with a pattern. Steps to show: a product-wide extension with `appliesTo`. |
-| Marking an extension as the answer | Let its first step show it (the state it ends in, the screen it ends on). Use `on` for a condition. Use `answers` only for keys a step cannot show. |
+| Marking an extension as the answer | List the keys in `answers`. Use `on` for a condition. |
 | One use case continues another | `continues`, also for the same persona, when the rest is already a full use case; add `outcome` when this path is finished either way. |
 | A screen state that is a mode (searching, selecting) | `"ask": false`. |
 
@@ -199,7 +199,7 @@ It prints each group as `ready` or `stale` with reasons, the items it closes and
 
 ## Worked example
 
-The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:task`: once the task is saved, Sam may change it again. The draft adds a second extension at step 2 (`save`), shown as 2b. Its first step moves the task from open to open, so it answers the key without `answers`.
+The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:task`: once the task is saved, Sam may change it again. The draft adds a second extension at step 2 (`save`), shown as 2b. Its `answers` lists the key; its first step (the task goes from open to open) shows it.
 
 `.journeys/drafts/fix-typo/draft.json`:
 
@@ -222,6 +222,7 @@ The todo example's `uc-tasks-01` ("Capture a task") has the open question `edit:
             "at": "save",
             "mode": "after",
             "when": "Sam sees a typo in the new task.",
+            "answers": ["edit:task"],
             "steps": [
               {
                 "action": "Tap the task and fix the title.",

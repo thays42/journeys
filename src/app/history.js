@@ -80,7 +80,7 @@ export function describe(data, e, byId) {
   }
   if (e.type === "reject") {
     const d = e.draft || {};
-    return { who: "You", kind: "reject", title: `Rejected draft · ${d.summary || d.id}`, detail: [e.reason ? `your reason: “${e.reason}”` : null, (d.answers || []).length ? `${plural(d.answers.length, "branch", "branches")} stay${d.answers.length === 1 ? "s" : ""} open` : null].filter(Boolean).join(" · ") };
+    return { who: "You", kind: "reject", title: `Rejected draft · ${d.summary || d.id}`, detail: [e.reason ? `your reason: “${e.reason}”` : null, (d.answers || []).length ? `${plural(d.answers.length, "question")} stay${d.answers.length === 1 ? "s" : ""} open` : null].filter(Boolean).join(" · ") };
   }
   if (e.type === "undo") {
     const of = byId.get(e.of);

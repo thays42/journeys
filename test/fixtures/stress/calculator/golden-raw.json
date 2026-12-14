@@ -37,6 +37,12 @@
     },
     {
      "anchor": "type",
+     "key": "object:plot:drawing>stalled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "type",
      "key": "object:plot:stalled",
      "kind": "object",
      "status": "handled"
@@ -368,6 +374,12 @@
     },
     {
      "anchor": "add",
+     "key": "object:plot:drawing>stalled",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "type",
      "key": "object:plot:stalled",
      "kind": "object",
      "status": "handled"

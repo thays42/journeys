@@ -146,7 +146,11 @@
       "end": {
         "outcome": "success",
         "text": "Everything else is sent."
-      }
+      },
+      "answers": [
+        "object:change:refused",
+        "object:change:waiting>refused"
+      ]
     },
     {
       "id": "closed",

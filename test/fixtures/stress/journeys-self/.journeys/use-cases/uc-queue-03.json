@@ -155,14 +155,25 @@
       "end": {
         "outcome": "success",
         "text": "Decided without a draft."
-      }
+      },
+      "answers": [
+        "object:branch:not-applicable",
+        "object:request:cancelled",
+        "object:request:working>cancelled",
+        "object:request:question>cancelled",
+        "object:request:queued>cancelled",
+        "object:request:question",
+        "object:request:working>question"
+      ]
     },
     {
       "id": "dont-know",
       "at": "answer",
       "when": "The owner does not know either.",
       "answers": [
-        "question-parked"
+        "question-parked",
+        "object:request:question",
+        "object:request:working>question"
       ],
       "steps": [
         {
@@ -184,7 +195,9 @@
       "at": "draft",
       "when": "The answer raises another question.",
       "answers": [
-        "agent:claude@claim"
+        "agent:claude@claim",
+        "object:request:question",
+        "object:request:working>question"
       ],
       "steps": [
         {
@@ -216,11 +229,6 @@
       "by": "claude",
       "reviewed": false
     },
-    "object:request:done": {
-      "decision": "elsewhere",
-      "useCase": "uc-queue-01",
-      "by": "owner"
-    },
     "screen:Inbox:first-run": {
       "decision": "not-applicable",
       "reason": "A question cannot exist without a model.",
@@ -229,6 +237,11 @@
     "screen:Inbox:empty": {
       "decision": "not-applicable",
       "reason": "The question is in it.",
+      "by": "owner"
+    },
+    "object:request:working>done": {
+      "decision": "elsewhere",
+      "useCase": "uc-queue-01",
       "by": "owner"
     }
   }

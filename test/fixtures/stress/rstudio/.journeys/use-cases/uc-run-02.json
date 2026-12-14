@@ -229,7 +229,10 @@
       "note": "Rejoins step 4, but the world is different: everything the script loaded is gone. A rejoin cannot say so.",
       "answers": [
         "object:session:ended",
-        "external:r@stop"
+        "object:session:idle>ended",
+        "object:session:busy>ended",
+        "external:r@stop",
+        "object:session:busy"
       ]
     },
     {
@@ -313,7 +316,10 @@
       ],
       "end": {
         "rejoin": "done"
-      }
+      },
+      "answers": [
+        "object:session:busy"
+      ]
     }
   ],
   "decisions": {},

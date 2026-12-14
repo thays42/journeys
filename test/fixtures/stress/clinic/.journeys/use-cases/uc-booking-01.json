@@ -143,7 +143,10 @@
       "end": {
         "continues": "uc-waitlist-01",
         "text": "Pat joins the waitlist for that time."
-      }
+      },
+      "answers": [
+        "object:slot:full"
+      ]
     },
     {
       "id": "taken",
@@ -163,7 +166,10 @@
       ],
       "end": {
         "rejoin": "pick"
-      }
+      },
+      "answers": [
+        "object:slot:full"
+      ]
     },
     {
       "id": "same-day",
@@ -195,7 +201,12 @@
       "end": {
         "outcome": "success",
         "text": "Booked, already inside the fee window."
-      }
+      },
+      "answers": [
+        "object:appointment:booked>within-24h",
+        "object:appointment:none>within-24h",
+        "object:slot:full"
+      ]
     },
     {
       "id": "clash",
@@ -215,7 +226,7 @@
     }
   ],
   "decisions": {
-    "object:slot:open": {
+    "object:slot:full>open": {
       "decision": "elsewhere",
       "useCase": "uc-booking-03",
       "by": "owner"

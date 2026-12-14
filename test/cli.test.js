@@ -107,7 +107,7 @@ test("coverage --json --raw equals derive() and the golden file", async () => {
   const r = await run(["coverage", PARKING, "--json", "--raw"]);
   assert.equal(r.code, 0, r.stderr);
   const d = JSON.parse(r.stdout);
-  for (const u of Object.values(d.useCases)) { delete u.extensions; for (const c of u.candidates) delete c.question; }
+  for (const u of Object.values(d.useCases)) { delete u.extensions; for (const c of u.candidates) for (const f of ["question", "gen", "type", "from", "to", "causes"]) delete c[f]; }
   assert.deepEqual(d, await readGolden("parking", { raw: true }));
 });
 

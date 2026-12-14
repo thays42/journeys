@@ -28,7 +28,13 @@
     },
     {
      "anchor": "confirm",
-     "key": "object:appointment:within-24h",
+     "key": "object:appointment:booked>within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "confirm",
+     "key": "object:appointment:none>within-24h",
      "kind": "object",
      "status": "handled"
     },
@@ -39,16 +45,16 @@
      "status": "handled"
     },
     {
+     "anchor": "confirm",
+     "key": "object:slot:full>open",
+     "kind": "object",
+     "status": "elsewhere"
+    },
+    {
      "anchor": "pick",
      "key": "object:slot:none",
      "kind": "object",
      "status": "rule"
-    },
-    {
-     "anchor": "confirm",
-     "key": "object:slot:open",
-     "kind": "object",
-     "status": "elsewhere"
     },
     {
      "anchor": "uc",
@@ -177,6 +183,12 @@
      "status": "handled"
     },
     {
+     "anchor": "confirm",
+     "key": "object:slot:full>open",
+     "kind": "object",
+     "status": "not-applicable"
+    },
+    {
      "anchor": "pick",
      "key": "object:slot:none",
      "kind": "object",
@@ -249,6 +261,12 @@
      "status": "open"
     },
     {
+     "anchor": "confirm",
+     "key": "object:appointment:booked>within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "open",
      "key": "object:appointment:cancelled",
      "kind": "object",
@@ -261,7 +279,7 @@
      "status": "rule"
     },
     {
-     "anchor": "confirm",
+     "anchor": "open",
      "key": "object:appointment:within-24h",
      "kind": "object",
      "status": "handled"
@@ -332,7 +350,7 @@
     },
     {
      "anchor": "save",
-     "key": "object:slot:full",
+     "key": "object:slot:open>full",
      "kind": "object",
      "status": "open"
     }
@@ -407,8 +425,14 @@
      "status": "rule"
     },
     {
-     "anchor": "check",
+     "anchor": "open",
      "key": "object:coverage:rejected",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "check",
+     "key": "object:coverage:unverified>rejected",
      "kind": "object",
      "status": "handled"
     },
@@ -473,7 +497,7 @@
   "uc-desk-02": {
    "candidates": [
     {
-     "anchor": "mark",
+     "anchor": "open",
      "key": "object:appointment:attended",
      "kind": "object",
      "status": "handled"
@@ -485,7 +509,7 @@
      "status": "not-applicable"
     },
     {
-     "anchor": "mark",
+     "anchor": "open",
      "key": "object:appointment:cancelled",
      "kind": "object",
      "status": "elsewhere"
@@ -497,6 +521,12 @@
      "status": "handled"
     },
     {
+     "anchor": "mark",
+     "key": "object:appointment:no-show>within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "open",
      "key": "object:appointment:none",
      "kind": "object",
@@ -504,9 +534,15 @@
     },
     {
      "anchor": "mark",
-     "key": "object:appointment:within-24h",
+     "key": "object:appointment:within-24h>attended",
      "kind": "object",
      "status": "handled"
+    },
+    {
+     "anchor": "mark",
+     "key": "object:appointment:within-24h>cancelled",
+     "kind": "object",
+     "status": "elsewhere"
     }
    ],
    "layers": [
@@ -554,13 +590,19 @@
      "status": "handled"
     },
     {
+     "anchor": "override",
+     "key": "object:fee:charged>reduced",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
      "anchor": "open",
      "key": "object:fee:none",
      "kind": "object",
      "status": "rule"
     },
     {
-     "anchor": "override",
+     "anchor": "open",
      "key": "object:fee:reduced",
      "kind": "object",
      "status": "handled"
@@ -758,6 +800,18 @@
     },
     {
      "anchor": "accept",
+     "key": "object:appointment:booked>within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:appointment:none>within-24h",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
      "key": "object:appointment:within-24h",
      "kind": "object",
      "status": "handled"
@@ -770,25 +824,31 @@
     },
     {
      "anchor": "accept",
-     "key": "object:waitlist-entry:declined",
-     "kind": "object",
-     "status": "handled"
-    },
-    {
-     "anchor": "accept",
      "key": "object:waitlist-entry:expired",
      "kind": "object",
      "status": "handled"
     },
     {
-     "anchor": "opens",
-     "key": "object:waitlist-entry:lapsed",
+     "anchor": "accept",
+     "key": "object:waitlist-entry:offered>declined",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "accept",
+     "key": "object:waitlist-entry:offered>expired",
      "kind": "object",
      "status": "handled"
     },
     {
      "anchor": "opens",
-     "key": "object:waitlist-entry:left",
+     "key": "object:waitlist-entry:waiting>lapsed",
+     "kind": "object",
+     "status": "handled"
+    },
+    {
+     "anchor": "opens",
+     "key": "object:waitlist-entry:waiting>left",
      "kind": "object",
      "status": "handled"
     },

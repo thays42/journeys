@@ -128,7 +128,12 @@
       "end": {
         "outcome": "success",
         "text": "Jo is a viewer again."
-      }
+      },
+      "answers": [
+        "after:member:viewer",
+        "object:member:viewer",
+        "reverse:member:editor>viewer"
+      ]
     },
     {
       "id": "mid-edit",
@@ -152,11 +157,24 @@
       "end": {
         "outcome": "failure",
         "text": "Jo's task is not added; Jo still has the text."
-      }
+      },
+      "answers": [
+        "object:member:viewer"
+      ]
     }
   ],
   "decisions": {
     "object:member:none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-02",
+      "by": "owner"
+    },
+    "object:member:viewer>none": {
+      "decision": "elsewhere",
+      "useCase": "uc-sharing-02",
+      "by": "owner"
+    },
+    "object:member:editor>none": {
       "decision": "elsewhere",
       "useCase": "uc-sharing-02",
       "by": "owner"

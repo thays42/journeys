@@ -34,19 +34,19 @@ async function applies(dir, draft) {
 
 test("respond: the todo example's queued request gets its canned extension, and the draft applies", async () => {
   const m = await modelOf(TODO);
-  const out = respond({ kind: "draft-extension", scope: { useCase: "uc-lists-02", step: "archive", candidates: ["object:list:deleted"] } }, m);
+  const out = respond({ kind: "draft-extension", scope: { useCase: "uc-lists-02", step: "archive", candidates: ["object:list:archived>deleted"] } }, m);
   const ext = out.draft.groups[0].ops[0].value;
   assert.equal(ext.at, "archive");
-  assert.deepEqual(ext.answers, ["object:list:deleted"]);
+  assert.deepEqual(ext.answers, ["object:list:archived>deleted"]);
   assert.match(ext.when, /30 days/);
-  assert.deepEqual(out.draft.answers, ["uc-lists-02:object:list:deleted"]);
+  assert.deepEqual(out.draft.answers, ["uc-lists-02:object:list:archived>deleted"]);
   assert.equal(out.draft.note, SCRIPTED);
   assert.equal(await applies(TODO, out.draft), "ready");
 });
 
 test("respond: Claude asks first, then drafts from the owner's answer", async () => {
   const m = await modelOf(TODO);
-  const req = { kind: "draft-extension", scope: { useCase: "uc-together-05", step: "tick", candidates: ["object:task:open"] } };
+  const req = { kind: "draft-extension", scope: { useCase: "uc-together-05", step: "tick", candidates: ["object:task:done>open"] } };
   assert.match(respond(req, m).question, /which wins/);
   const alex = respond({ ...req, answers: [{ question: "q", text: "Alex's tick wins, the eggs are in the basket" }] }, m).draft.groups[0].ops[0].value;
   assert.match(alex.steps[0].response, /Alex's tick stays/);
@@ -86,7 +86,7 @@ test("startTutor works the queue like a Claude session: heartbeat, claim, draft,
   const dir = join(root, ".journeys");
   await cp(TODO, dir, { recursive: true });
   await rm(join(dir, "requests"), { recursive: true, force: true });
-  const r = await createRequest(dir, { kind: "draft-extension", scope: { useCase: "uc-lists-02", candidates: ["object:list:deleted"] }, text: "Draft it" });
+  const r = await createRequest(dir, { kind: "draft-extension", scope: { useCase: "uc-lists-02", candidates: ["object:list:archived>deleted"] }, text: "Draft it" });
   const t = startTutor(() => dir, { pollMs: 50, thinkMs: 0 });
   try {
     let done;

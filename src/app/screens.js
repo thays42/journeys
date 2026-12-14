@@ -1,7 +1,9 @@
-// The Screens lens (spec: "The explorer", "Screens / Screen"; "Unreached and uncaused"; "Previews and screen states"):
-// the list, missing screens first ranked as screens to build (by how often the use cases that need them happen), and
-// the Screen page: its states as tiles with the scenarios that reach each; unreached, not drawn and draft states
-// marked; an open screen question's tile carries Draft an extension (pick the use case), Not applicable, Mark as mode.
+// The Screens lens (spec: "The explorer", "Screens / Screen"; "Unreached and uncaused"; "Previews and screen states").
+// Two views of one list. States: the model, each screen's states and how many a scenario reaches. Previews: the
+// drawing, which screens have a preview page, ranked to draw by how often the use cases that need them happen.
+// The Screen page: its states as tiles with the scenarios that reach each; a state bound to an object state or a
+// condition links to it; unreached, not drawn and draft states marked; an open screen question's tile carries Draft an
+// extension (pick the use case), Not applicable, Mark as mode. Preview page, route and anchors sit in their own card.
 import { html, useEffect, useMemo, useRef, useState } from "../vendor/preact-htm.js";
 import { useStore } from "./store.js";
 import { href } from "./router.js";
@@ -9,7 +11,7 @@ import { Button, Chip, EditField, Empty, ReasonForm, StatusWord, act, esc, saveA
 import { scenarioList } from "./scenario-list.js";
 import { draftedDoc } from "./drafted.js";
 import { DeleteButton } from "./authoring.js";
-import { Surfaces, ScreenSettings } from "./model-parts.js";
+import { Surfaces, ScreenSettings, PreviewSettings } from "./model-parts.js";
 import { statesDrawn, DEFAULT_VIEWPORT } from "./player.js";
 import { screensOf as stepScreens } from "../product/scenarios.js";
 
@@ -99,10 +101,27 @@ const declaredStates = (def) => {
 const stateLabel = (def, k) => { const v = isObj(def.states) && def.states[k]; return (isObj(v) && v.label) || k || "Default"; };
 const surfaceLabel = (p, s) => (s ? ((isObj(p.surfaces) && isObj(p.surfaces[s]) && p.surfaces[s].label) || s) : "—");
 
+/** Whether the screen has a preview page: a fact about the drawing, not about the product. */
 function ScreenStatus({ status }) {
-  if (status === "built") return html`<${Chip} tone="ok" title="It has a preview">Built<//>`;
-  if (status === "external") return html`<${Chip} title="A page the product does not own: never missing or unreached">External<//>`;
-  return html`<${StatusWord} status="missing" />`;
+  if (status === "built") return html`<${Chip} tone="ok" title="The Walkthrough draws it from its preview page">Has preview<//>`;
+  if (status === "external") return html`<${Chip} title="A page the product does not own: it needs no preview and is never unreached">External<//>`;
+  return html`<${Chip} title="The Walkthrough shows a placeholder until it has a preview page">No preview<//>`;
+}
+
+/** A bound state's fact, as a link: the object state or condition this state is, seen on this screen. */
+function BoundTo({ p, when }) {
+  const m = /^object:([^:]+):(.+)$/.exec(when || "");
+  if (m) {
+    const o = isObj(p.objects) && isObj(p.objects[m[1]]) ? p.objects[m[1]] : {};
+    const st = isObj(o.states) && isObj(o.states[m[2]]) ? o.states[m[2]].label : null;
+    return html`<a class="ja-chip" href=${href("object", m[1])} title="This state is that object state, seen on this screen">${o.label || m[1]}: ${st || m[2]}</a>`;
+  }
+  const c = /^condition:([^=]+)(?:=(.+))?$/.exec(when || "");
+  if (c) {
+    const cd = isObj(p.conditions) && isObj(p.conditions[c[1]]) ? p.conditions[c[1]] : {};
+    return html`<a class="ja-chip" href=${href("conditions", null, null, { c: c[1] })} title="This state is that condition, seen on this screen">${cd.label || c[1]}${c[2] ? ` = ${c[2]}` : ""}</a>`;
+  }
+  return html`<${Chip}>when ${when}<//>`;
 }
 
 // ---- the list
@@ -140,53 +159,78 @@ export function ScreensList() {
   const data = store.state.data;
   const p = data.project || {};
   const facts = useMemo(() => screenFacts(data), [data]);
+  const [view, setView] = useState(() => { try { return localStorage.getItem("journeys.screens.view") || "states"; } catch { return "states"; } });
   const [filter, setFilter] = useState("all");
   const [adding, setAdding] = useState(false);
+  const choose = (v) => { setView(v); setFilter("all"); try { localStorage.setItem("journeys.screens.view", v); } catch { /* none */ } };
   const all = [...facts.values()];
-  const order = (f) => (f.status === "missing" ? (f.rank ? 0 : 1) : 2);
-  const sorted = all.sort((a, b) => order(a) - order(b) || (a.rank || 0) - (b.rank || 0) || b.useCases.size - a.useCases.size || a.name.localeCompare(b.name));
-  const missing = sorted.filter((f) => f.status === "missing");
-  const withUnreached = sorted.filter((f) => f.unreached.length);
-  const unreachedN = sorted.reduce((n, f) => n + f.unreached.length, 0);
-  const bySurface = [...new Set(sorted.map((f) => f.surface).filter(Boolean))];
-  // The Unreached states filter shows the screens that have one, but counts the states, as the header does.
-  const filters = [["all", "All", sorted], ["missing", "Missing", missing], ["unreached", "Unreached states", withUnreached, unreachedN],
-    ...bySurface.map((s) => [`surface:${s}`, surfaceLabel(p, s), sorted.filter((f) => f.surface === s)])];
-  const shown = (filters.find(([k]) => k === filter) || filters[0])[2];
   const ucTitle = (id) => ((data.useCases || []).find((u) => u.id === id) || {}).title || id;
+  const unreachedN = all.reduce((n, f) => n + f.unreached.length, 0);
+  const bySurface = [...new Set(all.map((f) => f.surface).filter(Boolean))];
+  // States: the model. Screens with unreached states first, then by name.
+  const byStates = [...all].sort((a, b) => (b.unreached.length > 0) - (a.unreached.length > 0) || a.name.localeCompare(b.name));
+  // Previews: the drawing. Screens to draw first, ranked by how often the use cases that need them happen.
+  const order = (f) => (f.status === "missing" ? (f.rank ? 0 : 1) : 2);
+  const byPreview = [...all].sort((a, b) => order(a) - order(b) || (a.rank || 0) - (b.rank || 0) || b.useCases.size - a.useCases.size || a.name.localeCompare(b.name));
+  const noPreview = byPreview.filter((f) => f.status === "missing");
+  const withUnreached = byStates.filter((f) => f.unreached.length);
+  // The Unreached states filter shows the screens that have one, but counts the states, as the header does.
+  const filters = view === "previews"
+    ? [["all", "All", byPreview], ["missing", "No preview", noPreview]]
+    : [["all", "All", byStates], ["unreached", "Unreached states", withUnreached, unreachedN],
+      ...bySurface.map((sf) => [`surface:${sf}`, surfaceLabel(p, sf), byStates.filter((f) => f.surface === sf)])];
+  const shown = (filters.find(([k]) => k === filter) || filters[0])[2];
+  const users = (f) => { const us = [...f.useCases]; return us.length === 0 ? html`<span class="ja-muted">no use case</span>` : us.length === 1 ? ucTitle(us[0]) : plural(us.length, "use case"); };
+  const open = (f) => (e) => { if (!e.target.closest("a,button")) location.hash = href("screen", f.name); };
+  const name = (f) => html`<th scope="row"><a class="ja-uc-link" href=${href("screen", f.name)}>${f.name}</a></th>`;
+
+  const statesTable = html`<table class="ja-table">
+    <thead><tr><th scope="col">Screen</th><th scope="col">Surface</th><th scope="col">States</th><th scope="col">Used by</th></tr></thead>
+    <tbody>${shown.map((f) => {
+      const ds = declaredStates(f.def);
+      const states = ds.filter(([, v]) => v.ask !== false);
+      const modes = ds.length - states.length;
+      const bound = states.filter(([, v]) => v.when).length;
+      const reached = states.filter(([k]) => f.states.has(k)).length;
+      return html`<tr key=${f.name} data-screen=${f.name} onClick=${open(f)}>
+        ${name(f)}
+        <td>${surfaceLabel(p, f.surface)}</td>
+        <td>${f.status === "external" ? html`<span class="ja-muted">outside the product</span>`
+          : html`${reached} of ${states.length} reached${f.unreached.length ? html` <span class="ja-open-text">· ${f.unreached.length} unreached</span>` : null}${bound ? html` <span class="ja-muted">· ${bound} from objects or conditions</span>` : null}${modes ? html` <span class="ja-muted">· ${plural(modes, "mode")}</span>` : null}`}</td>
+        <td>${users(f)}</td>
+      </tr>`;
+    })}</tbody>
+  </table>`;
+  const previewsTable = html`<table class="ja-table">
+    <thead><tr><th scope="col">Screen</th><th scope="col">Preview</th><th scope="col">Used by</th><th scope="col">Draw next</th></tr></thead>
+    <tbody>${shown.map((f) => html`<tr key=${f.name} data-screen=${f.name} onClick=${open(f)}>
+      ${name(f)}
+      <td><${ScreenStatus} status=${f.status} /></td>
+      <td>${users(f)}</td>
+      <td>${f.rank ? `${f.rank} · ${cadenceWord(f.score / Math.max(1, f.useCases.size))}` : "—"}</td>
+    </tr>`)}</tbody>
+  </table>`;
 
   return html`<section class="ja-scr">
     <div class="ja-lens-head">
       <div>
         <h1 class="ja-h1">Screens</h1>
-        <p class="ja-lede">${plural(sorted.length, "screen")} · ${missing.length} to build · ${plural(unreachedN, "state")} no scenario reaches. Missing screens first, ranked by how often the use cases that need them happen.</p>
+        <p class="ja-lede">${view === "previews"
+          ? `${plural(noPreview.length, "screen")} without a preview page. A preview only changes how the Walkthrough draws a screen, not what the model asks. Ranked by how often the use cases that need them happen.`
+          : `${plural(all.length, "screen")} · ${plural(unreachedN, "state")} no scenario reaches. A state can be its own (empty, error) or an object state or condition seen on this screen.`}</p>
       </div>
       ${store.state.writable && !adding ? html`<${Button} onClick=${() => setAdding(true)}>+ Screen<//>` : null}
     </div>
     ${adding ? html`<${AddScreen} data=${data} onDone=${() => setAdding(false)} />` : null}
+    <div class="ja-row ja-wrap ja-filters" role="group" aria-label="Screens view">
+      ${[["states", "States"], ["previews", "Previews"]].map(([k, label]) => html`<button key=${k} type="button" class=${`ja-btn ${view === k ? "ja-btn-primary" : "ja-btn-plain"}`}
+        aria-pressed=${view === k} onClick=${() => choose(k)}>${label}</button>`)}
+    </div>
     <div class="ja-row ja-wrap ja-filters" role="group" aria-label="Filter screens">
       ${filters.map(([k, label, rows, n = rows.length]) => html`<button key=${k} type="button" class=${`ja-btn ${filter === k ? "ja-btn-primary" : "ja-btn-plain"}`}
         aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} ${n}</button>`)}
     </div>
-    ${shown.length ? html`<div class="ja-table-wrap"><table class="ja-table">
-      <thead><tr><th scope="col">Screen</th><th scope="col">Surface</th><th scope="col">Status</th><th scope="col">States</th><th scope="col">Used by</th><th scope="col">Build rank</th></tr></thead>
-      <tbody>${shown.map((f) => {
-        const all = declaredStates(f.def);
-        const states = all.filter(([, v]) => v.ask !== false);
-        const modes = all.length - states.length;
-        const reached = states.filter(([k]) => f.states.has(k)).length;
-        const users = [...f.useCases];
-        return html`<tr key=${f.name} data-screen=${f.name} onClick=${(e) => { if (!e.target.closest("a,button")) location.hash = href("screen", f.name); }}>
-          <th scope="row"><a class="ja-uc-link" href=${href("screen", f.name)}>${f.name}</a></th>
-          <td>${surfaceLabel(p, f.surface)}</td>
-          <td><${ScreenStatus} status=${f.status} /></td>
-          <td>${f.status === "external" ? html`<span class="ja-muted">not counted</span>`
-            : html`${reached} of ${states.length} reached${f.unreached.length ? html` <span class="ja-open-text">· ${f.unreached.length} unreached</span>` : null}${modes ? html` <span class="ja-muted">· ${plural(modes, "mode")}</span>` : null}`}</td>
-          <td>${users.length === 0 ? html`<span class="ja-muted">no use case</span>` : users.length === 1 ? ucTitle(users[0]) : plural(users.length, "use case")}</td>
-          <td>${f.rank ? `${f.rank} · ${cadenceWord(f.score / Math.max(1, f.useCases.size))}` : "—"}</td>
-        </tr>`;
-      })}</tbody>
-    </table></div>` : sorted.length ? html`<${Empty} title="No screen here">Choose another filter.<//>`
+    ${shown.length ? html`<div class="ja-table-wrap">${view === "previews" ? previewsTable : statesTable}</div>` : all.length ? html`<${Empty} title="No screen here">Choose another filter.<//>`
       : html`<${Empty} title="No screens yet">A screen is a place in the product where steps happen. Add one, then set it on a step in a use case's Definition. Screens turn on the questions about what each screen shows.<//>`}
     <${Surfaces} data=${data} />
   </section>`;
@@ -299,13 +343,13 @@ function StateTile({ data, screen, def, k, v, fact, drawn, url, onStates, users 
     <div class="ja-row ja-wrap ja-tile-chips">
       ${k && !v.implicit ? html`<code class="ja-key">${k}</code>` : null}
       ${v.ask === false ? html`<${Chip} title="A mode of the screen, not a question">Mode<//>` : null}
-      ${v.when ? html`<${Chip} title="The state is this fact seen on this screen">when ${v.when}<//>` : null}
+      ${v.when ? html`<${BoundTo} p=${p} when=${v.when} />` : null}
       ${unreached ? html`<${Chip} tone="open">Unreached<//>` : null}
       ${notDrawn ? html`<${Chip} tone="stale" title="The preview says it does not draw this state">Not drawn<//>` : null}
       ${sq && sq !== "open" ? html`<${StatusWord} status=${sq} />` : null}
     </div>
-    ${reached.length ? html`<p class="ja-tile-reach">Reached by ${[...byUc].map(([uc, rs], i) => html`${i ? "; " : ""}<span key=${uc}>${uc} ${rs.map((r, j) => html`${j ? ", " : ""}<a href=${scenarioLink(r)}>${r.code === "Main" ? "main" : r.code}</a>`)}</span>`)}</p>`
-      : html`<p class=${open || unreached ? "ja-tile-reach ja-open-text" : "ja-tile-reach ja-muted"}>${v.ask === false ? "A mode: not a question, so no scenario needs to show it." : "No scenario shows it."}${open ? html` <strong>· open screen question</strong>. Asked once for this screen, not in each of its ${plural(fact.mainUseCases.size, "use case")}.` : ""}</p>`}
+    ${reached.length ? html`<p class="ja-tile-reach">Reached by ${[...byUc].map(([uc, rs], i) => html`${i ? "; " : ""}<span key=${uc}>${rs[0].title} ${rs.map((r, j) => html`${j ? ", " : ""}<a href=${scenarioLink(r)}>${r.code === "Main" ? "main" : r.code}</a>`)}</span>`)}</p>`
+      : html`<p class=${open || unreached ? "ja-tile-reach ja-open-text" : "ja-tile-reach ja-muted"}>${v.ask === false ? "A mode: not a question, so no scenario needs to show it." : v.when ? "No scenario shows it. The model asks about it as that fact's question, in the use cases that hold it." : "No scenario shows it."}${open ? html` <strong>· open screen question</strong>. Asked once for this screen, not in each of its ${plural(fact.mainUseCases.size, "use case")}.` : ""}</p>`}
     ${decision ? html`<p class="ja-muted">${decision.reason ? `“${decision.reason}”` : "Decided once for this screen."}
       ${store.state.writable ? html` <${Button} variant="quiet" onClick=${() => act(() => store.decide({ key: `screen:${screen}:${k}`, decision: null }), "Reopened", store.undo)}>Reopen<//>` : null}</p>` : null}
     ${(open || (unreached && !sq)) && v.ask !== false && !v.implicit ? html`<${StateActions} data=${data} screen=${screen} k=${k} v=${v} question=${sq} useCases=${users} />` : null}
@@ -369,7 +413,6 @@ export function ScreenPage({ route }) {
   for (const st of fact.states.values()) for (const r of st.reached) { if (!byUc.has(r.uc)) byUc.set(r.uc, new Map()); byUc.get(r.uc).set(r.scenario, r); }
   const objects = new Map();
   for (const [, v] of states) { const m = /^object:([^:]+):(.+)$/.exec(v.when || ""); if (m) { if (!objects.has(m[1])) objects.set(m[1], []); objects.get(m[1]).push(m[2]); } }
-  const missingTotal = [...facts.values()].filter((f) => f.rank).length;
   const title = (sc) => html`<a href=${href("screen", sc)}>${sc}</a>`;
   const join = (xs) => xs.map((x, i) => html`${i ? " · " : ""}${title(x)}`);
 
@@ -401,12 +444,13 @@ export function ScreenPage({ route }) {
           ${byUc.size ? html`<ul class="ja-plain-list">${[...byUc].map(([uc, m]) => html`<li key=${uc}><a href=${href("uc", uc, "map")}>${((data.useCases || []).find((u) => u.id === uc) || {}).title || uc}</a>:
             ${[...m.values()].map((r, i) => html`${i ? ", " : " "}<a href=${scenarioLink(r)}>${r.code === "Main" ? "main" : r.code}</a>`)}</li>`)}</ul>`
             : html`<p class="ja-muted">No scenario shows this screen.</p>`}
-          <p class="ja-muted">${plural([...byUc.values()].reduce((n, m) => n + m.size, 0), "scenario")}${fact.rank ? ` · rank ${fact.rank} of ${missingTotal} to build` : ""}</p>
+          <p class="ja-muted">${plural([...byUc.values()].reduce((n, m) => n + m.size, 0), "scenario")}</p>
         </div></details></section>
         ${objects.size ? html`<section class="ja-side-card" aria-labelledby="ja-scr-obj-h"><details class="ja-side-fold" open>
           <summary class="ja-side-sum"><h2 id="ja-scr-obj-h" class="ja-h3">Objects shown</h2></summary><div class="ja-side-scroll">
           <p>${[...objects].map(([o, ss], i) => html`${i ? " · " : ""}<a href=${href("object", o)}>${(isObj(p.objects) && isObj(p.objects[o]) && p.objects[o].label) || o}</a> (${ss.join(", ")})`)}</p>
         </div></details></section>` : null}
+        <${PreviewSettings} data=${data} name=${name} def=${def} />
       </aside>
     </div>
   </section>`;

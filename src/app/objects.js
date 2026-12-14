@@ -96,7 +96,7 @@ export function ObjectsList() {
     <div class="ja-lens-head">
       <div>
         <h1 class="ja-h1">Objects</h1>
-        <p class="ja-lede">The things the product keeps track of, with the states they move through. A transition no use case causes is where missing branches hide.</p>
+        <p class="ja-lede">The things the product keeps track of, with the states they move through. A transition no use case takes is behaviour nobody has described yet.</p>
       </div>
       ${store.state.writable && !adding ? html`<div class="ja-row ja-wrap"><${Button} onClick=${() => setAdding(true)}>+ Object<//>
         <${Button} variant="claude" onClick=${findObjects}>Find objects in the use cases<//></div>` : null}

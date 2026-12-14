@@ -24,7 +24,7 @@ export const SCRIPTED = "(Scripted tutorial answer: no real Claude was asked.)";
  * and end; answerAware(answer) is used once the owner answered a question.
  */
 const CANNED = {
-  "uc-lists-02:object:list:deleted": {
+  "uc-lists-02:object:list:archived>deleted": {
     id: "deleted-later", when: "The archived list is deleted 30 days later.",
     steps: [{ action: "Open Archived after 30 days.", response: "The list is gone; a line says \"Packing list was deleted 30 days after it was archived\"." }],
     end: { outcome: "success", text: "Alex knows why the list is gone." },
@@ -34,7 +34,7 @@ const CANNED = {
     steps: [{ action: "Tap Archive.", response: "The list is already in Archived; Todo says \"Alex archived this list\"." }],
     end: { outcome: "success", text: "The list is archived once." },
   },
-  "uc-together-05:object:task:open": {
+  "uc-together-05:object:task:done>open": {
     id: "untick-offline", question: "Sam unticks Eggs at home while Alex's phone, offline, still has Eggs ticked. When Alex is back online, which wins: Sam's untick (it came later) or Alex's tick (Alex has the eggs in the basket)?",
     answerAware: (a) => {
       const alexWins = /alex|tick(ed)?\b|basket/i.test(a) && !/sam'?s untick|later wins|untick wins/i.test(a);

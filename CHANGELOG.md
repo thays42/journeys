@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Simpler questions
+
+- **Object questions no longer share keys.** A move ("while the list is archived, it may become deleted") is `object:list:archived>deleted`; a start state ("it may already be archived") stays `object:list:archived`. Before, eight kinds of object question all used `object:<type>:<state>`: the first one found hid the rest, and one decision closed all of them. Models now show the questions that were hidden (the todo example has 121 questions, up from 104; open goes from 22 to 23).
+- **`journeys migrate`** rewrites older keys in decisions, extension answers, requests and drafts, and writes the answers below, so every question keeps its status. Run it once on an existing model.
+- A rule that names a state (`object:task:done`) decides every move into it too.
+- **An extension answers only what it says.** It counts as answering a question when its `answers` lists the key (or `on`, or `start`). What its first step shows (the state it ends in, the screen state) used to count silently; now it is a suggestion beside the extension on the Map ("Does 2a answer …?" Yes / No). `journeys migrate` writes the keys that used to count into `answers`, so statuses stay the same. The explorer and the scripted Claude already write `answers` when an extension comes from a question.
+- **One name per idea.** The explorer and docs say *open question* (never *branch* or *candidate*) and *extension* for what else can happen at a step. Coverage's search keyword is `question:` (`candidate:` still works). The Map's lanes are grouped *At step N*. The Use cases page counts the same open questions as the rail. The README has a glossary.
+- **Screens has two views.** *States* is the model: each screen's states and how many a scenario reaches. *Previews* is the drawing: which screens have a preview page (*Has preview* / *No preview*, no longer *Built* / *Missing*), ranked to draw next. A state bound to an object state or condition links to it (*List: Archived*). On a screen's page, preview page, route and anchors move to their own *Preview and tests* card. The rail's Screens count is the number of screens.
+- **Less left over.** The eight schema parts that `project.schema.json` and `use-case.schema.json` both copied now live once in `schema/common.schema.json`. A step's limits are `limits`, no longer strings mixed into `checks` (which holds only test checks). The old aliases are gone: an extension's `candidates` / `candidate` (use `answers`) and `confirmed` (use `reviewed`). `journeys migrate` rewrites all three.
+- Object questions carry their facts (`gen`, `type`, `from`, `to`, `causes`) in `coverage --json` and the explorer, so the question card can say them in words without parsing the text.
+
 ### Interactive tutorial
 
 - **`journeys tutorial`** opens the explorer on a sandbox with a **coach panel**: 79 steps in three chapters. *The interface* covers the minimum to start a project; *The concepts* builds a todo app from an empty project, one concept and layer at a time; *The workflows* works on the full todo example, with Coverage, rules and Claude.

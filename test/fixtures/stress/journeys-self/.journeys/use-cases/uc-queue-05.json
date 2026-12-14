@@ -74,7 +74,8 @@
       "at": "play",
       "when": "The draft uses a screen that has no preview.",
       "answers": [
-        "object:screen:missing"
+        "object:screen:missing",
+        "object:draft:accepted>ready"
       ],
       "steps": [
         {
@@ -100,7 +101,8 @@
       "when": "The draft is not one extension: it changes main steps, or adds six use cases.",
       "answers": [
         "variant:change:main steps",
-        "variant:change:new use cases"
+        "variant:change:new use cases",
+        "object:draft:accepted>ready"
       ],
       "steps": [
         {
@@ -136,7 +138,11 @@
       ],
       "end": {
         "continues": "uc-queue-02"
-      }
+      },
+      "answers": [
+        "object:draft:ready>stale",
+        "object:draft:stale"
+      ]
     },
     {
       "id": "reject",
@@ -162,14 +168,19 @@
       "end": {
         "outcome": "failure",
         "text": "The branch stays open."
-      }
+      },
+      "answers": [
+        "object:draft:ready>rejected",
+        "object:draft:rejected"
+      ]
     },
     {
       "id": "tweak",
       "at": "confirm",
       "when": "The draft is right but for one word.",
       "answers": [
-        "edit-draft"
+        "edit-draft",
+        "object:draft:accepted>ready"
       ],
       "steps": [
         {
@@ -208,7 +219,11 @@
       ],
       "end": {
         "continues": "uc-queue-02"
-      }
+      },
+      "answers": [
+        "object:draft:ready>stale",
+        "object:draft:stale"
+      ]
     },
     {
       "id": "breaks",

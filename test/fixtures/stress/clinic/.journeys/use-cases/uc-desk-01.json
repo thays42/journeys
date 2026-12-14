@@ -80,7 +80,11 @@
       "end": {
         "outcome": "failure",
         "text": "Not covered; the patient has been told."
-      }
+      },
+      "answers": [
+        "object:coverage:rejected",
+        "object:coverage:unverified>rejected"
+      ]
     },
     {
       "id": "insurer-down",
